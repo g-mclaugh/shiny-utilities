@@ -26,7 +26,7 @@
   const SYM = { M: '♂', F: '♀', N: '' } as const;
   const shown = $derived.by(() => {
     const v = norm(q);
-    const l = $collection.filter((m) => (!favOnly || m.fav) && (!gameF || m.game === gameF) && (!v || norm(m.nickname + ' ' + m.species + ' ' + m.notes).includes(v)));
+    const l = $collection.filter((m) => (!favOnly || m.fav) && (!gameF || m.game === gameF) && (!v || norm(m.nickname + ' ' + m.species + ' ' + m.notes + ' ' + (m.tag ?? '')).includes(v)));
     return [...l].sort((a, b) => (sort === 'dex' ? a.dex - b.dex || b.added - a.added : sort === 'name' ? (a.nickname || a.species).localeCompare(b.nickname || b.species) : b.added - a.added));
   });
   const species = $derived.by(() => {
@@ -92,6 +92,7 @@
         <button class="star" class:on={m.fav} title="Favorite" onclick={(e) => { e.stopPropagation(); toggleFav(m.id); }}>★</button>
         <img src={spr(m.dex)} alt="" loading="lazy" width="96" height="96" />
         <b class="nm">{m.nickname || m.species}{#if m.gender && m.gender !== 'N'} <span class="g {m.gender}">{SYM[m.gender]}</span>{/if}</b>
+        {#if m.tag}<span class="tg">{m.tag}</span>{/if}{#if m.event}<span class="ev">Event / Not-OT</span>{/if}
         {#if m.nickname}<small>{m.species}{m.form ? ` · form ${m.form}` : ''}</small>{/if}
         <small>{[m.game, m.date].filter(Boolean).join(' · ')}</small>
       </div>
@@ -120,6 +121,8 @@
           <label class="fld">How you found it<select bind:value={editing.method}><option value="">—</option>{#each METHODS as g}<option>{g}</option>{/each}</select></label>
           <label class="fld">Ball<input type="text" bind:value={editing.ball} placeholder="e.g. Love Ball" /></label>
         </div>
+        <label class="fld">Tag <small>(optional, shown in the corner of its dex slot)</small><input type="text" bind:value={editing.tag} placeholder="e.g. SV box, trade" maxlength="12" /></label>
+        <label class="ck"><input type="checkbox" bind:checked={editing.event} /> Event / Not-OT (a distribution, gift or trade, not caught by you)</label>
         <label class="fld">Notes<textarea class="notebox" rows="3" bind:value={editing.notes}></textarea></label>
         <label class="ck"><input type="checkbox" bind:checked={editing.fav} /> ★ Favorite</label>
       {/if}
@@ -143,6 +146,8 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .mon { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); cursor: pointer; text-align: center; }
   .mon:hover { border-color: var(--gold); }
+  .tg { position: absolute; top: 6px; right: 8px; max-width: 70%; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: var(--gold); color: #1a1a1a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ev { font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; }
   .star { position: absolute; top: 4px; right: 6px; background: none; border: 0; color: #475569; font-size: 18px; cursor: pointer; }
   .star.on { color: var(--gold); }
   .nm { font-size: 13px; }

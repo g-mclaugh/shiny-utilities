@@ -21,16 +21,18 @@ export const useDex = boolStore('sv_usedex', false);
 export const hideOwned = boolStore('sv_hideowned', false);
 
 /** Collected keys as `dex` (base form) or `dex-form`. */
-export const ownedIds = derived([dexCodes, useDex], ([c, on]) => {
+import { writable } from 'svelte/store';
+import { loadRoster, buildOwnerIndex } from './roster';
+import { collection } from '../collection/store';
+const rosterIdx = writable<Map<string, string>>(new Map());
+export const ownedIds = derived([dexCodes, useDex, collection, rosterIdx], ([c, on, col, idx]) => {
   const s = new Set<string>();
   if (!on) return s;
   for (const k in c) if (collected(c[k])) s.add(k);
+  // every shiny in My collection also counts as owned
+  for (const m of col) { const k = idx.get(`${m.dex}:${/^\d+$/.test(m.form) ? m.form : '0'}`); if (k) s.add(k); }
   return s;
 });
-
-import { writable } from 'svelte/store';
-import { loadRoster, buildOwnerIndex } from './roster';
-const rosterIdx = writable<Map<string, string>>(new Map());
 let started = false;
 /** Load the public roster once so species (dex + form) can be matched to dex keywords. */
 export function initDex() { if (started) return; started = true; loadRoster().then((r) => rosterIdx.set(buildOwnerIndex(r))).catch(() => {}); }

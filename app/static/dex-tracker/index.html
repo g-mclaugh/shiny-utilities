@@ -179,6 +179,13 @@ html.reg .spr{background-image:url(sprites-regular.webp)}
 .pg b{display:block;color:var(--ink);font:600 13px var(--font-d);font-variant-numeric:tabular-nums}
 .pg div.na b{color:var(--muted);font-weight:400}
 .stl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.lgrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.lgrow small{display:block;color:var(--muted)}
+.evb{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 5px;color:var(--muted)}
+.lgadd{margin:8px 0}.lgadd summary{cursor:pointer;font-weight:600;margin-bottom:6px}
+.lgadd label{display:block;font-size:12px;color:var(--muted);margin:6px 0}
+.lgadd input:not([type=checkbox]),.lgadd select{display:block;width:100%;padding:7px 9px;border:1px solid var(--line);background:var(--panel);border-radius:8px;font-size:14px;margin-top:3px}
+.lgck{display:flex!important;gap:6px;align-items:center}
 .chip{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 12px;font-weight:600;font-size:14px}
 .chip[aria-pressed="true"].c-have{background:var(--gold);border-color:var(--gold);color:#1a1300}
 .chip[aria-pressed="true"].c-miss{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -277,7 +284,7 @@ var DEFAULT_GAMES=['SV','ORAS','USUM','SwSh','BDSP','LGPE','PLA','PLZA','SM','XY
 var TYPES=['Normal','Fire','Water','Electric','Grass','Ice','Fighting','Poison','Ground','Flying','Psychic','Bug','Rock','Ghost','Dragon','Dark','Steel','Fairy'];
 var TCOL={Normal:'#A8A77A',Fire:'#EE8130',Water:'#6390F0',Electric:'#F7D02C',Grass:'#7AC74C',Ice:'#96D9D6',Fighting:'#C22E28',Poison:'#A33EA1',Ground:'#E2BF65',Flying:'#A98FF3',Psychic:'#F95587',Bug:'#A6B91A',Rock:'#B6A136',Ghost:'#735797',Dragon:'#6F35FC',Dark:'#705746',Steel:'#B7B7CE',Fairy:'#D685AD'};
 
-var S={bk:null,model:null,atlas:null,avail:null,view:'lite',mode:'boxes',quick:false,kind:'shiny',scope:'home',
+var S={bk:null,model:null,atlas:null,avail:null,view:'lite',mode:'boxes',quick:false,kind:'shiny',scope:'home',evt:true,migArm:false,
   rtab:'region',f:{status:'all',types:{},where:'',game:'',q:'',region:''},sel:null,catchFor:null,draft:{game:'',evo:false},pending:0,loadedAt:0,loading:false,err:null};
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -286,8 +293,8 @@ function tink(t){return lum(TCOL[t]||'#888888')>0.62?'#1a1a1a':'#ffffff'}
 function fmt(n){return Number(n).toLocaleString('en-US')}
 
 /* ---------- saved UI state ---------- */
-try{var u=JSON.parse(localStorage.getItem('shinydex.ui')||'{}');if(u.view)S.view=u.view;if(u.mode)S.mode=u.mode;if(u.quick)S.quick=true;if(u.rtab==='game')S.rtab='game';if(u.kind==='reg')S.kind='reg';if(typeof u.scope==='string'&&/^[a-z0-9]+$/.test(u.scope))S.scope=u.scope}catch(e){}
-function saveUi(){try{localStorage.setItem('shinydex.ui',JSON.stringify({view:S.view,mode:S.mode,quick:S.quick,rtab:S.rtab,kind:S.kind,scope:S.scope}))}catch(e){}}
+try{var u=JSON.parse(localStorage.getItem('shinydex.ui')||'{}');if(u.view)S.view=u.view;if(u.mode)S.mode=u.mode;if(u.quick)S.quick=true;if(u.rtab==='game')S.rtab='game';if(u.kind==='reg')S.kind='reg';if(u.evt===false)S.evt=false;if(typeof u.scope==='string'&&/^[a-z0-9]+$/.test(u.scope))S.scope=u.scope}catch(e){}
+function saveUi(){try{localStorage.setItem('shinydex.ui',JSON.stringify({view:S.view,mode:S.mode,quick:S.quick,rtab:S.rtab,kind:S.kind,scope:S.scope,evt:S.evt}))}catch(e){}}
 
 /* ---------- sheet parsing ---------- */
 function rowsOf(res){
@@ -441,7 +448,43 @@ function holder(e){
   var rank=function(r){var t=stat(r.j);return t.k==='have'?3:t.k==='pend'?(t.evo?1:2):0};
   return rank(sib)>rank(b)?sib:b;
 }
-function statusOf(e){var h=holder(e);return stat(h?h.j:'')}
+/* ---------- shared collection log (sv_collection, written by the My collection page and by this one) ---------- */
+var LOGKEY='sv_collection';
+var LOG={all:[],byKey:{},idx:null,rev:{}};
+var GAMEOPTS=['X/Y','ORAS','Sun/Moon','USUM','Sword/Shield',"Let's Go",'BDSP','Legends: Arceus','Scarlet/Violet','Legends: Z-A','Other'];
+function slotKeyFor(m){
+  if(!LOG.idx||!S.model)return '';
+  var f=/^\d+$/.test(m.form||'')?m.form:'0',k=LOG.idx[m.dex+':'+f];
+  if(!k)return '';
+  return (m.gender==='F'&&S.model.byKey[k+'-f'])?k+'-f':k;
+}
+function loadLog(){
+  var a;try{a=JSON.parse(localStorage.getItem(LOGKEY)||'null')}catch(e){a=null}
+  LOG.all=Array.isArray(a)?a:[];LOG.byKey={};
+  LOG.all.forEach(function(m){var k=slotKeyFor(m);if(!k)return;(LOG.byKey[k]=LOG.byKey[k]||[]).push(m)});
+}
+function loadRosterIdx(){
+  try{
+    fetch(new URL('../data/dex_roster.json',location.href)).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(rows){
+      var idx={},rev={};
+      rows.forEach(function(r){var f=/^\d+$/.test(r.f)?r.f:r.f===''?'0':null;if(f!==null){idx[r.d+':'+f]=r.k;if(!rev[r.k])rev[r.k]={d:r.d,f:f==='0'?'':f,n:r.n}}});
+      LOG.idx=idx;LOG.rev=rev;loadLog();if(S.model)renderAll();
+    }).catch(function(){});
+  }catch(e){}
+}
+function logFor(e){
+  var b=e&&e.lf;if(!b||S.kind!=='shiny'||S.scope!=='home'||!LOG.idx)return [];
+  var keys=(b===e)?[b.key]:[b.key,b.key+'-f'],out=[];
+  keys.forEach(function(k){(LOG.byKey[k]||[]).forEach(function(m){if(S.evt||!m.event)out.push(m)})});
+  return out;
+}
+function saveLog(list){try{localStorage.setItem(LOGKEY,JSON.stringify(list));return true}catch(x){return false}}
+function tagHtml(e,st,cardCls){
+  if(st.k==='pend')return '<span class="tag'+(st.evo?' evo':'')+'">'+esc(st.code)+'</span>';
+  var l=logFor(e);for(var i=0;i<l.length;i++)if(l[i].tag)return '<span class="tag">'+esc(l[i].tag)+'</span>';
+  return '';
+}
+function statusOf(e){var h=holder(e),st=stat(h?h.j:'');if(st.k==='miss'&&logFor(e).length)return stat('0');return st}
 var REGIONS=[
   {id:'kanto',name:'Kanto',gen:1,lo:1,hi:151},{id:'johto',name:'Johto',gen:2,lo:152,hi:251},{id:'hoenn',name:'Hoenn',gen:3,lo:252,hi:386},
   {id:'sinnoh',name:'Sinnoh',gen:4,lo:387,hi:493},{id:'unova',name:'Unova',gen:5,lo:494,hi:649},{id:'kalos',name:'Kalos',gen:6,lo:650,hi:721},
@@ -545,10 +588,45 @@ function renderSummary(){
   el.innerHTML='<div><div class="big">'+fmt(c.caught)+'<small>of '+fmt(c.total)+'</small></div><div class="pct">'+pct+'% collected in '+esc(vlabel(VIEWS.filter(function(v){return v.id===S.view})[0]))+'</div></div>'+
   '<div>'+barHtml(c,'bar')+'<div class="counts"><span><i class="dot have"></i><b>'+fmt(c.have)+'</b> complete in Home</span><span><i class="dot game"></i><b>'+fmt(c.game)+'</b> in a game</span><span><i class="dot evo"></i><b>'+fmt(c.evo)+'</b> need evolving</span><span><i class="dot miss"></i><b>'+fmt(c.miss)+'</b> missing</span></div></div>';
 }
+function logPanel(e){
+  if(S.kind!=='shiny'||S.scope!=='home'||!LOG.idx||!e.lf)return '';
+  var l=logFor(e),rv=LOG.rev[e.lf.key.replace(/-f$/,'')]||{};
+  var h='<div class="lab">In your collection</div>';
+  if(!l.length)h+='<p class="note">Nothing logged for this slot yet.</p>';
+  l.forEach(function(m){h+='<div class="lgrow"><div><b>'+esc(m.nickname||m.species)+'</b>'+(m.gender==='F'?' ♀':m.gender==='M'?' ♂':'')+(m.event?' <span class="evb">Event / Not-OT</span>':'')+'<small>'+esc([m.ball,m.game,m.date,m.tag].filter(Boolean).join(' · '))+'</small></div><button type="button" class="chip" data-lrm="'+esc(m.id)+'">Remove</button></div>'});
+  h+='<details class="lgadd"'+(l.length?'':' open')+'><summary>Add one to your collection</summary>'+
+    '<label>Nickname<input id="lgNick" maxlength="30" placeholder="Optional"></label>'+
+    '<label>Gender<select id="lgG"><option value="">Not set</option><option value="M">♂ Male</option><option value="F"'+(e.g==='-f'?' selected':'')+'>♀ Female</option></select></label>'+
+    '<label>Game<select id="lgGame"><option value="">—</option>'+GAMEOPTS.map(function(g){return '<option>'+esc(g)+'</option>'}).join('')+'</select></label>'+
+    '<label>Ball<input id="lgBall" placeholder="e.g. Love Ball"></label>'+
+    '<label>Tag <small>(shown in the slot corner)</small><input id="lgTag" maxlength="12" placeholder="Optional"></label>'+
+    '<label class="lgck"><input type="checkbox" id="lgEv"> Event / Not-OT (not caught by you)</label>'+
+    '<button type="button" class="chip c-have" data-ladd="1">Add to collection</button></details>';
+  return h;
+}
+function migrateDex(){
+  var keys=Object.keys(ST.codes),made=[],left={},dropped=0;
+  keys.forEach(function(k){
+    var c=ST.codes[k],st=stat(c),base=k.replace(/-f$/,''),rv=LOG.rev[base],b=S.model.byKey[k];
+    if((st.k!=='have'&&st.k!=='pend')||!rv||!b){left[k]=c;return}
+    if(LOG.byKey[k]&&LOG.byKey[k].length){dropped++;return}
+    made.push({id:'dx'+Date.now().toString(36)+made.length,dex:rv.d,species:rv.n,form:rv.f,nickname:'',gender:/-f$/.test(k)?'F':'',game:'',method:'',ball:'',date:'',notes:'',fav:false,added:Date.now()-made.length,tag:st.k==='pend'?String(c).trim():'',event:false});
+  });
+  if(!made.length&&!dropped)return 0;
+  snapshot('Before moving the dex into the collection');
+  if(made.length&&!saveLog(made.concat(LOG.all)))return -1;
+  ST.codes=left;ST.meta.changes++;saveStore();
+  loadLog();reapply();return made.length+dropped;
+}
 function renderSet(){
   var h='<div class="seg" role="group" aria-label="Shiny or regular"><button type="button" data-kind="shiny" aria-pressed="'+(S.kind==='shiny')+'">Shiny</button><button type="button" data-kind="reg" aria-pressed="'+(S.kind==='reg')+'">Regular</button></div>'+
    '<span class="lab">Dex for</span><select class="sel" id="scope" aria-label="Whole collection or one game"><option value="home">Everything (Home)</option>'+
    GAMES.map(function(g){return '<option value="'+g.id+'"'+(S.scope===g.id?' selected':'')+'>Only '+esc(g.label)+'</option>'}).join('')+'</select>';
+  if(S.scope==='home'&&S.kind==='shiny'){
+    h+='<button type="button" class="chip" id="evt" aria-pressed="'+S.evt+'" title="Turn off to leave event and traded Pokémon out of this dex">Count event / Not-OT</button>';
+    var nc=Object.keys(ST.codes).filter(function(k){var t=stat(ST.codes[k]);return t.k==='have'||t.k==='pend'}).length;
+    if(nc&&LOG.idx)h+=S.migArm?'<button type="button" class="chip c-have" id="mig">Tap again: add '+nc+' to the collection</button><button type="button" class="chip" id="migx">Cancel</button>':'<button type="button" class="chip" id="mig" title="Turns your saved dex progress into entries in My collection">Move my dex into the collection</button>';
+  }
   if(S.scope!=='home')h+='<span class="lab" style="text-transform:none;letter-spacing:0">Tracks what you have caught in '+esc(gameLabel(S.scope))+', separate from your Home progress.</span>';
   $('setbar').innerHTML=h;
   document.documentElement.classList.toggle('reg',S.kind==='reg');
@@ -606,7 +684,7 @@ function gameLabel(id){var g=GAMES.filter(function(x){return x.id===id})[0];retu
 function slotHtml(e,idx,m){
   if(!e)return '<span class="slot empty"></span>';
   var na=naFor(e);
-  var st=statusOf(e),k=cls(st),tag=st.k==='pend'?'<span class="tag'+(st.evo?' evo':'')+'">'+esc(st.code)+'</span>':'';
+  var st=statusOf(e),k=cls(st),tag=tagHtml(e,st);
   return '<button type="button" class="slot'+(na?' na':m?'':' dim')+(S.sel===e?' sel':'')+(e.lf?'':' orphan')+'" data-i="'+idx+'" data-st="'+k+'" title="'+esc(label(e))+' #'+esc(e.dex)+(na?' · not in '+esc(gameLabel(S.f.game)):'')+'" aria-label="'+esc(label(e))+(na?', not available in '+esc(gameLabel(S.f.game)):'')+', '+(k==='have'?'in Home':k==='miss'?'missing':k==='evo'?'needs evolving ('+esc(st.code)+')':'caught in '+esc(st.code))+'">'+spr(e)+tag+'</button>';
 }
 function boxesFor(view){
@@ -644,7 +722,7 @@ function renderStage(){
     list.forEach(function(e,idx){
       if(!match(e))return;n++;
       var s=statusOf(e);
-      h+='<button type="button" class="card'+(S.sel===e?' sel':'')+'" data-i="'+idx+'" data-st="'+cls(s)+'">'+(s.k==='pend'?'<span class="tag'+(s.evo?' evo':'')+'">'+esc(s.code)+'</span>':'')+spr(e)+'<span class="nm">'+esc(label(e))+'</span><span class="sb">#'+esc(e.dex)+'</span></button>';
+      h+='<button type="button" class="card'+(S.sel===e?' sel':'')+'" data-i="'+idx+'" data-st="'+cls(s)+'">'+tagHtml(e,s)+spr(e)+'<span class="nm">'+esc(label(e))+'</span><span class="sb">#'+esc(e.dex)+'</span></button>';
     });
     st.innerHTML=n?'<div class="grid">'+h+'</div>':'<div class="none-found">'+noneMsg()+'</div>';
     return;
@@ -723,7 +801,7 @@ function renderPanel(){
   var games=GAMES.map(function(g){var v=avail(e,g.id);return '<div class="'+(v?'':'na')+'" title="'+esc(g.label)+'">'+esc(g.short)+'<b>'+(v?esc(v):'none')+'</b></div>'}).join('');
   var where='Box '+e.box+' · Row '+e.row+' · Slot '+e.slot;
   var edit=e.lf?
-    (S.scope!=='home'?'<div class="lab">'+esc(gameLabel(S.scope))+'</div><div class="stl"><button type="button" class="chip c-have" data-set="0" aria-pressed="'+(st.k==='have')+'">Caught in '+esc(gameLabel(S.scope))+'</button><button type="button" class="chip c-miss" data-set="1" aria-pressed="'+(st.k==='miss')+'">Not caught</button></div>':nextSteps(st)+catchForm(S.draft)+'<div class="stl"><button type="button" class="chip c-miss" data-set="1" aria-pressed="'+(st.k==='miss')+'">Mark as missing</button></div>')+
+    (S.scope==='home'?logPanel(e):'')+(S.scope!=='home'?'<div class="lab">'+esc(gameLabel(S.scope))+'</div><div class="stl"><button type="button" class="chip c-have" data-set="0" aria-pressed="'+(st.k==='have')+'">Caught in '+esc(gameLabel(S.scope))+'</button><button type="button" class="chip c-miss" data-set="1" aria-pressed="'+(st.k==='miss')+'">Not caught</button></div>':nextSteps(st)+catchForm(S.draft)+'<div class="stl"><button type="button" class="chip c-miss" data-set="1" aria-pressed="'+(st.k==='miss')+'">Mark as missing</button></div>')+
     '<p class="note">Saved on this device. Download a backup from the top of the page now and then.</p>':
     '<p class="note">This entry cannot be edited.</p>';
   p.hidden=false;
@@ -809,6 +887,22 @@ document.addEventListener('click',function(ev){
   if(t.hasAttribute('data-type')){var ty=t.getAttribute('data-type');if(S.f.types[ty])delete S.f.types[ty];else S.f.types[ty]=true;renderAll();return}
   if(t.id==='quick'){S.quick=!S.quick;saveUi();syncTools();return}
   if(t.hasAttribute('data-rtab')){S.rtab=t.getAttribute('data-rtab');saveUi();renderRegions();return}
+  if(t.id==='evt'){S.evt=!S.evt;saveUi();renderAll();return}
+  if(t.id==='migx'){S.migArm=false;renderSet();return}
+  if(t.id==='mig'){
+    if(!S.migArm){S.migArm=true;renderSet();return}
+    S.migArm=false;var n=migrateDex();
+    if(n<0)toast('Could not save to the collection (browser storage is full or blocked)');else toast(n?n+' added to your collection. A restore point was saved first.':'Nothing to move');
+    renderAll();return;
+  }
+  if(t.hasAttribute('data-lrm')){var rid=t.getAttribute('data-lrm');saveLog(LOG.all.filter(function(m){return m.id!==rid}));loadLog();renderAll();return}
+  if(t.hasAttribute('data-ladd')&&S.sel&&S.sel.lf){
+    var rv=LOG.rev[S.sel.lf.key.replace(/-f$/,'')];if(!rv)return;
+    var v=function(id){var x=$(id);return x?x.value.trim():''};
+    var ent={id:'dx'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),dex:rv.d,species:rv.n,form:rv.f,nickname:v('lgNick'),gender:v('lgG'),game:v('lgGame'),method:'',ball:v('lgBall'),date:'',notes:'',fav:false,added:Date.now(),tag:v('lgTag'),event:!!($('lgEv')&&$('lgEv').checked)};
+    if(saveLog([ent].concat(LOG.all))){loadLog();renderAll();toast(label(S.sel)+': added to your collection')}else toast('Could not save (browser storage is full or blocked)');
+    return;
+  }
   if(t.hasAttribute('data-kind')){setSet(t.getAttribute('data-kind'),S.scope);return}
   if(t.hasAttribute('data-gtile')){var gid=t.getAttribute('data-gtile');S.f.game=S.f.game===gid?'':gid;renderAll();return}
   if(t.hasAttribute('data-region')){var rg=t.getAttribute('data-region');S.f.region=S.f.region===rg?'':rg;renderAll();return}
@@ -1047,6 +1141,7 @@ document.addEventListener('change',function(ev){
 });
 /* another tab changed the progress */
 window.addEventListener('storage',function(ev){
+  if(ev.key===LOGKEY){loadLog();if(S.model)renderAll();return}
   if(ev.key!==KEY&&ev.key!==METAKEY)return;
   loadStore();if(S.model){reapply();renderAll()}
 });
@@ -1066,6 +1161,7 @@ function init(){
   S.loadedAt=Date.now();
   if(!S.model.views[S.view])S.view='lite';
   renderAll();
+  loadRosterIdx();
 }
 try{init()}catch(e){document.body.insertAdjacentHTML('afterbegin','<div class="msg err" style="margin:16px"><h2>Could not start</h2><p>'+esc(e&&e.message||String(e))+'</p></div>')}
 
