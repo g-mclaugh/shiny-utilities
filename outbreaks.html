@@ -34,7 +34,7 @@ input[type=text],select{width:100%;padding:9px 10px;border-radius:8px;border:1px
 .stage{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
 #map{height:100%;background:#0a0e18}.leaflet-container{background:#0a0e18}
 .alabel{color:#fff;font-size:11px;font-weight:700;text-shadow:0 0 3px #000,0 0 3px #000,0 0 6px #000;white-space:nowrap;pointer-events:none}
-#banner{position:absolute;z-index:1000;left:50%;bottom:18px;transform:translateX(-50%);max-width:75%;background:#0f2e2b;border:1px solid #1d6b62;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px}
+#banner{position:absolute;z-index:1000;left:50%;bottom:18px;transform:translateX(-50%);max-width:75%;background:#10151f;border:1px solid #3a4666;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px}
 ul.areas{margin:4px 0;padding-left:18px}ul.areas li{margin:2px 0}
 @media(max-width:1000px){#app{grid-template-columns:1fr;grid-template-rows:auto 60vh auto;height:auto}}
 </style></head><body>
@@ -50,8 +50,7 @@ ul.areas{margin:4px 0;padding-left:18px}ul.areas li{margin:2px 0}
  <a class="chip" href="index.html?planner=1" style="display:block;text-align:center;text-decoration:none;margin-top:12px;font-weight:700">🧮 Open Herba planner</a>
 <h2>Stand-near zone</h2>
  <div class="card" style="margin-top:0"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="standOn"> <span>Show where to stand</span></label>
-  <div class="note" style="margin:6px 0 2px">Distance away from the biome: <b id="mgv"></b></div><input type="range" id="margin" min="0" max="60" style="width:100%">
-  <div class="note">Reddit reports outbreaks spawn less often right on top of you, and the area you stand in feeds the outbreak's species pool. This zone is in the same area, but away from the biome. A starting point for your own testing, not a confirmed rule.</div></div>
+  <div class="note">Reddit reports outbreaks spawn less often right on top of you, and the area you stand in feeds the outbreak's species pool. The striped zone is in the same area but a short distance from the biome. A starting point for your own testing, not a confirmed rule.</div></div>
  <h2>Test log <small>(this Pokémon)</small></h2>
  <div class="card" style="margin-top:0"><div class="note" id="logTxt"></div><div class="ctr" style="margin-top:6px"><button class="chip" id="lskip">+1 date skip</button><button class="chip" id="lhit">+1 outbreak seen</button><button class="chip" id="lundo">undo</button></div>
   <div class="note" style="margin-top:6px">Tip: note your sandwich and where you stood in the box below; it saves in this browser.</div><textarea id="lnote" rows="2" style="width:100%;margin-top:4px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt)" placeholder="e.g. Water Lv2, stood north of Crystal Pool"></textarea></div>
@@ -78,7 +77,7 @@ const tchip=t=>`<span class="tchip" style="background:${TCOL[t]}">${t}</span>`;
 const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const ico=n=>`<img src="assets/ingredients/${slug(n)}.png" alt="" onerror="this.style.display='none'">`;
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let S,RG,GR,PAGES,OB,SW_,BYN={},LIST=[],state={n:null,region:null,type:null,charm:lsGet('sv_charm','0')==='1',spark:lsGet('sv_ob_spark','1')==='1',count:+lsGet('sv_ob_count','0')||0,pair:null,stand:lsGet('sv_ob_stand','1')==='1',margin:+lsGet('sv_ob_margin','14')};
+let S,RG,GR,PAGES,OB,SW_,BYN={},LIST=[],state={n:null,region:null,type:null,charm:lsGet('sv_charm','0')==='1',spark:lsGet('sv_ob_spark','1')==='1',count:+lsGet('sv_ob_count','0')||0,pair:null,stand:lsGet('sv_ob_stand','1')==='1',margin:14};
 let map,overlay,labelLayer=L.layerGroup();const BOUNDS=[[-512,0],[0,512]];const TERR={};
 function loadTerrain(reg){return new Promise(res=>{if(TERR[reg])return res(TERR[reg]);const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0);const px=x.getImageData(0,0,N,N).data;const a=new Uint8Array(N*N);for(let i=0;i<N*N;i++)a[i]=px[i*4];TERR[reg]=a;res(a)};im.src='data:image/png;base64,'+RG[reg].terrain})}
 Promise.all(['data/app_data.json','data/outbreak_data.json','data/outbreak_sandwiches.json'].map(u=>fetch(u).then(r=>r.json()))).then(([D,O,SW])=>{
@@ -99,9 +98,8 @@ const LOG=(()=>{try{return JSON.parse(lsGet('sv_ob_log','{}'))}catch(e){return {
 function renderLog(){const el=document.getElementById('logTxt');if(!el)return;const l=state.n&&LOG[state.n]||{skips:0,hits:0,note:''};
   el.innerHTML=state.n?`<b>${l.skips}</b> date skips · <b>${l.hits}</b> outbreaks seen${l.skips?` · ${(l.hits/l.skips*100).toFixed(1)}% per skip`:''}`:'Pick a Pokémon first.';const nt=document.getElementById('lnote');if(nt&&document.activeElement!==nt)nt.value=l.note||''}
 function wireExtra(){
-  const so=document.getElementById('standOn'),mg=document.getElementById('margin');so.checked=state.stand;mg.value=state.margin;document.getElementById('mgv').textContent=state.margin;
+  const so=document.getElementById('standOn');so.checked=state.stand;
   so.onchange=()=>{state.stand=so.checked;lsSet('sv_ob_stand',state.stand?'1':'0');paintMasks()};
-  mg.oninput=()=>{state.margin=+mg.value;lsSet('sv_ob_margin',state.margin);document.getElementById('mgv').textContent=state.margin;paintMasks()};
   const lg=f=>()=>{if(!state.n)return;const l=LOG[state.n]=LOG[state.n]||{skips:0,hits:0,note:''};f(l);saveLog();renderLog()};
   document.getElementById('lskip').onclick=lg(l=>l.skips++);document.getElementById('lhit').onclick=lg(l=>l.hits++);
   document.getElementById('lundo').onclick=lg(l=>{if(l.hits&&l.hits*1>0&&l.lastHit)l.hits--;else if(l.skips)l.skips--;l.lastHit=false});
@@ -181,22 +179,24 @@ async function shade(){
     L.marker([-cy/r.d*512,cx/r.d*512],{icon:L.divIcon({className:'',html:`<div class="alabel">${PAGES[a].replace(/ Province/,'')}</div>`,iconSize:[0,0]}),interactive:false}).addTo(labelLayer)}
   paintMasks();
 }
+function edge(m){const e=new Uint8Array(N*N);for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++){const i=y*N+x;if(m[i]&&(!m[i-1]||!m[i+1]||!m[i-N]||!m[i+N]||!m[i-2]||!m[i+2]||!m[i-2*N]||!m[i+2*N]))e[i]=1}return e}
 function paintMasks(){
   const S_=state.masks;if(!S_||!map)return;const {M,A,terr,tiles,codes,reg}=S_;
   const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),img=x.createImageData(N,N),d=new Uint32Array(img.data.buffer);
-  const teal=(100<<24)|(191<<16)|(212<<8)|45,orange=(150<<24)|(60<<16)|(146<<8)|251;
-  for(let p=0;p<N*N;p++)if(M[p])d[p]=teal;
-  let note='',standPx=0;
+  const col=(r,g,b,a)=>(a<<24)|(b<<16)|(g<<8)|r;
+  const PINK=col(255,20,147,150),PINKE=col(60,0,30,255),IND=col(70,40,255,215),INDE=col(255,255,255,255);
+  let note='',standPx=0,S1=null,ring=false;
   if(state.stand){
-    const dm=dilate(M,state.margin),S1=new Uint8Array(N*N);
+    const dm=dilate(M,state.margin);S1=new Uint8Array(N*N);
     for(let p=0;p<N*N;p++)if(A[p]&&!dm[p]&&terr[p]!==1&&terr[p]!==2){S1[p]=1;standPx++}
-    let ring=false;
     if(standPx<400){ring=true;standPx=0;const far=dilate(M,state.margin+28);for(let p=0;p<N*N;p++)if(far[p]&&!dm[p]&&terr[p]!==1&&terr[p]!==2){S1[p]=1;standPx++}}
-    for(let p=0;p<N*N;p++)if(S1[p])d[p]=orange;
-    note=standPx?(ring?` <b style="color:#fb923c">Orange</b> = nearby ground just outside the area (the area itself is too small to stand away from the biome).`:` <b style="color:#fb923c">Orange</b> = ground in the same area, at least ${state.margin} map-px away from the biome.`):` No walkable ground found at this distance — lower the slider.`}
+    const E=edge(S1);
+    for(let y=0;y<N;y++)for(let xx=0;xx<N;xx++){const p=y*N+xx;if(!S1[p])continue;if(E[p])d[p]=INDE;else if(((xx+y)>>2)%2===0)d[p]=IND;else d[p]=col(70,40,255,70)}
+    note=standPx?(ring?` <b style="color:#a99bff">Striped indigo</b> = nearby ground just outside the area (the area is too small to stand away from the biome).`:` <b style="color:#a99bff">Striped indigo</b> = where to stand: same area, a short way from the biome.`):` No walkable ground found to stand on here.`}
+  const EM=edge(M);for(let p=0;p<N*N;p++){if(M[p])d[p]=EM[p]?PINKE:PINK}
   x.putImageData(img,0,0);if(overlay)overlay.remove();overlay=L.imageOverlay(c.toDataURL(),BOUNDS,{opacity:1}).addTo(map);
   let bn=document.getElementById('banner');if(!bn){bn=document.createElement('div');bn.id='banner';document.querySelector('main').appendChild(bn)}
-  bn.innerHTML=tiles?`<b style="color:#2dd4bf">Teal</b> = parts of areas containing ${codes.map(c=>OB.key[reg][c]).join(' / ')} (approximate).${note}`:`<b>No overworld tiles for this biome.</b> It's inside caves/interiors the overworld map doesn't cover — see the area list on the right.`;
+  bn.innerHTML=tiles?`<span style="display:inline-block;width:12px;height:12px;background:#ff1493;border:2px solid #3c001e;vertical-align:-2px"></span> <b style="color:#ff6fb5">Pink</b> = parts of areas containing ${codes.map(c=>OB.key[reg][c]).join(' / ')} (approximate).${state.stand?` <span style="display:inline-block;width:12px;height:12px;background:repeating-linear-gradient(45deg,#4628ff,#4628ff 3px,#1a1260 3px,#1a1260 6px);border:2px solid #fff;vertical-align:-2px"></span>`:''}${note}`:`<b>No overworld tiles for this biome.</b> It's inside caves/interiors the overworld map doesn't cover — see the area list on the right.`;
 }
 // ---- detail panel ----
 function recipeHTML(r){if(!r)return '<div class="note">No recipe found.</div>';
