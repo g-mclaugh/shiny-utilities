@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SV Outbreak Finder</title>
+<link rel="stylesheet" href="assets/vendor/leaflet.css">
+<style>
+:root{--bg:#0f1420;--panel:#171e2e;--panel2:#1f2840;--line:#2b3654;--txt:#e8ecf6;--mut:#8f9bb8;--gold:#fbbf24;--acc:#7c9cff;--teal:#2dd4bf}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px/1.4 system-ui,Segoe UI,Roboto,sans-serif}
+#app{display:grid;grid-template-columns:320px 1fr 380px;height:100vh}
+aside{background:var(--panel);overflow:auto;padding:14px;border-right:1px solid var(--line)}#detail{border-left:1px solid var(--line);border-right:0}
+h1{font-size:16px;margin:0 0 2px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:16px 0 6px}
+.sub,.note{color:var(--mut);font-size:12px}small{color:var(--mut)}
+.nav{display:flex;gap:6px;margin:8px 0 4px}.nav a{flex:1;text-align:center;padding:8px;border:1px solid var(--line);border-radius:10px;color:var(--mut);text-decoration:none;font-weight:700;background:var(--panel2)}.nav a.on{background:var(--teal);color:#042a26;border-color:transparent}
+.chip{border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{border:1px solid var(--line);background:var(--panel2);color:var(--mut);border-radius:10px;padding:7px 11px;cursor:pointer;font-size:13px;font-weight:600}
+.seg button.on{background:var(--acc);color:#0b1020;border-color:transparent}
+input[type=text],select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt)}
+#sugg{position:relative}#sugg .list{position:absolute;z-index:1000;left:0;right:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;max-height:380px;overflow:auto}
+.sug{display:flex;align-items:center;gap:8px;padding:4px 8px;cursor:pointer}.sug:hover{background:#2a3555}.sug img{width:36px;height:36px}
+.tchip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.04em;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
+.target{display:flex;gap:10px;align-items:center;background:var(--panel2);padding:8px;border-radius:10px}.target img{width:72px;height:72px}
+.bchip{display:inline-block;margin:2px 4px 2px 0;padding:3px 9px;border-radius:999px;background:#0f2e2b;border:1px solid #1d6b62;color:#7ff0df;font-size:12px;font-weight:700}
+.charm{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;cursor:pointer;user-select:none}
+.charm .sw2{width:36px;height:20px;border-radius:999px;background:#33406a;position:relative;flex:none}.charm .sw2:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#9aa7cc;transition:.15s}
+.charm.on{border-color:#facc15}.charm.on .sw2{background:#facc15}.charm.on .sw2:after{left:18px;background:#fff}
+.ing{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;margin:3px 4px 3px 0;font-size:13px;font-weight:600;border:1px solid var(--line);background:#24304f}
+.ing img{width:22px;height:22px}.ing.herba{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:0}
+.warn{background:#2a1a0c;border:1px solid #8a4a12;border-radius:10px;padding:9px 11px;margin:8px 0;font-size:12px}.warn b{color:#fb923c}
+.ok{background:#0f2e2b;border:1px solid #1d6b62;border-radius:10px;padding:9px 11px;margin:8px 0;font-size:12px}
+.ctr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ctr button{min-width:42px}
+.big{font-size:34px;font-weight:800;line-height:1;margin:0 8px}
+.bar{height:12px;border-radius:6px;background:#10192e;border:1px solid var(--line);position:relative;overflow:hidden;margin:8px 0}.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2dd4bf,#fbbf24)}
+.bar u{position:absolute;top:0;bottom:0;width:2px;background:#fff;opacity:.8}
+.stage{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+#map{height:100%;background:#0a0e18}.leaflet-container{background:#0a0e18}
+.alabel{color:#fff;font-size:11px;font-weight:700;text-shadow:0 0 3px #000,0 0 3px #000,0 0 6px #000;white-space:nowrap;pointer-events:none}
+#banner{position:absolute;z-index:1000;left:50%;bottom:18px;transform:translateX(-50%);max-width:75%;background:#0f2e2b;border:1px solid #1d6b62;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px}
+ul.areas{margin:4px 0;padding-left:18px}ul.areas li{margin:2px 0}
+@media(max-width:1000px){#app{grid-template-columns:1fr;grid-template-rows:auto 60vh auto;height:auto}}
+</style></head><body>
+<div id="app">
+<aside id="ctl">
+ <h1>SV Outbreak Finder</h1><div class="sub">Where a species' mass outbreak can appear, plus the sandwiches for getting it and for hunting it.</div>
+ <div class="nav"><a href="index.html">Isolation hunter</a><a class="on" href="outbreaks.html">Outbreak finder</a></div>
+ <h2>Outbreak Pokémon</h2><div id="sugg"><input type="text" id="q" placeholder="Search e.g. Feebas, Gible, Dratini…" autocomplete="off"><div class="list" id="slist" hidden></div></div>
+ <div id="targetBox"><div class="note" style="margin-top:8px">Pick a Pokémon. Only species that can have mass outbreaks are listed.</div></div>
+ <h2>Shiny odds</h2>
+ <div class="charm" id="charm"><span class="sw2"></span><span><b>✨ Shiny Charm</b><br><small>I have it (+2 shiny rolls)</small></span></div>
+ <div class="charm" id="spark" style="margin-top:6px"><span class="sw2"></span><span><b>🥪 Sparkling Power Lv.3 active</b><br><small>(+3 shiny rolls, only for the matching type)</small></span></div>
+ <h2>Outbreak counter <small>(defeated or caught from the outbreak)</small></h2>
+ <div class="card" style="margin-top:0"><div class="ctr"><button class="chip" id="c-10">−10</button><button class="chip" id="c-1">−1</button><span class="big" id="cn">0</span><button class="chip" id="c+1">+1</button><button class="chip" id="c+10">+10</button></div>
+  <div class="bar"><i id="cbar"></i><u style="left:25%"></u><u style="left:50%"></u></div>
+  <div class="stage"><span>0</span><span>30 (+1 roll)</span><span>60 (+2 rolls)</span><span>120</span></div>
+  <div id="codds" style="margin-top:8px"></div><div style="margin-top:8px"><button class="chip" id="creset">↺ New outbreak (reset to 0)</button></div></div>
+ <div class="note" style="margin-top:12px">Outbreak biome lists: Bulbapedia. Map &amp; area data: Serebii/Bulbapedia via the isolation hunter. Sandwich recipes are solved with a simulator validated against official recipes. Shading is <b>approximate</b>.</div>
+</aside>
+<main style="position:relative"><div id="map"></div></main>
+<aside id="detail"><div class="note">Pick a Pokémon to see where its outbreak can appear.</div></aside>
+</div>
+<script src="assets/vendor/leaflet.js"></script>
+<script>
+const N=1024,REG={paldea:'Paldea',kitakami:'Kitakami',terarium:'Terarium (Blueberry)'};
+const TCOL={normal:'#9fa19f',fire:'#e62829',water:'#2980ef',grass:'#3fa129',electric:'#fac000',ice:'#3dcef3',fighting:'#ff8000',poison:'#9141cb',ground:'#915121',flying:'#81b9ef',psychic:'#ef4179',bug:'#91a119',rock:'#afa981',ghost:'#704170',dragon:'#5060e1',dark:'#624d4e',steel:'#60a1b8',fairy:'#ef70ef'};
+// outbreak table biome code -> code used by the encounter-table groups / terrain classes
+const AC={BF:'Ba',BE:'Be',CA:'Ca',CW:'Cw',CS:'Cs',DE:'D',FL:'Fl',FO:'Fo',LA:'L',MI:'Mi',MO:'Mo',OC:'Oc',OL:'Ol',PR:'P',RS:'Ri',RA:'Ro',RU:'Ru',SF:'Sn',SW:'Sw',TO:'T',UG:'U',VO:'V',WL:'W'};
+const BC={P:[4],Fo:[4],Fl:[4],Sw:[4,2],T:[0,4],D:[5,6],Mo:[6,5,3],Ro:[6,5],Sn:[3],L:[2],Ri:[2,4],Oc:[1],Be:[5,1],Ba:[4],W:[5,6],V:[6,5],Mi:[6],Ol:[4],Ru:[0,6,4],U:[0,6],Ca:[6,0],Cs:[6,0],Cw:[2]};
+const TIMES=['morning','day','evening','night'];
+const norm=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');const cap=s=>s.replace(/\b\w/g,c=>c.toUpperCase());
+const tchip=t=>`<span class="tchip" style="background:${TCOL[t]}">${t}</span>`;
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const ico=n=>`<img src="assets/ingredients/${slug(n)}.png" alt="" onerror="this.style.display='none'">`;
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let S,RG,GR,PAGES,OB,SW_,BYN={},LIST=[],state={n:null,region:null,type:null,charm:lsGet('sv_charm','0')==='1',spark:lsGet('sv_ob_spark','1')==='1',count:+lsGet('sv_ob_count','0')||0,pair:null};
+let map,overlay,labelLayer=L.layerGroup();const BOUNDS=[[-512,0],[0,512]];const TERR={};
+function loadTerrain(reg){return new Promise(res=>{if(TERR[reg])return res(TERR[reg]);const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0);const px=x.getImageData(0,0,N,N).data;const a=new Uint8Array(N*N);for(let i=0;i<N*N;i++)a[i]=px[i*4];TERR[reg]=a;res(a)};im.src='data:image/png;base64,'+RG[reg].terrain})}
+Promise.all(['data/app_data.json','data/outbreak_data.json','data/outbreak_sandwiches.json'].map(u=>fetch(u).then(r=>r.json()))).then(([D,O,SW])=>{
+  S=D.species;RG=D.regions;GR=D.groups;PAGES=D.pages;OB=O;SW_=SW;init()}).catch(e=>{document.getElementById('detail').innerHTML='<div class="warn"><b>Could not load data.</b> '+e+'</div>'});
+function init(){
+  for(const k in S){const n=norm(S[k].name);(BYN[n]=BYN[n]||[]).push(k)}
+  const seen={};
+  for(const reg in OB.mons)for(const lab in OB.mons[reg]){const base=lab.split(' (')[0];const n=norm(base);
+    const e=seen[n]=seen[n]||{n,label:base,regs:{}};const r=e.regs[reg]=e.regs[reg]||{forms:{}};r.forms[lab]=OB.mons[reg][lab]}
+  LIST=Object.values(seen).map(e=>{const ks=BYN[e.n];e.k=ks?ks[0]:null;e.dex=e.k?S[e.k].dex:1e5;return e}).sort((a,b)=>a.dex-b.dex||a.label.localeCompare(b.label));
+  wireUI();renderCounter();
+  const q=new URLSearchParams(location.search).get('mon');const first=q&&LIST.find(e=>e.n===norm(q));if(first)pick(first.n);
+}
+const spr=k=>k?`assets/sprites/home/shiny/${S[k].shiny.split('/').pop()}`:'';
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.src.includes('/sprites/home/')&&!t.dataset.fb){t.dataset.fb=1;t.src=t.src.replace('/sprites/home/','/sprites/')}},true);
+function wireUI(){
+  const q=document.getElementById('q'),sl=document.getElementById('slist');
+  const show=()=>{const v=norm(q.value);const r=LIST.filter(e=>!v||e.n.includes(v)).slice(0,80);sl.innerHTML=r.map(e=>`<div class="sug" data-n="${e.n}">${e.k?`<img src="${spr(e.k)}">`:'<span style="width:36px"></span>'}<span>${e.label}</span><small>${e.k?'#'+e.dex:''}</small></div>`).join('')||'<div class="note" style="padding:8px">No outbreak species match.</div>';sl.hidden=false;sl.querySelectorAll('.sug').forEach(x=>x.onmousedown=ev=>{ev.preventDefault();pick(x.dataset.n);sl.hidden=true})};
+  q.oninput=show;q.onfocus=show;q.onblur=()=>setTimeout(()=>sl.hidden=true,150);
+  const tog=(id,key,ls)=>{document.getElementById(id).onclick=()=>{state[key]=!state[key];lsSet(ls,state[key]?'1':'0');renderCounter();if(state.n)renderDetail()}};
+  tog('charm','charm','sv_charm');tog('spark','spark','sv_ob_spark');
+  const bump=d=>()=>{state.count=Math.max(0,Math.min(999,state.count+d));lsSet('sv_ob_count',state.count);renderCounter()};
+  document.getElementById('c+1').onclick=bump(1);document.getElementById('c+10').onclick=bump(10);document.getElementById('c-1').onclick=bump(-1);document.getElementById('c-10').onclick=bump(-10);
+  document.getElementById('creset').onclick=()=>{state.count=0;lsSet('sv_ob_count',0);renderCounter()};
+}
+// ---- odds ----
+const extraRolls=c=>c>=60?2:c>=30?1:0;
+const oneIn=rolls=>{const p=1-Math.pow(1-1/4096,rolls);return Math.round(1/p)};
+const fmt=n=>n.toLocaleString('en-US');
+function renderCounter(){
+  document.getElementById('charm').classList.toggle('on',state.charm);document.getElementById('spark').classList.toggle('on',state.spark);
+  document.getElementById('cn').textContent=state.count;document.getElementById('cbar').style.width=Math.min(100,state.count/120*100)+'%';
+  const base=1+(state.charm?2:0)+(state.spark?3:0),ex=extraRolls(state.count),rolls=base+ex;
+  const next=state.count<30?30:state.count<60?60:null;
+  document.getElementById('codds').innerHTML=`<b style="color:#facc15;font-size:16px">1 in ${fmt(oneIn(rolls))}</b> per outbreak spawn <small>(${rolls} rolls${ex?`, incl. +${ex} from the outbreak`:''})</small>${next?`<br><small>${next-state.count} more to reach ${next} → 1 in ${fmt(oneIn(base+extraRolls(next)))}</small>`:'<br><small>Max outbreak bonus reached.</small>'}`;
+}
+// ---- picking a species ----
+function pick(n){
+  const e=LIST.find(x=>x.n===n);if(!e)return;state.n=n;state.e=e;state.pair=null;
+  const regs=Object.keys(e.regs);if(!regs.includes(state.region))state.region=regs[0];
+  const types=e.k?[...new Set((BYN[n]||[]).flatMap(k=>S[k].types))]:[];state.type=types[0]||null;
+  document.getElementById('q').value=e.label;
+  buildMap();renderDetail();
+}
+const codesFor=(e,reg)=>{const s=new Set();for(const c of Object.values(e.regs[reg].forms))c.forEach(x=>s.add(x));return [...s]};
+// groups (encounter-table sections) that contain a given biome code, in a region
+function areasFor(reg,codes){
+  const bulb=RG[reg].bulb,want=new Set(codes.map(c=>AC[c]).filter(Boolean)),m={};
+  for(const g of GR){if(g.region!==bulb||!want.has(g.biome))continue;const o=m[g.page]=m[g.page]||{page:g.page,codes:new Set(),groups:0};o.codes.add(g.biome);o.groups++}
+  const tilePages=new Set(RG[reg].tiles.map(t=>PAGES[t.a]));
+  return Object.values(m).map(o=>({...o,onMap:tilePages.has(o.page)})).sort((a,b)=>b.onMap-a.onMap||b.groups-a.groups||a.page.localeCompare(b.page));
+}
+function timesFor(reg,codes,n){
+  const bulb=RG[reg].bulb,want=new Set(codes.map(c=>AC[c]).filter(Boolean)),mx=[0,0,0,0];let found=false;
+  for(const g of GR){if(g.region!==bulb||!want.has(g.biome))continue;const m=g.mons.find(x=>norm(x.name)===n);if(!m)continue;found=true;m.w.forEach((w,i)=>mx[i]=Math.max(mx[i],w||0))}
+  return found?TIMES.filter((t,i)=>mx[i]>0):null;
+}
+// ---- map ----
+function buildMap(){
+  if(map)map.remove();
+  map=L.map('map',{crs:L.CRS.Simple,minZoom:0,maxZoom:5,zoomSnap:.25});
+  L.tileLayer(`assets/tiles/${state.region}/{z}-{x}-{y}.png`,{noWrap:true,maxNativeZoom:3,errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',attribution:"Map: <a href='https://www.serebii.net'>Serebii.net</a>"}).addTo(map);
+  const b=L.latLngBounds(BOUNDS);map.setMaxBounds(b.pad(.6));map.fitBounds(b);labelLayer=L.layerGroup().addTo(map);overlay=null;
+  const tabs=document.createElement('div');tabs.className='seg';tabs.style.cssText='position:absolute;z-index:1000;top:10px;left:56px';
+  const regs=Object.keys(state.e.regs);regs.forEach(r=>{const b=document.createElement('button');b.textContent=REG[r];b.className=r===state.region?'on':'';b.onclick=()=>{state.region=r;buildMap();renderDetail()};tabs.appendChild(b)});
+  document.querySelector('main').appendChild(tabs);L.DomEvent.disableClickPropagation(tabs);
+  shade();
+}
+async function shade(){
+  const reg=state.region,r=RG[reg],codes=codesFor(state.e,reg),terr=await loadTerrain(reg);
+  const pages=new Set(areasFor(reg,codes).map(a=>a.page)),want=new Set(codes.map(c=>AC[c]).filter(Boolean));
+  const allowed=new Set();want.forEach(w=>(BC[w]||[]).forEach(c=>allowed.add(c)));
+  const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),img=x.createImageData(N,N),d=new Uint32Array(img.data.buffer);
+  const fill=(100<<24)|(191<<16)|(212<<8)|45,half=r.d/20/2,hit={};let tiles=0;
+  for(const t of r.tiles){const pg=PAGES[t.a];if(!pages.has(pg))continue;tiles++;
+    const x0=Math.max(0,Math.floor((t.x-half)/r.d*N)),x1=Math.min(N,Math.ceil((t.x+half)/r.d*N)),y0=Math.max(0,Math.floor((t.y-half)/r.d*N)),y1=Math.min(N,Math.ceil((t.y+half)/r.d*N));
+    let ok=0;for(let y=y0;y<y1;y++)for(let xx=x0;xx<x1;xx++)if(allowed.has(terr[y*N+xx]))ok++;
+    const whole=ok<400;for(let y=y0;y<y1;y++)for(let xx=x0;xx<x1;xx++)if(whole||allowed.has(terr[y*N+xx]))d[y*N+xx]=fill;
+    (hit[t.a]=hit[t.a]||[]).push(t)}
+  x.putImageData(img,0,0);if(overlay)overlay.remove();overlay=L.imageOverlay(c.toDataURL(),BOUNDS,{opacity:1}).addTo(map);
+  labelLayer.clearLayers();
+  for(const a in hit){const ts=hit[a],cx=ts.reduce((s,t)=>s+t.x,0)/ts.length,cy=ts.reduce((s,t)=>s+t.y,0)/ts.length;
+    L.marker([-cy/r.d*512,cx/r.d*512],{icon:L.divIcon({className:'',html:`<div class="alabel">${PAGES[a].replace(/ Province/,'')}</div>`,iconSize:[0,0]}),interactive:false}).addTo(labelLayer)}
+  let bn=document.getElementById('banner');if(!bn){bn=document.createElement('div');bn.id='banner';document.querySelector('main').appendChild(bn)}
+  bn.innerHTML=tiles?`<b>Teal</b> = parts of areas that contain ${codes.map(c=>OB.key[reg][c]).join(' / ')} (approximate — not an exact outbreak boundary).`:`<b>No overworld tiles for this biome.</b> It's inside caves/interiors the overworld map doesn't cover — see the area list on the right.`;
+}
+// ---- detail panel ----
+function recipeHTML(r){if(!r)return '<div class="note">No recipe found.</div>';
+  const f={};r.fills.forEach(n=>f[n]=(f[n]||0)+1);
+  return Object.entries(f).map(([n,c])=>`<span class="ing">${ico(n.replace(' (1 piece)',''))}${n}${c>1?' ×'+c:''}</span>`).join('')+r.conds.map(n=>`<span class="ing ${/Herba/.test(n)?'herba':''}">${ico(n)}${n}</span>`).join('')+`<div class="note">Result: ${r.effects.join(' · ')}</div>`}
+const HERBS=['Sweet','Salty','Sour','Bitter','Spicy'];
+function bestPair(hunt){let stock={};try{stock=JSON.parse(lsGet('sv_herba','{}'))||{}}catch(e){}
+  const pairs=Object.keys(hunt).filter(k=>hunt[k]);const any=HERBS.some(h=>(stock[h]||0)>0);
+  if(state.pair&&hunt[state.pair])return state.pair;
+  if(!any)return pairs.sort((a,b)=>hunt[a].cost-hunt[b].cost)[0];
+  const aff=pairs.filter(k=>{const need={};k.split('+').forEach(h=>need[h]=(need[h]||0)+1);return Object.entries(need).every(([h,n])=>(stock[h]||0)>=n)});
+  const rem=k=>k.split('+').reduce((s,h)=>s+(stock[h]||0),0);
+  return (aff.length?aff:pairs).sort((a,b)=>rem(b)-rem(a)||hunt[a].cost-hunt[b].cost)[0]}
+function renderDetail(){
+  const e=state.e,el=document.getElementById('detail'),ks=BYN[e.n]||[],types=ks.length?[...new Set(ks.flatMap(k=>S[k].types))]:[];
+  const sp=ks[0]?S[ks[0]]:null,ex=sp&&sp.ex;
+  let h=`<div class="target">${e.k?`<img src="${spr(e.k)}">`:''}<div><b style="font-size:16px">${e.label}</b> <small>${sp?'#'+sp.dex:''}</small><br>${types.map(tchip).join(' ')}${ex?`<div class="note">${cap(ex)} exclusive</div>`:''}<a href="https://www.serebii.net/pokedex-sv/${norm(e.label)}/" target="_blank" rel="noopener" style="color:#7dd3fc;font-size:12px">Serebii page ↗</a></div></div>`;
+  h+=`<h2>Where the outbreak can appear</h2>`;
+  for(const reg of Object.keys(e.regs)){
+    const codes=codesFor(e,reg),areas=areasFor(reg,codes),tm=timesFor(reg,codes,e.n),forms=Object.entries(e.regs[reg].forms);
+    h+=`<div class="card" ${reg===state.region?'style="border-color:#1d6b62"':''}><b>${REG[reg]}</b><div style="margin:4px 0">${codes.map(c=>`<span class="bchip">${OB.key[reg][c]}</span>`).join('')}</div>`;
+    if(forms.length>1)h+=forms.map(([l,c])=>`<div class="note">${l}: ${c.map(x=>OB.key[reg][x]).join(', ')}</div>`).join('');
+    h+=tm?`<div class="note" style="margin-top:4px">Normal spawn times in these biomes: ${tm.length===4?'any time of day':tm.map(cap).join(', ')}${tm.length&&tm.length<4?' <span title="One tester reported outbreak species follow the in-game time of day (e.g. Ghost types only at night). Unconfirmed.">ⓘ</span>':''}</div>`:`<div class="note" style="margin-top:4px">No spawn-time data for this species in these biomes.</div>`;
+    h+=areas.length?`<div class="note" style="margin-top:6px">Areas with ${codes.length>1?'these biomes':'this biome'}:</div><ul class="areas">${areas.map(a=>`<li>${a.page}${a.onMap?'':' <small>(interior — not on the overworld map)</small>'}</li>`).join('')}</ul>`:'<div class="note">No matching named areas found in the encounter tables.</div>';
+    h+='</div>'}
+  h+=`<div class="warn"><b>How the outbreak is chosen isn't documented.</b> Outbreaks reroll at midnight, and Bulbapedia says an Encounter Power sandwich can steer which species appears. The exact effect (and whether where you stand matters) is unproven — treat the "get" sandwich as community-reported and log your own results.</div>`;
+  if(types.length){
+    h+=`<h2>1 · Get the outbreak</h2>`;
+    if(types.length>1)h+=`<div class="seg" id="tsel" style="margin-bottom:6px">${types.map(t=>`<button data-t="${t}" class="${t===state.type?'on':''}">${cap(t)}</button>`).join('')}</div>`;
+    const T=state.type||types[0],R=SW_[T];
+    h+=`<div class="card" style="margin-top:0"><b>Encounter Power Lv.2 · ${tchip(T)}</b><div>${recipeHTML(R&&R.get)}</div><div class="note" style="margin-top:6px">Eat it, stand in a matching biome, then date-skip (System → Date and Time) a day at a time until the outbreak shows on the map. Outbreaks only change when the day changes.</div></div>`;
+    const pair=R&&bestPair(R.hunt);
+    h+=`<h2>2 · Hunt it</h2><div class="card" style="margin-top:0"><b>Sparkling Power Lv.3 · ${tchip(T)} <small>(no Encounter Power)</small></b><div class="note" style="margin:4px 0">Switch to this once the outbreak is up: Encounter Power would also spawn non-outbreak ${T}-types, and only the outbreak spawns get the extra defeat bonus rolls. <i>(Reasoning, not a documented rule.)</i></div>
+     <div class="note">Herba pair: <select id="pairSel" style="width:auto;display:inline-block;padding:4px">${Object.keys(R.hunt).map(k=>`<option value="${k}" ${k===pair?'selected':''}>${k.replace('+',' + ')}</option>`).join('')}</select> <small>(defaults to the Herba you have the most of, from the Herba planner)</small></div>
+     <div>${recipeHTML(R.hunt[pair])}</div></div>`;
+  }
+  h+=`<h2>Tips</h2><div class="note">· Defeating/catching 30 → +1 shiny roll, 60 → +2 (use the counter on the left).<br>· Letting them despawn (picnic, leaving the area) doesn't count toward the 30/60.<br>· Event outbreaks (Serebii lists them) have their own boosted shiny rate — check those before date skipping.</div>`;
+  el.innerHTML=h;
+  const ts=document.getElementById('tsel');if(ts)ts.querySelectorAll('button').forEach(b=>b.onclick=()=>{state.type=b.dataset.t;state.pair=null;renderDetail()});
+  const ps=document.getElementById('pairSel');if(ps)ps.onchange=()=>{state.pair=ps.value;renderDetail()};
+}
+</script></body></html>

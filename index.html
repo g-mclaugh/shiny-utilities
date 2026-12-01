@@ -84,10 +84,11 @@ button.bigbtn:hover{filter:brightness(1.12)}button.bigbtn:active{transform:trans
 .swb{display:inline-block;margin:2px 4px 2px 0;padding:3px 9px;border-radius:999px;border:1px solid #fbbf24;background:#2a2410;color:#fde68a;font-size:12px;cursor:pointer}.swb:hover{background:#3a3214}
 textarea.notebox{width:100%;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;resize:vertical;margin-top:6px}
 a.serebii{display:inline-block;margin-top:4px;font-size:12px;color:#7dd3fc}a.serebii:hover{text-decoration:underline}#byType .more{width:100%;margin:6px 0;padding:7px;border:1px solid var(--line);background:#1e2540;color:var(--fg,#e5e7eb);border-radius:8px;cursor:pointer}.tbtn{border:0;background:none;padding:0;margin:2px;cursor:pointer;border-radius:999px}.tbtn.on{outline:2px solid #fbbf24}
+.topnav{display:flex;gap:6px;margin:8px 0 2px}.topnav a{flex:1;text-align:center;padding:8px;border:1px solid var(--line);border-radius:10px;color:var(--mut);text-decoration:none;font-weight:700;background:var(--panel2)}.topnav a.on{background:var(--acc);color:#0b1020;border-color:transparent}
 </style></head><body>
 <div id="app">
 <aside id="ctl">
- <h1>SV Isolation Hunter</h1><div class="sub">Find where only one Pokémon of a type can spawn, then the sandwich to use.</div>
+ <h1>SV Isolation Hunter</h1><div class="sub">Find where only one Pokémon of a type can spawn, then the sandwich to use.</div><div class="topnav"><a class="on" href="index.html">Isolation hunter</a><a href="outbreaks.html">Outbreak finder</a></div>
  <h2>Game version</h2><div class="seg" id="ver"></div>
  <h2>Players making the sandwich <small>(each adds ≥1 filling &amp; ≥1 condiment)</small></h2><div class="seg" id="plyr"></div>
  <h2>Time of day <small>(applied where weights are known)</small></h2><div class="seg" id="time"></div>
