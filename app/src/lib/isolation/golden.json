@@ -1,0 +1,550 @@
+[
+ {
+  "n": "mankey",
+  "ver": "scarlet",
+  "time": "any",
+  "type": "fighting",
+  "region": "paldea",
+  "maxComp": 1,
+  "autoNear": true,
+  "counts": {
+   "paldea": 1,
+   "kitakami": 7,
+   "terarium": 0
+  },
+  "zones": [
+   {
+    "n": 1,
+    "tier": "near",
+    "area": "West Province (Area One)",
+    "comp": 22926,
+    "pct": 2.186,
+    "competitors": 1,
+    "sliver": false
+   }
+  ],
+  "results": 94,
+  "status": "\u2716 Not completely isolatable as Fighting-type Best available: 20 cells where it shares the Fighting pool with 1 other Pok\u00e9mon \u2014 which one depends on the spot (se"
+ },
+ {
+  "n": "mankey",
+  "ver": "violet",
+  "time": "night",
+  "type": "fighting",
+  "region": "paldea",
+  "maxComp": 1,
+  "autoNear": true,
+  "counts": {
+   "paldea": 1,
+   "kitakami": 0,
+   "terarium": 0
+  },
+  "zones": [
+   {
+    "n": 1,
+    "tier": "near",
+    "area": "West Province (Area One)",
+    "comp": 22926,
+    "pct": 2.186,
+    "competitors": 1,
+    "sliver": false
+   }
+  ],
+  "results": 94,
+  "status": "\u2716 Not completely isolatable as Fighting-type Best available: 9 cells where it shares the Fighting pool with 1 other Pok\u00e9mon \u2014 which one depends on the spot (see"
+ },
+ {
+  "n": "gible",
+  "ver": "scarlet",
+  "time": "any",
+  "type": "dragon",
+  "region": "kitakami",
+  "maxComp": 0,
+  "autoNear": false,
+  "counts": {
+   "paldea": 6,
+   "kitakami": 2,
+   "terarium": 0
+  },
+  "zones": [
+   {
+    "n": 1,
+    "tier": "iso",
+    "area": "Wistful Fields",
+    "comp": 4241,
+    "pct": 0.404,
+    "competitors": 0,
+    "sliver": false
+   },
+   {
+    "n": 2,
+    "tier": "iso",
+    "area": "Wistful Fields",
+    "comp": 2226,
+    "pct": 0.212,
+    "competitors": 0,
+    "sliver": false
+   }
+  ],
+  "results": 20,
+  "status": "\u2714 Isolatable as Dragon-type 6 spawn cells where only Gible can appear."
+ },
+ {
+  "n": "frigibax",
+  "ver": "violet",
+  "time": "any",
+  "type": "dragon",
+  "region": "paldea",
+  "maxComp": 0,
+  "autoNear": false,
+  "counts": {
+   "paldea": 3,
+   "kitakami": 0,
+   "terarium": 0
+  },
+  "zones": [
+   {
+    "n": 1,
+    "tier": "iso",
+    "area": "Glaseado Mountain",
+    "comp": 30243,
+    "pct": 2.884,
+    "competitors": 0,
+    "sliver": false
+   },
+   {
+    "n": 2,
+    "tier": "iso",
+    "area": "Glaseado Mountain",
+    "comp": 3814,
+    "pct": 0.364,
+    "competitors": 0,
+    "sliver": false
+   },
+   {
+    "n": 3,
+    "tier": "iso",
+    "area": "North Paldean Sea",
+    "comp": 1391,
+    "pct": 0.133,
+    "competitors": 0,
+    "sliver": false
+   }
+  ],
+  "results": 42,
+  "status": "\u2714 Isolatable as Dragon-type 16 spawn cells where only Frigibax can appear."
+ },
+ {
+  "n": "dratini",
+  "ver": "scarlet",
+  "time": "day",
+  "type": "dragon",
+  "region": "paldea",
+  "maxComp": 1,
+  "autoNear": true,
+  "counts": {
+   "paldea": 4,
+   "kitakami": 0,
+   "terarium": 0
+  },
+  "zones": [
+   {
+    "n": 1,
+    "tier": "near",
+    "area": "West Province (Area One)",
+    "comp": 501,
+    "pct": 0.048,
+    "competitors": 1,
+    "sliver": false
+   },
+   {
+    "n": 2,
+    "tier": "near",
+    "area": "West Province (Area One)",
+    "comp": 388,
+    "pct": 0.037,
+    "competitors": 1,
+    "sliver": false
+   },
+   {
+    "n": 3,
+    "tier": "near",
+    "area": "West Province (Area One)",
+    "comp": 160,
+    "pct": 0.015,
+    "competitors": 1,
+    "sliver": false
+   },
+   {
+    "n": 4,
+    "tier": "near",
+    "area": "West Province (Area One)",
+    "comp": 65,
+    "pct": 0.006,
+    "competitors": 1,
+    "sliver": false
+   }
+  ],
+  "results": 41,
+  "status": "\u2716 Not completely isolatable as Dragon-type Best available: 1 cell where it shares the Dragon pool with 1 other Pok\u00e9mon \u2014 which one depends on the spot (seen acr"
+ },
+ {
+  "n": "pikachu",
+  "ver": "scarlet",
+  "time": "any",
+  "type": "electric",
+  "region": "kitakami",
+  "maxComp": 1,
+  "autoNear": true,
+  "counts": {
+   "paldea": 2,
+   "kitakami": 8,
+   "terarium": 0
+  },
+  "zones": [
+   {
+    "n": 1,
+    "tier": "near",
+    "area": "Wistful Fields",
+    "comp": 29424,
+    "pct": 2.806,
+    "competitors": 1,
+    "sliver": true
+   },
+   {
+    "n": 2,
+    "tier": "near",
+    "area": "Wistful Fields",
+    "comp": 2424,
+    "pct": 0.231,
+    "competitors": 1,
+    "sliver": false
+   },
+   {
+    "n": 3,
+    "tier": "near",
+    "area": "Wistful Fields",
+    "comp": 1537,
+    "pct": 0.147,
+    "competitors": 1,
+    "sliver": false
+   },
+   {
+    "n": 4,
+    "tier": "near",
+    "area": "Wistful Fields",
+    "comp": 581,
+    "pct": 0.055,
+    "competitors": 1,
+    "sliver": false
+   },
+   {
+    "n": 5,
+    "tier": "near",
+    "area": "Wistful Fields",
+    "comp": 372,
+    "pct": 0.035,
+    "competitors": 1,
+    "sliver": false
+   },
+   {
+    "n": 6,
+    "tier": "near",
+    "area": "Wistful Fields",
+    "comp": 296,
+    "pct": 0.028,
+    "competitors": 1,
+    "sliver": false
+   },
+   {
+    "n": 7,
+    "tier": "near",
+    "area": "Wistful Fields",
+    "comp": 285,
+    "pct": 0.027,
+    "competitors": 1,
+    "sliver": false
+   },
+   {
+    "n": 8,
+    "tier": "near",
+    "area": "Wistful Fields",
+    "comp": 109,
+    "pct": 0.01,
+    "competitors": 1,
+    "sliver": false
+   }
+  ],
+  "results": 60,
+  "status": "\u2716 Not completely isolatable as Electric-type Best available: 21 cells where it shares the Electric pool with 1 other Pok\u00e9mon \u2014 which one depends on the spot (se"
+ },
+ {
+  "n": "tauros",
+  "ver": "violet",
+  "time": "any",
+  "type": "normal",
+  "region": "terarium",
+  "maxComp": 6,
+  "autoNear": true,
+  "counts": {
+   "paldea": 0,
+   "kitakami": 0,
+   "terarium": 2
+  },
+  "zones": [
+   {
+    "n": 1,
+    "tier": "near",
+    "area": "Savanna Biome",
+    "comp": 10426,
+    "pct": 0.994,
+    "competitors": 6,
+    "sliver": true
+   },
+   {
+    "n": 2,
+    "tier": "near",
+    "area": "Savanna Biome",
+    "comp": 230,
+    "pct": 0.022,
+    "competitors": 6,
+    "sliver": false
+   }
+  ],
+  "results": 13,
+  "status": "\u2716 Not completely isolatable as Normal-type Best available: 6 cells where it shares the Normal pool with 6 other Pok\u00e9mon \u2014 which one depends on the spot (seen ac"
+ },
+ {
+  "n": "bulbasaur",
+  "ver": "scarlet",
+  "time": "any",
+  "type": "grass",
+  "region": "terarium",
+  "maxComp": 0,
+  "autoNear": false,
+  "counts": {
+   "paldea": 0,
+   "kitakami": 0,
+   "terarium": 1
+  },
+  "zones": [
+   {
+    "n": 1,
+    "tier": "iso",
+    "area": "Coastal Biome",
+    "comp": 2401,
+    "pct": 0.229,
+    "competitors": 0,
+    "sliver": false
+   }
+  ],
+  "results": 17,
+  "status": "\u2714 Isolatable as Grass-type 2 spawn cells where only Bulbasaur can appear."
+ },
+ {
+  "n": "mimikyu",
+  "ver": "scarlet",
+  "time": "night",
+  "type": "fairy",
+  "region": "kitakami",
+  "maxComp": 0,
+  "autoNear": false,
+  "counts": {
+   "paldea": 0,
+   "kitakami": 8,
+   "terarium": 0
+  },
+  "zones": [
+   {
+    "n": 1,
+    "tier": "iso",
+    "area": "Infernal Pass",
+    "comp": 29072,
+    "pct": 2.773,
+    "competitors": 0,
+    "sliver": false
+   },
+   {
+    "n": 2,
+    "tier": "iso",
+    "area": "Chilling Waterhead",
+    "comp": 26448,
+    "pct": 2.522,
+    "competitors": 0,
+    "sliver": true
+   },
+   {
+    "n": 3,
+    "tier": "iso",
+    "area": "Infernal Pass",
+    "comp": 13149,
+    "pct": 1.254,
+    "competitors": 0,
+    "sliver": false
+   },
+   {
+    "n": 4,
+    "tier": "iso",
+    "area": "Fellhorn Gorge",
+    "comp": 3505,
+    "pct": 0.334,
+    "competitors": 0,
+    "sliver": false
+   },
+   {
+    "n": 5,
+    "tier": "iso",
+    "area": "Infernal Pass",
+    "comp": 615,
+    "pct": 0.059,
+    "competitors": 0,
+    "sliver": false
+   },
+   {
+    "n": 6,
+    "tier": "iso",
+    "area": "Infernal Pass",
+    "comp": 371,
+    "pct": 0.035,
+    "competitors": 0,
+    "sliver": false
+   },
+   {
+    "n": 7,
+    "tier": "iso",
+    "area": "Fellhorn Gorge",
+    "comp": 108,
+    "pct": 0.01,
+    "competitors": 0,
+    "sliver": false
+   },
+   {
+    "n": 8,
+    "tier": "iso",
+    "area": "Infernal Pass",
+    "comp": 92,
+    "pct": 0.009,
+    "competitors": 0,
+    "sliver": false
+   }
+  ],
+  "results": 71,
+  "status": "\u2714 Isolatable as Fairy-type 39 spawn cells where only Mimikyu can appear."
+ },
+ {
+  "n": "larvitar",
+  "ver": "violet",
+  "time": "any",
+  "type": "rock",
+  "region": "paldea",
+  "maxComp": 0,
+  "autoNear": false,
+  "counts": {
+   "paldea": 0,
+   "kitakami": 0,
+   "terarium": 0
+  },
+  "zones": [],
+  "results": 0,
+  "status": "Larvitar can't be forced as Rock-type here No spawn cells in Violet list Larvitar in the Rock pool. \u2714 Isolatable at: Scarlet \u00b7 Ground: any time of day \u2192"
+ },
+ {
+  "n": "feebas",
+  "ver": "scarlet",
+  "time": "any",
+  "type": "water",
+  "region": "kitakami",
+  "maxComp": 2,
+  "autoNear": true,
+  "counts": {
+   "paldea": 0,
+   "kitakami": 2,
+   "terarium": 0
+  },
+  "zones": [
+   {
+    "n": 1,
+    "tier": "near",
+    "area": "Crystal Pool",
+    "comp": 3822,
+    "pct": 0.364,
+    "competitors": 2,
+    "sliver": true
+   },
+   {
+    "n": 2,
+    "tier": "near",
+    "area": "Crystal Pool",
+    "comp": 203,
+    "pct": 0.019,
+    "competitors": 2,
+    "sliver": false
+   }
+  ],
+  "results": 2,
+  "status": "\u2716 Not completely isolatable as Water-type Best available: 2 cells where it shares the Water pool with 2 other Pok\u00e9mon \u2014 which one depends on the spot (seen acro"
+ },
+ {
+  "n": "magikarp",
+  "ver": "violet",
+  "time": "morning",
+  "type": "water",
+  "region": "kitakami",
+  "maxComp": 1,
+  "autoNear": true,
+  "counts": {
+   "paldea": 0,
+   "kitakami": 5,
+   "terarium": 0
+  },
+  "zones": [
+   {
+    "n": 1,
+    "tier": "near",
+    "area": "Oni's Maw",
+    "comp": 9254,
+    "pct": 0.883,
+    "competitors": 1,
+    "sliver": false
+   },
+   {
+    "n": 2,
+    "tier": "near",
+    "area": "Crystal Pool",
+    "comp": 5332,
+    "pct": 0.508,
+    "competitors": 1,
+    "sliver": true
+   },
+   {
+    "n": 3,
+    "tier": "near",
+    "area": "Crystal Pool",
+    "comp": 492,
+    "pct": 0.047,
+    "competitors": 1,
+    "sliver": false
+   },
+   {
+    "n": 4,
+    "tier": "near",
+    "area": "Infernal Pass",
+    "comp": 110,
+    "pct": 0.01,
+    "competitors": 1,
+    "sliver": false
+   },
+   {
+    "n": 5,
+    "tier": "near",
+    "area": "Crystal Pool",
+    "comp": 102,
+    "pct": 0.01,
+    "competitors": 1,
+    "sliver": false
+   }
+  ],
+  "results": 228,
+  "status": "\u2716 Not completely isolatable as Water-type Best available: 7 cells where it shares the Water pool with 1 other Pok\u00e9mon \u2014 which one depends on the spot (seen acro"
+ }
+]
