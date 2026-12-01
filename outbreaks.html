@@ -48,7 +48,14 @@ ul.areas{margin:4px 0;padding-left:18px}ul.areas li{margin:2px 0}
  <div class="charm" id="charm"><span class="sw2"></span><span><b>✨ Shiny Charm</b><br><small>I have it (+2 shiny rolls)</small></span></div>
  <div class="charm" id="spark" style="margin-top:6px"><span class="sw2"></span><span><b>🥪 Sparkling Power Lv.3 active</b><br><small>(+3 shiny rolls, only for the matching type)</small></span></div>
  <a class="chip" href="index.html?planner=1" style="display:block;text-align:center;text-decoration:none;margin-top:12px;font-weight:700">🧮 Open Herba planner</a>
- <h2>Outbreak counter <small>(defeated or caught from the outbreak)</small></h2>
+<h2>Stand-near zone</h2>
+ <div class="card" style="margin-top:0"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="standOn"> <span>Show where to stand</span></label>
+  <div class="note" style="margin:6px 0 2px">Distance away from the biome: <b id="mgv"></b></div><input type="range" id="margin" min="0" max="60" style="width:100%">
+  <div class="note">Reddit reports outbreaks spawn less often right on top of you, and the area you stand in feeds the outbreak's species pool. This zone is in the same area, but away from the biome. A starting point for your own testing, not a confirmed rule.</div></div>
+ <h2>Test log <small>(this Pokémon)</small></h2>
+ <div class="card" style="margin-top:0"><div class="note" id="logTxt"></div><div class="ctr" style="margin-top:6px"><button class="chip" id="lskip">+1 date skip</button><button class="chip" id="lhit">+1 outbreak seen</button><button class="chip" id="lundo">undo</button></div>
+  <div class="note" style="margin-top:6px">Tip: note your sandwich and where you stood in the box below; it saves in this browser.</div><textarea id="lnote" rows="2" style="width:100%;margin-top:4px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt)" placeholder="e.g. Water Lv2, stood north of Crystal Pool"></textarea></div>
+  <h2>Outbreak counter <small>(defeated or caught from the outbreak)</small></h2>
  <div class="card" style="margin-top:0"><div class="ctr"><button class="chip" id="c-10">−10</button><button class="chip" id="c-1">−1</button><span class="big" id="cn">0</span><button class="chip" id="c+1">+1</button><button class="chip" id="c+10">+10</button></div>
   <div class="bar"><i id="cbar"></i><u style="left:25%"></u><u style="left:50%"></u></div>
   <div class="stage"><span>0</span><span>30 (+1 roll)</span><span>60 (+2 rolls)</span><span>120</span></div>
@@ -71,7 +78,7 @@ const tchip=t=>`<span class="tchip" style="background:${TCOL[t]}">${t}</span>`;
 const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const ico=n=>`<img src="assets/ingredients/${slug(n)}.png" alt="" onerror="this.style.display='none'">`;
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let S,RG,GR,PAGES,OB,SW_,BYN={},LIST=[],state={n:null,region:null,type:null,charm:lsGet('sv_charm','0')==='1',spark:lsGet('sv_ob_spark','1')==='1',count:+lsGet('sv_ob_count','0')||0,pair:null};
+let S,RG,GR,PAGES,OB,SW_,BYN={},LIST=[],state={n:null,region:null,type:null,charm:lsGet('sv_charm','0')==='1',spark:lsGet('sv_ob_spark','1')==='1',count:+lsGet('sv_ob_count','0')||0,pair:null,stand:lsGet('sv_ob_stand','1')==='1',margin:+lsGet('sv_ob_margin','14')};
 let map,overlay,labelLayer=L.layerGroup();const BOUNDS=[[-512,0],[0,512]];const TERR={};
 function loadTerrain(reg){return new Promise(res=>{if(TERR[reg])return res(TERR[reg]);const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0);const px=x.getImageData(0,0,N,N).data;const a=new Uint8Array(N*N);for(let i=0;i<N*N;i++)a[i]=px[i*4];TERR[reg]=a;res(a)};im.src='data:image/png;base64,'+RG[reg].terrain})}
 Promise.all(['data/app_data.json','data/outbreak_data.json','data/outbreak_sandwiches.json'].map(u=>fetch(u).then(r=>r.json()))).then(([D,O,SW])=>{
@@ -87,7 +94,21 @@ function init(){
 }
 const spr=k=>k?`assets/sprites/home/shiny/${S[k].shiny.split('/').pop()}`:'';
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.src.includes('/sprites/home/')&&!t.dataset.fb){t.dataset.fb=1;t.src=t.src.replace('/sprites/home/','/sprites/')}},true);
-function wireUI(){
+
+const LOG=(()=>{try{return JSON.parse(lsGet('sv_ob_log','{}'))}catch(e){return {}}})();const saveLog=()=>lsSet('sv_ob_log',JSON.stringify(LOG));
+function renderLog(){const el=document.getElementById('logTxt');if(!el)return;const l=state.n&&LOG[state.n]||{skips:0,hits:0,note:''};
+  el.innerHTML=state.n?`<b>${l.skips}</b> date skips · <b>${l.hits}</b> outbreaks seen${l.skips?` · ${(l.hits/l.skips*100).toFixed(1)}% per skip`:''}`:'Pick a Pokémon first.';const nt=document.getElementById('lnote');if(nt&&document.activeElement!==nt)nt.value=l.note||''}
+function wireExtra(){
+  const so=document.getElementById('standOn'),mg=document.getElementById('margin');so.checked=state.stand;mg.value=state.margin;document.getElementById('mgv').textContent=state.margin;
+  so.onchange=()=>{state.stand=so.checked;lsSet('sv_ob_stand',state.stand?'1':'0');paintMasks()};
+  mg.oninput=()=>{state.margin=+mg.value;lsSet('sv_ob_margin',state.margin);document.getElementById('mgv').textContent=state.margin;paintMasks()};
+  const lg=f=>()=>{if(!state.n)return;const l=LOG[state.n]=LOG[state.n]||{skips:0,hits:0,note:''};f(l);saveLog();renderLog()};
+  document.getElementById('lskip').onclick=lg(l=>l.skips++);document.getElementById('lhit').onclick=lg(l=>l.hits++);
+  document.getElementById('lundo').onclick=lg(l=>{if(l.hits&&l.hits*1>0&&l.lastHit)l.hits--;else if(l.skips)l.skips--;l.lastHit=false});
+  document.getElementById('lhit').addEventListener('click',()=>{if(state.n)LOG[state.n].lastHit=true;saveLog()});document.getElementById('lskip').addEventListener('click',()=>{if(state.n)LOG[state.n].lastHit=false;saveLog()});
+  document.getElementById('lnote').oninput=e=>{if(!state.n)return;const l=LOG[state.n]=LOG[state.n]||{skips:0,hits:0,note:''};l.note=e.target.value;saveLog()};
+  renderLog()}
+function wireUI(){wireExtra();
   const q=document.getElementById('q'),sl=document.getElementById('slist');
   const show=()=>{const v=norm(q.value);const r=LIST.filter(e=>!v||e.n.includes(v)).slice(0,80);sl.innerHTML=r.map(e=>`<div class="sug" data-n="${e.n}">${e.k?`<img src="${spr(e.k)}">`:'<span style="width:36px"></span>'}<span>${e.label}</span><small>${e.k?'#'+e.dex:''}</small></div>`).join('')||'<div class="note" style="padding:8px">No outbreak species match.</div>';sl.hidden=false;sl.querySelectorAll('.sug').forEach(x=>x.onmousedown=ev=>{ev.preventDefault();pick(x.dataset.n);sl.hidden=true})};
   q.oninput=show;q.onfocus=show;q.onblur=()=>setTimeout(()=>sl.hidden=true,150);
@@ -113,7 +134,7 @@ function pick(n){
   const e=LIST.find(x=>x.n===n);if(!e)return;state.n=n;state.e=e;state.pair=null;
   const regs=Object.keys(e.regs);if(!regs.includes(state.region))state.region=regs[0];
   const types=e.k?[...new Set((BYN[n]||[]).flatMap(k=>S[k].types))]:[];state.type=types[0]||null;
-  document.getElementById('q').value=e.label;
+  document.getElementById('q').value=e.label;renderLog();
   buildMap();renderDetail();
 }
 const codesFor=(e,reg)=>{const s=new Set();for(const c of Object.values(e.regs[reg].forms))c.forEach(x=>s.add(x));return [...s]};
@@ -140,23 +161,42 @@ function buildMap(){
   document.querySelector('main').appendChild(tabs);L.DomEvent.disableClickPropagation(tabs);
   shade();
 }
+// separable box dilation: out[p]=1 if any mask pixel within r (square window)
+function dilate(m,r){if(r<=0)return m.slice();const t=new Int32Array(N*N),o=new Uint8Array(N*N),pre=new Int32Array(N+1);
+  for(let y=0;y<N;y++){pre[0]=0;for(let x=0;x<N;x++)pre[x+1]=pre[x]+m[y*N+x];for(let x=0;x<N;x++)t[y*N+x]=pre[Math.min(N,x+r+1)]-pre[Math.max(0,x-r)]}
+  for(let x=0;x<N;x++){pre[0]=0;for(let y=0;y<N;y++)pre[y+1]=pre[y]+t[y*N+x];for(let y=0;y<N;y++)o[y*N+x]=(pre[Math.min(N,y+r+1)]-pre[Math.max(0,y-r)])>0?1:0}return o}
 async function shade(){
   const reg=state.region,r=RG[reg],codes=codesFor(state.e,reg),terr=await loadTerrain(reg);
   const pages=new Set(areasFor(reg,codes).map(a=>a.page)),want=new Set(codes.map(c=>AC[c]).filter(Boolean));
   const allowed=new Set();want.forEach(w=>(BC[w]||[]).forEach(c=>allowed.add(c)));
-  const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),img=x.createImageData(N,N),d=new Uint32Array(img.data.buffer);
-  const fill=(100<<24)|(191<<16)|(212<<8)|45,half=r.d/20/2,hit={};let tiles=0;
+  const M=new Uint8Array(N*N),A=new Uint8Array(N*N),half=r.d/20/2,hit={};let tiles=0;
   for(const t of r.tiles){const pg=PAGES[t.a];if(!pages.has(pg))continue;tiles++;
     const x0=Math.max(0,Math.floor((t.x-half)/r.d*N)),x1=Math.min(N,Math.ceil((t.x+half)/r.d*N)),y0=Math.max(0,Math.floor((t.y-half)/r.d*N)),y1=Math.min(N,Math.ceil((t.y+half)/r.d*N));
     let ok=0;for(let y=y0;y<y1;y++)for(let xx=x0;xx<x1;xx++)if(allowed.has(terr[y*N+xx]))ok++;
-    const whole=ok<400;for(let y=y0;y<y1;y++)for(let xx=x0;xx<x1;xx++)if(whole||allowed.has(terr[y*N+xx]))d[y*N+xx]=fill;
+    const whole=ok<400;for(let y=y0;y<y1;y++)for(let xx=x0;xx<x1;xx++){const p=y*N+xx;A[p]=1;if(whole||allowed.has(terr[p]))M[p]=1}
     (hit[t.a]=hit[t.a]||[]).push(t)}
-  x.putImageData(img,0,0);if(overlay)overlay.remove();overlay=L.imageOverlay(c.toDataURL(),BOUNDS,{opacity:1}).addTo(map);
+  state.masks={M,A,terr,tiles,codes,reg};
   labelLayer.clearLayers();
   for(const a in hit){const ts=hit[a],cx=ts.reduce((s,t)=>s+t.x,0)/ts.length,cy=ts.reduce((s,t)=>s+t.y,0)/ts.length;
     L.marker([-cy/r.d*512,cx/r.d*512],{icon:L.divIcon({className:'',html:`<div class="alabel">${PAGES[a].replace(/ Province/,'')}</div>`,iconSize:[0,0]}),interactive:false}).addTo(labelLayer)}
+  paintMasks();
+}
+function paintMasks(){
+  const S_=state.masks;if(!S_||!map)return;const {M,A,terr,tiles,codes,reg}=S_;
+  const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),img=x.createImageData(N,N),d=new Uint32Array(img.data.buffer);
+  const teal=(100<<24)|(191<<16)|(212<<8)|45,orange=(150<<24)|(60<<16)|(146<<8)|251;
+  for(let p=0;p<N*N;p++)if(M[p])d[p]=teal;
+  let note='',standPx=0;
+  if(state.stand){
+    const dm=dilate(M,state.margin),S1=new Uint8Array(N*N);
+    for(let p=0;p<N*N;p++)if(A[p]&&!dm[p]&&terr[p]!==1&&terr[p]!==2){S1[p]=1;standPx++}
+    let ring=false;
+    if(standPx<400){ring=true;standPx=0;const far=dilate(M,state.margin+28);for(let p=0;p<N*N;p++)if(far[p]&&!dm[p]&&terr[p]!==1&&terr[p]!==2){S1[p]=1;standPx++}}
+    for(let p=0;p<N*N;p++)if(S1[p])d[p]=orange;
+    note=standPx?(ring?` <b style="color:#fb923c">Orange</b> = nearby ground just outside the area (the area itself is too small to stand away from the biome).`:` <b style="color:#fb923c">Orange</b> = ground in the same area, at least ${state.margin} map-px away from the biome.`):` No walkable ground found at this distance — lower the slider.`}
+  x.putImageData(img,0,0);if(overlay)overlay.remove();overlay=L.imageOverlay(c.toDataURL(),BOUNDS,{opacity:1}).addTo(map);
   let bn=document.getElementById('banner');if(!bn){bn=document.createElement('div');bn.id='banner';document.querySelector('main').appendChild(bn)}
-  bn.innerHTML=tiles?`<b>Teal</b> = parts of areas that contain ${codes.map(c=>OB.key[reg][c]).join(' / ')} (approximate — not an exact outbreak boundary).`:`<b>No overworld tiles for this biome.</b> It's inside caves/interiors the overworld map doesn't cover — see the area list on the right.`;
+  bn.innerHTML=tiles?`<b style="color:#2dd4bf">Teal</b> = parts of areas containing ${codes.map(c=>OB.key[reg][c]).join(' / ')} (approximate).${note}`:`<b>No overworld tiles for this biome.</b> It's inside caves/interiors the overworld map doesn't cover — see the area list on the right.`;
 }
 // ---- detail panel ----
 function recipeHTML(r){if(!r)return '<div class="note">No recipe found.</div>';
