@@ -13,7 +13,8 @@
   const links = [
     ['/isolation', 'Isolation hunter'],
     ['/outbreaks', 'Outbreak finder'],
-    ['/dex', 'My dex']
+    ['/dex', 'My dex'],
+    ['/collection', 'My collection']
   ] as const;
   const on = (p: string) => page.url.pathname.startsWith(resolve(p as '/isolation', {}));
 </script>

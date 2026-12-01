@@ -1,0 +1,162 @@
+<script lang="ts">
+  import { loadJSON } from '#lib/data';
+  import { loadRoster } from '#lib/dex/roster';
+  import type { RosterRow } from '#lib/dex/csv';
+  import { collection, saveMon, removeMon, toggleFav } from '#lib/collection/store';
+  import { blank, GAMES, METHODS, type Mon } from '#lib/collection/types';
+  import { buildCollectionCsv, genderRule, readCollectionCsv } from '#lib/collection/io';
+  import { norm } from '#lib/types';
+
+  let roster = $state<RosterRow[]>([]);
+  let gtable = $state<Record<string, string>>({});
+  $effect(() => {
+    loadRoster().then((r) => (roster = r));
+    loadJSON<Record<string, string>>('data/dex_gender.json').then((g) => (gtable = g)).catch(() => {});
+  });
+
+  let q = $state('');
+  let sort = $state<'recent' | 'dex' | 'name'>('recent');
+  let favOnly = $state(false);
+  let gameF = $state('');
+  let msg = $state('');
+  let editing = $state<Mon | null>(null);
+  let sq = $state('');
+
+  const spr = (d: number) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/${d}.png`;
+  const SYM = { M: '♂', F: '♀', N: '' } as const;
+  const shown = $derived.by(() => {
+    const v = norm(q);
+    const l = $collection.filter((m) => (!favOnly || m.fav) && (!gameF || m.game === gameF) && (!v || norm(m.nickname + ' ' + m.species + ' ' + m.notes).includes(v)));
+    return [...l].sort((a, b) => (sort === 'dex' ? a.dex - b.dex || b.added - a.added : sort === 'name' ? (a.nickname || a.species).localeCompare(b.nickname || b.species) : b.added - a.added));
+  });
+  const species = $derived.by(() => {
+    const v = norm(sq);
+    return roster.filter((r) => r.f !== 'f' && (!v || norm(r.n).includes(v) || String(r.d) === sq.trim())).slice(0, 8);
+  });
+  const rule = $derived(editing && editing.dex ? genderRule(editing.dex, gtable) : 'pick');
+
+  function add() { editing = blank(); sq = ''; }
+  function pick(r: RosterRow) {
+    if (!editing) return;
+    editing.dex = r.d; editing.species = r.n; editing.form = /^\d+$/.test(r.f) ? r.f : '';
+    const g = genderRule(r.d, gtable);
+    editing.gender = g === 'pick' ? '' : g;
+    sq = '';
+  }
+  function save() { if (!editing || !editing.dex) return; saveMon(editing); editing = null; }
+  function del() { if (editing?.id && confirm(`Remove ${editing.nickname || editing.species} from your collection?`)) { removeMon(editing.id); editing = null; } }
+  function download() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([buildCollectionCsv($collection)], { type: 'text/csv;charset=utf-8' }));
+    a.download = `shiny-collection-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click(); URL.revokeObjectURL(a.href);
+  }
+  async function onFile(e: Event) {
+    const input = e.currentTarget as HTMLInputElement, f = input.files?.[0];
+    if (!f) return;
+    const r = readCollectionCsv(await f.text());
+    input.value = '';
+    if ('error' in r) { msg = r.error; return; }
+    const have = new Set($collection.map((m) => `${m.dex}|${m.nickname}|${m.date}|${m.game}`));
+    const fresh = r.list.filter((m) => !have.has(`${m.dex}|${m.nickname}|${m.date}|${m.game}`));
+    collection.update((l) => [...fresh, ...l]);
+    msg = `Added ${fresh.length} Pokémon${r.list.length - fresh.length ? ` (${r.list.length - fresh.length} already in your collection, skipped)` : ''}.`;
+  }
+</script>
+
+<svelte:head><title>My collection · Shiny Utilities</title></svelte:head>
+
+<div class="page">
+  <h1 style="font-size:20px">My shiny collection</h1>
+  <div class="note">Your own showcase, separate from the living dex: keep duplicates, event shinies, nicknames, and anything outside the official dex. Stored <b>only in this browser</b>; use the backup button to keep a copy.</div>
+
+  <div class="card tools">
+    <button class="chip prim" onclick={add}>＋ Add a shiny</button>
+    <input type="text" placeholder="Search nickname, species, notes…" bind:value={q} style="max-width:260px" />
+    <select bind:value={sort}><option value="recent">Newest first</option><option value="dex">Dex number</option><option value="name">Name</option></select>
+    <select bind:value={gameF}><option value="">All games</option>{#each GAMES as g}<option>{g}</option>{/each}</select>
+    <label class="ck" style="margin:0"><input type="checkbox" bind:checked={favOnly} /> ★ only</label>
+    <span style="flex:1"></span>
+    <button class="chip" onclick={download} disabled={!$collection.length}>⬇ Backup (CSV)</button>
+    <label class="chip pick">⬆ Import<input type="file" accept=".csv,text/csv" onchange={onFile} hidden /></label>
+  </div>
+  {#if msg}<div class="note" style="margin:6px 0">{msg}</div>{/if}
+
+  <h2>{shown.length} shown <small>of {$collection.length}</small></h2>
+  {#if !$collection.length}
+    <div class="empty">Nothing here yet. Press <b>＋ Add a shiny</b> to start your collection.</div>
+  {/if}
+  <div class="grid">
+    {#each shown as m (m.id)}
+      <div class="mon" role="button" tabindex="0" onclick={() => (editing = { ...m })} onkeydown={(e) => e.key === 'Enter' && (editing = { ...m })}>
+        <button class="star" class:on={m.fav} title="Favorite" onclick={(e) => { e.stopPropagation(); toggleFav(m.id); }}>★</button>
+        <img src={spr(m.dex)} alt="" loading="lazy" width="96" height="96" />
+        <b class="nm">{m.nickname || m.species}{#if m.gender && m.gender !== 'N'} <span class="g {m.gender}">{SYM[m.gender]}</span>{/if}</b>
+        {#if m.nickname}<small>{m.species}{m.form ? ` · form ${m.form}` : ''}</small>{/if}
+        <small>{[m.game, m.date].filter(Boolean).join(' · ')}</small>
+      </div>
+    {/each}
+  </div>
+</div>
+
+{#if editing}
+  <div class="back" role="presentation" onclick={(e) => e.target === e.currentTarget && (editing = null)}>
+    <div class="dlg" role="dialog" aria-modal="true" aria-label="Edit shiny">
+      <h2 style="margin-top:0">{editing.id ? 'Edit shiny' : 'Add a shiny'}</h2>
+      {#if !editing.dex}
+        <input type="text" placeholder="Search a Pokémon by name or dex number…" bind:value={sq} />
+        <div class="sl">{#each species as r (r.k)}<button class="sug" onclick={() => pick(r)}><img src={spr(r.d)} alt="" width="36" height="36" />{r.n}{r.f && r.f !== 'f' ? ` (form ${r.f})` : ''} <small>#{r.d}</small></button>{/each}</div>
+      {:else}
+        <div class="who"><img src={spr(editing.dex)} alt="" width="64" height="64" /><div><b>{editing.species}</b> <small>#{editing.dex}</small>{#if !editing.id}<br /><button class="lnk" onclick={() => { editing!.dex = 0; editing!.species = ''; }}>change</button>{/if}</div></div>
+        <label class="fld">Nickname<input type="text" bind:value={editing.nickname} placeholder="Optional" maxlength="30" /></label>
+        <div class="fld">Gender
+          {#if rule === 'N'}<small>Genderless, so only a name applies.</small>
+          {:else if rule === 'F' || rule === 'M'}<small>{rule === 'F' ? 'Always female ♀' : 'Always male ♂'}</small>
+          {:else}<div class="seg"><button class:on={editing.gender === ''} onclick={() => (editing!.gender = '')}>Not set</button><button class:on={editing.gender === 'M'} onclick={() => (editing!.gender = 'M')}>♂ Male</button><button class:on={editing.gender === 'F'} onclick={() => (editing!.gender = 'F')}>♀ Female</button></div>{/if}
+        </div>
+        <div class="two">
+          <label class="fld">Game<select bind:value={editing.game}><option value="">—</option>{#each GAMES as g}<option>{g}</option>{/each}</select></label>
+          <label class="fld">Date caught<input type="date" bind:value={editing.date} /></label>
+          <label class="fld">How you found it<select bind:value={editing.method}><option value="">—</option>{#each METHODS as g}<option>{g}</option>{/each}</select></label>
+          <label class="fld">Ball<input type="text" bind:value={editing.ball} placeholder="e.g. Love Ball" /></label>
+        </div>
+        <label class="fld">Notes<textarea class="notebox" rows="3" bind:value={editing.notes}></textarea></label>
+        <label class="ck"><input type="checkbox" bind:checked={editing.fav} /> ★ Favorite</label>
+      {/if}
+      <div class="act">
+        {#if editing.id}<button class="chip danger" onclick={del}>Delete</button>{/if}
+        <span style="flex:1"></span>
+        <button class="chip" onclick={() => (editing = null)}>Cancel</button>
+        <button class="chip prim" disabled={!editing.dex} onclick={save}>Save</button>
+      </div>
+    </div>
+  </div>
+{/if}
+
+<style>
+  .tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  select { padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--txt); }
+  .pick { cursor: pointer; }
+  .prim { background: #3b4a7a; border-color: #5b6cff; }
+  .danger { color: #f87171; }
+  .empty { margin: 24px 0; padding: 28px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; color: var(--mut); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .mon { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); cursor: pointer; text-align: center; }
+  .mon:hover { border-color: var(--gold); }
+  .star { position: absolute; top: 4px; right: 6px; background: none; border: 0; color: #475569; font-size: 18px; cursor: pointer; }
+  .star.on { color: var(--gold); }
+  .nm { font-size: 13px; }
+  .g.M { color: #60a5fa; } .g.F { color: #f472b6; }
+  small { color: var(--mut); }
+  .back { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: grid; place-items: center; z-index: 3000; padding: 12px; }
+  .dlg { width: min(520px, 100%); max-height: 92vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .fld { display: block; margin: 10px 0; font-size: 12px; color: var(--mut); }
+  .fld input, .fld select { display: block; width: 100%; margin-top: 4px; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--txt); font: inherit; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .who { display: flex; gap: 10px; align-items: center; }
+  .lnk { background: none; border: 0; color: #7dd3fc; cursor: pointer; padding: 0; font-size: 12px; }
+  .sl { margin-top: 8px; }
+  .sug { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 8px; background: none; border: 0; color: var(--txt); cursor: pointer; text-align: left; font: inherit; }
+  .sug:hover { background: #2a3555; }
+  .act { display: flex; gap: 8px; margin-top: 14px; }
+</style>

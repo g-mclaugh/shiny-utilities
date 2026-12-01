@@ -1,0 +1,20 @@
+export type Gender = 'M' | 'F' | 'N' | '';
+export interface Mon {
+  id: string;
+  dex: number;
+  species: string;
+  /** form tag from the dex roster ('' for the base form) */
+  form: string;
+  nickname: string;
+  gender: Gender;
+  game: string;
+  method: string;
+  ball: string;
+  date: string;
+  notes: string;
+  fav: boolean;
+  added: number;
+}
+export const GAMES = ['X/Y', 'ORAS', 'Sun/Moon', 'USUM', 'Sword/Shield', "Let's Go", 'BDSP', 'Legends: Arceus', 'Scarlet/Violet', 'Legends: Z-A', 'Other'];
+export const METHODS = ['Wild / random encounter', 'Mass outbreak', 'Isolated encounter (sandwich)', 'Masuda method', 'Soft reset', 'Raid / Tera raid', 'Event / gift', 'Trade', 'Other'];
+export const blank = (): Mon => ({ id: '', dex: 0, species: '', form: '', nickname: '', gender: '', game: '', method: '', ball: '', date: '', notes: '', fav: false, added: 0 });
