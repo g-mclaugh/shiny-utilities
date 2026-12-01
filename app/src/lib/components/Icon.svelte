@@ -4,4 +4,4 @@
   let { name }: { name: string } = $props();
 </script>
 
-<img class="ic" src={asset(`assets/ingredients/${slug(name)}.png`)} alt="" />
+<img class="ic" src={asset(`assets/ingredients/${slug(name)}.png`)} alt="" onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
