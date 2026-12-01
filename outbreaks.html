@@ -156,7 +156,7 @@ function buildMap(){
   map=L.map('map',{crs:L.CRS.Simple,minZoom:0,maxZoom:5,zoomSnap:.25});
   L.tileLayer(`assets/tiles/${state.region}/{z}-{x}-{y}.png`,{noWrap:true,maxNativeZoom:3,errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',attribution:"Map: <a href='https://www.serebii.net'>Serebii.net</a>"}).addTo(map);
   const b=L.latLngBounds(BOUNDS);map.setMaxBounds(b.pad(.6));map.fitBounds(b);labelLayer=L.layerGroup().addTo(map);overlay=null;
-  const tabs=document.createElement('div');tabs.className='seg';tabs.style.cssText='position:absolute;z-index:1000;top:10px;left:56px';
+  const oldTabs=document.getElementById('obtabs');if(oldTabs)oldTabs.remove();const tabs=document.createElement('div');tabs.id='obtabs';tabs.className='seg';tabs.style.cssText='position:absolute;z-index:1000;top:10px;left:56px';
   const regs=Object.keys(state.e.regs);regs.forEach(r=>{const b=document.createElement('button');b.textContent=REG[r];b.className=r===state.region?'on':'';b.onclick=()=>{state.region=r;buildMap();renderDetail()};tabs.appendChild(b)});
   document.querySelector('main').appendChild(tabs);L.DomEvent.disableClickPropagation(tabs);
   shade();
