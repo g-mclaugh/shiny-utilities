@@ -1,9 +1,20 @@
-import { derived } from 'svelte/store';
+import { derived, readable } from 'svelte/store';
 import { persisted, boolStore } from '../persist';
 import { collected, type Codes } from './csv';
 
 /** Private: lives only in this browser's localStorage; the site ships with an empty dex. */
-export const dexCodes = persisted<Codes>('sv_dex', {});
+const ownCodes = persisted<Codes>('sv_dex', {});
+/** The standalone dex tracker (same origin, /shiny-living-dex/) keeps its progress in localStorage 'shinydex.v1'; read it so both stay in step. */
+function readStandalone(): Codes {
+  try { const s = JSON.parse(localStorage.getItem('shinydex.v1') || 'null'); return s && typeof s.codes === 'object' && s.codes ? s.codes : {}; } catch { return {}; }
+}
+const standalone = readable<Codes>(readStandalone(), (set) => {
+  const upd = () => set(readStandalone());
+  const t = setInterval(upd, 2000);
+  window.addEventListener('storage', upd); window.addEventListener('focus', upd);
+  return () => { clearInterval(t); window.removeEventListener('storage', upd); window.removeEventListener('focus', upd); };
+});
+export const dexCodes = derived([ownCodes, standalone], ([a, b]) => ({ ...a, ...b }));
 /** Let the hunting tools take the dex into account. Off by default. */
 export const useDex = boolStore('sv_usedex', false);
 /** Hide species already collected when browsing by sandwich type. */
