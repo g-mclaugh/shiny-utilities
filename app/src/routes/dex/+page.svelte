@@ -5,7 +5,7 @@
   import Toggle from '#lib/components/Toggle.svelte';
   const have = $derived(Object.values($dexCodes).filter((c) => collected(c)).length);
   // The dex tracker ships with this site (static/dex-tracker) and shares this origin, so its saved progress is shared with these tools.
-  const SRC = resolve('/dex-tracker/' as any, {});
+  const SRC = resolve('/dex-tracker/' as any, {}) + '?v=3';
 </script>
 
 <svelte:head><title>My dex · Shiny Utilities</title></svelte:head>

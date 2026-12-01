@@ -180,6 +180,12 @@ html.reg .spr{background-image:url(sprites-regular.webp)}
 .pg div.na b{color:var(--muted);font-weight:400}
 .stl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .lgrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.migb{flex-basis:100%;background:var(--panel);border:1px solid var(--gold);border-radius:10px;padding:8px 12px;font-size:13px}
+.setopts{flex-basis:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px}
+.setopts small{display:block;color:var(--muted);margin-top:6px}
+.ordl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-width:360px}
+.ordl li{display:flex;align-items:center;gap:6px}.ordl li span{flex:1}
+.ordl .chip{padding:2px 9px}
 .lgb{display:flex;gap:6px;align-items:center}
 .lgrow small{display:block;color:var(--muted)}
 .evb{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 5px;color:var(--muted)}
@@ -285,7 +291,7 @@ var DEFAULT_GAMES=['SV','ORAS','USUM','SwSh','BDSP','LGPE','PLA','PLZA','SM','XY
 var TYPES=['Normal','Fire','Water','Electric','Grass','Ice','Fighting','Poison','Ground','Flying','Psychic','Bug','Rock','Ghost','Dragon','Dark','Steel','Fairy'];
 var TCOL={Normal:'#A8A77A',Fire:'#EE8130',Water:'#6390F0',Electric:'#F7D02C',Grass:'#7AC74C',Ice:'#96D9D6',Fighting:'#C22E28',Poison:'#A33EA1',Ground:'#E2BF65',Flying:'#A98FF3',Psychic:'#F95587',Bug:'#A6B91A',Rock:'#B6A136',Ghost:'#735797',Dragon:'#6F35FC',Dark:'#705746',Steel:'#B7B7CE',Fairy:'#D685AD'};
 
-var S={bk:null,model:null,atlas:null,avail:null,view:'lite',mode:'boxes',quick:false,kind:'shiny',scope:'home',evtBy:{},sep:false,migArm:false,
+var S={bk:null,model:null,atlas:null,avail:null,view:'lite',mode:'boxes',quick:false,kind:'shiny',scope:'home',evtBy:{},sep:false,fill:'auto',order:null,optOpen:false,migArm:false,
   rtab:'region',f:{status:'all',types:{},where:'',game:'',q:'',region:''},sel:null,catchFor:null,draft:{game:'',evo:false},pending:0,loadedAt:0,loading:false,err:null};
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -294,8 +300,8 @@ function tink(t){return lum(TCOL[t]||'#888888')>0.62?'#1a1a1a':'#ffffff'}
 function fmt(n){return Number(n).toLocaleString('en-US')}
 
 /* ---------- saved UI state ---------- */
-try{var u=JSON.parse(localStorage.getItem('shinydex.ui')||'{}');if(u.view)S.view=u.view;if(u.mode)S.mode=u.mode;if(u.quick)S.quick=true;if(u.rtab==='game')S.rtab='game';if(u.kind==='reg')S.kind='reg';if(u.evtBy&&typeof u.evtBy==='object')S.evtBy=u.evtBy;if(u.evt===false)S.evtBy.home=false;if(u.sep)S.sep=true;if(typeof u.scope==='string'&&/^[a-z0-9]+$/.test(u.scope))S.scope=u.scope}catch(e){}
-function saveUi(){try{localStorage.setItem('shinydex.ui',JSON.stringify({view:S.view,mode:S.mode,quick:S.quick,rtab:S.rtab,kind:S.kind,scope:S.scope,evtBy:S.evtBy,sep:S.sep}))}catch(e){}}
+try{var u=JSON.parse(localStorage.getItem('shinydex.ui')||'{}');if(u.view)S.view=u.view;if(u.mode)S.mode=u.mode;if(u.quick)S.quick=true;if(u.rtab==='game')S.rtab='game';if(u.kind==='reg')S.kind='reg';if(u.evtBy&&typeof u.evtBy==='object')S.evtBy=u.evtBy;if(u.evt===false)S.evtBy.home=false;if(u.sep)S.sep=true;if(u.fill==='manual')S.fill='manual';if(Array.isArray(u.order))S.order=u.order;if(typeof u.scope==='string'&&/^[a-z0-9]+$/.test(u.scope))S.scope=u.scope}catch(e){}
+function saveUi(){try{localStorage.setItem('shinydex.ui',JSON.stringify({view:S.view,mode:S.mode,quick:S.quick,rtab:S.rtab,kind:S.kind,scope:S.scope,evtBy:S.evtBy,sep:S.sep,fill:S.fill,order:S.order}))}catch(e){}}
 
 /* ---------- sheet parsing ---------- */
 function rowsOf(res){
@@ -478,7 +484,11 @@ function evtOn(id){return S.evtBy[id]!==false}
 var PINKEY='shinydex.pins',PINS={},ASSIGN=null;
 function loadPins(){try{PINS=JSON.parse(localStorage.getItem(PINKEY)||'{}')||{}}catch(e){PINS={}};ASSIGN=null}
 function savePins(){try{localStorage.setItem(PINKEY,JSON.stringify(PINS))}catch(e){}ASSIGN=null}
-function setIds(){return ['home'].concat(GAMES.map(function(g){return g.id}))}
+function setIds(){
+  var all=['home'].concat(GAMES.map(function(g){return g.id})),o=(S.order||[]).filter(function(id){return all.indexOf(id)>=0});
+  all.forEach(function(id){if(o.indexOf(id)<0)o.push(id)});
+  return o;
+}
 function setName(id){return id==='home'?'Home':gameLabel(id)}
 function keysOf(id){
   var M=S.model;M._ks=M._ks||{};
@@ -499,7 +509,7 @@ function computeAssign(){
       by[id][k]=m;used[m.id]=id;
     });
   });
-  ids.forEach(function(id){
+  if(S.fill!=='manual')ids.forEach(function(id){
     var ks=keysOf(id);
     Object.keys(ks).forEach(function(k){
       if(by[id][k])return;
@@ -633,6 +643,7 @@ function logPanel(e){
   var A=assign(),by=A.by[S.scope]||{},keys=(e.lf===e)?[e.lf.key]:[e.lf.key,e.lf.key+'-f'],pins=PINS[S.scope]||{};
   var cands=[];keys.forEach(function(k){(LOG.byKey[k]||[]).forEach(function(m){if(evtOn(S.scope)||!m.event)cands.push({m:m,k:k})})});
   var h='<div class="lab">In your collection</div>';
+  if(cands.length&&S.fill==='manual'&&!by[cands[0].k]&&!cands.some(function(c){return by[c.k]}))h+='<p class="note">Fill is set to "Only the ones I choose", so pick one with "Use this".</p>';
   if(!cands.length)h+='<p class="note">Nothing in your collection fills this slot'+(S.scope==='home'?'':' yet')+'.'+(S.sep&&S.scope!=='home'?' With separate game boxes on, a game dex is only filled by extra copies.':'')+'</p>';
   cands.forEach(function(c){
     var m=c.m,using=by[c.k]===m,pinned=pins[c.k]===m.id,elsewhere=S.sep&&A.used[m.id]&&A.used[m.id]!==S.scope?A.used[m.id]:'';
@@ -662,17 +673,31 @@ function migrateDex(){
   snapshot('Before moving the dex into the collection');
   if(made.length&&!saveLog(made.concat(LOG.all)))return -1;
   ST.codes=left;ST.meta.changes++;saveStore();
-  loadLog();reapply();return made.length+dropped;
+  loadLog();
+  if(S.fill==='manual'){PINS.home=PINS.home||{};made.forEach(function(m){var k=slotKeyFor(m);if(k)PINS.home[k]=m.id});savePins()}
+  reapply();return made.length+dropped;
 }
 function renderSet(){
   var h='<div class="seg" role="group" aria-label="Shiny or regular"><button type="button" data-kind="shiny" aria-pressed="'+(S.kind==='shiny')+'">Shiny</button><button type="button" data-kind="reg" aria-pressed="'+(S.kind==='reg')+'">Regular</button></div>'+
    '<span class="lab">Dex for</span><select class="sel" id="scope" aria-label="Whole collection or one game"><option value="home">Everything (Home)</option>'+
    GAMES.map(function(g){return '<option value="'+g.id+'"'+(S.scope===g.id?' selected':'')+'>Only '+esc(g.label)+'</option>'}).join('')+'</select>';
+  if(S.kind==='shiny'&&S.scope==='home'&&LOG.idx&&Object.keys(ST.codes).some(function(k){var t=stat(ST.codes[k]);return t.k==='have'||t.k==='pend'}))h+='<div class="migb">Your dex progress is saved the old way and is not in your collection yet. Moving it lets the game dexes and the Pokémon picker use it.</div>';
   if(S.kind==='shiny'&&LOG.idx){
     h+='<button type="button" class="chip" id="evt" aria-pressed="'+evtOn(S.scope)+'" title="Turn off to leave event and traded Pokémon out of this dex">Count event / Not-OT</button>';
     h+='<button type="button" class="chip" id="sep" aria-pressed="'+S.sep+'" title="When on, each Pokémon in your collection fills only one dex, so extra copies are what fill your game dexes">Separate game boxes</button>';
     var nc=S.scope==='home'?Object.keys(ST.codes).filter(function(k){var t=stat(ST.codes[k]);return t.k==='have'||t.k==='pend'}).length:0;
     if(nc)h+=S.migArm?'<button type="button" class="chip c-have" id="mig">Tap again: add '+nc+' to the collection</button><button type="button" class="chip" id="migx">Cancel</button>':'<button type="button" class="chip" id="mig" title="Turns your saved dex progress into entries in My collection">Move my dex into the collection</button>';
+  }
+  if(S.kind==='shiny'&&LOG.idx){
+    h+='<button type="button" class="chip" id="optb" aria-expanded="'+S.optOpen+'">Fill options '+(S.optOpen?'▴':'▾')+'</button>';
+    if(S.optOpen){
+      h+='<div class="setopts"><div class="lab">How slots are filled</div><div class="seg" role="group" aria-label="How slots are filled"><button type="button" data-fill="auto" aria-pressed="'+(S.fill!=='manual')+'">Automatically</button><button type="button" data-fill="manual" aria-pressed="'+(S.fill==='manual')+'">Only the ones I choose</button></div>'+
+        '<small>'+(S.fill==='manual'?'A slot stays empty until you pick a Pokémon for it with "Use this".':'A slot uses your favorite, otherwise your oldest, and you can still pick a different one.')+'</small>';
+      h+='<div class="lab" style="margin-top:10px">Order for extra copies'+(S.sep?'':' <small style="text-transform:none;letter-spacing:0">(used when Separate game boxes is on)</small>')+'</div><ol class="ordl">';
+      var ids=setIds();
+      ids.forEach(function(id,i){h+='<li><span>'+esc(id==='home'?'Home (all Pokémon)':gameLabel(id))+'</span><button type="button" class="chip" data-ord="'+id+':-1"'+(i===0?' disabled':'')+' aria-label="Move up">↑</button><button type="button" class="chip" data-ord="'+id+':1"'+(i===ids.length-1?' disabled':'')+' aria-label="Move down">↓</button></li>'});
+      h+='</ol></div>';
+    }
   }
   if(S.scope!=='home')h+='<span class="lab" style="text-transform:none;letter-spacing:0">'+(S.kind==='shiny'&&LOG.idx?'Boxes for '+esc(gameLabel(S.scope))+', filled from your collection in that game\'s Pokédex order.':'Tracks what you have caught in '+esc(gameLabel(S.scope))+', separate from your Home progress.')+'</span>';
   $('setbar').innerHTML=h;
@@ -936,6 +961,9 @@ document.addEventListener('click',function(ev){
   if(t.id==='quick'){S.quick=!S.quick;saveUi();syncTools();return}
   if(t.hasAttribute('data-rtab')){S.rtab=t.getAttribute('data-rtab');saveUi();renderRegions();return}
   if(t.id==='evt'){S.evtBy[S.scope]=!evtOn(S.scope);ASSIGN=null;saveUi();renderAll();return}
+  if(t.id==='optb'){S.optOpen=!S.optOpen;renderSet();return}
+  if(t.hasAttribute('data-fill')){S.fill=t.getAttribute('data-fill')==='manual'?'manual':'auto';ASSIGN=null;saveUi();renderAll();return}
+  if(t.hasAttribute('data-ord')){var op=t.getAttribute('data-ord').split(':'),ol=setIds(),oi=ol.indexOf(op[0]),oj=oi+(+op[1]);if(oi>=0&&oj>=0&&oj<ol.length){var tmp=ol[oi];ol[oi]=ol[oj];ol[oj]=tmp;S.order=ol;ASSIGN=null;saveUi();renderAll()}return}
   if(t.id==='sep'){S.sep=!S.sep;ASSIGN=null;saveUi();renderAll();return}
   if(t.hasAttribute('data-lpin')){var pm=LOG.all.filter(function(m){return m.id===t.getAttribute('data-lpin')})[0];if(pm){var pk=slotKeyFor(pm);(PINS[S.scope]=PINS[S.scope]||{})[pk]=pm.id;savePins();renderAll()}return}
   if(t.hasAttribute('data-lunpin')){if(PINS[S.scope])delete PINS[S.scope][t.getAttribute('data-lunpin')];savePins();renderAll();return}
