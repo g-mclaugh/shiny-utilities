@@ -49,8 +49,8 @@ ul.areas{margin:4px 0;padding-left:18px}ul.areas li{margin:2px 0}
  <div class="charm" id="spark" style="margin-top:6px"><span class="sw2"></span><span><b>🥪 Sparkling Power Lv.3 active</b><br><small>(+3 shiny rolls, only for the matching type)</small></span></div>
  <a class="chip" href="index.html?planner=1" style="display:block;text-align:center;text-decoration:none;margin-top:12px;font-weight:700">🧮 Open Herba planner</a>
 <h2>Stand-near zone</h2>
- <div class="card" style="margin-top:0"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="standOn"> <span>Show where to stand</span></label>
-  <div class="note">Reddit reports outbreaks spawn less often right on top of you, and the area you stand in feeds the outbreak's species pool. The shaded zone and pins are in the same area, a short distance from the biome, and skip the crater wall around Area Zero. A starting point for your own testing, not a confirmed rule.</div></div>
+ <div class="card" style="margin-top:0"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="standOn"> <span>Show where to stand</span> <span id="pinIco" style="margin-left:auto"></span></label>
+  <div class="note">Reddit reports outbreaks spawn less often right on top of you, and the area you stand in feeds the outbreak's species pool. The shaded zone and pins are in the same area, a short distance from the biome, and skip spots you can't walk to (Area Zero's crater wall, Terarium's outer ring). Look for this pin on the map: A starting point for your own testing, not a confirmed rule.</div></div>
  <h2>Test log <small>(this Pokémon)</small></h2>
  <div class="card" style="margin-top:0"><div class="note" id="logTxt"></div><div class="ctr" style="margin-top:6px"><button class="chip" id="lskip">+1 date skip</button><button class="chip" id="lhit">+1 outbreak seen</button><button class="chip" id="lundo">undo</button></div>
   <div class="note" style="margin-top:6px">Tip: note your sandwich and where you stood in the box below; it saves in this browser.</div><textarea id="lnote" rows="2" style="width:100%;margin-top:4px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt)" placeholder="e.g. Water Lv2, stood north of Crystal Pool"></textarea></div>
@@ -97,7 +97,7 @@ document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&
 const LOG=(()=>{try{return JSON.parse(lsGet('sv_ob_log','{}'))}catch(e){return {}}})();const saveLog=()=>lsSet('sv_ob_log',JSON.stringify(LOG));
 function renderLog(){const el=document.getElementById('logTxt');if(!el)return;const l=state.n&&LOG[state.n]||{skips:0,hits:0,note:''};
   el.innerHTML=state.n?`<b>${l.skips}</b> date skips · <b>${l.hits}</b> outbreaks seen${l.skips?` · ${(l.hits/l.skips*100).toFixed(1)}% per skip`:''}`:'Pick a Pokémon first.';const nt=document.getElementById('lnote');if(nt&&document.activeElement!==nt)nt.value=l.note||''}
-function wireExtra(){
+function wireExtra(){const pi=document.getElementById('pinIco');if(pi)pi.innerHTML=PIN.replace('width="30" height="38"','width="22" height="28"');
   const so=document.getElementById('standOn');so.checked=state.stand;
   so.onchange=()=>{state.stand=so.checked;lsSet('sv_ob_stand',state.stand?'1':'0');paintMasks()};
   const lg=f=>()=>{if(!state.n)return;const l=LOG[state.n]=LOG[state.n]||{skips:0,hits:0,note:''};f(l);saveLog();renderLog()};
@@ -185,7 +185,10 @@ async function shade(){
 }
 function edge(m){const e=new Uint8Array(N*N);for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++){const i=y*N+x;if(m[i]&&(!m[i-1]||!m[i+1]||!m[i-N]||!m[i+N]||!m[i-2]||!m[i+2]||!m[i-2*N]||!m[i+2*N]))e[i]=1}return e}
 // Paldea's Great Crater wall + Area Zero dome can't be stood on: exclude a disc around Area Zero
-function craterMask(reg){const m=new Uint8Array(N*N);if(reg!=='paldea')return m;const r=RG.paldea,ts=r.tiles.filter(t=>PAGES[t.a]==='Area Zero');if(!ts.length)return m;
+function craterMask(reg){const m=new Uint8Array(N*N);
+  // Terarium: the tan ring around the dome (radius > ~436 from centre) isn't walkable
+  if(reg==='terarium'){for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(Math.hypot(x-513,y-515)>436)m[y*N+x]=1;return m}
+  if(reg!=='paldea')return m;const r=RG.paldea,ts=r.tiles.filter(t=>PAGES[t.a]==='Area Zero');if(!ts.length)return m;
   const cx=ts.reduce((s,t)=>s+t.x,0)/ts.length/r.d*N,cy=ts.reduce((s,t)=>s+t.y,0)/ts.length/r.d*N,R=145;
   for(let y=Math.max(0,Math.floor(cy-R));y<Math.min(N,cy+R);y++)for(let x=Math.max(0,Math.floor(cx-R));x<Math.min(N,cx+R);x++)if(Math.hypot(x-cx,y-cy)<=R)m[y*N+x]=1;return m}
 // biggest connected blobs of a mask (4x downsampled) -> pin anchors
@@ -215,7 +218,7 @@ function paintMasks(){
     note=standPx?(ring?' The area is too small to stand away from the biome, so the pin marks nearby ground just outside it.':` Pins mark good spots in the same area, ${used}+ map-px from the biome.`):' No walkable ground found to stand on here.'}
   const EM=edge(M);for(let p=0;p<N*N;p++){if(M[p])d[p]=EM[p]?PINKE:PINK}
   x.putImageData(img,0,0);if(overlay)overlay.remove();overlay=L.imageOverlay(c.toDataURL(),BOUNDS,{opacity:1}).addTo(map);
-  setBanner(tiles?`<span style="display:inline-block;width:12px;height:12px;background:#ec4899;border:2px solid #be185d;vertical-align:-2px"></span> Biome: parts of areas containing ${codes.map(c=>OB.key[reg][c]).join(' / ')} (approximate).${state.stand?` <span style="display:inline-block;width:12px;height:12px;background:#5b4bff;border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);vertical-align:-2px"></span> Stand-near zone.${note}`:''}`:`<b>No overworld tiles for this biome.</b> It's inside caves/interiors the overworld map doesn't cover — see the area list on the right.`);
+  setBanner(tiles?`<span style="display:inline-block;width:12px;height:12px;background:#ec4899;border:2px solid #be185d;vertical-align:-2px"></span> Biome: parts of areas containing ${codes.map(c=>OB.key[reg][c]).join(' / ')} (approximate).${state.stand?` <span style="vertical-align:-6px">${PIN.replace('width="30" height="38"','width="16" height="20"')}</span> Stand-near zone.${note}`:''}`:`<b>No overworld tiles for this biome.</b> It's inside caves/interiors the overworld map doesn't cover — see the area list on the right.`);
 }
 // ---- detail panel ----
 function recipeHTML(r){if(!r)return '<div class="note">No recipe found.</div>';
