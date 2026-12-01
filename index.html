@@ -9,10 +9,21 @@
 aside{background:var(--panel);overflow:auto;padding:14px;border-right:1px solid var(--line)}#detail{border-left:1px solid var(--line);border-right:0}
 h1{font-size:16px;margin:0 0 2px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:16px 0 6px}
 .sub{color:var(--mut);font-size:12px}
-.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button,.chip{border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}
-.seg button.on{background:var(--acc);color:#0b1020;border-color:var(--acc);font-weight:600}
+.chip{border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{border:1px solid var(--line);background:var(--panel2);color:var(--mut);border-radius:10px;padding:7px 11px;cursor:pointer;font-size:13px;font-weight:600;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.seg button:hover{color:var(--txt);border-color:#44537e}
+.seg button.on{background:var(--acc);color:#0b1020;border-color:transparent;box-shadow:0 2px 10px rgba(124,156,255,.35)}
+#ver{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ver button{justify-content:center;padding:11px 8px;font-size:15px;letter-spacing:.02em;border-radius:12px}
+#ver button[data-k=scarlet]{border-color:#7a2a2a;background:linear-gradient(135deg,#2a1519,#1f2840)}#ver button[data-k=violet]{border-color:#4a2f7a;background:linear-gradient(135deg,#231a3d,#1f2840)}
+#ver button[data-k=scarlet].on{background:linear-gradient(135deg,#e4352b,#ff8a3d);color:#fff;box-shadow:0 3px 14px rgba(228,53,43,.45)}#ver button[data-k=violet].on{background:linear-gradient(135deg,#7a3bd1,#c084fc);color:#fff;box-shadow:0 3px 14px rgba(139,92,246,.5)}
+#time{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#time button{flex-direction:column;gap:2px;padding:7px 2px;font-size:11px}#time button .ic{font-size:18px;line-height:1}
+#time button.on{background:linear-gradient(160deg,#334a8a,#5b7bd6);color:#fff}#time button[data-k=morning].on{background:linear-gradient(160deg,#f59e0b,#fb7185);color:#2b1300}#time button[data-k=day].on{background:linear-gradient(160deg,#38bdf8,#facc15);color:#082033}#time button[data-k=evening].on{background:linear-gradient(160deg,#f97316,#a855f7);color:#fff}#time button[data-k=night].on{background:linear-gradient(160deg,#1e3a8a,#6d28d9);color:#fff}
+.charm{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;cursor:pointer;user-select:none}
+.charm .sw2{width:36px;height:20px;border-radius:999px;background:#33406a;position:relative;transition:.15s;flex:none}.charm .sw2:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#cbd5f0;transition:.15s}
+.charm.on{border-color:#facc15;background:linear-gradient(135deg,#2c2610,#1f2840)}.charm.on .sw2{background:#facc15}.charm.on .sw2:after{left:18px;background:#fff}
+.odds{margin-top:6px;padding:8px 10px;border-radius:10px;background:#10192e;border:1px solid var(--line);font-size:12px;color:var(--mut)}.odds b{color:var(--txt)}.odds .big{font-size:15px;color:#facc15;font-weight:700}
 input[type=text]{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt)}
-#sugg{position:relative}#sugg .list{position:absolute;z-index:1000;left:0;right:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto}
+#sugg{position:relative}#sugg .list{position:absolute;z-index:1000;left:0;right:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;max-height:380px;overflow:auto}
 .sug{display:flex;align-items:center;gap:8px;padding:4px 8px;cursor:pointer}.sug:hover{background:#2a3555}.sug img{width:36px;height:36px}
 .tchip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.04em;text-shadow:0 1px 1px rgba(0,0,0,.35)}
 .target{display:flex;gap:10px;align-items:center;margin-top:10px;background:var(--panel2);padding:8px;border-radius:10px}.target img{width:64px;height:64px}
@@ -71,6 +82,7 @@ a.serebii{display:inline-block;margin-top:4px;font-size:12px;color:#7dd3fc}a.ser
  <h2>Game version</h2><div class="seg" id="ver"></div>
  <h2>Players making the sandwich <small>(each adds ≥1 filling &amp; ≥1 condiment)</small></h2><div class="seg" id="plyr"></div>
  <h2>Time of day <small>(applied where weights are known)</small></h2><div class="seg" id="time"></div>
+ <h2>Shiny odds</h2><div class="charm" id="charm"><span class="sw2"></span><span><b>✨ Shiny Charm</b><br><small class="sub">I have it (+2 shiny rolls)</small></span></div><div class="odds" id="odds"></div>
  <h2>Target Pokémon</h2><div id="sugg"><input type="text" id="q" placeholder="Search e.g. Mankey, Gible, Frigibax…" autocomplete="off"><div class="list" id="slist" hidden></div></div>
  <div id="targetBox"></div>
  <details id="browse" style="margin-top:10px"><summary><b>Browse Pokémon by sandwich type</b></summary><div class="note" style="margin:4px 0">Already have a sandwich effect running (e.g. after a shiny)? Pick its type to see what you can still hunt with it. Uses the version and time of day above.</div><div id="typeChips"></div><div id="byType"></div></details>
@@ -103,10 +115,10 @@ document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&
 const tchip=t=>`<span class="tchip" style="background:${TCOL[t]}">${t}</span>`;
 const byName={}; for(const k in S){const n=norm(S[k].name);(byName[n]=byName[n]||[]).push(k)}
 const names=Object.keys(byName).map(n=>({n,label:cap(S[byName[n][0]].name),dex:S[byName[n][0]].dex,k:byName[n][0]})).sort((a,b)=>a.dex-b.dex);
-function seg(el,opts,get,set){el.innerHTML='';opts.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.className=get()===v?'on':'';b.onclick=()=>{set(v);seg(el,opts,get,set)};el.appendChild(b)})}
+function seg(el,opts,get,set){el.innerHTML='';opts.forEach(([v,l])=>{const b=document.createElement('button');b.innerHTML=l;b.dataset.k=v;b.className=get()===v?'on':'';b.onclick=()=>{set(v);seg(el,opts,get,set)};el.appendChild(b)})}
 seg(document.getElementById('plyr'),[[1,'1'],[2,'2'],[3,'3'],[4,'4']],()=>state.players,v=>{state.players=v;try{localStorage.setItem('sv_players',v)}catch(e){};if(state.sel)selectZone(state.sel);if(!document.getElementById('calc').hidden)renderCalc()});
 seg(document.getElementById('ver'),[['scarlet','Scarlet'],['violet','Violet']],()=>state.ver,v=>{state.ver=v;refresh();if(state.browse)renderBrowse()});
-seg(document.getElementById('time'),[['any','Any'],['morning','Morning'],['day','Day'],['evening','Evening'],['night','Night']],()=>state.time,v=>{state.time=v;refresh();if(state.browse)renderBrowse()});
+seg(document.getElementById('time'),[['any','<span class="ic">🕒</span>Any'],['morning','<span class="ic">🌅</span>Morning'],['day','<span class="ic">☀️</span>Day'],['evening','<span class="ic">🌇</span>Evening'],['night','<span class="ic">🌙</span>Night']],()=>state.time,v=>{state.time=v;refresh();if(state.browse)renderBrowse()});
 document.getElementById('margin').oninput=e=>{state.margin=+e.target.value;document.getElementById('mv').textContent='('+state.margin+')';refresh(true)};
 document.getElementById('showNear').onchange=e=>{state.near=e.target.checked;state.autoNear=false;refresh(true)};
 document.getElementById('showAreas').onchange=e=>{state.areas=e.target.checked;drawAreaLabels()};
@@ -278,7 +290,7 @@ function selectZone(z,fly){
   <div class="dir"><b>Where to stand</b><div style="margin-top:4px">Inside the <b>${z.tier==='iso'?'gold':'orange'} shaded area</b> on the map (${z.pct.toFixed(1)}% of the region), at least the safety margin away from its white outline. Terrain: ${[...habitat(state.region)].map(c=>CLSNAME[c]).join(', ')}.</div><h2 style="margin:10px 0 2px">Community directions</h2>${dir}</div>
   <h2>${cap(state.type)}-type pool this sandwich forces</h2><div class="pool">${segs}</div>${list}
   ${i.other.length?`<div class="note">Won't spawn with ${cap(state.type)} Encounter: ${i.other.map(o=>cap(S[o.k].name)).join(', ')}</div>`:''}
-  <h2>Sandwich</h2><div class="card">${sandTable(rec,state.type)}
+  <h2>Sandwich</h2><div class="odds" style="margin:0 0 6px">✨ ${oddsLine()}</div><div class="card">${sandTable(rec,state.type)}
   ${altHTML(state.type,rec)}
   <div class="note" style="margin-top:6px">Recipe from pokemon.com (one filling + 2 Herba Mystica). Sparkling activates only with 2+ Herba.</div></div>
   ${z.fell?'<div class="note" style="margin-top:8px">⚠ This zone is smaller than your safety margin — there is little room to stand clear of its edge.</div>':''}<div class="note" style="margin-top:10px"><b>Predicted, not verified.</b> Zone = Serebii spawn cell where the ${cap(state.type)} pool is only ${tn}, clipped to terrain where it lives${i.matched?', with time-of-day weights':''}. Table: ${grp}</div>`;
@@ -402,9 +414,24 @@ function setTarget(n,forceType){
   document.querySelectorAll('.tsel').forEach(b=>b.onclick=()=>{state.type=b.dataset.t;document.querySelectorAll('.tsel').forEach(x=>x.style.outline=x.dataset.t===state.type?'2px solid #fbbf24':'');refresh()});
   refresh();
 }
+
+// ---------- shiny odds ----------
+state.charm=(()=>{try{return localStorage.getItem('sv_charm')==='1'}catch(e){return false}})();
+const oddsFor=(spark)=>{const rolls=1+(state.charm?2:0)+(spark?3:0),p=rolls/4096;return {rolls,p,one:Math.round(4096/rolls),half:Math.round(Math.log(.5)/Math.log(1-p)),ninety:Math.round(Math.log(.1)/Math.log(1-p))}};
+const fmtN=n=>n.toLocaleString('en-US');
+function oddsLine(){const a=oddsFor(true),b=oddsFor(false);return `<span class="big">1 in ${fmtN(a.one)}</span> with Sparkling Power Lv.3${state.charm?' + Shiny Charm':''} · 50% by ~${fmtN(a.half)} encounters, 90% by ~${fmtN(a.ninety)} <br>Without the sandwich: 1 in ${fmtN(b.one)}`}
+function renderOdds(){document.getElementById('charm').classList.toggle('on',state.charm);document.getElementById('odds').innerHTML=oddsLine()}
+document.getElementById('charm').onclick=()=>{state.charm=!state.charm;try{localStorage.setItem('sv_charm',state.charm?'1':'0')}catch(e){};renderOdds();if(state.sel)selectZone(state.sel);if(!document.getElementById('calc').hidden)renderCalc()};
+renderOdds();
 renderBrowse();document.getElementById('calcBtn').onclick=openCalc;document.getElementById('calcX').onclick=()=>document.getElementById('calc').hidden=true;
 const q=document.getElementById('q'),sl=document.getElementById('slist');
-q.oninput=()=>{const v=norm(q.value);if(!v){sl.hidden=true;return}const m=names.filter(x=>x.n.includes(v)).slice(0,12);sl.innerHTML=m.map(x=>`<div class="sug" data-n="${x.n}"><img src="${spr(x.k,false)}"><span>${x.label}</span><small>#${x.dex}</small></div>`).join('');sl.hidden=!m.length;sl.querySelectorAll('.sug').forEach(e=>e.onclick=()=>{q.value=cap(S[byName[e.dataset.n][0]].name);sl.hidden=true;setTarget(e.dataset.n)})};
+const SVORD=new Map([906,907,908,909,910,911,912,913,914,915,916,917,918,919,920,187,188,189,661,662,663,921,922,923,228,229,734,735,819,820,191,192,401,402,664,665,666,415,416,821,822,823,440,113,242,298,183,184,283,284,418,419,194,980,54,55,833,834,174,39,40,280,281,282,475,96,97,92,93,94,924,925,172,25,26,926,927,287,288,289,761,762,763,928,929,930,438,185,744,745,837,838,839,403,404,405,396,397,398,741,179,180,181,548,549,285,286,840,841,842,325,326,931,200,429,296,297,739,740,757,758,231,232,878,879,443,444,445,932,933,934,278,279,129,130,846,847,550,316,317,52,53,425,426,669,670,671,50,51,324,322,323,436,437,610,611,612,56,57,979,307,308,447,448,935,936,937,339,340,938,939,704,705,706,453,454,940,941,133,134,135,136,196,197,470,471,700,206,982,585,586,203,981,88,89,942,943,848,849,702,417,944,945,234,590,591,100,101,81,82,462,132,58,59,216,217,335,336,333,334,672,673,128,667,668,434,435,570,571,215,461,198,430,574,575,576,854,855,778,707,876,946,947,948,949,357,753,754,950,951,952,331,332,953,954,48,49,204,205,123,212,214,955,956,449,450,551,552,553,843,844,749,750,636,637,371,372,373,957,958,959,856,857,858,859,860,861,960,961,962,963,964,965,966,967,968,302,353,354,870,701,442,714,715,885,886,887,969,970,479,971,972,765,766,775,246,247,248,874,875,871,769,770,79,80,199,422,423,90,91,211,370,456,457,779,594,690,691,692,693,602,603,604,747,748,973,147,148,149,872,873,459,460,225,613,614,361,362,478,615,974,975,712,713,627,628,624,625,983,633,634,635,976,977,978,984,985,986,987,988,989,990,991,992,993,994,995,996,997,998,999,1000,1001,1002,1003,1004,1005,1006,1007,1008,167,168,193,469,195,261,262,313,314,341,342,540,541,542,742,743,23,24,69,70,71,161,162,1011,37,38,60,61,62,186,163,164,190,424,220,221,473,273,274,275,708,709,1012,1013,74,75,76,532,533,534,877,446,143,270,271,272,299,476,736,737,738,27,28,207,472,629,630,782,783,784,109,110,619,620,355,356,477,433,358,218,219,607,608,609,173,35,36,349,350,703,580,581,845,902,901,1014,1015,1016,1017,84,85,102,103,111,112,464,239,125,466,240,126,467,900,522,523,235,868,869,328,329,330,731,732,733,72,73,116,117,230,546,547,764,43,44,45,182,170,171,686,687,751,752,236,106,107,237,529,530,677,678,774,408,409,410,411,572,573,227,311,312,559,560,622,623,137,233,474,595,596,374,375,376,86,87,131,904,577,578,579,209,210,884,1018,1019,1,2,3,4,5,6,7,8,9,152,153,154,155,156,157,158,159,160,252,253,254,255,256,257,258,259,260,387,388,389,390,391,392,393,394,395,495,496,497,498,499,500,501,502,503,650,651,652,653,654,655,656,657,658,722,723,724,725,726,727,728,729,730,810,811,812,813,814,815,816,817,818,1020,1021,1023,1022,1024,1009,1010,1025].map((d,i)=>[d,i]));
+const ordNames=names.slice().sort((a,b)=>(SVORD.has(a.dex)?SVORD.get(a.dex):1e4+a.dex)-(SVORD.has(b.dex)?SVORD.get(b.dex):1e4+b.dex));
+const showSug=()=>{const v=norm(q.value);const m=v?names.filter(x=>x.n.includes(v)).slice(0,12):ordNames;
+  sl.innerHTML=m.map(x=>`<div class="sug" data-n="${x.n}"><img src="${spr(x.k,false)}" loading="lazy"><span>${x.label}</span><small>#${x.dex}</small></div>`).join('');sl.hidden=!m.length;
+  sl.querySelectorAll('.sug').forEach(e=>e.onmousedown=ev=>{ev.preventDefault();q.value=cap(S[byName[e.dataset.n][0]].name);sl.hidden=true;q.blur();setTarget(e.dataset.n)})};
+q.oninput=showSug;q.onfocus=()=>{if(!q.value){q.select();}showSug()};q.onclick=()=>{if(sl.hidden)showSug()};
+q.onblur=()=>{setTimeout(()=>{sl.hidden=true},120)};
 document.addEventListener('click',e=>{if(!document.getElementById('sugg').contains(e.target))sl.hidden=true});
 regionTabs();buildMap();
 </script></body></html>
