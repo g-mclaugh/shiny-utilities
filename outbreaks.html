@@ -187,12 +187,16 @@ function paintMasks(){
   const PINK=col(255,20,147,150),PINKE=col(60,0,30,255),IND=col(70,40,255,215),INDE=col(255,255,255,255);
   let note='',standPx=0,S1=null,ring=false;
   if(state.stand){
-    const dm=dilate(M,state.margin);S1=new Uint8Array(N*N);
-    for(let p=0;p<N*N;p++)if(A[p]&&!dm[p]&&terr[p]!==1&&terr[p]!==2){S1[p]=1;standPx++}
-    if(standPx<400){ring=true;standPx=0;const far=dilate(M,state.margin+28);for(let p=0;p<N*N;p++)if(far[p]&&!dm[p]&&terr[p]!==1&&terr[p]!==2){S1[p]=1;standPx++}}
+    // adaptive distance: prefer 14 map-px away from the biome, back off to 8 then 4 when the area is mostly biome
+    let used=0;
+    for(const mg of [14,8,4]){const dm=dilate(M,mg);const t=new Uint8Array(N*N);let n=0;
+      for(let p=0;p<N*N;p++)if(A[p]&&!dm[p]&&terr[p]!==1&&terr[p]!==2){t[p]=1;n++}
+      if(n>=3000||mg===4){S1=t;standPx=n;used=mg;break}}
+    state.used=used;
+    if(standPx<1500){ring=true;standPx=0;S1=new Uint8Array(N*N);const dm=dilate(M,4),far=dilate(M,32);for(let p=0;p<N*N;p++)if(far[p]&&!dm[p]&&terr[p]!==1&&terr[p]!==2){S1[p]=1;standPx++}}
     const E=edge(S1);
     for(let y=0;y<N;y++)for(let xx=0;xx<N;xx++){const p=y*N+xx;if(!S1[p])continue;if(E[p])d[p]=INDE;else if(((xx+y)>>2)%2===0)d[p]=IND;else d[p]=col(70,40,255,70)}
-    note=standPx?(ring?` <b style="color:#a99bff">Striped indigo</b> = nearby ground just outside the area (the area is too small to stand away from the biome).`:` <b style="color:#a99bff">Striped indigo</b> = where to stand: same area, a short way from the biome.`):` No walkable ground found to stand on here.`}
+    note=standPx?(ring?` <b style="color:#a99bff">Striped indigo</b> = nearby ground just outside the area (the area is too small to stand away from the biome).`:` <b style="color:#a99bff">Striped indigo</b> = where to stand: same area, ${state.used} map-px or more from the biome.`):` No walkable ground found to stand on here.`}
   const EM=edge(M);for(let p=0;p<N*N;p++){if(M[p])d[p]=EM[p]?PINKE:PINK}
   x.putImageData(img,0,0);if(overlay)overlay.remove();overlay=L.imageOverlay(c.toDataURL(),BOUNDS,{opacity:1}).addTo(map);
   let bn=document.getElementById('banner');if(!bn){bn=document.createElement('div');bn.id='banner';document.querySelector('main').appendChild(bn)}
