@@ -169,14 +169,24 @@ async function shade(){
   if(!state.e){setBanner('Pick a Pokémon on the left to see where its outbreak can appear.');return}
   if(!state.e.regs[state.region]){setBanner(`<b>${state.e.label}</b> doesn't have mass outbreaks in ${REG[state.region]}. Try another region tab (✓).`);return}
   const reg=state.region,r=RG[reg],codes=codesFor(state.e,reg),terr=await loadTerrain(reg);
-  const pages=new Set(areasFor(reg,codes).map(a=>a.page)),want=new Set(codes.map(c=>AC[c]).filter(Boolean));
+  const bpages=new Set(areasFor(reg,codes).map(a=>a.page)),want=new Set(codes.map(c=>AC[c]).filter(Boolean));
   const allowed=new Set();want.forEach(w=>(BC[w]||[]).forEach(c=>allowed.add(c)));
   const M=new Uint8Array(N*N),A=new Uint8Array(N*N),half=r.d/20/2,hit={};let tiles=0;
-  for(const t of r.tiles){const pg=PAGES[t.a];if(!pages.has(pg))continue;tiles++;
+  // 1) preferred: Serebii spawn tiles where this species naturally spawns (outbreaks are drawn from the species of the area you stand in)
+  const mine=new Set(BYN[state.e.n]||[]);let nat=r.tiles.filter(t=>t.sp.some(k=>mine.has(k)));
+  const natPages=new Set(nat.map(t=>PAGES[t.a]));
+  let mode='natural';if(!nat.length){mode='biome';nat=r.tiles.filter(t=>bpages.has(PAGES[t.a]))}
+  const areaPages=mode==='natural'?natPages:bpages;
+  for(const t of nat){tiles++;
     const x0=Math.max(0,Math.floor((t.x-half)/r.d*N)),x1=Math.min(N,Math.ceil((t.x+half)/r.d*N)),y0=Math.max(0,Math.floor((t.y-half)/r.d*N)),y1=Math.min(N,Math.ceil((t.y+half)/r.d*N));
     let ok=0;for(let y=y0;y<y1;y++)for(let xx=x0;xx<x1;xx++)if(allowed.has(terr[y*N+xx]))ok++;
-    const whole=ok<400;for(let y=y0;y<y1;y++)for(let xx=x0;xx<x1;xx++){const p=y*N+xx;A[p]=1;if(whole||allowed.has(terr[p]))M[p]=1}
+    const whole=ok<400;for(let y=y0;y<y1;y++)for(let xx=x0;xx<x1;xx++){const p=y*N+xx;if(whole||allowed.has(terr[p]))M[p]=1}
     (hit[t.a]=hit[t.a]||[]).push(t)}
+  // stand-near candidates: the whole footprint of the area(s) involved
+  for(const t of r.tiles){if(!areaPages.has(PAGES[t.a]))continue;
+    const x0=Math.max(0,Math.floor((t.x-half)/r.d*N)),x1=Math.min(N,Math.ceil((t.x+half)/r.d*N)),y0=Math.max(0,Math.floor((t.y-half)/r.d*N)),y1=Math.min(N,Math.ceil((t.y+half)/r.d*N));
+    for(let y=y0;y<y1;y++)for(let xx=x0;xx<x1;xx++)A[y*N+xx]=1}
+  state.mode=mode;
   state.masks={M,A,terr,tiles,codes,reg};
   labelLayer.clearLayers();
   for(const a in hit){const ts=hit[a],cx=ts.reduce((s,t)=>s+t.x,0)/ts.length,cy=ts.reduce((s,t)=>s+t.y,0)/ts.length;
@@ -218,7 +228,7 @@ function paintMasks(){
     note=standPx?(ring?' The area is too small to stand away from the biome, so the pin marks nearby ground just outside it.':` Pins mark good spots in the same area, ${used}+ map-px from the biome.`):' No walkable ground found to stand on here.'}
   const EM=edge(M);for(let p=0;p<N*N;p++){if(M[p])d[p]=EM[p]?PINKE:PINK}
   x.putImageData(img,0,0);if(overlay)overlay.remove();overlay=L.imageOverlay(c.toDataURL(),BOUNDS,{opacity:1}).addTo(map);
-  setBanner(tiles?`<span style="display:inline-block;width:12px;height:12px;background:#ec4899;border:2px solid #be185d;vertical-align:-2px"></span> Biome: parts of areas containing ${codes.map(c=>OB.key[reg][c]).join(' / ')} (approximate).${state.stand?` <span style="vertical-align:-6px">${PIN.replace('width="30" height="38"','width="16" height="20"')}</span> Stand-near zone.${note}`:''}`:`<b>No overworld tiles for this biome.</b> It's inside caves/interiors the overworld map doesn't cover — see the area list on the right.`);
+  setBanner(tiles?`<span style="display:inline-block;width:12px;height:12px;background:#ec4899;border:2px solid #be185d;vertical-align:-2px"></span> ${state.mode==='natural'?`Where ${state.e.label} naturally spawns, limited to its outbreak biome (${codes.map(c=>OB.key[reg][c]).join(' / ')}) — about 5%-of-map blocks, so edges are approximate and not every block is equally common.`:`No natural-spawn data for ${state.e.label} here, so this shows every area containing ${codes.map(c=>OB.key[reg][c]).join(' / ')}.`}${state.stand?` <span style="vertical-align:-6px">${PIN.replace('width="30" height="38"','width="16" height="20"')}</span> Stand-near zone.${note}`:''}`:`<b>No overworld tiles for this biome.</b> It's inside caves/interiors the overworld map doesn't cover — see the area list on the right.`);
 }
 // ---- detail panel ----
 function recipeHTML(r){if(!r)return '<div class="note">No recipe found.</div>';
