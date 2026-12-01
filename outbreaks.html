@@ -78,7 +78,7 @@ const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const ico=n=>`<img src="assets/ingredients/${slug(n)}.png" alt="" onerror="this.style.display='none'">`;
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let S,RG,GR,PAGES,OB,SW_,BYN={},LIST=[],state={n:null,region:null,type:null,charm:lsGet('sv_charm','0')==='1',spark:lsGet('sv_ob_spark','1')==='1',count:+lsGet('sv_ob_count','0')||0,pair:null,stand:lsGet('sv_ob_stand','1')==='1',margin:14};
-let map,overlay,labelLayer=L.layerGroup();const BOUNDS=[[-512,0],[0,512]];const TERR={};
+let map,overlay,labelLayer=L.layerGroup(),standLayer=L.layerGroup();const BOUNDS=[[-512,0],[0,512]];const TERR={};
 function loadTerrain(reg){return new Promise(res=>{if(TERR[reg])return res(TERR[reg]);const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0);const px=x.getImageData(0,0,N,N).data;const a=new Uint8Array(N*N);for(let i=0;i<N*N;i++)a[i]=px[i*4];TERR[reg]=a;res(a)};im.src='data:image/png;base64,'+RG[reg].terrain})}
 Promise.all(['data/app_data.json','data/outbreak_data.json','data/outbreak_sandwiches.json'].map(u=>fetch(u).then(r=>r.json()))).then(([D,O,SW])=>{
   S=D.species;RG=D.regions;GR=D.groups;PAGES=D.pages;OB=O;SW_=SW;init()}).catch(e=>{document.getElementById('detail').innerHTML='<div class="warn"><b>Could not load data.</b> '+e+'</div>'});
@@ -88,7 +88,7 @@ function init(){
   for(const reg in OB.mons)for(const lab in OB.mons[reg]){const base=lab.split(' (')[0];const n=norm(base);
     const e=seen[n]=seen[n]||{n,label:base,regs:{}};const r=e.regs[reg]=e.regs[reg]||{forms:{}};r.forms[lab]=OB.mons[reg][lab]}
   LIST=Object.values(seen).map(e=>{const ks=BYN[e.n];e.k=ks?ks[0]:null;e.dex=e.k?S[e.k].dex:1e5;return e}).sort((a,b)=>a.dex-b.dex||a.label.localeCompare(b.label));
-  wireUI();renderCounter();
+  wireUI();renderCounter();state.region='paldea';buildMap();
   const q=new URLSearchParams(location.search).get('mon');const first=q&&LIST.find(e=>e.n===norm(q));if(first)pick(first.n);
 }
 const spr=k=>k?`assets/sprites/home/shiny/${S[k].shiny.split('/').pop()}`:'';
@@ -153,9 +153,9 @@ function buildMap(){
   if(map)map.remove();
   map=L.map('map',{crs:L.CRS.Simple,minZoom:0,maxZoom:5,zoomSnap:.25});
   L.tileLayer(`assets/tiles/${state.region}/{z}-{x}-{y}.png`,{noWrap:true,maxNativeZoom:3,errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',attribution:"Map: <a href='https://www.serebii.net'>Serebii.net</a>"}).addTo(map);
-  const b=L.latLngBounds(BOUNDS);map.setMaxBounds(b.pad(.6));map.fitBounds(b);labelLayer=L.layerGroup().addTo(map);overlay=null;
+  const b=L.latLngBounds(BOUNDS);map.setMaxBounds(b.pad(.6));map.fitBounds(b);labelLayer=L.layerGroup().addTo(map);standLayer=L.layerGroup().addTo(map);overlay=null;
   const oldTabs=document.getElementById('obtabs');if(oldTabs)oldTabs.remove();const tabs=document.createElement('div');tabs.id='obtabs';tabs.className='seg';tabs.style.cssText='position:absolute;z-index:1000;top:10px;left:56px';
-  const regs=Object.keys(state.e.regs);regs.forEach(r=>{const b=document.createElement('button');b.textContent=REG[r];b.className=r===state.region?'on':'';b.onclick=()=>{state.region=r;buildMap();renderDetail()};tabs.appendChild(b)});
+  Object.keys(REG).forEach(r=>{const has=state.e&&state.e.regs[r];const b=document.createElement('button');b.textContent=REG[r]+(state.e?(has?' ✓':' –'):'');b.className=r===state.region?'on':'';b.onclick=()=>{state.region=r;buildMap();if(state.e)renderDetail()};tabs.appendChild(b)});
   document.querySelector('main').appendChild(tabs);L.DomEvent.disableClickPropagation(tabs);
   shade();
 }
@@ -163,7 +163,11 @@ function buildMap(){
 function dilate(m,r){if(r<=0)return m.slice();const t=new Int32Array(N*N),o=new Uint8Array(N*N),pre=new Int32Array(N+1);
   for(let y=0;y<N;y++){pre[0]=0;for(let x=0;x<N;x++)pre[x+1]=pre[x]+m[y*N+x];for(let x=0;x<N;x++)t[y*N+x]=pre[Math.min(N,x+r+1)]-pre[Math.max(0,x-r)]}
   for(let x=0;x<N;x++){pre[0]=0;for(let y=0;y<N;y++)pre[y+1]=pre[y]+t[y*N+x];for(let y=0;y<N;y++)o[y*N+x]=(pre[Math.min(N,y+r+1)]-pre[Math.max(0,y-r)])>0?1:0}return o}
+function setBanner(h){let bn=document.getElementById('banner');if(!bn){bn=document.createElement('div');bn.id='banner';document.querySelector('main').appendChild(bn)}bn.innerHTML=h;bn.style.display=h?'block':'none'}
 async function shade(){
+  labelLayer.clearLayers();standLayer.clearLayers();state.masks=null;
+  if(!state.e){setBanner('Pick a Pokémon on the left to see where its outbreak can appear.');return}
+  if(!state.e.regs[state.region]){setBanner(`<b>${state.e.label}</b> doesn't have mass outbreaks in ${REG[state.region]}. Try another region tab (✓).`);return}
   const reg=state.region,r=RG[reg],codes=codesFor(state.e,reg),terr=await loadTerrain(reg);
   const pages=new Set(areasFor(reg,codes).map(a=>a.page)),want=new Set(codes.map(c=>AC[c]).filter(Boolean));
   const allowed=new Set();want.forEach(w=>(BC[w]||[]).forEach(c=>allowed.add(c)));
@@ -180,27 +184,38 @@ async function shade(){
   paintMasks();
 }
 function edge(m){const e=new Uint8Array(N*N);for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++){const i=y*N+x;if(m[i]&&(!m[i-1]||!m[i+1]||!m[i-N]||!m[i+N]||!m[i-2]||!m[i+2]||!m[i-2*N]||!m[i+2*N]))e[i]=1}return e}
+// Paldea's Great Crater wall + Area Zero dome can't be stood on: exclude a disc around Area Zero
+function craterMask(reg){const m=new Uint8Array(N*N);if(reg!=='paldea')return m;const r=RG.paldea,ts=r.tiles.filter(t=>PAGES[t.a]==='Area Zero');if(!ts.length)return m;
+  const cx=ts.reduce((s,t)=>s+t.x,0)/ts.length/r.d*N,cy=ts.reduce((s,t)=>s+t.y,0)/ts.length/r.d*N,R=145;
+  for(let y=Math.max(0,Math.floor(cy-R));y<Math.min(N,cy+R);y++)for(let x=Math.max(0,Math.floor(cx-R));x<Math.min(N,cx+R);x++)if(Math.hypot(x-cx,y-cy)<=R)m[y*N+x]=1;return m}
+// biggest connected blobs of a mask (4x downsampled) -> pin anchors
+function blobs(m,k){const G=N/4,seen=new Uint8Array(G*G),g=new Uint8Array(G*G);
+  for(let y=0;y<G;y++)for(let x=0;x<G;x++){let s=0;for(let dy=0;dy<4;dy++)for(let dx=0;dx<4;dx++)s+=m[(y*4+dy)*N+x*4+dx];g[y*G+x]=s>=8?1:0}
+  const out=[];for(let i=0;i<G*G;i++){if(!g[i]||seen[i])continue;const st=[i],cells=[];seen[i]=1;
+    while(st.length){const c=st.pop();cells.push(c);const x=c%G,y=(c/G)|0;for(const n of [x>0?c-1:-1,x<G-1?c+1:-1,y>0?c-G:-1,y<G-1?c+G:-1])if(n>=0&&g[n]&&!seen[n]){seen[n]=1;st.push(n)}}
+    out.push(cells)}
+  out.sort((a,b)=>b.length-a.length);
+  return out.filter((c,i)=>c.length>=12&&(i<k||c.length>=out[0].length*.25)).slice(0,k).map(c=>{const cx=c.reduce((s,q)=>s+q%G,0)/c.length,cy=c.reduce((s,q)=>s+((q/G)|0),0)/c.length;let best=c[0],bd=1e9;for(const q of c){const dd=(q%G-cx)**2+(((q/G)|0)-cy)**2;if(dd<bd){bd=dd;best=q}}return {x:(best%G)*4+2,y:((best/G)|0)*4+2,n:c.length*16}})}
+const PIN='<svg width="30" height="38" viewBox="0 0 30 38"><path d="M15 36C15 36 3 22 3 14a12 12 0 0124 0c0 8-12 22-12 22z" fill="#5b4bff" stroke="#fff" stroke-width="2.5"/><circle cx="15" cy="12" r="3.6" fill="#fff"/><path d="M9 21a6 6 0 0112 0z" fill="#fff"/></svg>';
 function paintMasks(){
-  const S_=state.masks;if(!S_||!map)return;const {M,A,terr,tiles,codes,reg}=S_;
+  const S_=state.masks;if(!S_||!map)return;const {M,A,terr,tiles,codes,reg}=S_;standLayer.clearLayers();
   const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),img=x.createImageData(N,N),d=new Uint32Array(img.data.buffer);
   const col=(r,g,b,a)=>(a<<24)|(b<<16)|(g<<8)|r;
-  const PINK=col(255,20,147,150),PINKE=col(60,0,30,255),IND=col(70,40,255,215),INDE=col(255,255,255,255);
+  const PINK=col(236,72,153,95),PINKE=col(190,24,93,230),IND=col(91,75,255,80),INDE=col(60,45,220,235);
   let note='',standPx=0,S1=null,ring=false;
   if(state.stand){
-    // adaptive distance: prefer 14 map-px away from the biome, back off to 8 then 4 when the area is mostly biome
-    let used=0;
+    const cr=craterMask(reg);let used=0;
     for(const mg of [14,8,4]){const dm=dilate(M,mg);const t=new Uint8Array(N*N);let n=0;
-      for(let p=0;p<N*N;p++)if(A[p]&&!dm[p]&&terr[p]!==1&&terr[p]!==2){t[p]=1;n++}
+      for(let p=0;p<N*N;p++)if(A[p]&&!dm[p]&&!cr[p]&&terr[p]!==1&&terr[p]!==2){t[p]=1;n++}
       if(n>=3000||mg===4){S1=t;standPx=n;used=mg;break}}
     state.used=used;
-    if(standPx<1500){ring=true;standPx=0;S1=new Uint8Array(N*N);const dm=dilate(M,4),far=dilate(M,32);for(let p=0;p<N*N;p++)if(far[p]&&!dm[p]&&terr[p]!==1&&terr[p]!==2){S1[p]=1;standPx++}}
-    const E=edge(S1);
-    for(let y=0;y<N;y++)for(let xx=0;xx<N;xx++){const p=y*N+xx;if(!S1[p])continue;if(E[p])d[p]=INDE;else if(((xx+y)>>2)%2===0)d[p]=IND;else d[p]=col(70,40,255,70)}
-    note=standPx?(ring?` <b style="color:#a99bff">Striped indigo</b> = nearby ground just outside the area (the area is too small to stand away from the biome).`:` <b style="color:#a99bff">Striped indigo</b> = where to stand: same area, ${state.used} map-px or more from the biome.`):` No walkable ground found to stand on here.`}
+    if(standPx<1500){ring=true;standPx=0;S1=new Uint8Array(N*N);const dm=dilate(M,4),far=dilate(M,32);for(let p=0;p<N*N;p++)if(far[p]&&!dm[p]&&!cr[p]&&terr[p]!==1&&terr[p]!==2){S1[p]=1;standPx++}}
+    const E=edge(S1);for(let p=0;p<N*N;p++)if(S1[p])d[p]=E[p]?INDE:IND;
+    for(const b of blobs(S1,3)){L.marker([-b.y/N*512,b.x/N*512],{icon:L.divIcon({className:'',html:PIN,iconSize:[30,38],iconAnchor:[15,36]}),keyboard:false}).bindTooltip('Stand around here',{direction:'top',offset:[0,-30]}).addTo(standLayer)}
+    note=standPx?(ring?' The area is too small to stand away from the biome, so the pin marks nearby ground just outside it.':` Pins mark good spots in the same area, ${used}+ map-px from the biome.`):' No walkable ground found to stand on here.'}
   const EM=edge(M);for(let p=0;p<N*N;p++){if(M[p])d[p]=EM[p]?PINKE:PINK}
   x.putImageData(img,0,0);if(overlay)overlay.remove();overlay=L.imageOverlay(c.toDataURL(),BOUNDS,{opacity:1}).addTo(map);
-  let bn=document.getElementById('banner');if(!bn){bn=document.createElement('div');bn.id='banner';document.querySelector('main').appendChild(bn)}
-  bn.innerHTML=tiles?`<span style="display:inline-block;width:12px;height:12px;background:#ff1493;border:2px solid #3c001e;vertical-align:-2px"></span> <b style="color:#ff6fb5">Pink</b> = parts of areas containing ${codes.map(c=>OB.key[reg][c]).join(' / ')} (approximate).${state.stand?` <span style="display:inline-block;width:12px;height:12px;background:repeating-linear-gradient(45deg,#4628ff,#4628ff 3px,#1a1260 3px,#1a1260 6px);border:2px solid #fff;vertical-align:-2px"></span>`:''}${note}`:`<b>No overworld tiles for this biome.</b> It's inside caves/interiors the overworld map doesn't cover — see the area list on the right.`;
+  setBanner(tiles?`<span style="display:inline-block;width:12px;height:12px;background:#ec4899;border:2px solid #be185d;vertical-align:-2px"></span> Biome: parts of areas containing ${codes.map(c=>OB.key[reg][c]).join(' / ')} (approximate).${state.stand?` <span style="display:inline-block;width:12px;height:12px;background:#5b4bff;border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);vertical-align:-2px"></span> Stand-near zone.${note}`:''}`:`<b>No overworld tiles for this biome.</b> It's inside caves/interiors the overworld map doesn't cover — see the area list on the right.`);
 }
 // ---- detail panel ----
 function recipeHTML(r){if(!r)return '<div class="note">No recipe found.</div>';
