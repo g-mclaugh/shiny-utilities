@@ -71,11 +71,11 @@
     if (!ready) return;
     pins.clearLayers();
     if (overlay) { overlay.remove(); overlay = null; }
-    stand = null;
-    if (!sh || !t) return;
-    stand = on ? computeStand(app, sh, t) : null;
-    overlay = L.imageOverlay(paintMasks(sh, stand), BOUNDS, { opacity: 1 }).addTo(map);
-    if (stand) for (const b of stand.pins)
+    if (!sh || !t) { stand = null; return; }
+    const st = on ? computeStand(app, sh, t) : null; // local: reading `stand` here would make this effect depend on its own output
+    stand = st;
+    overlay = L.imageOverlay(paintMasks(sh, st), BOUNDS, { opacity: 1 }).addTo(map);
+    if (st) for (const b of st.pins)
       L.marker(px2ll(b.x, b.y), { icon: L.divIcon({ className: '', html: PIN_SVG, iconSize: [30, 38], iconAnchor: [15, 36] }), keyboard: false }).bindTooltip('Stand around here', { direction: 'top', offset: [0, -30] }).addTo(pins);
   });
 
