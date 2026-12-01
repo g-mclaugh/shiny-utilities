@@ -1,10 +1,11 @@
 <script lang="ts">
   import { useDex, dexCodes } from '#lib/dex/stores';
   import { collected } from '#lib/dex/csv';
+  import { resolve } from '$app/paths';
   import Toggle from '#lib/components/Toggle.svelte';
   const have = $derived(Object.values($dexCodes).filter((c) => collected(c)).length);
-  // The standalone tracker lives on the same origin, so its saved progress is shared with these tools.
-  const SRC = '/shiny-living-dex/';
+  // The dex tracker ships with this site (static/dex-tracker) and shares this origin, so its saved progress is shared with these tools.
+  const SRC = resolve('/dex-tracker/' as any, {});
 </script>
 
 <svelte:head><title>My dex · Shiny Utilities</title></svelte:head>
