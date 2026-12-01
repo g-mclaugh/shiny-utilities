@@ -415,7 +415,7 @@ function renderBrowse(){
   out.querySelectorAll('.bt').forEach(e=>e.onclick=()=>{q.value=cap(S[byName[e.dataset.n][0]].name);setTarget(e.dataset.n,T)})}
 // ---------- target selection ----------
 function setTarget(n,forceType){
-  const keys=byName[n],T=keys.map(k=>S[k]),types=[...new Set(T.flatMap(t=>t.types))];state.target={n,keys};
+  const keys=byName[n],T=keys.map(k=>S[k]),types=[...new Set(T.flatMap(t=>t.types))];state.target={n,keys};state.sel=null;
   const best=types.map(t=>{state.type=t;return [t,compute().filter(r=>r.present&&r.comp===0).length]}).sort((a,b)=>b[1]-a[1])[0];state.type=(forceType&&types.includes(forceType))?forceType:best[0];
   document.getElementById('targetBox').innerHTML=`<div class="target"><img src="${spr(keys[0],true)}"><div><b>${cap(T[0].name)}</b> <small>#${T[0].dex}</small><br>${types.map(t=>`<button class="chip tsel" data-t="${t}" style="${t===state.type?'outline:2px solid #fbbf24':''}">${tchip(t)}</button>`).join(' ')}<div class="note">Choose the type to force with Encounter Power</div><a class="serebii" href="https://www.serebii.net/pokedex-sv/${T[0].name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}/" target="_blank" rel="noopener">Serebii page ↗</a></div></div><div id="evoBox"></div>`;state.evoDex=T[0].dex;renderEvo();
   document.querySelectorAll('.tsel').forEach(b=>b.onclick=()=>{state.type=b.dataset.t;document.querySelectorAll('.tsel').forEach(x=>x.style.outline=x.dataset.t===state.type?'2px solid #fbbf24':'');refresh()});
