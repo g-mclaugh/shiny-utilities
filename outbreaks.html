@@ -174,6 +174,9 @@ async function shade(){
   const M=new Uint8Array(N*N),A=new Uint8Array(N*N),half=r.d/20/2,hit={};let tiles=0;
   // 1) preferred: Serebii spawn tiles where this species naturally spawns (outbreaks are drawn from the species of the area you stand in)
   const mine=new Set(BYN[state.e.n]||[]);let nat=r.tiles.filter(t=>t.sp.some(k=>mine.has(k)));
+  // cross-check with Bulbapedia's encounter tables: if they list the species under specific areas, drop spawn tiles that were attributed to a different area
+  const wildPages=new Set(GR.filter(g=>g.region===r.bulb&&g.mons.some(m=>norm(m.name)===state.e.n)).map(g=>g.page));
+  if(wildPages.size){const f=nat.filter(t=>wildPages.has(PAGES[t.a]));if(f.length)nat=f}
   const natPages=new Set(nat.map(t=>PAGES[t.a]));
   let mode='natural';if(!nat.length){mode='biome';nat=r.tiles.filter(t=>bpages.has(PAGES[t.a]))}
   const areaPages=mode==='natural'?natPages:bpages;
