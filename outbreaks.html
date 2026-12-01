@@ -47,7 +47,7 @@ ul.areas{margin:4px 0;padding-left:18px}ul.areas li{margin:2px 0}
  <h2>Shiny odds</h2>
  <div class="charm" id="charm"><span class="sw2"></span><span><b>✨ Shiny Charm</b><br><small>I have it (+2 shiny rolls)</small></span></div>
  <div class="charm" id="spark" style="margin-top:6px"><span class="sw2"></span><span><b>🥪 Sparkling Power Lv.3 active</b><br><small>(+3 shiny rolls, only for the matching type)</small></span></div>
- <a class="chip" href="index.html?planner=1" style="display:block;text-align:center;text-decoration:none;margin-top:12px;font-weight:700">🧮 Open Herba planner</a>
+ <a class="chip openplan" href="index.html?planner=1" style="display:block;text-align:center;text-decoration:none;margin-top:12px;font-weight:700">🧮 Open Herba planner</a>
 <h2>Stand-near zone</h2>
  <div class="card" style="margin-top:0"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="standOn"> <span>Show where to stand</span> <span id="pinIco" style="margin-left:auto"></span></label>
   <div class="note">Reddit reports outbreaks spawn less often right on top of you, and the area you stand in feeds the outbreak's species pool. The shaded zone and pins are in the same area, a short distance from the biome, and skip spots you can't walk to (Area Zero's crater wall, Terarium's outer ring). Look for this pin on the map: A starting point for your own testing, not a confirmed rule.</div></div>
@@ -272,11 +272,16 @@ function renderDetail(){
     const pair=R&&bestPair(R.hunt);
     h+=`<h2>2 · Hunt it</h2><div class="card" style="margin-top:0"><b>Sparkling Power Lv.3 · ${tchip(T)} <small>(no Encounter Power)</small></b><div class="note" style="margin:4px 0">Switch to this once the outbreak is up: Encounter Power would also spawn non-outbreak ${T}-types, and only the outbreak spawns get the extra defeat bonus rolls. <i>(Reasoning, not a documented rule.)</i></div>
      <div class="note">Herba pair: <select id="pairSel" style="width:auto;display:inline-block;padding:4px">${Object.keys(R.hunt).map(k=>`<option value="${k}" ${k===pair?'selected':''}>${k.replace('+',' + ')}</option>`).join('')}</select> <small>(defaults to the Herba you have the most of, from the Herba planner)</small></div>
-     <div>${recipeHTML(R.hunt[pair])}</div><div style="margin-top:6px"><a class="chip" href="index.html?planner=1" style="text-decoration:none;display:inline-block">🧮 Plan with my Herba Mystica</a></div></div>`;
+     <div>${recipeHTML(R.hunt[pair])}</div><div style="margin-top:6px"><a class="chip openplan" href="index.html?planner=1" style="text-decoration:none;display:inline-block">🧮 Plan with my Herba Mystica</a></div></div>`;
   }
   h+=`<h2>Tips</h2><div class="note">· Defeating/catching 30 → +1 shiny roll, 60 → +2 (use the counter on the left).<br>· Letting them despawn (picnic, leaving the area) doesn't count toward the 30/60.<br>· Event outbreaks (Serebii lists them) have their own boosted shiny rate — check those before date skipping.</div>`;
   el.innerHTML=h;
   const ts=document.getElementById('tsel');if(ts)ts.querySelectorAll('button').forEach(b=>b.onclick=()=>{state.type=b.dataset.t;state.pair=null;renderDetail()});
   const ps=document.getElementById('pairSel');if(ps)ps.onchange=()=>{state.pair=ps.value;renderDetail()};
 }
+
+function openPlanner(){if(document.getElementById('planFrame'))return;const f=document.createElement('iframe');f.id='planFrame';f.src='index.html?planner=1&embed=1';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000;background:transparent';f.allowTransparency=true;document.body.appendChild(f)}
+function closePlanner(){const f=document.getElementById('planFrame');if(f)f.remove();if(state.n)renderDetail()}
+window.addEventListener('message',e=>{if(e.data==='calc-close')closePlanner()});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.openplan');if(a){e.preventDefault();openPlanner()}});
 </script></body></html>
