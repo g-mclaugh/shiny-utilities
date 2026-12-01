@@ -3,6 +3,7 @@
   import { SV_ORDER } from '#lib/isolation/static';
   import { missNames } from '#lib/isolation/extras';
   import type { IsoController } from '#lib/isolation/controller.svelte';
+  import { isOwned } from '#lib/dex/stores';
   import Sprite from '../Sprite.svelte';
 
   let { ctl }: { ctl: IsoController } = $props();
@@ -29,7 +30,7 @@
       {#each rows as x (x.n)}
         <div class="sug" role="option" tabindex="-1" aria-selected="false" onmousedown={(ev) => { ev.preventDefault(); pick(x); }}>
           {#if x.miss}<img src={x.img} alt="" loading="lazy" width="36" height="36" />{:else}<Sprite file={ctl.app.species[x.k].shiny} />{/if}
-          <span>{x.label}</span><small>{x.miss ? 'no wild spawns · ' : ''}#{x.dex}</small>
+          <span>{x.label}{#if !x.miss && $isOwned(x.dex, ctl.app.species[x.k].form)} <b class="own">✓</b>{/if}</span><small>{x.miss ? 'no wild spawns · ' : ''}#{x.dex}</small>
         </div>
       {/each}
     </div>
@@ -43,5 +44,6 @@
   .sug { display: flex; align-items: center; gap: 8px; padding: 4px 8px; cursor: pointer; }
   .sug:hover { background: #2a3555; }
   .sug img { width: 36px; height: 36px; }
+  .own { color: var(--gold); }
   small { color: var(--mut); margin-left: auto; }
 </style>

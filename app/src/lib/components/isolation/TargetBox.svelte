@@ -3,6 +3,7 @@
   import { verName, whereHint, type HintLine } from '#lib/isolation/engine';
   import { FAM, missNames, nameOfDex, typesOfDex } from '#lib/isolation/extras';
   import type { IsoController } from '#lib/isolation/controller.svelte';
+  import { isOwned } from '#lib/dex/stores';
   import TypeChip from '../TypeChip.svelte';
   import Sprite from '../Sprite.svelte';
 
@@ -35,6 +36,7 @@
     <div><b>{cap(T.name)}</b> <small>#{T.dex}</small><br />
       {#each types as t (t)}<button class="chip tsel" class:cur={t === ctl.type} onclick={() => ctl.setType(t)}><TypeChip {t} /></button>{' '}{/each}
       <div class="note">Choose the type to force with Encounter Power</div>
+      {#if $isOwned(T.dex, T.form)}<div class="own">✓ You already have this shiny</div>{/if}
       <a class="serebii" href={serebii} target="_blank" rel="noopener">Serebii page ↗</a>
     </div>
   </div>
@@ -69,7 +71,7 @@
         {@const pt = it.par ? typesOfDex(ctl.app, ctl.idx, it.par) : []}
         <div class="evo" class:cur={it.x === ctl.evoDex} role="button" tabindex="0" onclick={() => evoClick(it)} onkeydown={(e) => e.key === 'Enter' && evoClick(it)}>
           {#if it.nk}<Sprite file={ctl.app.species[ctl.idx.byName[it.nk][0]].shiny} size={38} />{:else}<img src={mi(it.x)} alt="" />{/if}
-          <div><b>{nameOfDex(ctl.app, ctl.idx, it.x)}</b>
+          <div><b>{nameOfDex(ctl.app, ctl.idx, it.x)}{#if $isOwned(it.x)} <span class="own">✓</span>{/if}</b>
             <span class="evt">{#each typesOfDex(ctl.app, ctl.idx, it.x) as t}<span class="tchip" class:newt={it.par && !pt.includes(t)} style="background:{TCOL[t]}">{t}</span>{/each}</span>
             {#if it.par && FAM[ctl.evoDex].some((f) => f[0] === it.par) && (ctl.idx.keyByDex[it.par] || missNames.some((m) => m.dex === it.par))}<small>from {nameOfDex(ctl.app, ctl.idx, it.par)}</small>{/if}
             {#if !it.nk}<small>No wild spawns</small>
@@ -87,6 +89,7 @@
 <style>
   .target { display: flex; gap: 10px; align-items: center; margin-top: 10px; background: var(--panel2); padding: 8px; border-radius: 10px; }
   .target img { width: 64px; height: 64px; }
+  .own { color: var(--gold); font-size: 12px; font-weight: 700; margin-top: 2px; }
   .tsel { background: none; border: 0; padding: 0; margin: 2px; cursor: pointer; border-radius: 999px; }
   .tsel.cur { outline: 2px solid #fbbf24; }
   .serebii { display: inline-block; margin-top: 4px; font-size: 12px; color: #7dd3fc; }

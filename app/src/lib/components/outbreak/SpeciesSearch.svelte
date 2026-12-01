@@ -2,6 +2,7 @@
   import { norm } from '#lib/types';
   import type { ListEntry } from '#lib/outbreak/types';
   import type { Species } from '#lib/outbreak/types';
+  import { isOwned } from '#lib/dex/stores';
   import Sprite from '../Sprite.svelte';
 
   let { list, species, value = '', onpick }: { list: ListEntry[]; species: Record<string, Species>; value?: string; onpick: (n: string) => void } = $props();
@@ -17,7 +18,7 @@
     <div class="list">
       {#each rows as e (e.n)}
         <div class="sug" role="option" tabindex="-1" aria-selected="false" onmousedown={(ev) => { ev.preventDefault(); onpick(e.n); open = false; }}>
-          <Sprite file={e.k ? species[e.k].shiny : null} /><span>{e.label}</span><small>{e.k ? '#' + e.dex : ''}</small>
+          <Sprite file={e.k ? species[e.k].shiny : null} /><span>{e.label}{#if e.k && $isOwned(e.dex, species[e.k].form)} <b style="color:var(--gold)">✓</b>{/if}</span><small>{e.k ? '#' + e.dex : ''}</small>
         </div>
       {:else}<div class="note" style="padding:8px">No outbreak species match.</div>{/each}
     </div>

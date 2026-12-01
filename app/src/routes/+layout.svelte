@@ -4,6 +4,8 @@
   import { resolve } from '$app/paths';
   import Planner from '#lib/components/Planner.svelte';
   import { openPlanner } from '#lib/stores';
+  import { initDex } from '#lib/dex/stores';
+  initDex();
   let { children } = $props();
   const links = [
     ['/isolation', 'Isolation hunter'],
