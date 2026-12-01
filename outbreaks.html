@@ -212,6 +212,7 @@ function blobs(m,k){const G=N/4,seen=new Uint8Array(G*G),g=new Uint8Array(G*G);
     out.push(cells)}
   out.sort((a,b)=>b.length-a.length);
   return out.filter((c,i)=>c.length>=12&&(i<k||c.length>=out[0].length*.25)).slice(0,k).map(c=>{const cx=c.reduce((s,q)=>s+q%G,0)/c.length,cy=c.reduce((s,q)=>s+((q/G)|0),0)/c.length;let best=c[0],bd=1e9;for(const q of c){const dd=(q%G-cx)**2+(((q/G)|0)-cy)**2;if(dd<bd){bd=dd;best=q}}return {x:(best%G)*4+2,y:((best/G)|0)*4+2,n:c.length*16}})}
+const SWATCH='<span title="Pink on the map" style="display:inline-block;width:16px;height:16px;border-radius:4px;background:rgba(236,72,153,.55);border:2px solid #be185d;vertical-align:-3px;margin-left:6px"></span>';
 const PIN='<svg width="30" height="38" viewBox="0 0 30 38"><path d="M15 36C15 36 3 22 3 14a12 12 0 0124 0c0 8-12 22-12 22z" fill="#5b4bff" stroke="#fff" stroke-width="2.5"/><circle cx="15" cy="12" r="3.6" fill="#fff"/><path d="M9 21a6 6 0 0112 0z" fill="#fff"/></svg>';
 function paintMasks(){
   const S_=state.masks;if(!S_||!map)return;const {M,A,terr,tiles,codes,reg}=S_;standLayer.clearLayers();
@@ -249,7 +250,7 @@ function renderDetail(){
   const e=state.e,el=document.getElementById('detail'),ks=BYN[e.n]||[],types=ks.length?[...new Set(ks.flatMap(k=>S[k].types))]:[];
   const sp=ks[0]?S[ks[0]]:null,ex=sp&&sp.ex;
   let h=`<div class="target">${e.k?`<img src="${spr(e.k)}">`:''}<div><b style="font-size:16px">${e.label}</b> <small>${sp?'#'+sp.dex:''}</small><br>${types.map(tchip).join(' ')}${ex?`<div class="note">${cap(ex)} exclusive</div>`:''}<a href="https://www.serebii.net/pokedex-sv/${norm(e.label)}/" target="_blank" rel="noopener" style="color:#7dd3fc;font-size:12px">Serebii page ↗</a></div></div>`;
-  h+=`<h2>Where the outbreak can appear</h2>`;
+  h+=`<h2>Where the outbreak can appear ${SWATCH}</h2>`;
   for(const reg of Object.keys(e.regs)){
     const codes=codesFor(e,reg),areas=areasFor(reg,codes),tm=timesFor(reg,codes,e.n),forms=Object.entries(e.regs[reg].forms);
     h+=`<div class="card" ${reg===state.region?'style="border-color:#1d6b62"':''}><b>${REG[reg]}</b><div style="margin:4px 0">${codes.map(c=>`<span class="bchip">${OB.key[reg][c]}</span>`).join('')}</div>`;
@@ -257,10 +258,10 @@ function renderDetail(){
     h+=tm?`<div class="note" style="margin-top:4px">Normal spawn times in these biomes: ${tm.length===4?'any time of day':tm.map(cap).join(', ')}${tm.length&&tm.length<4?' <span title="One tester reported outbreak species follow the in-game time of day (e.g. Ghost types only at night). Unconfirmed.">ⓘ</span>':''}</div>`:`<div class="note" style="margin-top:4px">No spawn-time data for this species in these biomes.</div>`;
     const wp=new Set(GR.filter(g=>g.region===RG[reg].bulb&&g.mons.some(m=>norm(m.name)===e.n)).map(g=>g.page));
     const nat=areas.filter(a=>wp.has(a.page)),oth=areas.filter(a=>!wp.has(a.page));const li=a=>`<li>${a.page}${a.onMap?'':' <small>(interior — not on the overworld map)</small>'}</li>`;
-    h+=areas.length?(nat.length?`<div class="note" style="margin-top:6px">Spawns naturally in (shown on the map):</div><ul class="areas">${nat.map(li).join('')}</ul>${oth.length?`<div class="note">Other areas with ${codes.length>1?'these biomes':'this biome'} (it doesn't spawn there normally):</div><ul class="areas" style="opacity:.65">${oth.map(li).join('')}</ul>`:''}`:`<div class="note" style="margin-top:6px">Areas with ${codes.length>1?'these biomes':'this biome'}:</div><ul class="areas">${areas.map(li).join('')}</ul>`):'<div class="note">No matching named areas found in the encounter tables.</div>';
+    h+=areas.length?(nat.length?`<div class="note" style="margin-top:6px">${SWATCH} Spawns naturally in (shown pink on the map):</div><ul class="areas">${nat.map(li).join('')}</ul>${oth.length?`<div class="note">Other areas with ${codes.length>1?'these biomes':'this biome'} (it doesn't spawn there normally):</div><ul class="areas" style="opacity:.65">${oth.map(li).join('')}</ul>`:''}`:`<div class="note" style="margin-top:6px">Areas with ${codes.length>1?'these biomes':'this biome'}:</div><ul class="areas">${areas.map(li).join('')}</ul>`):'<div class="note">No matching named areas found in the encounter tables.</div>';
     h+='</div>'}
   h+=`<div class="warn"><b>How the outbreak is chosen isn't fully documented.</b> Outbreaks reroll at midnight, and Bulbapedia says an Encounter Power sandwich can steer which species appears. A Reddit player reports the effect is local: eat a type sandwich, reset the clock, and outbreaks of that type become more common, drawn from the species of the area you're standing in (e.g. a Water sandwich in the Casseroya area can give Dratini or Slowpoke outbreaks). Other players saw little effect, so treat it as community-reported and log your own results.</div>
-  <div class="ok"><b>Where to stand:</b> stand in (or near) the area that contains the biome, but not right on top of the spot you expect the outbreak. Outbreaks reportedly spawn less often on top of you, which matters most for small spawn areas like Feebas.</div>`;
+  <div class="ok"><b>Where to stand:</b> ${PIN.replace('width="30" height="38"','width="16" height="20"')} stand in (or near) the area that contains the biome, but not right on top of the spot you expect the outbreak. Outbreaks reportedly spawn less often on top of you, which matters most for small spawn areas like Feebas.</div>`;
   if(types.length){
     h+=`<h2>1 · Get the outbreak</h2>`;
     if(types.length>1)h+=`<div class="seg" id="tsel" style="margin-bottom:6px">${types.map(t=>`<button data-t="${t}" class="${t===state.type?'on':''}">${cap(t)}</button>`).join('')}</div>`;
