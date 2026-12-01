@@ -1,0 +1,6 @@
+node_modules
+.svelte-kit
+build
+# private user data must never be committed
+*.dex.json
+*backup*.json
