@@ -47,6 +47,7 @@ ul.areas{margin:4px 0;padding-left:18px}ul.areas li{margin:2px 0}
  <h2>Shiny odds</h2>
  <div class="charm" id="charm"><span class="sw2"></span><span><b>✨ Shiny Charm</b><br><small>I have it (+2 shiny rolls)</small></span></div>
  <div class="charm" id="spark" style="margin-top:6px"><span class="sw2"></span><span><b>🥪 Sparkling Power Lv.3 active</b><br><small>(+3 shiny rolls, only for the matching type)</small></span></div>
+ <a class="chip" href="index.html?planner=1" style="display:block;text-align:center;text-decoration:none;margin-top:12px;font-weight:700">🧮 Open Herba planner</a>
  <h2>Outbreak counter <small>(defeated or caught from the outbreak)</small></h2>
  <div class="card" style="margin-top:0"><div class="ctr"><button class="chip" id="c-10">−10</button><button class="chip" id="c-1">−1</button><span class="big" id="cn">0</span><button class="chip" id="c+1">+1</button><button class="chip" id="c+10">+10</button></div>
   <div class="bar"><i id="cbar"></i><u style="left:25%"></u><u style="left:50%"></u></div>
@@ -181,16 +182,17 @@ function renderDetail(){
     h+=tm?`<div class="note" style="margin-top:4px">Normal spawn times in these biomes: ${tm.length===4?'any time of day':tm.map(cap).join(', ')}${tm.length&&tm.length<4?' <span title="One tester reported outbreak species follow the in-game time of day (e.g. Ghost types only at night). Unconfirmed.">ⓘ</span>':''}</div>`:`<div class="note" style="margin-top:4px">No spawn-time data for this species in these biomes.</div>`;
     h+=areas.length?`<div class="note" style="margin-top:6px">Areas with ${codes.length>1?'these biomes':'this biome'}:</div><ul class="areas">${areas.map(a=>`<li>${a.page}${a.onMap?'':' <small>(interior — not on the overworld map)</small>'}</li>`).join('')}</ul>`:'<div class="note">No matching named areas found in the encounter tables.</div>';
     h+='</div>'}
-  h+=`<div class="warn"><b>How the outbreak is chosen isn't documented.</b> Outbreaks reroll at midnight, and Bulbapedia says an Encounter Power sandwich can steer which species appears. The exact effect (and whether where you stand matters) is unproven — treat the "get" sandwich as community-reported and log your own results.</div>`;
+  h+=`<div class="warn"><b>How the outbreak is chosen isn't fully documented.</b> Outbreaks reroll at midnight, and Bulbapedia says an Encounter Power sandwich can steer which species appears. A Reddit player reports the effect is local: eat a type sandwich, reset the clock, and outbreaks of that type become more common, drawn from the species of the area you're standing in (e.g. a Water sandwich in the Casseroya area can give Dratini or Slowpoke outbreaks). Other players saw little effect, so treat it as community-reported and log your own results.</div>
+  <div class="ok"><b>Where to stand:</b> stand in (or near) the area that contains the biome, but not right on top of the spot you expect the outbreak. Outbreaks reportedly spawn less often on top of you, which matters most for small spawn areas like Feebas.</div>`;
   if(types.length){
     h+=`<h2>1 · Get the outbreak</h2>`;
     if(types.length>1)h+=`<div class="seg" id="tsel" style="margin-bottom:6px">${types.map(t=>`<button data-t="${t}" class="${t===state.type?'on':''}">${cap(t)}</button>`).join('')}</div>`;
     const T=state.type||types[0],R=SW_[T];
-    h+=`<div class="card" style="margin-top:0"><b>Encounter Power Lv.2 · ${tchip(T)}</b><div>${recipeHTML(R&&R.get)}</div><div class="note" style="margin-top:6px">Eat it, stand in a matching biome, then date-skip (System → Date and Time) a day at a time until the outbreak shows on the map. Outbreaks only change when the day changes.</div></div>`;
+    h+=`<div class="card" style="margin-top:0"><b>Encounter Power Lv.2 · ${tchip(T)}</b><div>${recipeHTML(R&&R.get)}</div><div class="note" style="margin-top:6px">Eat it, stand in the matching area (a little away from the expected spot), then date-skip (System → Date and Time) a day at a time until the outbreak shows on the map. Outbreaks only change when the day changes.</div></div>`;
     const pair=R&&bestPair(R.hunt);
     h+=`<h2>2 · Hunt it</h2><div class="card" style="margin-top:0"><b>Sparkling Power Lv.3 · ${tchip(T)} <small>(no Encounter Power)</small></b><div class="note" style="margin:4px 0">Switch to this once the outbreak is up: Encounter Power would also spawn non-outbreak ${T}-types, and only the outbreak spawns get the extra defeat bonus rolls. <i>(Reasoning, not a documented rule.)</i></div>
      <div class="note">Herba pair: <select id="pairSel" style="width:auto;display:inline-block;padding:4px">${Object.keys(R.hunt).map(k=>`<option value="${k}" ${k===pair?'selected':''}>${k.replace('+',' + ')}</option>`).join('')}</select> <small>(defaults to the Herba you have the most of, from the Herba planner)</small></div>
-     <div>${recipeHTML(R.hunt[pair])}</div></div>`;
+     <div>${recipeHTML(R.hunt[pair])}</div><div style="margin-top:6px"><a class="chip" href="index.html?planner=1" style="text-decoration:none;display:inline-block">🧮 Plan with my Herba Mystica</a></div></div>`;
   }
   h+=`<h2>Tips</h2><div class="note">· Defeating/catching 30 → +1 shiny roll, 60 → +2 (use the counter on the left).<br>· Letting them despawn (picnic, leaving the area) doesn't count toward the 30/60.<br>· Event outbreaks (Serebii lists them) have their own boosted shiny rate — check those before date skipping.</div>`;
   el.innerHTML=h;

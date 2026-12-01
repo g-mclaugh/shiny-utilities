@@ -516,4 +516,5 @@ function renderEvo(){const el=document.getElementById('evoBox');if(!el)return;co
 
 document.addEventListener('click',e=>{if(!document.getElementById('sugg').contains(e.target))sl.hidden=true});
 regionTabs();buildMap();
+try{if(new URLSearchParams(location.search).get('planner'))openCalc()}catch(e){}
 </script></body></html>
