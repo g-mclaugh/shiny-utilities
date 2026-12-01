@@ -106,7 +106,7 @@ a.serebii{display:inline-block;margin-top:4px;font-size:12px;color:#7dd3fc}a.ser
 <main style="position:relative"><div id="map"></div></main>
 <aside id="detail"><div class="note">Click a marker or a ranked spot to see the spawn pool and sandwich.</div></aside>
 </div>
-<div id="calc" hidden><div class="calcbox"><button id="calcX" class="chip" style="float:right">✕ Close</button><h1>Sandwich calculator</h1><div id="calcBody"></div></div></div>
+<div id="calc" hidden><div class="calcbox"><button id="calcX" class="chip" style="float:right;background:#5b3aa8;border-color:#8b5cf6;font-weight:700;padding:7px 14px">✓ Done</button><h1>Herba planner</h1><div class="note" style="margin:0 0 4px">Everything here saves automatically — your Herba counts and picks are kept when you close this window.</div><div id="calcBody"></div></div></div>
 <script src="assets/vendor/leaflet.js"></script>
 <script>
 const DATA = /*__DATA__*/null;
@@ -338,7 +338,7 @@ function selectZone(z,fly){
   <details style="margin-top:6px"><summary class="note">Community sheet directions (${g.length})</summary>${dir}</details>
   <h2>${cap(state.type)}-type pool this sandwich forces</h2><div class="pool">${segs}</div>${list}
   ${i.other.length?`<div class="note">Won't spawn with ${cap(state.type)} Encounter: ${i.other.map(o=>cap(S[o.k].name)).join(', ')}</div>`:''}
-  <h2>Sandwich</h2><button id="calcBtn" class="bigbtn"><span>🧮</span><span><b>Open sandwich calculator</b><small>Herba Mystica planner · plan several sandwiches from your stock</small></span><span class="arr">›</span></button><div class="odds" style="margin:0 0 6px">✨ ${oddsLine()}</div><div class="card">${sandTable(rec,state.type)}
+  <h2>Sandwich</h2><button id="calcBtn" class="bigbtn"><span>🧮</span><span><b>Open Herba planner</b><small>Plan sandwiches from your Herba Mystica stock · saves automatically</small></span><span class="arr">›</span></button><div class="odds" style="margin:0 0 6px">✨ ${oddsLine()}</div><div class="card">${sandTable(rec,state.type)}
   ${altHTML(state.type,rec)}
   <div class="note" style="margin-top:6px">Recipe from pokemon.com (one filling + 2 Herba Mystica). Sparkling activates only with 2+ Herba.</div></div>
   ${z.fell?'<div class="note" style="margin-top:8px">⚠ This zone is smaller than your safety margin — there is little room to stand clear of its edge.</div>':''}<div class="note" style="margin-top:10px"><b>Predicted, not verified.</b> Zone = Serebii spawn cell where the ${cap(state.type)} pool is only ${tn}, clipped to terrain where it lives${i.matched?', with time-of-day weights':''}. Table: ${grp}</div>`;
@@ -386,23 +386,25 @@ function altHTML(type,rec){
   if(!list.length)return '';
   list.sort((a,b)=>(b.ok-a.ok)||rcost(a.r)-rcost(b.r));
   const rows=list.map(({k,r,ok},ix)=>`<div class="altitem" style="${ok?'':'opacity:.4'}"><div class="althead"><span class="num">${ix+1}</span>${k.split('+').map(h=>`<span class="hp">${ico(h+' Herba Mystica')}${h}</span>`).join('<span class="plus">+</span>')}</div><div class="altbody">${recipeRows(r)}${ok?'':'<div class="note">not enough Herba in your stock</div>'}</div></div>`).join('');
-  return `<details style="margin-top:10px"><summary><b>Other Herba combinations (${list.length})</b> <span class="note">${hasStock()?'dimmed = beyond your stock':'when you run low on one kind'}</span></summary><div class="note" style="margin-top:6px">Add these (plus bread):</div><div class="altlist">${rows}</div>${state.players>1?xnote:''}<div class="note" style="margin-top:6px">Computed with the sandwich simulator's formulas (my port reproduces all 18 official recipes and 272 community recipes) — each gives Sparkling, Encounter and Title Lv.3 of this type. "×N" = how many of that ingredient. Use the calculator (top left) to plan Herba across several types.</div></details>`}
+  return `<details style="margin-top:10px"><summary><b>Other Herba combinations (${list.length})</b> <span class="note">${hasStock()?'dimmed = beyond your stock':'when you run low on one kind'}</span></summary><div class="note" style="margin-top:6px">Add these (plus bread):</div><div class="altlist">${rows}</div>${state.players>1?xnote:''}<div class="note" style="margin-top:6px">Computed with the sandwich simulator's formulas (my port reproduces all 18 official recipes and 272 community recipes) — each gives Sparkling, Encounter and Title Lv.3 of this type. "×N" = how many of that ingredient. Use the Herba planner (button above) to plan Herba across several types.</div></details>`}
 
 // ---------- sandwich calculator ----------
-const calc={wants:{},mode:'simple'};
+const calc={wants:{},mode:'balance'};
 function planSandwiches(){
   const items=[];Object.entries(calc.wants).forEach(([t,n])=>{for(let i=0;i<n;i++)items.push(t)});
-  const stock=HERBS.map(h=>STOCK[h]||0);
-  const opt=t=>Object.entries(SOL[t]||{}).map(([k,r])=>{const use=HERBS.map(h=>k.split('+').filter(x=>x===h).length);
-    return{k,r,use,cost:(calc.mode==='salt'?100*use[1]:0)+rcost(r)}}).sort((a,b)=>a.cost-b.cost);
+  const stock=HERBS.map(h=>STOCK[h]||0),mode=calc.mode;
+  // cost of using option o when `rem` Herba are left. balance: sum of squared leftovers (evens counts out, drains the biggest pile first); ties -> simpler recipe
+  const ocost=(o,rem)=>mode==='balance'?o.use.reduce((a,u,x)=>a+u*u-2*rem[x]*u,0)*100+rcost(o.r):(mode==='salt'?100*o.use[1]:0)+rcost(o.r);
+  const opt=t=>Object.entries(SOL[t]||{}).map(([k,r])=>({k,r,use:HERBS.map(h=>k.split('+').filter(x=>x===h).length)})).sort((a,b)=>ocost(a,stock)-ocost(b,stock));
   const O={};items.forEach(t=>O[t]=O[t]||opt(t));
-  items.sort((a,b)=>O[a].length-O[b].length);
-  const minc=items.map(t=>O[t][0]?O[t][0].cost:0);const suffix=[0];for(let i=items.length-1;i>=0;i--)suffix[items.length-i]=suffix[items.length-i-1]+minc[i];
-  let best=null,bc=1e9,nodes=0,cut=false;const cur=[];
-  (function dfs(i,rem,c){if(nodes++>300000){cut=true;return}
+  items.sort((a,b)=>(a===b?0:(O[a].length-O[b].length)||a.localeCompare(b)));
+  const minc=items.map(t=>O[t][0]?ocost(O[t][0],stock):0);const suffix=[0];for(let i=items.length-1;i>=0;i--)suffix[items.length-i]=suffix[items.length-i-1]+minc[i];
+  let best=null,bc=Infinity,nodes=0,cut=false;const cur=[];
+  (function dfs(i,rem,c,lastJ){if(nodes++>300000){cut=true;return}
     if(i===items.length){if(c<bc){bc=c;best=cur.slice()}return}
     if(c+suffix[items.length-i]>=bc)return;
-    for(const o of O[items[i]]){if(o.use.some((u,x)=>u>rem[x]))continue;cur[i]=o;dfs(i+1,rem.map((v,x)=>v-o.use[x]),c+o.cost);if(cut&&best)return}})(0,stock,0);
+    const same=i>0&&items[i]===items[i-1];
+    for(let j=same?lastJ:0;j<O[items[i]].length;j++){const o=O[items[i]][j];if(o.use.some((u,x)=>u>rem[x]))continue;cur[i]=o;dfs(i+1,rem.map((v,x)=>v-o.use[x]),c+ocost(o,rem),j);if(cut&&best)return}})(0,stock,0,0);
   return{items,best,cut,stock};
 }
 function renderCalc(){
@@ -426,7 +428,7 @@ function renderCalc(){
    <div class="note" style="margin-top:12px">Recipes are computed with the community simulator's formulas (validated against all 18 official recipes). Fillings are used at their full piece count; bread on top is assumed. Check the in-game Meal Powers screen before committing Herba.</div>`;
   el.querySelectorAll('input[data-h]').forEach(i=>i.onchange=()=>{STOCK[i.dataset.h]=Math.max(0,+i.value||0);saveStock();renderCalc();if(state.target)refresh(true)});
   el.querySelectorAll('button[data-w]').forEach(b=>b.onclick=()=>{const t=b.dataset.w;calc.wants[t]=Math.max(0,(calc.wants[t]||0)+ +b.dataset.d);renderCalc()});
-  seg(document.getElementById('cmode'),[['simple','Simplest recipes'],['salt','Save my Salty']],()=>calc.mode,v=>{calc.mode=v;renderCalc()});
+  seg(document.getElementById('cmode'),[['balance','Balance my stock'],['simple','Simplest recipes'],['salt','Save my Salty']],()=>calc.mode,v=>{calc.mode=v;renderCalc()});
 }
 function openCalc(){const o=document.getElementById('calc');o.hidden=false;if(!Object.values(calc.wants).some(x=>x)&&state.type)calc.wants[state.type]=1;renderCalc()}
 
