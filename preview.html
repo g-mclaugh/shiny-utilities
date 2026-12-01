@@ -284,7 +284,7 @@ function combos(n){const keys=byName[n],types=[...new Set(keys.flatMap(k=>S[k].t
 const cv=v=>v==='scarlet'?'Scarlet':'Violet';
 function whereHint(n,onlyIso){const cs=combos(n),lines=[];
   for(const kind of ['iso','spawn'])for(const v of ['scarlet','violet']){
-    const g={};for(const c of cs){if(c.tm==='any'||!c.best)continue;if(c.v===state.ver&&c.tm===state.time)continue;
+    const g={};for(const c of cs){if(c.v!==v||c.tm==='any'||!c.best)continue;if(c.v===state.ver&&c.tm===state.time)continue;
       const isoC=c.best.iso>0;if((kind==='iso')!==isoC)continue;(g[c.best.t]=g[c.best.t]||[]).push(c.tm)}
     for(const t in g){const tms=g[t],all=tms.length===4;const sw=all?'any':tms[0];
       lines.push({kind,v,t,txt:`${cv(v)} · ${cap(t)}: ${all?'any time of day':tms.map(cap).join(', ')}`,sw})}}
