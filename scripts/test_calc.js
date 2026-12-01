@@ -1,0 +1,15 @@
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const code=html.match(/<script>\n(const DATA[\s\S]*?)<\/script>/)[1];
+const stub=()=>new Proxy(function(){},{get:(t,p)=>p==='then'?undefined:(p===Symbol.toPrimitive?()=> '':stub()),apply:()=>stub(),set:()=>true});
+const ctx={document:stub(),L:stub(),Image:function(){},console,Uint8Array,Uint32Array,Int32Array,Int16Array,Math,JSON,Object,Set,Array,Promise,localStorage:{getItem:()=>null,setItem(){}},window:{}};
+vm.createContext(ctx);vm.runInContext(code,ctx);
+const run=(stock,wants,mode)=>vm.runInContext(`STOCK=${JSON.stringify(stock)};calc.wants=${JSON.stringify(wants)};calc.mode='${mode}';(()=>{const P=planSandwiches();return P.best?P.best.map((o,i)=>P.items[i]+":"+o.k+" ("+rcost(o.r)+")"):"INFEASIBLE"})()`,ctx);
+console.log(run({Salty:3,Sour:3},{fire:1,water:1,grass:1},'simple'));
+console.log(run({Salty:2,Spicy:2,Bitter:6},{fire:1,water:1,grass:1,ghost:1,dark:1},'salt'));
+console.log(run({Salty:4},{fire:3},'simple'));
+console.log(vm.runInContext(`altHTML('fire',REC.fire).length`,ctx));
+console.log(vm.runInContext(`state.players=3;const h=sandTable(REC.fire,'fire');h.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ').slice(0,300)`,ctx));
+console.log(vm.runInContext(`state.players=1;const r=SOL.dragon['Bitter+Bitter'];r.p0+' '+JSON.stringify(r.f)+JSON.stringify(r.c)`,ctx));
+const t0=Date.now();
+console.log(vm.runInContext(`(()=>{const out={};for(const t of ['fighting','dragon','fire']){state.ver='scarlet';state.time='any';const r=browseByType(t);out[t]=r.length+' rows, '+r.filter(x=>x.iso).length+' isolated; first: '+r.slice(0,3).map(x=>x.n+'('+x.iso+'/'+x.mn+')').join(',')}return JSON.stringify(out)})()`,ctx),Date.now()-t0,'ms');

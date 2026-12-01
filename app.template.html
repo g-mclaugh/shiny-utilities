@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SV Isolation Hunter</title>
+<link rel="stylesheet" href="assets/vendor/leaflet.css">
+<style>
+:root{--bg:#0f1420;--panel:#171e2e;--panel2:#1f2840;--line:#2b3654;--txt:#e8ecf6;--mut:#8f9bb8;--gold:#fbbf24;--acc:#7c9cff}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px/1.4 system-ui,Segoe UI,Roboto,sans-serif}
+#app{display:grid;grid-template-columns:320px 1fr 360px;height:100vh}
+aside{background:var(--panel);overflow:auto;padding:14px;border-right:1px solid var(--line)}#detail{border-left:1px solid var(--line);border-right:0}
+h1{font-size:16px;margin:0 0 2px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:16px 0 6px}
+.sub{color:var(--mut);font-size:12px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button,.chip{border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}
+.seg button.on{background:var(--acc);color:#0b1020;border-color:var(--acc);font-weight:600}
+input[type=text]{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt)}
+#sugg{position:relative}#sugg .list{position:absolute;z-index:1000;left:0;right:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto}
+.sug{display:flex;align-items:center;gap:8px;padding:4px 8px;cursor:pointer}.sug:hover{background:#2a3555}.sug img{width:36px;height:36px}
+.tchip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.04em;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.target{display:flex;gap:10px;align-items:center;margin-top:10px;background:var(--panel2);padding:8px;border-radius:10px}.target img{width:64px;height:64px}
+.rank{display:flex;gap:8px;align-items:center;padding:7px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;background:var(--panel2)}
+.rank:hover,.rank.on{border-color:var(--gold)}.rank .dot{width:12px;height:12px;border-radius:50%;flex:none}
+#map{height:100%;background:#0a0e18}.leaflet-container{background:#0a0e18}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700}
+.iso{background:var(--gold);color:#1b1400}.near{background:#fb923c;color:#1c0d00}.shared{background:#475577;color:#fff}.off{background:#2b3654;color:var(--mut)}
+.pool{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:6px 0}
+.seg2{display:flex;align-items:center;justify-content:center;min-width:6px;position:relative}.seg2 img{width:30px;height:30px;image-rendering:auto}
+.mon{display:flex;align-items:center;gap:8px;padding:3px 0}.mon img{width:34px;height:34px}.mon .bar{height:8px;border-radius:4px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
+.ing{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;margin:3px 4px 3px 0;font-size:13px;font-weight:600;border:1px solid var(--line)}
+.herba{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:0}.fill{background:#24304f}
+.power{display:inline-block;margin:2px 4px 2px 0;padding:3px 8px;border-radius:6px;background:#10192e;border:1px solid var(--line);font-size:12px}
+.note{font-size:12px;color:var(--mut)}small{color:var(--mut)}
+.leaflet-tooltip{background:#10192e;color:#fff;border:1px solid #2b3654}
+@media(max-width:1000px){#app{grid-template-columns:1fr;grid-template-rows:auto 60vh auto;height:auto}}
+
+.znum{width:30px;height:30px;border-radius:50%;background:#fbbf24;color:#1b1400;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.znum.near{background:#fb923c}.znum.sel{transform:scale(1.25);background:#fff}
+.alabel{color:#fff;font-size:11px;font-weight:700;text-shadow:0 0 3px #000,0 0 3px #000,0 0 6px #000;white-space:nowrap;pointer-events:none;opacity:.85}
+.zone{display:flex;gap:10px;align-items:flex-start;padding:9px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;background:var(--panel2)}
+.zone:hover,.zone.on{border-color:var(--gold)}.zone .znum{flex:none;width:26px;height:26px;font-size:13px;border-width:2px}
+.dir{background:#2a2410;border:1px solid #6b5614;border-radius:10px;padding:10px;margin-top:10px}.dir b{color:var(--gold)}
+label.ck{display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--txt)}input[type=range]{width:100%}
+#calc{position:fixed;inset:0;background:rgba(5,8,16,.78);z-index:5000;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 12px}#calc[hidden]{display:none}
+.calcbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:820px;width:100%}
+.stkrow{display:flex;flex-wrap:wrap;gap:10px}.stk{display:flex;align-items:center;gap:6px}.stk input{width:64px;padding:6px;border-radius:8px;border:1px solid var(--line);background:#10192e;color:#fff}
+.wantgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}.wantc{display:flex;align-items:center;gap:8px;padding:4px 6px;border:1px solid var(--line);border-radius:8px}
+.wantc .tchip{flex:1}.wantc button{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:#24304f;color:#fff;cursor:pointer}.wantc b{min-width:16px;text-align:center}
+.bud{border-collapse:collapse}.bud td,.bud th{border:1px solid var(--line);padding:4px 12px;text-align:center}
+#banner{position:absolute;z-index:1000;left:50%;bottom:18px;transform:translateX(-50%);max-width:70%;background:#2a2410;border:1px solid #6b5614;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.stat{border-radius:10px;padding:9px 11px;margin:8px 0;border:1px solid}.stat.ok{background:#2a2410;border-color:#6b5614}.stat.ok b{color:var(--gold)}.stat.warn{background:#2a1a0c;border-color:#8a4a12}.stat.warn b{color:#fb923c}.stat.bad{background:#2a1010;border-color:#7f1d1d}.stat.bad b{color:#f87171}
+.zmons{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.zm{display:flex;flex-direction:column;align-items:center;width:54px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#10192e}.zm img{width:44px;height:44px}.zm small{font-size:10px;max-width:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.zm.tgt{border-color:var(--gold);background:#2a2410}
+.ic{width:24px;height:24px;vertical-align:middle;image-rendering:auto}
+table.sw,table.pt{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}
+.sw th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);text-align:left;padding:3px 6px;border-bottom:1px solid var(--line)}
+.sw td,.pt td{padding:4px 6px;border-bottom:1px solid #1f2a46;vertical-align:middle}.sw .r,.pt .r,.sw th.r{text-align:right}.sw .ci{width:30px;padding-right:0}
+.k{font-size:11px;padding:1px 7px;border-radius:999px;background:#24304f}.k.h{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}
+.nw{white-space:nowrap}.ri{display:inline-flex;align-items:center;gap:4px;margin:2px 10px 2px 0;white-space:nowrap}
+table.pt img{width:36px;height:36px;display:block}table.pt tr.me td{background:#2a2410}.pt td{padding:3px 6px}.ing.me{border-color:var(--gold);background:#2a2410}
+.altrow td{border-top:2px solid #3a4a75!important;padding-top:9px!important;padding-bottom:9px!important}.altrow:nth-child(even) td{background:#141d33}
+.num{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#3a4a75;font-size:11px;margin-right:4px}
+.pline{margin:3px 0;padding:3px 6px;border-left:3px solid #3a4a75;background:#10192e;border-radius:4px}.ri.x{opacity:.75}.ri i,i.xi{font-size:10px;font-style:normal;background:#475577;border-radius:999px;padding:0 6px;color:#fff;margin-left:2px}
+table.plt td{vertical-align:top}
+.plc{display:grid;gap:8px;margin-top:6px}.pcard{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#10192e}.ph{font-weight:700;margin-bottom:3px}.prow{display:flex;gap:8px;align-items:flex-start;padding:2px 0}.prow .lbl{width:84px;flex:none;font-size:11px;color:var(--mut);padding-top:5px}.items{display:flex;flex-wrap:wrap;min-width:0}.items .ri{white-space:normal}
+.altitem{border-top:2px solid #3a4a75;padding:8px 0}.altitem:nth-child(even){background:#141d33}.althead{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-weight:700;margin-bottom:4px}.hp{display:inline-flex;align-items:center;gap:2px}.plus{color:var(--mut)}
+.altbody{padding-left:2px}.pline{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.pline b{flex:none}.ri{white-space:normal!important}#detail{overflow-x:hidden}#detail *{max-width:100%}
+.bt{display:flex;gap:8px;align-items:center;padding:5px 6px;border:1px solid var(--line);border-radius:8px;margin:4px 0;background:var(--panel2);cursor:pointer}.bt:hover{border-color:var(--gold)}.bt img{width:40px;height:40px;flex:none}.bt .meta{min-width:0;flex:1;font-size:12px}
+a.serebii{display:inline-block;margin-top:4px;font-size:12px;color:#7dd3fc}a.serebii:hover{text-decoration:underline}#byType .more{width:100%;margin:6px 0;padding:7px;border:1px solid var(--line);background:#1e2540;color:var(--fg,#e5e7eb);border-radius:8px;cursor:pointer}.tbtn{border:0;background:none;padding:0;margin:2px;cursor:pointer;border-radius:999px}.tbtn.on{outline:2px solid #fbbf24}
+</style></head><body>
+<div id="app">
+<aside id="ctl">
+ <h1>SV Isolation Hunter</h1><button id="calcBtn" class="chip" style="margin:8px 0;width:100%;padding:8px;font-weight:700">🥪 Sandwich calculator / Herba planner</button><div class="sub">Find where only one Pokémon of a type can spawn, then the sandwich to use.</div>
+ <h2>Game version</h2><div class="seg" id="ver"></div>
+ <h2>Players making the sandwich <small>(each adds ≥1 filling &amp; ≥1 condiment)</small></h2><div class="seg" id="plyr"></div>
+ <h2>Time of day <small>(applied where weights are known)</small></h2><div class="seg" id="time"></div>
+ <h2>Target Pokémon</h2><div id="sugg"><input type="text" id="q" placeholder="Search e.g. Mankey, Gible, Frigibax…" autocomplete="off"><div class="list" id="slist" hidden></div></div>
+ <div id="targetBox"></div>
+ <details id="browse" style="margin-top:10px"><summary><b>Browse Pokémon by sandwich type</b></summary><div class="note" style="margin:4px 0">Already have a sandwich effect running (e.g. after a shiny)? Pick its type to see what you can still hunt with it. Uses the version and time of day above.</div><div id="typeChips"></div><div id="byType"></div></details>
+ <h2>Hunt zones <small id="rankN"></small></h2><div id="ranks"><div class="note">Pick a Pokémon to see where to go.</div></div>
+ <h2>Display</h2>
+ <label class="ck"><span style="flex:1">Safety margin <small id="mv"></small></span></label><input type="range" id="margin" min="0" max="30" value="0">
+ <div class="note">Spawns appear around you, so a bigger margin keeps you farther from the zone's edge. 0 shows the whole zone; raise it to see only the safer core (small zones may disappear).</div>
+ <label class="ck"><input type="checkbox" id="showNear"> Also show near-isolated zones (1–2 competitors)</label>
+ <label class="ck"><input type="checkbox" id="showAreas" checked> Show area names</label>
+ <div class="note" style="margin-top:14px">Map &amp; spawn points: Serebii (via the community isolated-encounter optimizer). Weights/times: Bulbapedia. Spot notes: cbk_zip's sheets. Pools are <b>predicted</b> until verified in-game.</div>
+</aside>
+<main style="position:relative"><div id="map"></div></main>
+<aside id="detail"><div class="note">Click a marker or a ranked spot to see the spawn pool and sandwich.</div></aside>
+</div>
+<div id="calc" hidden><div class="calcbox"><button id="calcX" class="chip" style="float:right">✕ Close</button><h1>Sandwich calculator</h1><div id="calcBody"></div></div></div>
+<script src="assets/vendor/leaflet.js"></script>
+<script>
+const DATA = /*__DATA__*/null;
+const TCOL={normal:'#9fa19f',fire:'#e62829',water:'#2980ef',grass:'#3fa129',electric:'#fac000',ice:'#3dcef3',fighting:'#ff8000',poison:'#9141cb',ground:'#915121',flying:'#81b9ef',psychic:'#ef4179',bug:'#91a119',rock:'#afa981',ghost:'#704170',dragon:'#5060e1',dark:'#624d4e',steel:'#60a1b8',fairy:'#ef70ef'};
+const REG={paldea:'Paldea',kitakami:'Kitakami',terarium:'Terarium (Blueberry)'};
+const S=DATA.species, RG=DATA.regions, GR=DATA.groups, GUIDE=DATA.guide, REC=DATA.recipes, PAGES=DATA.pages;
+const N=1024, TIMES=['morning','day','evening','night'];
+const CLSNAME=['structures/roads','ocean','water','snow/ice','grassland','sand/desert','rock/mountain'];
+const BC={P:[4],Fo:[4],Fl:[4],Sw:[4,2],T:[0,4],D:[5,6],Mo:[6,5,3],Ro:[6,5],Sn:[3],L:[2],Ri:[2,4],Oc:[1],Be:[5,1],Ba:[4],W:[5,6],V:[6,5],Mi:[6],Ol:[4],Ru:[0,6,4],U:[0,6],Ca:[6,0],Cs:[6,0],Cw:[2]};
+const norm=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
+const cap=s=>s.replace(/\b\w/g,c=>c.toUpperCase());
+const state={players:(()=>{try{return +localStorage.getItem('sv_players')||1}catch(e){return 1}})(),ver:'scarlet',time:'any',region:'paldea',target:null,type:null,sel:null,margin:0,near:false,areas:true};
+const spr=(k)=>`assets/sprites/home/shiny/${S[k].shiny.split('/').pop()}`; // shiny-only tool: always the shiny render
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.src.includes('/sprites/home/')&&!t.dataset.fb){t.dataset.fb=1;t.src=t.src.replace('/sprites/home/','/sprites/')}},true);
+const tchip=t=>`<span class="tchip" style="background:${TCOL[t]}">${t}</span>`;
+const byName={}; for(const k in S){const n=norm(S[k].name);(byName[n]=byName[n]||[]).push(k)}
+const names=Object.keys(byName).map(n=>({n,label:cap(S[byName[n][0]].name),dex:S[byName[n][0]].dex,k:byName[n][0]})).sort((a,b)=>a.dex-b.dex);
+function seg(el,opts,get,set){el.innerHTML='';opts.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.className=get()===v?'on':'';b.onclick=()=>{set(v);seg(el,opts,get,set)};el.appendChild(b)})}
+seg(document.getElementById('plyr'),[[1,'1'],[2,'2'],[3,'3'],[4,'4']],()=>state.players,v=>{state.players=v;try{localStorage.setItem('sv_players',v)}catch(e){};if(state.sel)selectZone(state.sel);if(!document.getElementById('calc').hidden)renderCalc()});
+seg(document.getElementById('ver'),[['scarlet','Scarlet'],['violet','Violet']],()=>state.ver,v=>{state.ver=v;refresh();if(state.browse)renderBrowse()});
+seg(document.getElementById('time'),[['any','Any'],['morning','Morning'],['day','Day'],['evening','Evening'],['night','Night']],()=>state.time,v=>{state.time=v;refresh();if(state.browse)renderBrowse()});
+document.getElementById('margin').oninput=e=>{state.margin=+e.target.value;document.getElementById('mv').textContent='('+state.margin+')';refresh(true)};
+document.getElementById('showNear').onchange=e=>{state.near=e.target.checked;state.autoNear=false;refresh(true)};
+document.getElementById('showAreas').onchange=e=>{state.areas=e.target.checked;drawAreaLabels()};
+document.getElementById('mv').textContent='(0)';
+// ---------- terrain rasters ----------
+const TERR={};
+function loadTerrain(reg){return new Promise(res=>{if(TERR[reg])return res(TERR[reg]);const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0);const px=x.getImageData(0,0,N,N).data;const a=new Uint8Array(N*N);for(let i=0;i<N*N;i++)a[i]=px[i*4];TERR[reg]=a;res(a)};im.src='data:image/png;base64,'+RG[reg].terrain})}
+// ---------- map ----------
+let map,overlay,zoneLayer=L.layerGroup(),areaLayer=L.layerGroup(),selRing;
+const BOUNDS=[[-512,0],[0,512]];
+function buildMap(){
+  if(map)map.remove();
+  map=L.map('map',{crs:L.CRS.Simple,minZoom:0,maxZoom:5,zoomSnap:.25});
+  L.tileLayer(`assets/tiles/${state.region}/{z}-{x}-{y}.png`,{noWrap:true,maxNativeZoom:3,errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',attribution:"Map: <a href='https://www.serebii.net'>Serebii.net</a>"}).addTo(map);
+  const b=L.latLngBounds(BOUNDS);map.setMaxBounds(b.pad(.6));map.fitBounds(b);zoneLayer.addTo(map);areaLayer.addTo(map);overlay=null;selRing=null;
+  map.on('click',()=>selectZone(null));drawAreaLabels();
+}
+const px2ll=(x,y)=>[-y/N*512,x/N*512];
+function regionTabs(counts){let el=document.getElementById('regtabs');if(!el){el=document.createElement('div');el.id='regtabs';el.className='seg';el.style.cssText='position:absolute;z-index:1000;top:10px;left:56px';document.querySelector('main').appendChild(el)}
+  seg(el,Object.entries(REG).map(([k,v])=>[k,v+(counts&&counts[k]?` · ${counts[k]}`:'')]),()=>state.region,v=>{state.region=v;buildMap();refresh(true)})}
+function drawAreaLabels(){
+  areaLayer.clearLayers();if(!state.areas||!map)return;const r=RG[state.region],byPage={};
+  for(const t of r.tiles){if(!t.ac)continue;(byPage[t.a]=byPage[t.a]||[]).push(t)}
+  for(const a in byPage){const ts=byPage[a];const cx=ts.reduce((s,t)=>s+t.x,0)/ts.length,cy=ts.reduce((s,t)=>s+t.y,0)/ts.length;
+    L.marker([-cy/r.d*512,cx/r.d*512],{icon:L.divIcon({className:'',html:`<div class="alabel">${PAGES[a].replace(/ Province/,'')}</div>`,iconSize:[0,0]}),interactive:false}).addTo(areaLayer)}
+}
+// ---------- isolation engine (cell level) ----------
+function tileInfo(reg,t){
+  const type=state.type, exOK=k=>!S[k].ex||S[k].ex===state.ver;
+  const g=t.g!=null?GR[t.g]:null, ti=state.time==='any'?-1:TIMES.indexOf(state.time);
+  const gw=k=>{if(!g||ti<0)return null;const m=g.mons.find(m=>norm(m.name)===norm(S[k].name));return m?m.w[ti]:null};
+  const pool=[],other=[];let offtime=false;
+  for(const k of t.sp){if(!exOK(k))continue;const w=gw(k);if(w===0){if(state.target.keys.includes(k))offtime=true;continue}(S[k].types.includes(type)?pool:other).push({k,w})}
+  const tin=pool.filter(p=>state.target.keys.includes(p.k));
+  return {t,reg,pool,other,offtime,present:tin.length>0,comp:pool.length-tin.length,g,matched:!!g&&ti>=0};
+}
+function share(info){const ws=info.pool.map(p=>p.w),known=info.matched&&ws.every(w=>w!=null),tot=known?ws.reduce((a,b)=>a+b,0):info.pool.length||1;
+  const tw=info.pool.filter(p=>state.target.keys.includes(p.k)).reduce((a,p)=>a+(known?p.w:1),0);return {frac:tot?tw/tot:0,known}}
+function compute(){const out=[];for(const reg in RG)for(const t of RG[reg].tiles){
+  if(!(t.v==='plain'||t.v===state.ver))continue;if(!t.sp.some(k=>state.target.keys.includes(k)))continue;
+  const i=tileInfo(reg,t);if(!i.present&&!i.offtime)continue;i.share=share(i);out.push(i)}return out}
+function habitat(reg){const nm=new Set(state.target.keys.map(k=>norm(S[k].name))),set=new Set(),rb=RG[reg].bulb;
+  for(const g of GR){if(g.region!==rb)continue;if(g.mons.some(m=>nm.has(norm(m.name))))(BC[g.biome]||[3,4,5,6]).forEach(c=>set.add(c))}
+  if(!set.size)[3,4,5,6].forEach(c=>set.add(c));
+  if(S[state.target.keys[0]].types.includes('water')||state.type==='water'){[2].forEach(c=>set.add(c))}return set}
+// ---------- zone raster ops ----------
+function box(mask,r,thr){ // majority filter via summed-area table
+  const W=N+1,I=new Int32Array(W*W);for(let y=0;y<N;y++){let row=0;for(let x=0;x<N;x++){row+=mask[y*N+x];I[(y+1)*W+x+1]=I[y*W+x+1]+row}}
+  const out=new Uint8Array(N*N);for(let y=0;y<N;y++){const y0=Math.max(0,y-r),y1=Math.min(N,y+r+1);for(let x=0;x<N;x++){const x0=Math.max(0,x-r),x1=Math.min(N,x+r+1);
+    const s=I[y1*W+x1]-I[y0*W+x1]-I[y1*W+x0]+I[y0*W+x0];out[y*N+x]=s>(y1-y0)*(x1-x0)*thr?1:0}}return out}
+function erode(mask,m){ // chamfer 3-4 distance, keep pixels >= 3*m from background
+  if(m<=0)return mask;const INF=1e9,d=new Int32Array(N*N);for(let i=0;i<N*N;i++)d[i]=mask[i]?INF:0;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(!d[i])continue;let v=d[i];if(x>0)v=Math.min(v,d[i-1]+3);if(y>0){v=Math.min(v,d[i-N]+3);if(x>0)v=Math.min(v,d[i-N-1]+4);if(x<N-1)v=Math.min(v,d[i-N+1]+4)}d[i]=v}
+  for(let y=N-1;y>=0;y--)for(let x=N-1;x>=0;x--){const i=y*N+x;if(!d[i])continue;let v=d[i];if(x<N-1)v=Math.min(v,d[i+1]+3);if(y<N-1){v=Math.min(v,d[i+N]+3);if(x<N-1)v=Math.min(v,d[i+N+1]+4);if(x>0)v=Math.min(v,d[i+N-1]+4)}d[i]=v}
+  const out=new Uint8Array(N*N);for(let i=0;i<N*N;i++)out[i]=d[i]>=3*m&&d[i]<INF/2?1:0;return out}
+function components(mask,minPx){const lab=new Int32Array(N*N),comps=[];let id=0;const st=[];
+  for(let s=0;s<N*N;s++){if(!mask[s]||lab[s])continue;id++;let n=0,x0=N,y0=N,x1=0,y1=0,sx=0,sy=0;st.push(s);lab[s]=id;
+    while(st.length){const i=st.pop(),x=i%N,y=(i/N)|0;n++;sx+=x;sy+=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      if(x>0&&mask[i-1]&&!lab[i-1]){lab[i-1]=id;st.push(i-1)}if(x<N-1&&mask[i+1]&&!lab[i+1]){lab[i+1]=id;st.push(i+1)}
+      if(y>0&&mask[i-N]&&!lab[i-N]){lab[i-N]=id;st.push(i-N)}if(y<N-1&&mask[i+N]&&!lab[i+N]){lab[i+N]=id;st.push(i+N)}}
+    if(n>=minPx)comps.push({id,n,x0,y0,x1,y1,cx:sx/n,cy:sy/n});else{for(let i=0;i<N*N;i++);} }
+  return {lab,comps}}
+// ---------- build zones for current region ----------
+let zones=[],zlab=null;
+async function buildZones(results){
+  const reg=state.region,r=RG[reg],terr=await loadTerrain(reg),step=r.d/20,half=step/2;
+  const hab=habitat(reg);const cellIdx=new Int16Array(N*N).fill(-1);
+  const tier=i=>i.offtime||!i.present?null:i.comp===0?'iso':(i.comp<=2&&state.near)?'near':null;
+  const masks={iso:new Uint8Array(N*N),near:new Uint8Array(N*N)};
+  const cells=results.filter(i=>i.reg===reg&&tier(i));
+  cells.forEach((i,ci)=>{const t=i.t,tr=tier(i),allowed=t.g!=null?new Set(BC[GR[t.g].biome]||[...hab]):hab;
+    const x0=Math.max(0,Math.floor((t.x-half)/r.d*N)),x1=Math.min(N,Math.ceil((t.x+half)/r.d*N)),y0=Math.max(0,Math.floor((t.y-half)/r.d*N)),y1=Math.min(N,Math.ceil((t.y+half)/r.d*N));
+    let ok=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(allowed.has(terr[y*N+x]))ok++;
+    i.sliver=ok<400; // tile is mostly water/off-habitat: keep the whole tile so a real spawn spot is never dropped
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const p=y*N+x;if(i.sliver||allowed.has(terr[p])){masks[tr][p]=1;cellIdx[p]=ci}}});
+  const out=[];
+  for(const tr of ['iso','near']){let m=masks[tr];if(!m.some(v=>v))continue;m=box(m,3,.5);m=box(m,2,.5);
+    let base=state.margin>0?erode(m,state.margin):m,fell=false;let rc=components(base,300);if(state.margin>0&&!rc.comps.length){base=m;rc=components(m,300);fell=true}
+    const {lab,comps}=rc;
+    comps.forEach(c=>{const tally={},cellTally={};for(let y=c.y0;y<=c.y1;y++)for(let x=c.x0;x<=c.x1;x++){const p=y*N+x;if(lab[p]!==c.id)continue;const ci=cellIdx[p];if(ci>=0){cellTally[ci]=(cellTally[ci]||0)+1;const t=cells[ci].t;tally[t.a]=(tally[t.a]||0)+1}}
+      const bestCell=+Object.keys(cellTally).sort((a,b)=>cellTally[b]-cellTally[a])[0];const area=+Object.keys(tally).sort((a,b)=>tally[b]-tally[a])[0];
+      const conf=Object.keys(cellTally).reduce((s,ci)=>s+(cells[ci].t.ac?cellTally[ci]:0),0)/c.n;
+      // anchor: pixel in component nearest to centroid
+      let best=null,bd=1e18;for(let y=c.y0;y<=c.y1;y+=2)for(let x=c.x0;x<=c.x1;x+=2){const p=y*N+x;if(lab[p]===c.id){const dd=(x-c.cx)**2+(y-c.cy)**2;if(dd<bd){bd=dd;best=[x,y]}}}
+      out.push({tier:tr,sliver:!!cells[bestCell].sliver,comp:c,info:cells[bestCell],area,confArea:conf,fell,anchor:best,pct:c.n/(N*N)*100,mask:tr==='iso'?masks.iso:masks.near,lab,base})});
+  }
+  out.sort((a,b)=>(a.tier==='iso'?0:1)-(b.tier==='iso'?0:1)||b.comp.n-a.comp.n);
+  out.forEach((z,i)=>z.n=i+1);return {zones:out,terr,masks}}
+function paintOverlay(Z){
+  const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),img=x.createImageData(N,N),d=new Uint32Array(img.data.buffer);
+  const col=(r,g,b,a)=>(a<<24)|(b<<16)|(g<<8)|r;
+  const fullIso=col(251,191,36,70),coreIso=col(251,191,36,150),edgeIso=col(255,255,255,255),fullNear=col(251,146,60,60),coreNear=col(251,146,60,130);
+  for(const tr of ['near','iso']){const m=tr==='iso'?Z.masks.iso:Z.masks.near;const sm=m.some(v=>v)?box(box(m,3,.5),2,.5):null;if(!sm)continue;
+    let core=state.margin>0?erode(sm,state.margin):sm;if(state.margin>0&&!core.some(v=>v))core=sm;
+    for(let p=0;p<N*N;p++){if(sm[p])d[p]=tr==='iso'?fullIso:fullNear;if(core[p])d[p]=tr==='iso'?coreIso:coreNear}
+    for(let y=1;y<N-1;y++)for(let xx=1;xx<N-1;xx++){const p=y*N+xx;if(core[p]&&(!core[p-1]||!core[p+1]||!core[p-N]||!core[p+N]))d[p]=tr==='iso'?edgeIso:col(255,230,200,255)}}
+  x.putImageData(img,0,0);return c.toDataURL()}
+// ---------- refresh ----------
+let results=[];
+async function refresh(keepSel){
+  zoneLayer.clearLayers();if(overlay){overlay.remove();overlay=null}
+  if(!state.target){document.getElementById('ranks').innerHTML='<div class="note">Pick a Pokémon to see where to go.</div>';return}
+  results=compute();
+  if(!keepSel&&state.autoNear){state.near=false;state.autoNear=false;document.getElementById('showNear').checked=false}
+  const countAll=async()=>{const c={};for(const reg of Object.keys(RG)){const s=state.region;state.region=reg;const Zr=await buildZones(results);state.region=s;c[reg]=Zr.zones.length;RG[reg]._Z=Zr}return c};
+  const sum=c=>Object.values(c).reduce((x,y)=>x+y,0);
+  let counts=await countAll(),bannerMsg='';
+  if(!sum(counts)&&!state.near){
+    const who=cap(S[state.target.keys[0]].name);state.near=true;const c2=await countAll();
+    if(sum(c2)){counts=c2;state.autoNear=true;document.getElementById('showNear').checked=true;
+      bannerMsg=`<b>No fully isolated spot</b> for ${who} as a ${cap(state.type)}-type in this version/time. Showing <b>near-isolated</b> zones (1–2 competitors) instead.`}
+    else{state.near=false;counts=await countAll();
+      bannerMsg=`<b>No isolated or near-isolated spot</b> for ${who} as a ${cap(state.type)}-type in this version/time. Try the other type, the other game version, or a different time of day.`}}
+  let bn=document.getElementById('banner');if(!bn){bn=document.createElement('div');bn.id='banner';document.querySelector('main').appendChild(bn)}
+  bn.innerHTML=bannerMsg;bn.style.display=bannerMsg?'block':'none';
+  regionTabs(counts);
+  {let sb=document.getElementById('isoStatus');if(!sb){sb=document.createElement('div');sb.id='isoStatus';document.getElementById('targetBox').after(sb)}sb.innerHTML=statusBox()}
+  if(!keepSel){ // fresh target/type: jump to the region holding the best zone (any direction, incl. back to Paldea)
+    const sc=k=>{const z=RG[k]._Z.zones[0];return z?(z.tier==='iso'?1e6:0)+z.comp.n:-1};
+    const next=Object.keys(RG).sort((x,y)=>sc(y)-sc(x))[0];
+    if(sc(next)>=0&&next!==state.region){state.region=next;regionTabs(counts);buildMap();return refresh(true)}}
+  const Z=RG[state.region]._Z;zones=Z.zones;
+  if(Z.zones.length){overlay=L.imageOverlay(paintOverlay(Z),BOUNDS,{opacity:1}).addTo(map)}
+  zones.forEach(z=>{const ll=px2ll(z.anchor[0],z.anchor[1]);const m=L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="znum ${z.tier==='near'?'near':''}">${z.n}</div>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(zoneLayer);m.on('click',e=>{L.DomEvent.stopPropagation(e);selectZone(z,true)});z.marker=m});
+  const iso=zones.filter(z=>z.tier==='iso').length,tot=sum(counts);
+  document.getElementById('rankN').textContent=`(${zones.length} here · ${tot} total)`;
+  const none=results.filter(r=>r.present).length;
+  document.getElementById('ranks').innerHTML=zones.length?zones.map(z=>{const area=PAGES[z.area];return `<div class="zone" data-n="${z.n}"><div class="znum ${z.tier==='near'?'near':''}">${z.n}</div><div><b>${area}</b>${z.confArea<.5?' <small>(approx.)</small>':''}${z.sliver?' <small>(mostly water — stay on the coast/land inside the outline)</small>':''}<div class="zmons">${zoneSprites(z)}</div><span class="note">${z.tier==='iso'?'<b style="color:var(--gold)">✔ Isolated</b> — only '+cap(S[state.target.keys[0]].name)+' can spawn':'<b style="color:#fb923c">⚠ Not isolated</b> — shares with <b style="color:#fff">'+compTxt(z.info)+'</b>'} · ${z.pct.toFixed(1)}% of map · ${Math.round(z.info.share.frac*100)}% ${cap(state.type)} pool${z.info.share.known?'':' (est.)'}</span></div></div>`}).join(''):`<div class="note">No isolated zone for ${cap(S[state.target.keys[0]].name)} as ${cap(state.type)} in this region/version/time${none?`. ${none} spawn cells exist, but each has ${cap(state.type)} competitors — try “near-isolated”, another version or another time of day.`:'.'}</div>`;
+  document.querySelectorAll('.zone').forEach(el=>el.onclick=()=>selectZone(zones.find(z=>z.n===+el.dataset.n),true));
+  if(!keepSel||!state.sel){if(zones.length)selectZone(zones[0],true);else selectZone(null)}
+}
+
+function comps(i){const T=state.target,tot=i.share.known?i.pool.reduce((a,p)=>a+p.w,0):i.pool.length;
+  return i.pool.filter(p=>!T.keys.includes(p.k)).map(p=>({k:p.k,name:cap(S[p.k].name),pct:Math.round((i.share.known?p.w:1)/tot*100)}))}
+const compTxt=i=>comps(i).map(c=>`${c.name} (${c.pct}%)`).join(', ');
+function statusBox(){ // overall isolatability of target+type across all cells
+  const T=state.target,tn=cap(S[T.keys[0]].name),cells=results.filter(r=>r.present&&!r.offtime);
+  if(!cells.length)return `<div class="stat bad"><b>${tn} can't be forced as ${cap(state.type)}-type here</b><div class="note">No spawn cells in this version/time list ${tn} in the ${cap(state.type)} pool.</div></div>`;
+  const iso=cells.filter(r=>r.comp===0).length;
+  if(iso)return `<div class="stat ok"><b>✔ Isolatable as ${cap(state.type)}-type</b><div class="note">${iso} spawn cell${iso>1?'s':''} where only ${tn} can appear.</div></div>`;
+  const mn=Math.min(...cells.map(r=>r.comp)),best=cells.filter(r=>r.comp===mn),f={};
+  best.forEach(r=>comps(r).forEach(c=>{f[c.name]=(f[c.name]||0)+1}));
+  const names=Object.entries(f).sort((a,b)=>b[1]-a[1]).map(([n,c])=>n);
+  return `<div class="stat warn"><b>✖ Not completely isolatable as ${cap(state.type)}-type</b><div class="note">Best available: ${best.length} cell${best.length>1?'s':''} where it shares the ${cap(state.type)} pool with <b>${mn}</b> other Pokémon${names.length?' — which one depends on the spot (seen across these cells: <b>'+names.join(', ')+'</b>). Each zone below names its own competitors':''}.${mn>2?' That is more than the 1–2 competitors the zones view shows.':''}</div></div>`}
+function zoneSprites(z){const T=state.target,k=T.keys[0];
+  return `<span class="zm tgt" title="${cap(S[k].name)} (your target)"><img src="${spr(k,true)}"><small>${cap(S[k].name)}</small></span>`+comps(z.info).map(c=>`<span class="zm" title="${c.name} · ${c.pct}% of the ${cap(state.type)} pool"><img src="${spr(c.k,false)}"><small>${c.name}</small></span>`).join('')}
+function monChips(i){const T=state.target,tot=i.share.known?i.pool.reduce((a,p)=>a+p.w,0):i.pool.length;
+  return i.pool.slice().sort((a,b)=>(T.keys.includes(b.k)-T.keys.includes(a.k))).map(p=>{const isT=T.keys.includes(p.k),pc=Math.round((i.share.known?p.w:1)/tot*100);
+    return `<span class="ing fill${isT?' me':''}"><img src="${spr(p.k)}" style="width:28px;height:28px">${cap(S[p.k].name)} · ${pc}%</span>`}).join('')}
+function fitZone(z){ // centre on the zone at a zoom that fits it; setView (not flyTo) so maxBounds can't yank the view back out
+  const a=px2ll(z.comp.x0,z.comp.y1),b=px2ll(z.comp.x1,z.comp.y0),bd=L.latLngBounds(a,b).pad(.3);
+  const zoom=Math.max(map.getMinZoom(),Math.min(map.getBoundsZoom(bd,false),3.25));
+  map.setView(bd.getCenter(),zoom,{animate:true,duration:.5})}
+function selectZone(z,fly){
+  state.sel=z;document.querySelectorAll('.zone').forEach(e=>e.classList.toggle('on',z&&+e.dataset.n===z.n));
+  zones.forEach(q=>{const el=q.marker&&q.marker.getElement()&&q.marker.getElement().firstChild;if(el)el.classList.toggle('sel',q===z)});
+  const box=document.getElementById('detail');
+  if(!z){box.innerHTML='<div class="note">Pick a Pokémon, then click a numbered zone on the map or in the list.</div>';return}
+  if(fly)fitZone(z);const i=z.info,T=state.target,tn=cap(S[T.keys[0]].name),rec=REC[state.type];
+  const tot=i.share.known?i.pool.reduce((a,p)=>a+p.w,0):i.pool.length;
+  const segs=i.pool.map(p=>{const w=i.share.known?p.w:1,isT=T.keys.includes(p.k);return `<div class="seg2" style="flex:${w};background:${isT?'#fbbf24':TCOL[state.type]+'66'}" title="${cap(S[p.k].name)}">${w/tot>.12?`<img src="${spr(p.k,isT)}">`:''}</div>`}).join('');
+  const list=`<table class="pt">`+i.pool.map(p=>{const w=i.share.known?p.w:1,isT=T.keys.includes(p.k);return `<tr${isT?' class="me"':''}><td><img src="${spr(p.k)}"></td><td><b>${cap(S[p.k].name)}</b>${isT?' <small>(target)</small>':''}</td><td>${S[p.k].types.map(tchip).join(' ')}</td><td class="r">${Math.round(w/tot*100)}%</td></tr>`}).join('')+`</table>`;
+  const g=(GUIDE[norm(S[T.keys[0]].name)]||[]).filter(x=>x.where&&x.method==='Isolate');
+  const dir=g.length?g.map(x=>`<div style="margin-top:4px">${x.where} <span class="note">· ${x.sandwich||''} · sheet ${x.src}/${x.tab}</span></div>`).join(''):'<div class="note">No written directions in the community sheets for this Pokémon.</div>';
+  const grp=i.g?`${i.g.page}${i.g.section&&!/Pok/.test(i.g.section)?' › '+i.g.section:''} · ${i.g.biome} <small>(${Math.round(i.t.j*100)}% match)</small>`:'not matched to a Bulbapedia table → weights estimated equal';
+  document.getElementById('detail').innerHTML=`<h1><span class="znum" style="display:inline-flex;vertical-align:middle;width:26px;height:26px;font-size:13px">${z.n}</span> ${tn} · ${PAGES[z.area]}${z.confArea<.5?' <small>(approx. area)</small>':''}</h1>
+  <span class="badge ${z.tier==='iso'?'iso':'near'}">${z.tier==='iso'?'Isolated':'Not isolated · '+i.comp+' competitor'+(i.comp>1?'s':'')}</span> <span class="badge shared">${cap(state.type)} Encounter</span>
+  ${z.tier==='iso'?`<div class="stat ok"><b>✔ Fully isolated</b><div class="note">With ${cap(state.type)} Encounter Power, ${tn} is the only Pokémon that can spawn in this zone.</div></div>`:`<div class="stat warn"><b>⚠ Not fully isolated</b><div class="note">${cap(state.type)} Encounter Power also lets these Pokémon spawn here, so only about <b>${Math.round(i.share.frac*100)}%</b> of ${cap(state.type)} spawns here would be ${tn}${i.share.known?'':' (weights estimated)'}:</div><div style="margin-top:6px">${monChips(i)}</div></div>`}
+  <div class="dir"><b>Where to stand</b><div style="margin-top:4px">Inside the <b>${z.tier==='iso'?'gold':'orange'} shaded area</b> on the map (${z.pct.toFixed(1)}% of the region), at least the safety margin away from its white outline. Terrain: ${[...habitat(state.region)].map(c=>CLSNAME[c]).join(', ')}.</div><h2 style="margin:10px 0 2px">Community directions</h2>${dir}</div>
+  <h2>${cap(state.type)}-type pool this sandwich forces</h2><div class="pool">${segs}</div>${list}
+  ${i.other.length?`<div class="note">Won't spawn with ${cap(state.type)} Encounter: ${i.other.map(o=>cap(S[o.k].name)).join(', ')}</div>`:''}
+  <h2>Sandwich</h2><div class="card">${sandTable(rec,state.type)}
+  ${altHTML(state.type,rec)}
+  <div class="note" style="margin-top:6px">Recipe from pokemon.com (one filling + 2 Herba Mystica). Sparkling activates only with 2+ Herba.</div></div>
+  ${z.fell?'<div class="note" style="margin-top:8px">⚠ This zone is smaller than your safety margin — there is little room to stand clear of its edge.</div>':''}<div class="note" style="margin-top:10px"><b>Predicted, not verified.</b> Zone = Serebii spawn cell where the ${cap(state.type)} pool is only ${tn}, clipped to terrain where it lives${i.matched?', with time-of-day weights':''}. Table: ${grp}</div>`;
+}
+
+const HERBS=['Sweet','Salty','Sour','Bitter','Spicy'];
+const pk=k=>k.split('+').sort().join('+');
+const SOL={};for(const t in (DATA.solved||{})){SOL[t]={};for(const k in DATA.solved[t])SOL[t][pk(k)]=DATA.solved[t][k]}
+let STOCK=(()=>{try{return JSON.parse(localStorage.getItem('sv_herba'))||{}}catch(e){return {}}})();
+const saveStock=()=>{try{localStorage.setItem('sv_herba',JSON.stringify(STOCK))}catch(e){}};
+const hasStock=()=>HERBS.some(h=>(STOCK[h]||0)>0);
+const afford=k=>{const need={};k.split('+').forEach(h=>need[h]=(need[h]||0)+1);return Object.entries(need).every(([h,n])=>(STOCK[h]||0)>=n)};
+const rcost=r=>r.f.length+r.c.length;
+const recipeText=r=>r.f.map(([n,p])=>`${n} ×${p}`).concat(r.c).join(', ');
+const herbaChips=k=>k.split('+').map(h=>`<span class="ing herba">✦ ${h}</span>`).join('');
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const ico=n=>`<img class="ic" src="assets/ingredients/${slug(n)}.png" alt="">`;
+const herbaIco=h=>ico(h+' Herba Mystica');
+function aggr(list){const m={};list.forEach(n=>m[n]=(m[n]||0)+1);return Object.entries(m)}
+const OSPLIT=DATA.osplit||{};
+function itemsHTML(names,extras){const c={};names.forEach(n=>c[n]=(c[n]||0)+1);const e={};extras.forEach(n=>{e[n]=(e[n]||0)+1;c[n]--});
+  return Object.entries(c).filter(([,v])=>v>0).map(([n,v])=>`<span class="ri">${ico(n)}${n}${v>1?' ×'+v:''}</span>`).join('')
+   +Object.entries(e).map(([n,v])=>`<span class="ri x">${ico(n)}${n}${v>1?' ×'+v:''}<i>extra</i></span>`).join('')}
+const effN=p0=>Math.max(state.players,p0||1);
+function playersHTML(pl){return `<div class="plc">`+pl.map((p,i)=>`<div class="pcard"><div class="ph">Player ${i+1}</div><div class="prow"><span class="lbl">Fillings <small>(${p.f.length}/6)</small></span><div class="items">${itemsHTML(p.f,p.xf)}</div></div><div class="prow"><span class="lbl">Condiments <small>(${p.c.length}/4)</small></span><div class="items">${itemsHTML(p.c,p.xc)}</div></div></div>`).join('')+`</div>`}
+const xnote=`<div class="note" style="margin-top:4px"><i class="xi">extra</i> = doesn't change the meal powers; it's only there because every player must add at least 1 filling and 1 condiment.</div>`;
+function sandTable(rec,type){
+  const os=OSPLIT[type],n=effN(os&&os.p0),pl=os&&os.split[n];
+  let top;
+  if(n>1&&pl){top=(n>state.players?`<div class="note" style="margin:6px 0">This recipe needs at least ${n} players.</div>`:'')+playersHTML(pl)+xnote}
+  else{const fills=aggr(rec.filter(r=>!/Herba/.test(r))),herba=aggr(rec.filter(r=>/Herba/.test(r)));
+    top=`<table class="sw"><thead><tr><th colspan="2">Ingredient</th><th>Kind</th><th class="r">Qty</th></tr></thead><tbody>`
+     +fills.map(([nm,c])=>`<tr><td class="ci">${ico(nm)}</td><td>${nm}</td><td><span class="k">Filling</span></td><td class="r">${c}</td></tr>`).join('')
+     +herba.map(([nm,c])=>`<tr><td class="ci">${ico(nm)}</td><td><b>${nm}</b></td><td><span class="k h">Herba</span></td><td class="r">${c}</td></tr>`).join('')+`</tbody></table>`}
+  return top+`<table class="sw pw"><thead><tr><th>Meal power</th><th>Type</th><th class="r">Level</th></tr></thead><tbody>
+   ${['✨ Sparkling','🎯 Encounter','🏅 Title'].map(nm=>`<tr><td>${nm}</td><td>${tchip(type)}</td><td class="r">3</td></tr>`).join('')}</tbody></table>`}
+function recipeRows(r){const n=effN(r.p0),pl=r.s&&r.s[n];
+  if(n>1&&pl)return (n>state.players?`<div class="note">needs ≥ ${n} players</div>`:'')+pl.map((p,i)=>`<div class="pline"><b>P${i+1}</b> ${itemsHTML(p.f,p.xf)}${itemsHTML(p.c,p.xc)}</div>`).join('');
+  return aggr(r.f.map(x=>x[0]).concat(r.c)).map(([nm,c])=>`<span class="ri">${ico(nm)}${nm}${c>1?' ×'+c:''}</span>`).join('')}
+function altHTML(type,rec){
+  const mine=pk(rec.filter(r=>/Herba/.test(r)).map(r=>r.split(' ')[0]).join('+'));
+  let list=Object.entries(SOL[type]||{}).filter(([k])=>k!==mine).map(([k,r])=>({k,r,ok:!hasStock()||afford(k)}));
+  if(!list.length)return '';
+  list.sort((a,b)=>(b.ok-a.ok)||rcost(a.r)-rcost(b.r));
+  const rows=list.map(({k,r,ok},ix)=>`<div class="altitem" style="${ok?'':'opacity:.4'}"><div class="althead"><span class="num">${ix+1}</span>${k.split('+').map(h=>`<span class="hp">${ico(h+' Herba Mystica')}${h}</span>`).join('<span class="plus">+</span>')}</div><div class="altbody">${recipeRows(r)}${ok?'':'<div class="note">not enough Herba in your stock</div>'}</div></div>`).join('');
+  return `<details style="margin-top:10px"><summary><b>Other Herba combinations (${list.length})</b> <span class="note">${hasStock()?'dimmed = beyond your stock':'when you run low on one kind'}</span></summary><div class="note" style="margin-top:6px">Add these (plus bread):</div><div class="altlist">${rows}</div>${state.players>1?xnote:''}<div class="note" style="margin-top:6px">Computed with the sandwich simulator's formulas (my port reproduces all 18 official recipes and 272 community recipes) — each gives Sparkling, Encounter and Title Lv.3 of this type. "×N" = how many of that ingredient. Use the calculator (top left) to plan Herba across several types.</div></details>`}
+
+// ---------- sandwich calculator ----------
+const calc={wants:{},mode:'simple'};
+function planSandwiches(){
+  const items=[];Object.entries(calc.wants).forEach(([t,n])=>{for(let i=0;i<n;i++)items.push(t)});
+  const stock=HERBS.map(h=>STOCK[h]||0);
+  const opt=t=>Object.entries(SOL[t]||{}).map(([k,r])=>{const use=HERBS.map(h=>k.split('+').filter(x=>x===h).length);
+    return{k,r,use,cost:(calc.mode==='salt'?100*use[1]:0)+rcost(r)}}).sort((a,b)=>a.cost-b.cost);
+  const O={};items.forEach(t=>O[t]=O[t]||opt(t));
+  items.sort((a,b)=>O[a].length-O[b].length);
+  const minc=items.map(t=>O[t][0]?O[t][0].cost:0);const suffix=[0];for(let i=items.length-1;i>=0;i--)suffix[items.length-i]=suffix[items.length-i-1]+minc[i];
+  let best=null,bc=1e9,nodes=0,cut=false;const cur=[];
+  (function dfs(i,rem,c){if(nodes++>300000){cut=true;return}
+    if(i===items.length){if(c<bc){bc=c;best=cur.slice()}return}
+    if(c+suffix[items.length-i]>=bc)return;
+    for(const o of O[items[i]]){if(o.use.some((u,x)=>u>rem[x]))continue;cur[i]=o;dfs(i+1,rem.map((v,x)=>v-o.use[x]),c+o.cost);if(cut&&best)return}})(0,stock,0);
+  return{items,best,cut,stock};
+}
+function renderCalc(){
+  const el=document.getElementById('calcBody');
+  const types=Object.keys(TCOL);
+  const stockH=HERBS.map(h=>`<label class="stk"><span class="ing herba">✦ ${h}</span><input type="number" min="0" max="999" value="${STOCK[h]||0}" data-h="${h}"></label>`).join('');
+  const wantH=types.map(t=>`<div class="wantc"><span class="tchip" style="background:${TCOL[t]}">${t}</span><button data-w="${t}" data-d="-1">−</button><b>${calc.wants[t]||0}</b><button data-w="${t}" data-d="1">+</button></div>`).join('');
+  const total=Object.values(calc.wants).reduce((a,b)=>a+b,0);
+  let out='<div class="note">Pick how many sandwiches of each type you want to make.</div>';
+  if(total){const P=planSandwiches();
+    if(!P.best){const have=P.stock.reduce((a,b)=>a+b,0);
+      out=`<div class="dir" style="border-color:#7f1d1d;background:#2a1010"><b style="color:#f87171">Can't make ${total} sandwich${total>1?'es':''} with this stock.</b><div class="note">Each needs 2 Herba Mystica; you have ${have} (${Math.floor(have/2)} sandwiches at most). Some type/Herba pairs are also impossible, so the real limit can be lower.</div></div>`}
+    else{const g={};P.best.forEach((o,i)=>{const key=P.items[i]+'|'+o.k;(g[key]=g[key]||{t:P.items[i],o,n:0}).n++});
+      const used=HERBS.map((h,x)=>P.best.reduce((a,o)=>a+o.use[x],0));
+      out=Object.values(g).sort((a,b)=>a.t.localeCompare(b.t)).map(x=>`<div class="card"><b>${x.n}×</b> ${tchip(x.t)} ${herbaChips(x.o.k)}<div style="margin-top:6px">${recipeRows(x.o.r)}</div></div>`).join('')
+      +`<h2>Herba budget</h2><table class="bud"><tr><th></th>${HERBS.map(h=>`<th>${h}</th>`).join('')}</tr><tr><td>Have</td>${P.stock.map(v=>`<td>${v}</td>`).join('')}</tr><tr><td>Use</td>${used.map(v=>`<td>${v}</td>`).join('')}</tr><tr><td>Left</td>${P.stock.map((v,i)=>`<td><b>${v-used[i]}</b></td>`).join('')}</tr></table>`
+      +(P.cut?'<div class="note">Large plan — result may not be the absolute best split.</div>':'')}}
+  el.innerHTML=`<h2>1 · My Herba Mystica</h2><div class="stkrow">${stockH}</div>
+   <h2>2 · Sandwiches I want</h2><div class="wantgrid">${wantH}</div>
+   <h2>3 · Plan <span class="seg" id="cmode" style="display:inline-flex;margin-left:8px"></span></h2><div id="cout">${out}</div>
+   <div class="note" style="margin-top:12px">Recipes are computed with the community simulator's formulas (validated against all 18 official recipes). Fillings are used at their full piece count; bread on top is assumed. Check the in-game Meal Powers screen before committing Herba.</div>`;
+  el.querySelectorAll('input[data-h]').forEach(i=>i.onchange=()=>{STOCK[i.dataset.h]=Math.max(0,+i.value||0);saveStock();renderCalc();if(state.target)refresh(true)});
+  el.querySelectorAll('button[data-w]').forEach(b=>b.onclick=()=>{const t=b.dataset.w;calc.wants[t]=Math.max(0,(calc.wants[t]||0)+ +b.dataset.d);renderCalc()});
+  seg(document.getElementById('cmode'),[['simple','Simplest recipes'],['salt','Save my Salty']],()=>calc.mode,v=>{calc.mode=v;renderCalc()});
+}
+function openCalc(){const o=document.getElementById('calc');o.hidden=false;if(!Object.values(calc.wants).some(x=>x)&&state.type)calc.wants[state.type]=1;renderCalc()}
+
+// ---------- browse by sandwich type ----------
+function browseByType(T){
+  const saved=[state.target,state.type],rows=[];
+  for(const n of Object.keys(byName)){const keys=byName[n];if(!keys.some(k=>S[k].types.includes(T)))continue;
+    state.target={n,keys};state.type=T;const res=compute().filter(r=>r.present&&!r.offtime);if(!res.length)continue;
+    const iso=res.filter(r=>r.comp===0).length,mn=Math.min(...res.map(r=>r.comp));
+    if(iso||mn<=2){const bestc=res.filter(r=>r.comp===mn),b0=bestc[0];
+      rows.push({n,k:keys[0],dex:S[keys[0]].dex,iso,mn,comps:iso?[]:comps(b0).map(c=>c.name),regs:[...new Set(bestc.map(r=>r.reg))]})}}
+  state.target=saved[0];state.type=saved[1];
+  rows.sort((a,b)=>(!!b.iso-!!a.iso)||(b.iso-a.iso)||(a.mn-b.mn)||(a.dex-b.dex));return rows}
+const REGN={paldea:'Paldea',kitakami:'Kitakami',terarium:'Blueberry'};
+function renderBrowse(){
+  const chips=document.getElementById('typeChips'),out=document.getElementById('byType');
+  chips.innerHTML=Object.keys(TCOL).map(t=>`<button class="tbtn${state.browse===t?' on':''}" data-t="${t}">${tchip(t)}</button>`).join('');
+  chips.querySelectorAll('.tbtn').forEach(b=>b.onclick=()=>{state.browse=state.browse===b.dataset.t?null:b.dataset.t;renderBrowse()});
+  if(!state.browse){out.innerHTML='';return}
+  const T=state.browse,rows=browseByType(T),iso=rows.filter(r=>r.iso),near=rows.filter(r=>!r.iso);
+  const row=r=>`<div class="bt" data-n="${r.n}"><img src="${spr(r.k)}"><div class="meta"><b>${cap(S[r.k].name)}</b> <small>#${r.dex}</small> ${S[r.k].types.filter(t=>t!==T).map(tchip).join(' ')}<br>${r.iso?`<span style="color:var(--gold)">✔ Isolated · ${r.iso} spot${r.iso>1?'s':''}</span>`:`<span style="color:#fb923c">⚠ Shares with ${r.comps.join(', ')||r.mn+' other'}</span>`} <small>· ${r.regs.map(g=>REGN[g]).join(', ')}</small></div></div>`;
+  const LIM=6,all=state.browseAll===T,shown=all?rows.length:Math.min(LIM,rows.length);
+  const isoS=iso.slice(0,shown),nearS=near.slice(0,Math.max(0,shown-iso.length));
+  out.innerHTML=`<h2>${cap(T)} sandwich · ${state.ver==='scarlet'?'Scarlet':'Violet'}</h2>`
+    +(iso.length?`<div class="note">${iso.length} Pokémon you can fully isolate:</div>`+isoS.map(row).join(''):'<div class="note">No fully isolatable Pokémon of this type in this version/time.</div>')
+    +(nearS.length?`<div class="note" style="margin-top:8px">${near.length} more share the spot with 1–2 others:</div>`+nearS.map(row).join(''):'')
+    +(rows.length>LIM?`<button class="more" id="bmore">${all?'Show fewer':'Show all '+rows.length}</button>`:'');
+  const bm=document.getElementById('bmore');if(bm)bm.onclick=()=>{state.browseAll=all?null:T;renderBrowse()};
+  out.querySelectorAll('.bt').forEach(e=>e.onclick=()=>{q.value=cap(S[byName[e.dataset.n][0]].name);setTarget(e.dataset.n,T)})}
+// ---------- target selection ----------
+function setTarget(n,forceType){
+  const keys=byName[n],T=keys.map(k=>S[k]),types=[...new Set(T.flatMap(t=>t.types))];state.target={n,keys};
+  const best=types.map(t=>{state.type=t;return [t,compute().filter(r=>r.present&&r.comp===0).length]}).sort((a,b)=>b[1]-a[1])[0];state.type=(forceType&&types.includes(forceType))?forceType:best[0];
+  document.getElementById('targetBox').innerHTML=`<div class="target"><img src="${spr(keys[0],true)}"><div><b>${cap(T[0].name)}</b> <small>#${T[0].dex}</small><br>${types.map(t=>`<button class="chip tsel" data-t="${t}" style="${t===state.type?'outline:2px solid #fbbf24':''}">${tchip(t)}</button>`).join(' ')}<div class="note">Choose the type to force with Encounter Power</div><a class="serebii" href="https://www.serebii.net/pokedex-sv/${T[0].name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}/" target="_blank" rel="noopener">Serebii page ↗</a></div></div>`;
+  document.querySelectorAll('.tsel').forEach(b=>b.onclick=()=>{state.type=b.dataset.t;document.querySelectorAll('.tsel').forEach(x=>x.style.outline=x.dataset.t===state.type?'2px solid #fbbf24':'');refresh()});
+  refresh();
+}
+renderBrowse();document.getElementById('calcBtn').onclick=openCalc;document.getElementById('calcX').onclick=()=>document.getElementById('calc').hidden=true;
+const q=document.getElementById('q'),sl=document.getElementById('slist');
+q.oninput=()=>{const v=norm(q.value);if(!v){sl.hidden=true;return}const m=names.filter(x=>x.n.includes(v)).slice(0,12);sl.innerHTML=m.map(x=>`<div class="sug" data-n="${x.n}"><img src="${spr(x.k,false)}"><span>${x.label}</span><small>#${x.dex}</small></div>`).join('');sl.hidden=!m.length;sl.querySelectorAll('.sug').forEach(e=>e.onclick=()=>{q.value=cap(S[byName[e.dataset.n][0]].name);sl.hidden=true;setTarget(e.dataset.n)})};
+document.addEventListener('click',e=>{if(!document.getElementById('sugg').contains(e.target))sl.hidden=true});
+regionTabs();buildMap();
+</script></body></html>
