@@ -18,6 +18,8 @@
   const px2ll = (x: number, y: number): L.LatLngTuple => [(-y / N) * 512, (x / N) * 512];
   const PIN_SVG = '<svg width="30" height="38" viewBox="0 0 30 38"><path d="M15 36C15 36 3 22 3 14a12 12 0 0124 0c0 8-12 22-12 22z" fill="#5b4bff" stroke="#fff" stroke-width="2.5"/><circle cx="15" cy="12" r="3.6" fill="#fff"/><path d="M9 21a6 6 0 0112 0z" fill="#fff"/></svg>';
 
+  // zoomSnap is fractional, but the tile pyramid only has whole zoom levels: a redraw after setUrl() asked for e.g. z=0.5 and got 404s
+  const SnapTiles = (L.TileLayer as any).extend({ _clampZoom(z: number) { return (L.TileLayer.prototype as any)._clampZoom.call(this, Math.round(z)); } });
   let el: HTMLDivElement;
   let map: L.Map, tiles: L.TileLayer, overlay: L.ImageOverlay | null = null, labels: L.LayerGroup, pins: L.LayerGroup;
   let ready = $state(false);
@@ -28,7 +30,7 @@
 
   onMount(() => {
     map = L.map(el, { crs: L.CRS.Simple, minZoom: 0, maxZoom: 5, zoomSnap: 0.25 });
-    tiles = L.tileLayer(asset(`assets/tiles/${region}/{z}-{x}-{y}.png`), { noWrap: true, maxNativeZoom: 3, errorTileUrl: BLANK, attribution: "Map: <a href='https://www.serebii.net'>Serebii.net</a>" }).addTo(map);
+    tiles = new SnapTiles(asset(`assets/tiles/${region}/{z}-{x}-{y}.png`), { noWrap: true, maxNativeZoom: 3, errorTileUrl: BLANK, attribution: "Map: <a href='https://www.serebii.net'>Serebii.net</a>" }).addTo(map);
     const b = L.latLngBounds(BOUNDS);
     map.setMaxBounds(b.pad(0.6));
     map.fitBounds(b);

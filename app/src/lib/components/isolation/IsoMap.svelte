@@ -15,6 +15,8 @@
   const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
   const px2ll = (x: number, y: number): L.LatLngTuple => [(-y / N) * 512, (x / N) * 512];
 
+  // zoomSnap is fractional, but the tile pyramid only has whole zoom levels: a redraw after setUrl() asked for e.g. z=0.5 and got 404s
+  const SnapTiles = (L.TileLayer as any).extend({ _clampZoom(z: number) { return (L.TileLayer.prototype as any)._clampZoom.call(this, Math.round(z)); } });
   let el: HTMLDivElement;
   let map: L.Map, tiles: L.TileLayer, overlay: L.ImageOverlay | null = null, labels: L.LayerGroup, zl: L.LayerGroup;
   let ready = $state(false);
@@ -22,7 +24,7 @@
 
   onMount(() => {
     map = L.map(el, { crs: L.CRS.Simple, minZoom: 0, maxZoom: 5, zoomSnap: 0.25 });
-    tiles = L.tileLayer(asset(`assets/tiles/${ctl.region}/{z}-{x}-{y}.png`), { noWrap: true, maxNativeZoom: 3, errorTileUrl: BLANK, attribution: "Map: <a href='https://www.serebii.net'>Serebii.net</a>" }).addTo(map);
+    tiles = new SnapTiles(asset(`assets/tiles/${ctl.region}/{z}-{x}-{y}.png`), { noWrap: true, maxNativeZoom: 3, errorTileUrl: BLANK, attribution: "Map: <a href='https://www.serebii.net'>Serebii.net</a>" }).addTo(map);
     const b = L.latLngBounds(BOUNDS);
     map.setMaxBounds(b.pad(0.6));
     map.fitBounds(b);
