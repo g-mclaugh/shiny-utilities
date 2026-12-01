@@ -2,7 +2,6 @@
 
 Map-first shiny-hunting tool for Pokémon Scarlet/Violet: shows where only one Pokémon of an Encounter-Power type can spawn, and the sandwich to make.
 
-Open `index.html` (or the GitHub Pages site). Rebuild after editing `app.template.html`:
-`/*__DATA__*/null` in the template is replaced by `data/app_data.json` to produce `index.html`.
+The site is a SvelteKit app in `app/`. Develop with `cd app && npm run dev`; publish with `npm run build:site`, which builds for `/shiny-utilities` and writes the static site into the repo root (GitHub Pages serves `main`). Assets and data JSON stay in `assets/` and `data/`. The pre-Svelte single-page version is kept in `legacy/` for reference only.
 
 Map tiles and spawn data: Serebii.net and Bulbapedia. Sprites: PokeAPI. Ingredient icons: Serebii / cecilbowen's sandwich simulator. Unofficial fan tool; Pokémon is © Nintendo / Game Freak / The Pokémon Company.

@@ -1,11 +1,14 @@
 <script lang="ts">
   import '#lib/global.css';
   import { page } from '$app/state';
+  import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import Planner from '#lib/components/Planner.svelte';
   import { openPlanner } from '#lib/stores';
   import { initDex } from '#lib/dex/stores';
   initDex();
+  // Pages serves /outbreaks.html as a file, but the client router only knows /outbreaks
+  $effect(() => { const p = page.url.pathname; if (page.status === 404 && p.endsWith('.html')) goto(p.replace(/\.html$/, '') + page.url.search, { replaceState: true }); });
   let { children } = $props();
   const links = [
     ['/isolation', 'Isolation hunter'],

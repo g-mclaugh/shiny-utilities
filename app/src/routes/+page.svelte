@@ -1,5 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import { goto } from '$app/navigation';
+  import { page } from '$app/state';
+  // old bookmarks: the isolation hunter used to live at the site root (/?mon=gible)
+  $effect(() => { const m = page.url.searchParams.get('mon'); if (m) goto(resolve('/isolation', {}) + '?mon=' + encodeURIComponent(m), { replaceState: true }); });
 </script>
 
 <svelte:head><title>Shiny Utilities</title></svelte:head>
