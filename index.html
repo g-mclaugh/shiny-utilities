@@ -79,12 +79,15 @@ table.plt td{vertical-align:top}
 .evt{display:flex;gap:3px;flex-wrap:wrap;margin:2px 0}.evo .tchip{font-size:9px;padding:1px 6px}.evo .tchip.newt{outline:2px solid #fff;outline-offset:1px}
 .evotip{margin-top:6px;font-size:12px;color:#fde68a;background:#2a2410;border:1px solid #5b4a14;border-radius:8px;padding:6px 8px}
 .ncard{margin-top:12px;padding:9px 11px;border:1px solid var(--line);background:var(--panel2);border-radius:12px}.ncard input{width:100%;margin:6px 0 2px}
+button.bigbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:2px 0 8px;padding:10px 12px;border-radius:12px;border:1px solid #8b5cf6;background:linear-gradient(135deg,#3b2a73,#5b3aa8);color:#fff;cursor:pointer;box-shadow:0 2px 0 #2a1d54,0 4px 12px rgba(91,58,168,.35);font:inherit}
+button.bigbtn:hover{filter:brightness(1.12)}button.bigbtn:active{transform:translateY(1px);box-shadow:0 1px 0 #2a1d54}button.bigbtn>span:first-child{font-size:22px}button.bigbtn b{display:block;font-size:14px}button.bigbtn small{display:block;color:#d9ccff;font-size:11px;line-height:1.25}button.bigbtn .arr{margin-left:auto;font-size:26px;line-height:1}
+.swb{display:inline-block;margin:2px 4px 2px 0;padding:3px 9px;border-radius:999px;border:1px solid #fbbf24;background:#2a2410;color:#fde68a;font-size:12px;cursor:pointer}.swb:hover{background:#3a3214}
 textarea.notebox{width:100%;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;resize:vertical;margin-top:6px}
 a.serebii{display:inline-block;margin-top:4px;font-size:12px;color:#7dd3fc}a.serebii:hover{text-decoration:underline}#byType .more{width:100%;margin:6px 0;padding:7px;border:1px solid var(--line);background:#1e2540;color:var(--fg,#e5e7eb);border-radius:8px;cursor:pointer}.tbtn{border:0;background:none;padding:0;margin:2px;cursor:pointer;border-radius:999px}.tbtn.on{outline:2px solid #fbbf24}
 </style></head><body>
 <div id="app">
 <aside id="ctl">
- <h1>SV Isolation Hunter</h1><button id="calcBtn" class="chip" style="margin:8px 0;width:100%;padding:8px;font-weight:700">🥪 Sandwich calculator / Herba planner</button><div class="sub">Find where only one Pokémon of a type can spawn, then the sandwich to use.</div>
+ <h1>SV Isolation Hunter</h1><div class="sub">Find where only one Pokémon of a type can spawn, then the sandwich to use.</div>
  <h2>Game version</h2><div class="seg" id="ver"></div>
  <h2>Players making the sandwich <small>(each adds ≥1 filling &amp; ≥1 condiment)</small></h2><div class="seg" id="plyr"></div>
  <h2>Time of day <small>(applied where weights are known)</small></h2><div class="seg" id="time"></div>
@@ -250,7 +253,7 @@ async function refresh(keepSel){
   let bn=document.getElementById('banner');if(!bn){bn=document.createElement('div');bn.id='banner';document.querySelector('main').appendChild(bn)}
   bn.innerHTML=bannerMsg;bn.style.display=bannerMsg?'block':'none';
   regionTabs(counts);renderEvo();
-  {let sb=document.getElementById('isoStatus');if(!sb){sb=document.createElement('div');sb.id='isoStatus';document.getElementById('targetBox').after(sb)}sb.innerHTML=statusBox()}
+  {let sb=document.getElementById('isoStatus');if(!sb){sb=document.createElement('div');sb.id='isoStatus';document.getElementById('targetBox').after(sb)}sb.innerHTML=statusBox();wireSwitch(sb)}
   if(!keepSel){ // fresh target/type: jump to the region holding the best zone (any direction, incl. back to Paldea)
     const sc=k=>{const z=RG[k]._Z.zones[0];return z?(z.tier==='iso'?1e6:0)+z.comp.n:-1};
     const next=Object.keys(RG).sort((x,y)=>sc(y)-sc(x))[0];
@@ -269,15 +272,42 @@ async function refresh(keepSel){
 function comps(i){const T=state.target,tot=i.share.known?i.pool.reduce((a,p)=>a+p.w,0):i.pool.length;
   return i.pool.filter(p=>!T.keys.includes(p.k)).map(p=>({k:p.k,name:cap(S[p.k].name),pct:Math.round((i.share.known?p.w:1)/tot*100)}))}
 const compTxt=i=>comps(i).map(c=>`${c.name} (${c.pct}%)`).join(', ');
+
+// ---------- where is it available (other versions / times) ----------
+const TIMEL=['morning','day','evening','night'];
+function combos(n){const keys=byName[n],types=[...new Set(keys.flatMap(k=>S[k].types))],sv=[state.target,state.type,state.ver,state.time],out=[];
+  for(const v of ['scarlet','violet'])for(const tm of ['any',...TIMEL]){state.ver=v;state.time=tm;state.target={n,keys};let best=null;
+    for(const t of types){state.type=t;const res=compute().filter(r=>r.present&&!r.offtime);if(!res.length)continue;
+      const iso=res.filter(r=>r.comp===0).length,mn=Math.min(...res.map(r=>r.comp)),sc=iso?1e6+iso:-mn;if(!best||sc>best.sc)best={sc,t,iso,mn}}
+    out.push({v,tm,best})}
+  state.target=sv[0];state.type=sv[1];state.ver=sv[2];state.time=sv[3];return out}
+const cv=v=>v==='scarlet'?'Scarlet':'Violet';
+function whereHint(n,onlyIso){const cs=combos(n),lines=[];
+  for(const kind of ['iso','spawn'])for(const v of ['scarlet','violet']){
+    const g={};for(const c of cs){if(c.v!==v||c.tm==='any'||!c.best)continue;if(c.v===state.ver&&c.tm===state.time)continue;
+      const isoC=c.best.iso>0;if((kind==='iso')!==isoC)continue;(g[c.best.t]=g[c.best.t]||[]).push(c.tm)}
+    for(const t in g){const tms=g[t],all=tms.length===4;const sw=all?'any':tms[0];
+      lines.push({kind,v,t,txt:`${cv(v)} · ${cap(t)}: ${all?'any time of day':tms.map(cap).join(', ')}`,sw})}}
+  // time 'any' with no per-time hits (data without weights)
+  if(!lines.length)for(const c of cs){if(c.tm!=='any'||!c.best||(c.v===state.ver&&state.time==='any'))continue;lines.push({kind:c.best.iso?'iso':'spawn',v:c.v,t:c.best.t,txt:`${cv(c.v)} · ${cap(c.best.t)}`,sw:'any'})}
+  const iso=lines.filter(l=>l.kind==='iso'),sp=lines.filter(l=>l.kind==='spawn');
+  const btn=l=>`<button class="swb" data-sw="${l.v}|${l.sw}|${l.t}">${l.txt} →</button>`;
+  if(onlyIso&&!iso.length)return '';
+  return `<div class="note" style="margin-top:6px">${iso.length?`<b style="color:var(--gold)">✔ Isolatable at:</b><div>${iso.map(btn).join('')}</div>`:''}${!onlyIso&&sp.length?`<b>${iso.length?'Also spawns (not isolatable) at:':'Spawns, but not isolatable, at:'}</b><div>${sp.map(btn).join('')}</div>`:''}${!iso.length&&!sp.length?'Not found in any version or time of day in the spawn data (it may be a gift, trade, evolution or fixed encounter).':''}</div>`}
+function availShort(n){const cs=combos(n),vs=['scarlet','violet'].filter(v=>cs.some(c=>c.v===v&&c.tm==='any'&&c.best));
+  if(!vs.length)return 'No wild spawns';if(vs.includes(state.ver)){const t=TIMEL.filter(tm=>cs.some(c=>c.v===state.ver&&c.tm===tm&&c.best));return t.length?`Only at ${t.map(cap).join(', ')}`:'No spawns right now'}return `Only in ${vs.map(cv).join(' & ')}`}
+function wireSwitch(root){root.querySelectorAll('.swb').forEach(b=>b.onclick=()=>{const [v,tm,ty]=b.dataset.sw.split('|');state.ver=v;state.time=tm;
+  document.querySelectorAll('#ver button').forEach(x=>x.classList.toggle('on',x.dataset.k===v));document.querySelectorAll('#time button').forEach(x=>x.classList.toggle('on',x.dataset.k===tm));
+  state.userSet=false;if(state.target&&S[state.target.keys[0]].types.includes(ty)){state.type=ty;document.querySelectorAll('.tsel').forEach(x=>x.style.outline=x.dataset.t===ty?'2px solid #fbbf24':'')}refresh();if(state.browse)renderBrowse()})}
 function statusBox(){ // overall isolatability of target+type across all cells
   const T=state.target,tn=cap(S[T.keys[0]].name),cells=results.filter(r=>r.present&&!r.offtime);
-  if(!cells.length)return `<div class="stat bad"><b>${tn} can't be forced as ${cap(state.type)}-type here</b><div class="note">No spawn cells in this version/time list ${tn} in the ${cap(state.type)} pool.</div></div>`;
+  if(!cells.length)return `<div class="stat bad"><b>${tn} can't be forced as ${cap(state.type)}-type here</b><div class="note">No spawn cells in <b>${cv(state.ver)}</b> ${state.time==='any'?'':'at <b>'+cap(state.time)+'</b> '}list ${tn} in the ${cap(state.type)} pool.</div>${whereHint(T.n,false)}</div>`;
   const iso=cells.filter(r=>r.comp===0).length;
   if(iso)return `<div class="stat ok"><b>✔ Isolatable as ${cap(state.type)}-type</b><div class="note">${iso} spawn cell${iso>1?'s':''} where only ${tn} can appear.</div></div>`;
   const mn=Math.min(...cells.map(r=>r.comp)),best=cells.filter(r=>r.comp===mn),f={};
   best.forEach(r=>comps(r).forEach(c=>{f[c.name]=(f[c.name]||0)+1}));
   const names=Object.entries(f).sort((a,b)=>b[1]-a[1]).map(([n,c])=>n);
-  return `<div class="stat warn"><b>✖ Not completely isolatable as ${cap(state.type)}-type</b><div class="note">Best available: ${best.length} cell${best.length>1?'s':''} where it shares the ${cap(state.type)} pool with <b>${mn}</b> other Pokémon${names.length?' — which one depends on the spot (seen across these cells: <b>'+names.join(', ')+'</b>). Each zone below names its own competitors':''}.${mn>state.maxComp?' Raise the “Spots shared with other Pokémon” slider to see these spots.':''}</div></div>`}
+  return `<div class="stat warn"><b>✖ Not completely isolatable as ${cap(state.type)}-type</b><div class="note">Best available: ${best.length} cell${best.length>1?'s':''} where it shares the ${cap(state.type)} pool with <b>${mn}</b> other Pokémon${names.length?' — which one depends on the spot (seen across these cells: <b>'+names.join(', ')+'</b>). Each zone below names its own competitors':''}.${mn>state.maxComp?' Raise the “Spots shared with other Pokémon” slider to see these spots.':''}</div>${whereHint(T.n,true)}<div style="display:none"></div></div>`}
 function zoneSprites(z){const T=state.target,k=T.keys[0];
   return `<span class="zm tgt" title="${cap(S[k].name)} (your target)"><img src="${spr(k,true)}"><small>${cap(S[k].name)}</small></span>`+comps(z.info).map(c=>`<span class="zm" title="${c.name} · ${c.pct}% of the ${cap(state.type)} pool"><img src="${spr(c.k,false)}"><small>${c.name}</small></span>`).join('')}
 function monChips(i){const T=state.target,tot=i.share.known?i.pool.reduce((a,p)=>a+p.w,0):i.pool.length;
@@ -308,10 +338,11 @@ function selectZone(z,fly){
   <details style="margin-top:6px"><summary class="note">Community sheet directions (${g.length})</summary>${dir}</details>
   <h2>${cap(state.type)}-type pool this sandwich forces</h2><div class="pool">${segs}</div>${list}
   ${i.other.length?`<div class="note">Won't spawn with ${cap(state.type)} Encounter: ${i.other.map(o=>cap(S[o.k].name)).join(', ')}</div>`:''}
-  <h2>Sandwich</h2><div class="odds" style="margin:0 0 6px">✨ ${oddsLine()}</div><div class="card">${sandTable(rec,state.type)}
+  <h2>Sandwich</h2><button id="calcBtn" class="bigbtn"><span>🧮</span><span><b>Open sandwich calculator</b><small>Herba Mystica planner · plan several sandwiches from your stock</small></span><span class="arr">›</span></button><div class="odds" style="margin:0 0 6px">✨ ${oddsLine()}</div><div class="card">${sandTable(rec,state.type)}
   ${altHTML(state.type,rec)}
   <div class="note" style="margin-top:6px">Recipe from pokemon.com (one filling + 2 Herba Mystica). Sparkling activates only with 2+ Herba.</div></div>
   ${z.fell?'<div class="note" style="margin-top:8px">⚠ This zone is smaller than your safety margin — there is little room to stand clear of its edge.</div>':''}<div class="note" style="margin-top:10px"><b>Predicted, not verified.</b> Zone = Serebii spawn cell where the ${cap(state.type)} pool is only ${tn}, clipped to terrain where it lives${i.matched?', with time-of-day weights':''}. Table: ${grp}</div>`;
+  {const cb=document.getElementById('calcBtn');if(cb)cb.onclick=openCalc}
   {const mn=document.getElementById('myNote');if(mn)mn.oninput=()=>{if(mn.value.trim())MYN[nk0]=mn.value;else delete MYN[nk0];saveNotes()};const ex=document.getElementById('expN');if(ex)ex.onclick=()=>{try{navigator.clipboard.writeText(JSON.stringify(MYN,null,2));ex.textContent='Copied ✓'}catch(e){ex.textContent='Copy failed'}}}
 }
 
@@ -442,7 +473,7 @@ function oddsLine(){const a=oddsFor(true),b=oddsFor(false);return `<span class="
 function renderOdds(){document.getElementById('charm').classList.toggle('on',state.charm);document.getElementById('odds').innerHTML=oddsLine()}
 document.getElementById('charm').onclick=()=>{state.charm=!state.charm;try{localStorage.setItem('sv_charm',state.charm?'1':'0')}catch(e){};renderOdds();if(state.sel)selectZone(state.sel);if(!document.getElementById('calc').hidden)renderCalc()};
 renderOdds();
-renderBrowse();document.getElementById('calcBtn').onclick=openCalc;document.getElementById('calcX').onclick=()=>document.getElementById('calc').hidden=true;
+renderBrowse();document.getElementById('calcX').onclick=()=>document.getElementById('calc').hidden=true;
 const q=document.getElementById('q'),sl=document.getElementById('slist');
 const SVORD=new Map([906,907,908,909,910,911,912,913,914,915,916,917,918,919,920,187,188,189,661,662,663,921,922,923,228,229,734,735,819,820,191,192,401,402,664,665,666,415,416,821,822,823,440,113,242,298,183,184,283,284,418,419,194,980,54,55,833,834,174,39,40,280,281,282,475,96,97,92,93,94,924,925,172,25,26,926,927,287,288,289,761,762,763,928,929,930,438,185,744,745,837,838,839,403,404,405,396,397,398,741,179,180,181,548,549,285,286,840,841,842,325,326,931,200,429,296,297,739,740,757,758,231,232,878,879,443,444,445,932,933,934,278,279,129,130,846,847,550,316,317,52,53,425,426,669,670,671,50,51,324,322,323,436,437,610,611,612,56,57,979,307,308,447,448,935,936,937,339,340,938,939,704,705,706,453,454,940,941,133,134,135,136,196,197,470,471,700,206,982,585,586,203,981,88,89,942,943,848,849,702,417,944,945,234,590,591,100,101,81,82,462,132,58,59,216,217,335,336,333,334,672,673,128,667,668,434,435,570,571,215,461,198,430,574,575,576,854,855,778,707,876,946,947,948,949,357,753,754,950,951,952,331,332,953,954,48,49,204,205,123,212,214,955,956,449,450,551,552,553,843,844,749,750,636,637,371,372,373,957,958,959,856,857,858,859,860,861,960,961,962,963,964,965,966,967,968,302,353,354,870,701,442,714,715,885,886,887,969,970,479,971,972,765,766,775,246,247,248,874,875,871,769,770,79,80,199,422,423,90,91,211,370,456,457,779,594,690,691,692,693,602,603,604,747,748,973,147,148,149,872,873,459,460,225,613,614,361,362,478,615,974,975,712,713,627,628,624,625,983,633,634,635,976,977,978,984,985,986,987,988,989,990,991,992,993,994,995,996,997,998,999,1000,1001,1002,1003,1004,1005,1006,1007,1008,167,168,193,469,195,261,262,313,314,341,342,540,541,542,742,743,23,24,69,70,71,161,162,1011,37,38,60,61,62,186,163,164,190,424,220,221,473,273,274,275,708,709,1012,1013,74,75,76,532,533,534,877,446,143,270,271,272,299,476,736,737,738,27,28,207,472,629,630,782,783,784,109,110,619,620,355,356,477,433,358,218,219,607,608,609,173,35,36,349,350,703,580,581,845,902,901,1014,1015,1016,1017,84,85,102,103,111,112,464,239,125,466,240,126,467,900,522,523,235,868,869,328,329,330,731,732,733,72,73,116,117,230,546,547,764,43,44,45,182,170,171,686,687,751,752,236,106,107,237,529,530,677,678,774,408,409,410,411,572,573,227,311,312,559,560,622,623,137,233,474,595,596,374,375,376,86,87,131,904,577,578,579,209,210,884,1018,1019,1,2,3,4,5,6,7,8,9,152,153,154,155,156,157,158,159,160,252,253,254,255,256,257,258,259,260,387,388,389,390,391,392,393,394,395,495,496,497,498,499,500,501,502,503,650,651,652,653,654,655,656,657,658,722,723,724,725,726,727,728,729,730,810,811,812,813,814,815,816,817,818,1020,1021,1023,1022,1024,1009,1010,1025].map((d,i)=>[d,i]));
 const MISS={"906":"sprigatito","907":"floragato","908":"meowscarada","909":"fuecoco","910":"crocalor","911":"skeledirge","912":"quaxly","913":"quaxwell","914":"quaquaval","923":"pawmot","664":"scatterbug","665":"spewpa","666":"vivillon","925":"maushold","930":"arboliva","839":"coalossal","936":"armarouge","937":"ceruledge","706":"goodra","855":"polteageist","373":"salamence","959":"tinkaton","964":"palafin","887":"dragapult","248":"tyranitar","199":"slowking","635":"hydreigon","998":"baxcalibur","999":"gimmighoul","1000":"gholdengo","1001":"wo-chien","1002":"chien-pao","1003":"ting-lu","1004":"chi-yu","1007":"koraidon","1008":"miraidon","469":"yanmega","71":"victreebel","1011":"dipplin","38":"ninetales","62":"poliwrath","186":"politoed","424":"ambipom","473":"mamoswine","275":"shiftry","1013":"sinistcha","76":"golem","534":"conkeldurr","272":"ludicolo","476":"probopass","472":"gliscor","784":"kommo-o","110":"weezing","620":"mienshao","477":"dusknoir","219":"magcargo","609":"chandelure","36":"clefable","350":"milotic","902":"basculegion","901":"ursaluna","1014":"okidogi","1015":"munkidori","1016":"fezandipiti","1017":"ogerpon","464":"rhyperior","466":"electivire","467":"magmortar","869":"alcremie","230":"kingdra","409":"rampardos","411":"bastiodon","233":"porygon2","474":"porygon-z","376":"metagross","904":"overqwil","1018":"archaludon","1019":"hydrapple","2":"ivysaur","3":"venusaur","5":"charmeleon","6":"charizard","8":"wartortle","9":"blastoise","153":"bayleef","154":"meganium","156":"quilava","157":"typhlosion","159":"croconaw","160":"feraligatr","253":"grovyle","254":"sceptile","256":"combusken","257":"blaziken","259":"marshtomp","260":"swampert","388":"grotle","389":"torterra","391":"monferno","392":"infernape","394":"prinplup","395":"empoleon","496":"servine","497":"serperior","499":"pignite","500":"emboar","502":"dewott","503":"samurott","651":"quilladin","652":"chesnaught","654":"braixen","655":"delphox","657":"frogadier","658":"greninja","723":"dartrix","724":"decidueye","726":"torracat","727":"incineroar","729":"brionne","730":"primarina","811":"thwackey","812":"rillaboom","814":"raboot","815":"cinderace","817":"drizzile","818":"inteleon","1020":"gouging-fire","1021":"raging-bolt","1023":"iron-crown","1022":"iron-boulder","1024":"terapagos","1009":"walking-wake","1010":"iron-leaves","1025":"pecharunt"};
@@ -470,7 +501,7 @@ function renderEvo(){const el=document.getElementById('evoBox');if(!el)return;co
   if(!fam){el.innerHTML='';return}
   const mem=fam.filter(([x])=>KEYBYDEX[x]||MISS[x]);if(mem.length<2){el.innerHTML='';return}
   const items=mem.map(([x,par])=>{const nk=KEYBYDEX[x],e=nk?evalMon(nk):null;let st;
-    if(!nk)st='<small>No wild spawns</small>';else if(!e)st='<small>No spawns in this version/time</small>';
+    if(!nk)st='<small>No wild spawns</small>';else if(!e)st=`<small class="o">${availShort(nk)}</small>`;
     else if(e.iso)st=`<small class="g">✔ Isolatable · ${cap(e.t)}</small>`;else st=`<small class="o">⚠ Shares with ${e.mn} · ${cap(e.t)}</small>`;
     return {x,nk,e,par,st}});
   const tip=items.find(i=>i.x!==d&&i.e&&i.e.iso);const cur=items.find(i=>i.x===d);
