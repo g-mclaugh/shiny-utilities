@@ -137,6 +137,7 @@
   .tiles .reg.off:hover { fill: rgba(150, 150, 150, 0.35); stroke: #9aa3b8; }
   .tiles .reg.hl { fill: rgba(255, 213, 74, 0.55); stroke: #ffb300; }
   .tiles .reg.sel { stroke: #7c9cff; stroke-width: 5; fill: rgba(124, 156, 255, 0.3); }
+  .tiles .reg.sel.hl { stroke: #ffb300; stroke-width: 5; fill: rgba(255, 213, 74, 0.55); }
   .tiles .reg.cur, .tiles .reg.cur.hl { stroke: #ff4fa3; stroke-width: 7; fill: rgba(255, 79, 163, 0.5); }
   .tiles .reg.off.sel { stroke: #9aa3b8; fill: rgba(150, 150, 150, 0.3); }
   svg { width: 100%; height: auto; display: block; border-radius: 10px; }

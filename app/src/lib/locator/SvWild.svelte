@@ -41,7 +41,14 @@
   const areas = $derived(data ? areasOf(data, region) : new Map<string, Cell[]>());
   const litAreas = $derived(new Set(data ? areasWith(data, region, wanted, ver) : []));
   const spec = $derived(data ? buildMap(data, region, ver) : null);
-  const selected = $derived(new Set((area ? areas.get(area) ?? [] : []).map(cellKey)));
+  /** the picked area's cells; while a search is active only the cells that have it (so the outline matches the gold ones) */
+  const selected = $derived.by(() => {
+    const cs = area ? areas.get(area) ?? [] : [];
+    const hit = wanted.size ? cs.filter((c) => lit.has(cellKey(c))) : [];
+    return new Set((hit.length ? hit : cs).map(cellKey));
+  });
+  /** Serebii's "Surrounding Spawns" note, e.g. "Bulbasaur and nearby Pokémon 10%" */
+  const near = (n: string) => { const m = /(\d+%)\s*$/.exec(n); return m ? `Surrounding spawns: ${m[1]} chance` : `Surrounding spawns: ${n}`; };
   const byCell = $derived(!!cell && scope === 'cell');
   /** the listings shown: one cell's, or every cell of the area summed up */
   const cellList = $derived(cell && byCell ? cellRows(cell, ver) : []);
@@ -162,7 +169,7 @@
                     {#each shownCell as r, i (i)}
                       <tr class:hl={isHit(dexOf(r))}>
                         <td><MonPeek mon={{ ...dexMon(dexOf(r), r[1]), file: file(r[0]) }}><Sprite file={file(r[0])} size={32} shiny={false} /></MonPeek></td>
-                        <td>{r[1]}{#if verTag(r[7])}<VersionTag v={VK[r[7]] as 'scarlet' | 'violet'} only />{/if}{#if r[3]}<div class="mut sm">{r[3]}</div>{/if}{#if r[6]}<div class="mut sm">Nearby: {r[6]}</div>{/if}</td>
+                        <td>{r[1]}{#if verTag(r[7])}<VersionTag v={VK[r[7]] as 'scarlet' | 'violet'} only />{/if}{#if r[3]}<div class="mut sm">{r[3]}</div>{/if}{#if r[6]}<div class="mut sm" title="Serebii's Surrounding Spawns column: the chance that other Pokémon spawn around this one ({r[6]})">{near(r[6])}</div>{/if}</td>
                         <td class="r">{levelText(r)}</td>
                         <td>{whereText(r[4])}</td>
                         <td>{timesText(r[5])}</td>
@@ -203,16 +210,16 @@
   .gap { margin-top: 12px; }
   .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
   .regs, .vers { display: inline-flex; padding: 4px; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
-  .regs button, .vers button { border: 0; background: var(--panel2); color: var(--mut); font: inherit; font-weight: 800; font-size: 13px; padding: 9px 16px; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: transform .12s, background .15s, color .15s, box-shadow .15s; }
-  .regs button:hover, .vers button:hover { color: var(--txt); transform: translateY(-1px); }
-  .regs button.pal.on { background: linear-gradient(135deg, #ff9a3c, #ff5a3c); color: #1b0b02; box-shadow: 0 4px 16px rgba(255, 120, 60, .45); }
-  .regs button.kit.on { background: linear-gradient(135deg, #5be08a, #1fb06a); color: #04170d; box-shadow: 0 4px 16px rgba(60, 220, 130, .4); }
-  .regs button.ter.on { background: linear-gradient(135deg, #6cc8ff, #4a7cff); color: #04112a; box-shadow: 0 4px 16px rgba(90, 160, 255, .45); }
+  .regs button, .vers button { border: 0; background: var(--panel2); color: var(--mut); font: inherit; font-weight: 800; font-size: 13px; padding: 9px 16px; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: background .15s, color .15s; }
+  .regs button:hover, .vers button:hover { color: var(--txt); }
+  .regs button.pal.on { background: linear-gradient(135deg, #ff9a3c, #ff5a3c); color: #1b0b02; }
+  .regs button.kit.on { background: linear-gradient(135deg, #5be08a, #1fb06a); color: #04170d; }
+  .regs button.ter.on { background: linear-gradient(135deg, #6cc8ff, #4a7cff); color: #04112a; }
   .vers i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-  .vers .sc i { background: #ff5a3c; box-shadow: 0 0 8px #ff5a3c88; } .vers .vi i { background: #a174ff; box-shadow: 0 0 8px #a174ff88; }
-  .vers button.on.both { background: linear-gradient(90deg, #ff5a3c, #a174ff); color: #fff; box-shadow: 0 4px 16px rgba(190, 100, 200, .4); }
-  .vers button.on.sc { background: rgba(255, 90, 60, .25); color: #ffc2b5; box-shadow: inset 0 0 0 1px #ff5a3c, 0 4px 14px rgba(255, 90, 60, .3); }
-  .vers button.on.vi { background: rgba(161, 116, 255, .27); color: #dccdff; box-shadow: inset 0 0 0 1px #a174ff, 0 4px 14px rgba(161, 116, 255, .3); }
+  .vers .sc i { background: #ff5a3c; } .vers .vi i { background: #a174ff; }
+  .vers button.on.both { background: linear-gradient(90deg, #ff5a3c, #a174ff); color: #fff; }
+  .vers button.on.sc { background: rgba(255, 90, 60, .25); color: #ffc2b5; box-shadow: inset 0 0 0 1px #ff5a3c; }
+  .vers button.on.vi { background: rgba(161, 116, 255, .27); color: #dccdff; box-shadow: inset 0 0 0 1px #a174ff; }
   .find { flex: 1; min-width: 240px; position: relative; display: flex; align-items: center; }
   .find :global(input.search) { width: 100%; padding-right: 110px; }
   .cnt { position: absolute; right: 12px; font-size: 12px; color: var(--gold); pointer-events: none; }
@@ -227,10 +234,10 @@
   .areas { flex: none; padding-top: 2px; display: flex; flex-wrap: wrap; gap: 5px; max-height: 34%; overflow: hidden auto; scrollbar-width: thin; }
   .ach { border: 1px solid var(--line); background: var(--panel2); color: var(--txt); font: inherit; font-size: 11.5px; font-weight: 600; padding: 3px 5px 3px 9px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: transform .12s, border-color .15s, box-shadow .15s; }
   .ach b { background: rgba(255, 255, 255, .09); color: var(--mut); border-radius: 999px; padding: 0 6px; font-size: 10px; line-height: 16px; }
-  .ach:hover { transform: translateY(-1px); border-color: var(--acc); }
-  .ach.lit { border-color: #ffb300; box-shadow: 0 0 0 1px #ffb30088, 0 0 10px #ffb30044; }
+  .ach:hover { border-color: var(--acc); }
+  .ach.lit { border-color: #ffb300; }
   .ach.lit b { background: #ffb300; color: #1a1405; }
-  .ach.on { background: linear-gradient(135deg, #7c9cff, #5b7bff); border-color: transparent; color: #0b1020; box-shadow: 0 3px 12px rgba(124, 156, 255, .45); }
+  .ach.on { background: linear-gradient(135deg, #7c9cff, #5b7bff); border-color: transparent; color: #0b1020; }
   .ach.on b { background: rgba(0, 0, 0, .18); color: #0b1020; }
   .legend { flex: none; display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: center; font-size: 11px; }
   .k { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: -6px; }
@@ -245,7 +252,7 @@
   .seg2 { display: inline-flex; background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
   .seg2 button { border: 0; background: transparent; color: var(--mut); font: inherit; font-weight: 800; font-size: 12px; padding: 7px 13px; border-radius: 9px; cursor: pointer; }
   .seg2 button:disabled { opacity: .5; cursor: default; }
-  .seg2 button.on { background: #ff4fa3; color: #fff; box-shadow: 0 3px 10px rgba(255, 79, 163, .4); }
+  .seg2 button.on { background: #ff4fa3; color: #fff; }
   .biomes { flex: none; display: flex; gap: 6px; padding: 8px 14px 4px; overflow-x: auto; scrollbar-width: thin; white-space: nowrap; }
   .biomes button { flex: none; border: 1px solid var(--line); background: var(--panel2); color: var(--mut); border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
   .biomes button:hover { color: var(--txt); border-color: var(--acc); }
