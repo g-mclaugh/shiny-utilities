@@ -18,12 +18,12 @@
     ['/breeding', 'Breeding'],
     ['/radar', 'Poké Radar'],
     ['/combo', 'Catch combo'],
-    ['/sandwich', 'Sandwiches'], ['/arceus', 'Legends: Arceus'], ['/kanto', 'Let\'s Go map'], ['/galar', 'Sword/Shield dens'],
+    ['/sandwich', 'Sandwiches'], ['/arceus', 'Legends: Arceus'], ['/kanto', 'Let\'s Go map'], ['/galar', 'Sword/Shield dens'], ['/galar-wild', 'Sword/Shield wild'],
     ['/dex', 'My dex'],
     ['/collection', 'My collection'],
     ['/backup', 'Backup']
   ] as const;
-  const on = (p: string) => page.url.pathname.startsWith(resolve(p as '/isolation', {}));
+  const on = (p: string) => { const h = resolve(p as '/isolation', {}), u = page.url.pathname.replace(/\/$/, ''); return u === h || u.startsWith(h + '/'); };
 </script>
 
 <div class="shell">

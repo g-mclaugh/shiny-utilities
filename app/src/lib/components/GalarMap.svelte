@@ -41,7 +41,8 @@
     {/if}
   </svg>
 </div>
-{#if zoom && region !== 'galar'}<div class="mut">Zone positions aren't mapped for this region yet. Pick a zone from the list.</div>{/if}
+{#if zoom && region === 'main'}<div class="mut">Routes and caves aren't marked on the map. Pick one from the list.</div>
+{:else if zoom && region !== 'galar'}<div class="mut">Zone positions aren't mapped for this region yet. Pick a zone from the list.</div>{/if}
 
 <style>
   .bar { margin-bottom: 6px; }

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { resolve } from '$app/paths';
   import Sprite from '#lib/components/Sprite.svelte';
   import GalarMap from '#lib/components/GalarMap.svelte';
   import { loadJSON } from '#lib/data';
@@ -30,7 +31,7 @@
 
 <div class="page">
   <h1 style="font-size:20px">Sword/Shield raid dens <span class="tag">which dens spawn which Pokémon</span></h1>
-  <div class="note">Search a Pokémon to see every den it can appear in, or browse a location. Each location has a common den (red beam) and a rare den (purple beam). Dens also change with Wild Area events and over time, so treat this as the standard list.</div>
+  <div class="note">Search a Pokémon to see every den it can appear in, or browse a location. Each location has a common den (red beam) and a rare den (purple beam). Dens also change with Wild Area events and over time, so treat this as the standard list. Looking for wild Pokémon and weather? <a href={resolve('/galar-wild', {})}>Sword/Shield wild spawns</a>.</div>
 
   {#if failed}<div class="note" style="margin-top:12px">Could not load the den data. Reload the page to try again.</div>
   {:else if !data}<div class="note" style="margin-top:12px">Loading…</div>
