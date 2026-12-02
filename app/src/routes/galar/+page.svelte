@@ -75,7 +75,7 @@
     </section>
     <section class="card">
       <GalarMap {region} selectedLoc={selected} {litRegions} {litLocs} onregion={pickRegion} onloc={pickLoc} />
-      <div class="mut" style="margin-top:6px">Zone shapes are placed by eye, so they are approximate. Map image: Serebii.net / Game Freak.</div>
+      <div class="mut" style="margin-top:6px">Wild Area zone shapes are placed by eye, so they are approximate. The Isle of Armor and Crown Tundra circles mark the zone squares on the in-game map. Map images: Serebii.net / Game Freak.</div>
     </section>
   </div>
 

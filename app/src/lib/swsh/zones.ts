@@ -1,7 +1,7 @@
 /**
  * Wild Area zones drawn over Serebii's Galar map (728x1420). Placed by eye using Bulbapedia's description of how the
  * zones sit (south block around the lakes, north strip beside Motostoke), so treat them as approximate.
- * The Isle of Armor and Crown Tundra have no zone shapes yet, only the whole-region ones.
+ * The Isle of Armor and Crown Tundra use their own in-game map artwork, with a marker for each zone (see ISLAND_MAPS).
  */
 export interface Zone { id: string; name: string; x: number; y: number; w: number; h: number; rx?: number }
 
@@ -37,4 +37,40 @@ export const VIEWS: Record<string, string> = {
   galar: '84 494 192 340',
   ioa: '406 386 258 250',
   tct: '36 1030 372 382'
+};
+
+/** A zone marker on an island map. wild:false means the game has the place but no wild spawn table is listed for it. */
+export interface Marker { id: string; name: string; x: number; y: number; wild: boolean; a?: 'start' | 'end' }
+export interface IslandMap { image: string; w: number; h: number; view: string; markers: Marker[] }
+
+const m = (id: string, name: string, x: number, y: number, wild = true, a?: 'start' | 'end'): Marker => ({ id, name, x, y, wild, a });
+
+/** Marker positions are the light-blue zone squares from the in-game map, in the pixels of the 800 px wide map images. */
+export const ISLAND_MAPS: Record<'ioa' | 'tct', IslandMap> = {
+  ioa: {
+    image: 'assets/maps/ioa.jpg', w: 800, h: 800, view: '70 130 610 520',
+    markers: [
+      m('honeycalm-sea', 'Honeycalm Sea', 357, 178), m('honeycalm-island', 'Honeycalm Island', 281, 229),
+      m('potbottom-desert', 'Potbottom Desert', 461, 229), m('insular-sea', 'Insular Sea', 176, 251),
+      m('warm-up-tunnel', 'Warm-Up Tunnel', 426, 259, false), m('training-lowlands', 'Training Lowlands', 426, 316, true, 'end'),
+      m('challenge-road', 'Challenge Road', 520, 317, true, 'start'), m('forest-of-focus', 'Forest of Focus', 342, 384),
+      m('brawlers-cave', "Brawlers' Cave", 507, 391), m('challenge-beach', 'Challenge Beach', 281, 416),
+      m('stepping-stone-sea', 'Stepping-Stone Sea', 143, 452), m('soothing-wetlands', 'Soothing Wetlands', 410, 452),
+      m('courageous-cavern', 'Courageous Cavern', 342, 478), m('loop-lagoon', 'Loop Lagoon', 267, 529),
+      m('fields-of-honor', 'Fields of Honor', 410, 548), m('workout-sea', 'Workout Sea', 507, 600)
+    ]
+  },
+  tct: {
+    image: 'assets/maps/tundra.jpg', w: 800, h: 831, view: '90 50 660 700',
+    markers: [
+      m('crown-shrine', 'Crown Shrine', 396, 108, false), m('path-to-the-peak', 'Path to the Peak', 422, 143),
+      m('tunnel-to-the-top', 'Tunnel to the Top', 449, 199, false), m('snowslide-slope', 'Snowslide Slope', 408, 299),
+      m('slippery-slope', 'Slippery Slope', 228, 316), m('roaring-sea-caves', 'Roaring-Sea Caves', 536, 362, false),
+      m('frigid-sea', 'Frigid Sea', 699, 341), m('frostpoint-field', 'Frostpoint Field', 259, 416),
+      m('three-point-pass', 'Three-Point Pass', 643, 422), m('giant-s-bed', "Giant's Bed", 368, 458, true, 'end'),
+      m('giant-s-foot', "Giant's Foot", 518, 472), m('old-cemetery', 'Old Cemetery', 368, 504, true, 'end'),
+      m('lakeside-cave', 'Lakeside Cave', 507, 597, false), m('ballimere-lake', 'Ballimere Lake', 327, 690, true, 'end'),
+      m('dyna-tree-hill', 'Dyna Tree Hill', 399, 690, true, 'start')
+    ]
+  }
 };
