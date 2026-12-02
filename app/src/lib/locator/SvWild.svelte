@@ -13,6 +13,8 @@
   import { SV_REGIONS, TIMES, findKeys, areasWith, litTiles, buildMap, areasOf, rowsOf, tileKey, title, type SvApp, type SvEnc, type SvRegion, type SvVer } from '#lib/sv/logic';
 
   let app = $state<SvApp | null>(null);
+  let forms = $state<Record<string, string>>({});
+  let sec = $state<string | null>(null);
   let enc = $state<SvEnc | null>(null);
   let failed = $state(false);
   let query = $state(takeQuery());
@@ -23,7 +25,7 @@
   let cell = $state<number | null>(null);
   let scope = $state<'cell' | 'area'>('cell');
 
-  onMount(() => { Promise.all([loadJSON<SvApp>('data/app_data.json'), loadJSON<SvEnc>('data/encounters.json')]).then(([a, e]) => { app = a; enc = e; }, () => (failed = true)); });
+  onMount(() => { Promise.all([loadJSON<SvApp>('data/app_data.json'), loadJSON<SvEnc>('data/encounters.json')]).then(([a, e]) => { app = a; enc = e; }, () => (failed = true)); loadJSON<Record<string, string>>('data/sv_forms.json').then((f) => (forms = f), () => {}); });
 
   const reg = $derived(SV_REGIONS.find((r) => r.id === region)!);
   const keys = $derived(app ? findKeys(app, query) : []);
@@ -41,6 +43,11 @@
   const byCell = $derived(!!cellDex && scope === 'cell');
   const rows = $derived(byCell ? areaRows.filter((r) => cellDex!.has(parseInt(r.dex, 10))) : areaRows);
   const sections = $derived([...new Set(rows.map((r) => r.section))]);
+  /** one sub-region (section) is shown at a time: the picked one, else the first that has the searched Pokémon, else the first */
+  const secNow = $derived(sec !== null && sections.includes(sec) ? sec : (sections.find((x) => rows.some((r) => r.section === x && query.trim() && wanted.has(parseInt(r.dex, 10)))) ?? sections[0] ?? null));
+  const secRows = $derived(rows.filter((r) => r.section === secNow));
+  const secName = (x: string) => (x === 'Pokémon' ? 'Main' : x);
+  const file = (dex: string) => forms[dex] ?? `${parseInt(dex, 10)}.png`;
   /** Where the searched species spawns, in every region (one line per species and region). */
   const hits = $derived.by(() => {
     if (!app || !enc || !keys.length) return [];
@@ -64,7 +71,7 @@
   const onTile = (id: string) => { if (!app) return; const t = app.regions[region].tiles.find((x) => tileKey(x.id) === id); if (t) { area = app.pages[t.a]; cell = t.id; } };
   const verTag = (r: { scarlet: string; violet: string }): 'scarlet' | 'violet' | null => (ver !== 'both' || (r.scarlet === 'yes') === (r.violet === 'yes') ? null : r.scarlet === 'yes' ? 'scarlet' : 'violet');
   const lvl = (l: string) => l.replace('-', '–');
-  const isHit = (r: { dex: string }) => wanted.has(Number(r.dex));
+  const isHit = (r: { dex: string }) => wanted.has(parseInt(r.dex, 10));
 </script>
 
 <LocatorLayout title="Scarlet / Violet wild spawns" tag="Paldea, the Teal Mask and the Indigo Disk" loading={!app || !enc} {failed}
@@ -126,14 +133,19 @@
         <div class="mut sc">{byCell ? `The cell you clicked can spawn ${rows.length} of this area's ${areaRows.length} listings. Cells in one area differ (water, caves and land are separate), so check the cell you stand in.` : `All ${areaRows.length} listings of the area. Not every Pokémon spawns in every cell.`}</div>
       {:else}<div class="mut sc">Not every Pokémon spawns in every cell of an area. Click a cell on the map to see only what that cell can spawn.</div>{/if}
       {#if !rows.length}<div class="mut">No wild spawns are listed for this area in the chosen version.</div>{/if}
-      {#each sections as sec (sec)}
-        {#if sections.length > 1 || sec !== 'Pokémon'}<h4>{sec}</h4>{/if}
+      {#if tile && !rows.length}<div class="mut">This cell has no wild spawns listed for the area (it may be sea, a road or a town edge). Try "Whole area".</div>{/if}
+      {#if sections.length > 1}
+        <div class="tabs subs" aria-label="Sub-regions">
+          {#each sections as x (x)}<button class="chip" class:on={x === secNow} class:lit={query.trim() && rows.some((r) => r.section === x && isHit(r))} onclick={() => (sec = x)}>{secName(x)} <span class="mut">{rows.filter((r) => r.section === x).length}</span></button>{/each}
+        </div>
+      {/if}
+      {#if secRows.length}
         <div class="scroll tall"><table class="mk">
           <thead><tr><th></th><th>Pokémon</th><th class="r">Level</th>{#each TIMES as t (t)}<th class="r">{t.slice(0, 3)}</th>{/each}</tr></thead>
           <tbody>
-            {#each rows.filter((r) => r.section === sec) as r, i (i)}
+            {#each secRows as r, i (i)}
               <tr class:hl={query.trim() && isHit(r)}>
-                <td><MonPeek mon={dexMon(Number(r.dex), r.name)}><Sprite file="{Number(r.dex)}.png" size={32} shiny={false} /></MonPeek></td>
+                <td><MonPeek mon={{ ...dexMon(parseInt(r.dex, 10), r.name), file: file(r.dex) }}><Sprite file={file(r.dex)} size={32} shiny={false} /></MonPeek></td>
                 <td>{r.name}{#if r.form} <span class="mut">({r.form})</span>{/if}{#if verTag(r)}<VersionTag v={verTag(r) as 'scarlet' | 'violet'} only />{/if}</td>
                 <td class="r">{lvl(r.level)}</td>
                 {#each TIMES as t (t)}<td class="r">{Number(r.weights[t]) || '—'}</td>{/each}
@@ -141,7 +153,7 @@
             {/each}
           </tbody>
         </table></div>
-      {/each}
+      {/if}
     {:else}
       <div class="mut">Pick an area, or click a cell on the map, to see its spawn list.</div>
     {/if}
@@ -158,4 +170,5 @@
   .scroll.tall { max-height: 520px; }
   .scroll.tall :global(thead th) { position: sticky; top: 0; background: var(--panel); }
   .sc { margin: 6px 0; }
+  .subs { margin: 8px 0; }
 </style>

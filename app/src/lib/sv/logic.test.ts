@@ -6,7 +6,12 @@ const root = new URL('../../../../data/', import.meta.url);
 const app: SvApp = JSON.parse(readFileSync(new URL('app_data.json', root), 'utf8'));
 const enc: SvEnc = JSON.parse(readFileSync(new URL('encounters.json', root), 'utf8'));
 
+const forms: Record<string, string> = JSON.parse(readFileSync(new URL('sv_forms.json', root), 'utf8'));
+
 describe('SV locator', () => {
+  it('every form row has a sprite file', () => {
+    for (const r of enc.rows) if (r.dex.includes('-')) expect(forms[r.dex], r.dex).toMatch(/^\d+(-[a-z-]+)?\.png$/);
+  });
   it('region page names match the encounter rows', () => {
     for (const r of SV_REGIONS) expect(enc.rows.some((x) => x.region === r.page), r.page).toBe(true);
   });
