@@ -7,6 +7,7 @@
   import SwshDens from '#lib/locator/SwshDens.svelte';
   import LgpeView from '#lib/locator/LgpeView.svelte';
   import PlaView from '#lib/locator/PlaView.svelte';
+  import BdspView from '#lib/locator/BdspView.svelte';
 
   // ?game=swsh&mode=dens picks the view (old /galar and /galar-wild links land here); with no params the last choice is used
   const choice = $derived(validChoice(page.url.searchParams.get('game'), page.url.searchParams.get('mode'), $locatorChoice));
@@ -33,6 +34,7 @@
   {#if choice.game === 'swsh'}
     {#if choice.mode === 'dens'}<SwshDens onmode={(m) => go('swsh', m)} />{:else}<SwshWild onmode={(m) => go('swsh', m)} />{/if}
   {:else if choice.game === 'lgpe'}<LgpeView />
+  {:else if choice.game === 'bdsp'}<BdspView />
   {:else if choice.game === 'pla'}<PlaView />
   {/if}
 </div>
