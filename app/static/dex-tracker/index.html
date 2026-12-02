@@ -657,14 +657,7 @@ function logPanel(e){
       '<button type="button" class="chip" data-lpin="'+esc(m.id)+'" title="'+(elsewhere?'Moves it here from '+esc(setName(elsewhere)):'Use this one for this slot')+'">'+(elsewhere?'Use here':'Use this')+'</button>';
     h+='<div class="lgrow"><div><b>'+esc(m.nickname||m.species)+'</b>'+(m.gender==='F'?' ♀':m.gender==='M'?' ♂':'')+(m.fav?' ★':'')+(m.event?' <span class="evb">Event / Not-OT</span>':'')+(pinned?' <span class="evb">Pinned</span>':'')+'<small>'+esc([m.ball,m.game,m.date,m.tag].filter(Boolean).join(' · '))+(elsewhere?(m.ball||m.game||m.date||m.tag?' · ':'')+'in '+esc(setName(elsewhere)):'')+'</small></div><div class="lgb">'+btn+'<button type="button" class="chip" data-lrm="'+esc(m.id)+'" title="Remove from your collection">✕</button></div></div>';
   });
-  h+='<details class="lgadd"'+(cands.length?'':' open')+'><summary>Add one to your collection</summary>'+
-    '<label>Nickname<input id="lgNick" maxlength="30" placeholder="Optional"></label>'+
-    '<label>Gender<select id="lgG"><option value="">Not set</option><option value="M">♂ Male</option><option value="F"'+(e.g==='-f'?' selected':'')+'>♀ Female</option></select></label>'+
-    '<label>Game caught<select id="lgGame"><option value="">—</option>'+GAMEOPTS.map(function(g){return '<option>'+esc(g)+'</option>'}).join('')+'</select></label>'+
-    '<label>Ball<select id="lgBall"><option value="">—</option>'+BALLOPTS.map(function(g){return '<option>'+esc(g)+'</option>'}).join('')+'</select></label>'+
-    '<label>Tag <small>(shown in the slot corner)</small><input id="lgTag" maxlength="12" placeholder="Optional"></label>'+
-    '<label class="lgck"><input type="checkbox" id="lgEv"> Event / Not-OT (not caught by you)</label>'+
-    '<button type="button" class="chip c-have" data-ladd="1">Add to collection</button></details>';
+  h+='<div class="lgadd"><button type="button" class="chip c-have" data-ladd="1">＋ Add to your collection…</button></div>';
   return h;
 }
 function migrateDex(){
@@ -976,9 +969,10 @@ document.addEventListener('click',function(ev){
   if(t.hasAttribute('data-lrm')){var rid=t.getAttribute('data-lrm');saveLog(LOG.all.filter(function(m){return m.id!==rid}));loadLog();renderAll();return}
   if(t.hasAttribute('data-ladd')&&S.sel&&S.sel.lf){
     var rv=LOG.rev[S.sel.lf.key.replace(/-f$/,'')];if(!rv)return;
-    var v=function(id){var x=$(id);return x?x.value.trim():''};
-    var ent={id:'dx'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),dex:rv.d,species:rv.n,form:rv.f,nickname:v('lgNick'),gender:v('lgG'),game:v('lgGame'),method:'',ball:v('lgBall'),date:'',notes:'',fav:false,added:Date.now(),tag:v('lgTag'),event:!!($('lgEv')&&$('lgEv').checked),shiny:S.kind==='shiny',mark:'',ribbons:[],ot:(function(){try{return JSON.parse(localStorage.getItem('sv_trainer_name')||'""')||''}catch(e){return ''}})()};
-    if(saveLog([ent].concat(LOG.all))){loadLog();renderAll();toast(label(S.sel)+': added to your collection')}else toast('Could not save (browser storage is full or blocked)');
+    var g=/-f$/.test(S.sel.lf.key)||S.sel.g==='-f'?'F':'';
+    var msg={type:'sv-add',dex:rv.d,species:rv.n,form:rv.f,gender:g,shiny:S.kind==='shiny'};
+    if(window.parent&&window.parent!==window)window.parent.postMessage(msg,location.origin);
+    else location.href='../collection/?add='+rv.d+'&n='+encodeURIComponent(rv.n)+'&form='+encodeURIComponent(rv.f)+(g?'&g='+g:'')+(S.kind==='shiny'?'':'&shiny=0');
     return;
   }
   if(t.hasAttribute('data-kind')){setSet(t.getAttribute('data-kind'),S.scope);return}
@@ -1218,6 +1212,7 @@ document.addEventListener('change',function(ev){
   rd.readAsText(f);
 });
 /* another tab changed the progress */
+window.addEventListener('message',function(ev){if(ev.origin===location.origin&&ev.data&&ev.data.type==='sv-saved'){loadLog();if(S.model)renderAll()}});
 window.addEventListener('storage',function(ev){
   if(ev.key===LOGKEY){loadLog();if(S.model)renderAll();return}
   if(ev.key!==KEY&&ev.key!==METAKEY)return;
