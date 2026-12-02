@@ -2,7 +2,7 @@
   import { loadJSON } from '#lib/data';
   import { loadRoster } from '#lib/dex/roster';
   import type { RosterRow } from '#lib/dex/csv';
-  import { collection, saveMon, removeMon, toggleFav, shinyDefault } from '#lib/collection/store';
+  import { collection, saveMon, removeMon, toggleFav, shinyDefault, trainerName } from '#lib/collection/store';
   import { blank, GAMES, METHODS, BALLS, type Mon } from '#lib/collection/types';
   import { buildCollectionCsv, genderRule, readCollectionCsv } from '#lib/collection/io';
   import { MARK_GROUPS, RIBBON_GROUPS } from '#lib/collection/awards';
@@ -37,7 +37,7 @@
   const SYM = { M: '♂', F: '♀', N: '' } as const;
   const shown = $derived.by(() => {
     const v = norm(q);
-    const l = $collection.filter((m) => (!favOnly || m.fav) && (!gameF || m.game === gameF) && (!kindF || (kindF === 'shiny') === (m.shiny !== false)) && (!v || norm(m.nickname + ' ' + m.species + ' ' + m.notes + ' ' + (m.tag ?? '') + ' ' + (m.mark ?? '') + ' ' + (m.ribbons ?? []).join(' ')).includes(v)));
+    const l = $collection.filter((m) => (!favOnly || m.fav) && (!gameF || m.game === gameF) && (!kindF || (kindF === 'shiny') === (m.shiny !== false)) && (!v || norm(m.nickname + ' ' + m.species + ' ' + m.notes + ' ' + (m.tag ?? '') + ' ' + (m.mark ?? '') + ' ' + (m.ot ?? '') + ' ' + (m.ribbons ?? []).join(' ')).includes(v)));
     return [...l].sort((a, b) => (sort === 'dex' ? a.dex - b.dex || b.added - a.added : sort === 'name' ? (a.nickname || a.species).localeCompare(b.nickname || b.species) : b.added - a.added));
   });
   const species = $derived.by(() => {
@@ -46,9 +46,9 @@
   });
   const rule = $derived(editing && editing.dex ? genderRule(editing.dex, gtable) : 'pick');
 
-  function edit(m: Mon) { editing = { ...m, shiny: m.shiny !== false, mark: m.mark ?? '', ribbons: [...(m.ribbons ?? [])] }; }
+  function edit(m: Mon) { editing = { ...m, shiny: m.shiny !== false, mark: m.mark ?? '', ribbons: [...(m.ribbons ?? [])], ot: m.ot ?? '' }; }
   function toggleRibbon(r: string) { if (!editing) return; editing.ribbons = editing.ribbons.includes(r) ? editing.ribbons.filter((x) => x !== r) : [...editing.ribbons, r]; }
-  function add() { editing = { ...blank(), shiny: $shinyDefault }; sq = ''; }
+  function add() { editing = { ...blank(), shiny: $shinyDefault, ot: $trainerName }; sq = ''; }
   function pick(r: RosterRow) {
     if (!editing) return;
     editing.dex = r.d; editing.species = r.n; editing.form = /^\d+$/.test(r.f) ? r.f : '';
@@ -90,6 +90,7 @@
     <select bind:value={kindF} aria-label="Shiny or regular"><option value="">Shiny + regular</option><option value="shiny">✨ Shiny only</option><option value="reg">Regular only</option></select>
     <select bind:value={gameF}><option value="">All games</option>{#each GAMES as g}<option>{g}</option>{/each}</select>
     <label class="ck" style="margin:0"><input type="checkbox" bind:checked={favOnly} /> ★ only</label>
+    <label class="ck" style="margin:0" title="Your original-trainer name. New entries start with it as their OT."><span>Trainer name</span> <input type="text" class="tn" bind:value={$trainerName} maxlength="12" placeholder="for OT" /></label>
     <label class="ck" style="margin:0" title="New entries start marked shiny. Turn off if you are logging regular Pokémon."><input type="checkbox" bind:checked={$shinyDefault} /> New ones are shiny</label>
     <span style="flex:1"></span>
     <button class="chip" onclick={download} disabled={!$collection.length}>⬇ Backup (CSV)</button>
@@ -112,6 +113,7 @@
         {#if m.mark}<span class="mk" title="Mark">🏷 {m.mark}</span>{/if}{#if m.ribbons?.length}<span class="rb" title={m.ribbons.join(', ')}>🎀 {m.ribbons.length} ribbon{m.ribbons.length === 1 ? '' : 's'}</span>{/if}
         {#if m.nickname}<small>{m.species}{m.form ? ` · form ${m.form}` : ''}</small>{/if}
         <small>{[m.game, m.date].filter(Boolean).join(' · ')}</small>
+        {#if m.ot}<small>OT {m.ot}</small>{/if}
       </div>
     {/each}
   </div>
@@ -141,6 +143,7 @@
         </div>
         <label class="fld">Tag <small>(optional, shown in the corner of its dex slot)</small><input type="text" bind:value={editing.tag} placeholder="e.g. SV box, trade" maxlength="12" /></label>
         <label class="ck"><input type="checkbox" bind:checked={editing.event} /> Event / Not-OT (a distribution, gift or trade, not caught by you)</label>
+        <label class="fld">OT <small>(original trainer, optional)</small><input type="text" bind:value={editing.ot} maxlength="12" placeholder={$trainerName || 'Set your trainer name above to fill this in automatically'} /></label>
         <label class="fld">Mark <small>(a Pokémon can carry one)</small><select bind:value={editing.mark}><option value="">None</option>{#each MARK_GROUPS as [g, list]}<optgroup label={g}>{#each list as x}<option>{x}</option>{/each}</optgroup>{/each}</select></label>
         <details class="fld rbx"><summary>Ribbons{editing.ribbons.length ? ` (${editing.ribbons.length} selected)` : ''}</summary>
           {#each RIBBON_GROUPS as [g, list]}
@@ -173,6 +176,7 @@
   .mon:hover { border-color: var(--gold); }
   .tg { position: absolute; top: 6px; right: 8px; max-width: 70%; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: var(--gold); color: #1a1a1a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ev { font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; }
+  .tn { width: 110px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--txt); font: inherit; }
   .mk, .rb { font-size: 11px; color: var(--mut); }
   .rbx summary { cursor: pointer; color: var(--txt); font-size: 13px; }
   .rg { margin: 10px 0 4px; font-weight: 700; color: var(--txt); }

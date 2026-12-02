@@ -7,6 +7,9 @@ export const collection = persisted<Mon[]>('sv_collection', []);
 /** New entries start marked shiny (turn off if you are logging regular Pokémon). */
 export const shinyDefault = boolStore('sv_collection_shiny_default', true);
 
+/** Your trainer name; new entries start with it as their OT. */
+export const trainerName = persisted<string>('sv_trainer_name', '');
+
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 export function saveMon(m: Mon) {
   collection.update((l) => {
