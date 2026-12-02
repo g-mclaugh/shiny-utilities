@@ -57,7 +57,7 @@
         </div>
       {/each}
       <KantoMap areas={data.areas} other={data.other} {selected} highlight={lit} onpick={pick} />
-      <div class="mut" style="margin-top:6px">Gold areas have your search. Map image: Serebii.net / Game Freak.</div>
+      <div class="mut" style="margin-top:6px">Gold areas have your search. Hatched roads are Johto and aren't in the game. Map image: Serebii.net / Game Freak.</div>
     </section>
 
     <section class="card">

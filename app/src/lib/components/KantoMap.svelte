@@ -16,10 +16,16 @@
 <div class="wrap">
   <img src={asset('assets/maps/kanto.png')} alt="Map of the Kanto region" />
   <svg viewBox="0 0 {MAP_SIZE.w} {MAP_SIZE.h}" role="group" aria-label="Kanto areas">
+    <defs>
+      <pattern id="kmhatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <path d="M0 0H12V12H0Z" fill="rgba(12, 18, 38, 0.78)" />
+        <path d="M0 0H5V12H0Z" fill="rgba(160, 170, 195, 0.35)" />
+      </pattern>
+    </defs>
     {#each boxes as b, i (i)}
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <rect x={b.r[0] * MAP_SCALE} y={b.r[1] * MAP_SCALE} width={(b.r[2] - b.r[0]) * MAP_SCALE} height={(b.r[3] - b.r[1]) * MAP_SCALE}
-        class:off={b.off} class:sel={b.id === selected} class:hl={!b.off && highlight.includes(b.id)} role="button" tabindex={b.first ? 0 : -1} aria-label={b.name}
+        class:off={b.off} class:gone={b.off && !b.town} class:sel={b.id === selected} class:hl={!b.off && highlight.includes(b.id)} role="button" tabindex={b.first ? 0 : -1} aria-label={b.name}
         onclick={() => onpick(b.id)} onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && onpick(b.id)}>
         <title>{b.name}{b.off ? (b.town ? ': no wild Pokémon here' : ": not in Let's Go") : ''}</title>
       </rect>
@@ -33,8 +39,13 @@
   svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   rect { fill: rgba(255, 255, 255, 0.02); stroke: rgba(11, 16, 32, 0); stroke-width: 3; cursor: pointer; }
   rect:hover { fill: rgba(124, 156, 255, 0.35); stroke: #7c9cff; }
+  rect:focus { outline: none; }
+  rect:focus-visible { stroke: #fff; stroke-width: 3; }
+  rect.gone { fill: url(#kmhatch); }
+  rect.gone:hover { stroke: #cbd5e1; }
   rect.off:hover { fill: rgba(150, 150, 150, 0.35); stroke: #9aa3b8; }
   rect.hl { fill: rgba(255, 213, 74, 0.55); stroke: #ffb300; }
   rect.sel { stroke: #7c9cff; stroke-width: 5; fill: rgba(124, 156, 255, 0.3); }
   rect.off.sel { stroke: #9aa3b8; fill: rgba(150, 150, 150, 0.3); }
+  rect.gone.sel { fill: url(#kmhatch); stroke: #cbd5e1; }
 </style>
