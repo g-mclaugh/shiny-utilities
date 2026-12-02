@@ -3,6 +3,7 @@
   import Sprite from '#lib/components/Sprite.svelte';
   import MonPeek from '#lib/components/MonPeek.svelte';
   import { dexMon } from '#lib/peek';
+  import type { SvApp, SvEnc } from '#lib/sv/logic';
   import { loadJSON } from '#lib/data';
   import type { LgData } from '#lib/lgpe/logic';
   import type { WildData } from '#lib/swsh/wild';
@@ -24,8 +25,8 @@
   onMount(() => {
     Promise.all([
       loadJSON<LgData>('data/lgpe_locations.json'), loadJSON<WildData>('data/swsh_wild.json'), loadJSON<DenData>('data/swsh_dens.json'),
-      loadJSON<PlaData>('data/pla_outbreaks.json'), loadJSON<PlaWildData>('data/pla_wild.json'), loadJSON<GuData>('data/bdsp_gu.json')
-    ]).then(([lgpe, wild, dens, pla, plaWild, gu]) => (src = { lgpe, wild, dens, pla, plaWild, gu }), () => (failed = true));
+      loadJSON<PlaData>('data/pla_outbreaks.json'), loadJSON<PlaWildData>('data/pla_wild.json'), loadJSON<GuData>('data/bdsp_gu.json'), loadJSON<SvApp>('data/app_data.json'), loadJSON<SvEnc>('data/encounters.json')
+    ]).then(([lgpe, wild, dens, pla, plaWild, gu, svApp, svEnc]) => (src = { lgpe, wild, dens, pla, plaWild, gu, svApp, svEnc }), () => (failed = true));
   });
 
   const results = $derived(src ? searchAll(src, query) : []);

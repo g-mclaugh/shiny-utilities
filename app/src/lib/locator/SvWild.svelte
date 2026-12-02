@@ -1,0 +1,140 @@
+<script lang="ts">
+  import SearchBox from './SearchBox.svelte';
+  import LocatorLayout from './LocatorLayout.svelte';
+  import LocatorMap from '#lib/components/LocatorMap.svelte';
+  import AreaChips from './AreaChips.svelte';
+  import VersionTag from './VersionTag.svelte';
+  import { takeQuery } from './games';
+  import { onMount } from 'svelte';
+  import Sprite from '#lib/components/Sprite.svelte';
+  import MonPeek from '#lib/components/MonPeek.svelte';
+  import { dexMon } from '#lib/peek';
+  import { loadJSON } from '#lib/data';
+  import { SV_REGIONS, TIMES, findKeys, areasWith, litTiles, buildMap, areasOf, rowsOf, tileKey, title, type SvApp, type SvEnc, type SvRegion, type SvVer } from '#lib/sv/logic';
+
+  let app = $state<SvApp | null>(null);
+  let enc = $state<SvEnc | null>(null);
+  let failed = $state(false);
+  let query = $state(takeQuery());
+  let region = $state<SvRegion>('paldea');
+  let area = $state<string | null>(null);
+  let ver = $state<SvVer>('both');
+
+  onMount(() => { Promise.all([loadJSON<SvApp>('data/app_data.json'), loadJSON<SvEnc>('data/encounters.json')]).then(([a, e]) => { app = a; enc = e; }, () => (failed = true)); });
+
+  const reg = $derived(SV_REGIONS.find((r) => r.id === region)!);
+  const keys = $derived(app ? findKeys(app, query) : []);
+  const wanted = $derived(new Set(keys.map((k) => app!.species[k].dex)));
+  const listed = $derived(enc ? areasWith(enc, reg.page, wanted, ver) : new Set<string>());
+  const lit = $derived(app ? litTiles(app, region, keys, ver, listed) : new Set<number>());
+  const areas = $derived(app ? areasOf(app, region) : new Map<string, number[]>());
+  const litAreas = $derived(new Set([...areas.keys()].filter((n) => listed.has(n))));
+  const spec = $derived(app ? buildMap(app, region, ver) : null);
+  const selected = $derived(new Set((area ? areas.get(area) ?? [] : []).map(tileKey)));
+  const rows = $derived(enc && area ? rowsOf(enc, reg.page, area, ver) : []);
+  const sections = $derived([...new Set(rows.map((r) => r.section))]);
+  /** Where the searched species spawns, in every region (one line per species and region). */
+  const hits = $derived.by(() => {
+    if (!app || !enc || !keys.length) return [];
+    const out: { dex: number; name: string; where: { region: SvRegion; areas: string[] }[] }[] = [];
+    const seen = new Map<number, (typeof out)[number]>();
+    for (const k of keys) {
+      const sp = app.species[k];
+      let h = seen.get(sp.dex);
+      if (!h) { h = { dex: sp.dex, name: title(sp.name), where: [] }; seen.set(sp.dex, h); out.push(h); }
+    }
+    for (const r of SV_REGIONS) {
+      for (const h of out) {
+        const ar = areasWith(enc!, r.page, new Set([h.dex]), ver);
+        if (ar.size) h.where.push({ region: r.id, areas: [...ar].sort() });
+      }
+    }
+    return out.sort((a, b) => a.dex - b.dex).slice(0, 12);
+  });
+  const rn = (id: SvRegion) => SV_REGIONS.find((r) => r.id === id)!.name;
+  const pick = (r: SvRegion, a: string | null) => { region = r; area = a; };
+  const onTile = (id: string) => { if (!app) return; const t = app.regions[region].tiles.find((x) => tileKey(x.id) === id); if (t) area = app.pages[t.a]; };
+  const verTag = (r: { scarlet: string; violet: string }): 'scarlet' | 'violet' | null => (ver !== 'both' || (r.scarlet === 'yes') === (r.violet === 'yes') ? null : r.scarlet === 'yes' ? 'scarlet' : 'violet');
+  const lvl = (l: string) => l.replace('-', '–');
+  const isHit = (r: { dex: string }) => wanted.has(Number(r.dex));
+</script>
+
+<LocatorLayout title="Scarlet / Violet wild spawns" tag="Paldea, the Teal Mask and the Indigo Disk" loading={!app || !enc} {failed}
+  blurb="Search a Pokémon to light up the map cells where it can spawn, or pick an area. Each cell is a block of the map with its own spawn list; a cell can list a Pokémon that is only out at certain times of day. The numbers are spawn weights: a higher weight is a more common spawn, and 0 means it does not appear at that time.">
+  {#snippet options()}
+    <div class="seg" aria-label="Region">
+      {#each SV_REGIONS as r (r.id)}<button class:on={region === r.id} onclick={() => pick(r.id, null)}>{r.name}</button>{/each}
+    </div>
+    <div class="seg" aria-label="Version">
+      <button class:on={ver === 'both'} onclick={() => (ver = 'both')}>Both games</button>
+      <button class:on={ver === 'scarlet'} onclick={() => (ver = 'scarlet')}>Scarlet</button>
+      <button class:on={ver === 'violet'} onclick={() => (ver = 'violet')}>Violet</button>
+    </div>
+  {/snippet}
+
+  {#snippet search()}
+    <SearchBox bind:value={query} placeholder="Species name or dex number" />
+    {#if query.trim() && !hits.length}<div class="mut">No wild spawns found for that name.</div>{/if}
+    {#each hits as h (h.dex)}
+      <div class="hit">
+        <Sprite file="{h.dex}.png" size={44} shiny={false} />
+        <div>
+          <MonPeek mon={dexMon(h.dex, h.name)}><b>{h.name}</b></MonPeek>
+          {#if !h.where.length}<div class="mut">Not a wild spawn in this version.</div>{/if}
+          <ul>
+            {#each h.where as w (w.region)}
+              <li><span class="mut">{rn(w.region)}:</span>
+                {#each w.areas as a, i (a)}{i ? ', ' : ' '}<button class="lnk" onclick={() => pick(w.region, a)}>{a}</button>{/each}
+              </li>
+            {/each}
+          </ul>
+        </div>
+      </div>
+    {/each}
+  {/snippet}
+
+  {#snippet map()}
+    {#if spec}
+      <LocatorMap map={spec} region="" {selected} litRegions={[...lit].map(tileKey)} onregion={onTile} onloc={() => {}} />
+      <div class="mut" style="margin-top:6px">Each cell is a block of the map. Gold cells have your search, and the selected area is outlined. Cells that are only in the other version are greyed out. Map: <a href="https://www.serebii.net" target="_blank" rel="noopener">Serebii.net</a>.</div>
+    {/if}
+  {/snippet}
+
+  {#snippet picker()}
+    <h3>Areas in {reg.name}</h3>
+    <AreaChips items={[...areas.keys()].map((n) => ({ id: n, name: n }))} selected={area} lit={litAreas} onselect={(n) => (area = n)} />
+  {/snippet}
+
+  {#snippet detail()}
+    {#if area}
+      <h3>{area} <span class="tag">{areas.get(area)?.length ?? 0} map cells</span></h3>
+      {#if !rows.length}<div class="mut">No wild spawns are listed for this area in the chosen version.</div>{/if}
+      {#each sections as sec (sec)}
+        {#if sections.length > 1 || sec !== 'Pokémon'}<h4>{sec}</h4>{/if}
+        <table class="mk">
+          <thead><tr><th></th><th>Pokémon</th><th class="r">Level</th>{#each TIMES as t (t)}<th class="r">{t.slice(0, 3)}</th>{/each}</tr></thead>
+          <tbody>
+            {#each rows.filter((r) => r.section === sec) as r, i (i)}
+              <tr class:hl={query.trim() && isHit(r)}>
+                <td><MonPeek mon={dexMon(Number(r.dex), r.name)}><Sprite file="{Number(r.dex)}.png" size={32} shiny={false} /></MonPeek></td>
+                <td>{r.name}{#if r.form} <span class="mut">({r.form})</span>{/if}{#if verTag(r)}<VersionTag v={verTag(r) as 'scarlet' | 'violet'} only />{/if}</td>
+                <td class="r">{lvl(r.level)}</td>
+                {#each TIMES as t (t)}<td class="r">{Number(r.weights[t]) || '—'}</td>{/each}
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      {/each}
+    {:else}
+      <div class="mut">Pick an area, or click a cell on the map, to see its spawn list.</div>
+    {/if}
+  {/snippet}
+
+  {#snippet credits()}
+    Spawn tables and map cells: <a href="https://www.serebii.net/scarletviolet/" target="_blank" rel="noopener">Serebii.net</a> (Scarlet &amp; Violet, The Teal Mask, The Indigo Disk). Spawn weights are as published; they are not cross-checked against a second source. Map: Game Freak / The Pokémon Company, via Serebii.net.
+  {/snippet}
+</LocatorLayout>
+
+<style>
+  .hit ul { margin: 4px 0 0; }
+</style>

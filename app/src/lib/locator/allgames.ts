@@ -4,10 +4,11 @@ import { findDens, type DenData } from '#lib/swsh/logic';
 import { whereIs, type PlaData } from '#lib/arceus/logic';
 import { findWild, bestRate, rateText, levelText as plaLevel, SECTION_LABEL as PLA_SECTION, type WildData as PlaWildData } from '#lib/arceus/wild';
 import { findSpecies as guFind, groupHits, range, STAGE_LABEL, type GuData } from '#lib/bdsp/logic';
+import { findKeys, areasWith, SV_REGIONS, rowsOf, title as svTitle, type SvApp, type SvEnc } from '#lib/sv/logic';
 import type { VKey } from './versions';
 
 /** Everything the cross-game search reads. */
-export interface AllSources { lgpe: LgData; wild: WildData; dens: DenData; pla: PlaData; plaWild: PlaWildData; gu: GuData }
+export interface AllSources { lgpe: LgData; wild: WildData; dens: DenData; pla: PlaData; plaWild: PlaWildData; gu: GuData; svApp: SvApp; svEnc: SvEnc }
 
 export interface SpotLine { name: string; detail: string; tag?: VKey }
 /** One view of one game that has the species. `game`/`mode` match the Locator tabs, so the row can link there. */
@@ -76,6 +77,18 @@ export function searchAll(src: AllSources, query: string): SpeciesResult[] {
     for (const [h, stages] of g.places) for (const [st, x] of stages)
       lines.push({ name: h, detail: `${STAGE_LABEL[st] ?? st} · Lv ${range(x.l)}${x.r !== null ? ` · ${x.r}%` : ''}`, tag: x.ver.size === 2 ? undefined : (x.ver.has('BD') ? 'bd' : 'sp') });
     add(g.mon.d, g.mon.n, entry('bdsp', 'gu', 'Brilliant Diamond / Shining Pearl · Grand Underground', lines));
+  }
+
+  const svKeys = findKeys(src.svApp, query), svDex = new Map<number, string>();
+  for (const k of svKeys) svDex.set(src.svApp.species[k].dex, svTitle(src.svApp.species[k].name));
+  for (const [d, name] of svDex) {
+    const lines: SpotLine[] = [];
+    for (const r of SV_REGIONS) for (const area of areasWith(src.svEnc, r.page, new Set([d]), 'both')) {
+      const rows = rowsOf(src.svEnc, r.page, area, 'both').filter((x) => Number(x.dex) === d);
+      const sc = rows.some((x) => x.scarlet === 'yes'), vi = rows.some((x) => x.violet === 'yes');
+      lines.push({ name: area, detail: `${r.name} · Lv ${[...new Set(rows.map((x) => x.level.replace('-', '–')))].join(', ')}`, tag: sc === vi ? undefined : sc ? 'scarlet' : 'violet' });
+    }
+    add(d, name, entry('sv', 'wild', 'Scarlet / Violet · wild spawns', lines));
   }
 
   return [...by.entries()].sort((a, b) => a[0] - b[0]).map(([d, v]) => ({ d, name: v.name, entries: v.entries }));

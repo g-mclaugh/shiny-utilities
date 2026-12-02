@@ -5,10 +5,12 @@ import dens from '../../../../data/swsh_dens.json';
 import pla from '../../../../data/pla_outbreaks.json';
 import plaWild from '../../../../data/pla_wild.json';
 import gu from '../../../../data/bdsp_gu.json';
+import svApp from '../../../../data/app_data.json';
+import svEnc from '../../../../data/encounters.json';
 import { searchAll, SPOT_LIMIT, type AllSources } from './allgames';
 import { LOCATOR_GAMES } from './games';
 
-const src = { lgpe, wild, dens, pla, plaWild, gu } as unknown as AllSources;
+const src = { lgpe, wild, dens, pla, plaWild, gu, svApp, svEnc } as unknown as AllSources;
 const tabs = new Set(LOCATOR_GAMES.flatMap((g) => g.modes.map((m) => `${g.id}/${m.id}`)));
 
 describe('cross-game search', () => {
@@ -29,6 +31,11 @@ describe('cross-game search', () => {
   });
   it('every entry points at a real Locator tab', () => {
     for (const q of ['pikachu', 'zubat', 'geodude', 'onix', 'psyduck']) for (const s of searchAll(src, q)) for (const e of s.entries) expect(tabs.has(`${e.game}/${e.mode}`)).toBe(true);
+  });
+  it('includes Scarlet / Violet wild spawns', () => {
+    const e = searchAll(src, 'gible').flatMap((s) => s.entries).find((x) => x.game === 'sv')!;
+    expect(e).toBeTruthy();
+    expect(e.spots.some((p) => p.name === 'West Province (Area One)')).toBe(true);
   });
   it('matches by dex number and by the start of a name only', () => {
     expect(searchAll(src, '41')[0].name).toBe('Zubat');

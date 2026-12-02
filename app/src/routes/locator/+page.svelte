@@ -8,6 +8,7 @@
   import LgpeView from '#lib/locator/LgpeView.svelte';
   import PlaView from '#lib/locator/PlaView.svelte';
   import BdspView from '#lib/locator/BdspView.svelte';
+  import SvWild from '#lib/locator/SvWild.svelte';
   import PlaWild from '#lib/locator/PlaWild.svelte';
   import AllGamesView from '#lib/locator/AllGamesView.svelte';
 
@@ -38,6 +39,7 @@
     {#if choice.mode === 'dens'}<SwshDens />{:else}<SwshWild />{/if}
   {:else if choice.game === 'lgpe'}<LgpeView />
   {:else if choice.game === 'bdsp'}<BdspView />
+  {:else if choice.game === 'sv'}<SvWild />
   {:else if choice.game === 'pla'}{#if choice.mode === 'outbreaks'}<PlaView />{:else}<PlaWild />{/if}
   {/if}
 </div>

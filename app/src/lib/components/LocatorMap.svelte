@@ -7,8 +7,8 @@
    */
   /** A small numbered badge drawn above a marker (e.g. a raid den's number); `tone` picks its colour. */
   type Badge = { text: string; tone: 'common' | 'rare' | 'plain' };
-  let { map, region, selectedLoc = null, litRegions = [], litLocs = new Set<string>(), badges = {}, onregion, onloc }: {
-    map: MapSpec; region: string; selectedLoc?: string | null; litRegions?: string[]; litLocs?: Set<string>; badges?: Record<string, Badge[]>; onregion: (r: string) => void; onloc: (id: string) => void;
+  let { map, region, selectedLoc = null, litRegions = [], litLocs = new Set<string>(), badges = {}, selected = new Set<string>(), onregion, onloc }: {
+    map: MapSpec; region: string; selectedLoc?: string | null; litRegions?: string[]; litLocs?: Set<string>; badges?: Record<string, Badge[]>; selected?: Set<string>; onregion: (r: string) => void; onloc: (id: string) => void;
   } = $props();
   let zoom = $state(true);
   const ov = $derived(map.overview);
@@ -64,7 +64,7 @@
           {#if sh.rect}<rect x={sh.rect[0]} y={sh.rect[1]} width={sh.rect[2] - sh.rect[0]} height={sh.rect[3] - sh.rect[1]} class="reg gone" role="img" aria-label={sh.title ?? sh.name}><title>{sh.title ?? sh.name}</title></rect>{/if}
         {:else}
           {@const on = () => onregion(sh.id)}
-          {@const cls = { off: sh.state === 'off', sel: region === sh.id, hl: sh.state !== 'off' && litRegions.includes(sh.id) }}
+          {@const cls = { off: sh.state === 'off', sel: region === sh.id || selected.has(sh.id), hl: sh.state !== 'off' && litRegions.includes(sh.id) }}
           <!-- svelte-ignore a11y_click_events_have_key_events -->
           {#if sh.path}<path d={sh.path} class="reg" class:off={cls.off} class:sel={cls.sel} class:hl={cls.hl} role="button" tabindex="0" aria-label={sh.name} onclick={on} onkeydown={(e) => keys(e, on)}><title>{sh.title ?? sh.name}</title></path>
           {:else if sh.points}<polygon points={sh.points} class="reg" class:off={cls.off} class:sel={cls.sel} class:hl={cls.hl} role="button" tabindex="0" aria-label={sh.name} onclick={on} onkeydown={(e) => keys(e, on)}><title>{sh.title ?? sh.name}</title></polygon>
