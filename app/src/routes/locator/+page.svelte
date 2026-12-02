@@ -1,0 +1,49 @@
+<script lang="ts">
+  import { page } from '$app/state';
+  import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
+  import { LOCATOR_GAMES, OTHER_PAGES, locatorChoice, validChoice } from '#lib/locator/games';
+  import SwshWild from '#lib/locator/SwshWild.svelte';
+  import SwshDens from '#lib/locator/SwshDens.svelte';
+
+  // ?game=swsh&mode=dens picks the view (old /galar and /galar-wild links land here); with no params the last choice is used
+  const choice = $derived(validChoice(page.url.searchParams.get('game'), page.url.searchParams.get('mode'), $locatorChoice));
+  const game = $derived(LOCATOR_GAMES.find((g) => g.id === choice.game)!);
+  $effect(() => { if ($locatorChoice.game !== choice.game || $locatorChoice.mode !== choice.mode) locatorChoice.set(choice); });
+  function go(g: string, m: string | null) {
+    const c = validChoice(g, m, { game: g, mode: '' });
+    goto(`${resolve('/locator', {})}?game=${c.game}&mode=${c.mode}`, { replaceState: true, reset: false });
+  }
+</script>
+
+<svelte:head><title>Locator · Shiny Utilities</title></svelte:head>
+
+<div class="page">
+  <h1 style="font-size:20px">Locator <span class="tag">where each Pokémon can be found, on the map</span></h1>
+  <div class="lt games" role="tablist" aria-label="Game">
+    {#each LOCATOR_GAMES as g (g.id)}<button role="tab" aria-selected={choice.game === g.id} class:on={choice.game === g.id} onclick={() => go(g.id, null)}>{g.name}</button>{/each}
+  </div>
+  <div class="mut other">Also on their own pages for now: {#each OTHER_PAGES as o, i (o.path)}{i ? ', ' : ''}<a href={resolve(o.path, {})}>{o.name}</a>{/each}.</div>
+
+  <div class="lt modes" role="tablist" aria-label="View">
+    {#each game.modes as m (m.id)}<button role="tab" aria-selected={choice.mode === m.id} class:on={choice.mode === m.id} onclick={() => go(game.id, m.id)}>{m.name}</button>{/each}
+  </div>
+
+  {#if choice.game === 'swsh'}
+    {#if choice.mode === 'dens'}<SwshDens onmode={(m) => go('swsh', m)} />{:else}<SwshWild onmode={(m) => go('swsh', m)} />{/if}
+  {/if}
+</div>
+
+<style>
+  .page { padding: 18px; max-width: 980px; margin: 0 auto; }
+  .tag { font-size: 12px; font-weight: 600; color: var(--mut); margin-left: 6px; }
+  .games { margin-top: 12px; }
+  .modes { margin-top: 10px; }
+  .other { margin-top: 6px; font-size: 12px; }
+  .other a { color: var(--acc); }
+  .lt { display: flex; gap: 4px; flex-wrap: wrap; }
+  .lt button { border: 1px solid var(--line); background: var(--panel2); color: var(--mut); border-radius: 8px; padding: 6px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+  .lt button:hover { color: var(--txt); border-color: #44537e; }
+  .lt button.on { background: var(--acc); color: #0b1020; border-color: transparent; }
+  .modes button { font-size: 13px; padding: 5px 11px; }
+</style>

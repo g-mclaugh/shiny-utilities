@@ -7,22 +7,10 @@ export const WILD_AREA_PATH = 'M148 515H228V596H242V692L250 706V820H116V706L205 
 /** Rough outline of the Crown Tundra, the landmass south of Postwick. */
 export const TUNDRA_PATH = 'M70 1045H335V1235L345 1275L300 1285V1380L160 1388V1300L60 1290L50 1100Z';
 
-/** viewBox for each region when zoomed in, and for the whole map. */
-export const VIEWS: Record<string, string> = {
-  all: '0 0 728 1420',
-  ioa: '406 386 258 250',
-  tct: '36 1030 372 382'
-};
-
-/** A zone marker on an island map. wild:false means the game has the place but no wild spawn table is listed for it. */
-export interface Marker { id: string; name: string; x: number; y: number; wild: boolean; a?: 'start' | 'end' }
-/** u scales circle and label sizes to the zoom of the view. */
-export interface IslandMap { image: string; w: number; h: number; view: string; u: number; markers: Marker[] }
-
-const m = (id: string, name: string, x: number, y: number, wild = true, a?: 'start' | 'end'): Marker => ({ id, name, x, y, wild, a });
+import { marker as m, type MapSpec, type RegionView } from '#lib/locator/map';
 
 /** Marker positions are the light-blue zone squares from the in-game map, in the pixels of the 800 px wide map images. */
-export const ISLAND_MAPS: Record<'galar' | 'main' | 'ioa' | 'tct', IslandMap> = {
+export const ISLAND_MAPS: Record<'galar' | 'main' | 'ioa' | 'tct', RegionView> = {
   galar: {
     image: 'assets/maps/galar-mainland.jpg', w: 640, h: 1628, view: '95 815 420 540', u: 0.7,
     markers: [
@@ -72,6 +60,22 @@ export const ISLAND_MAPS: Record<'galar' | 'main' | 'ioa' | 'tct', IslandMap> = 
       m('dyna-tree-hill', 'Dyna Tree Hill', 399, 690, true, 'start')
     ]
   }
+};
+
+/** The Sword/Shield map for the Locator: Serebii's overview with three region shapes, and an in-game screenshot with markers for each zoomed region. */
+export const GALAR_MAP: MapSpec = {
+  name: 'Galar map',
+  overview: {
+    image: 'assets/maps/galar.jpg', w: 728, h: 1420,
+    shapes: [
+      { id: 'galar', name: 'Wild Area', path: WILD_AREA_PATH, label: [183, 488] },
+      { id: 'ioa', name: 'Isle of Armor', ellipse: [535, 510, 122, 122], label: [535, 378] },
+      { id: 'tct', name: 'Crown Tundra', path: TUNDRA_PATH, label: [200, 1030] }
+    ]
+  },
+  regions: ISLAND_MAPS,
+  note: 'Each circle is a zone. Grey dots are places with no wild spawns listed.',
+  notes: { main: 'Each circle is a route. Caves, towns and the other places in the list are not marked on the map.' }
 };
 
 /** The Wild Area markers (used by tests). */
