@@ -1,5 +1,6 @@
 <script lang="ts">
   import SearchBox from './SearchBox.svelte';
+  import LocatorLayout from './LocatorLayout.svelte';
   import { takeQuery } from './games';
   import AreaChips from './AreaChips.svelte';
   import VersionTag from './VersionTag.svelte';
@@ -14,7 +15,6 @@
   import { label, type Game } from '#lib/swsh/logic';
   import { findSpawns, regionsOf, locationsOf, sectionsFor, weatherLabel, weatherName, hasWeather, levelText, rateText, type WildData } from '#lib/swsh/wild';
 
-  let { onmode }: { onmode: (m: 'wild' | 'dens') => void } = $props();
   let data = $state<WildData | null>(null);
   let failed = $state(false);
   let query = $state(takeQuery());
@@ -40,24 +40,20 @@
   const filterNote = $derived($swGame !== 'both' || $swWeather !== null ? 'current game and weather' : undefined);
 </script>
 
-<div class="view">
-  <h2 class="mh">Sword/Shield wild spawns <span class="tag">where and in what weather</span></h2>
-  <div class="note">Search a Pokémon to see where it spawns in the wild, with its rate and level, or browse a location. Lists are sorted by the highest rate first, then the highest level. Hover or click a Pokémon to see its dex number, its normal and shiny forms side by side, and where it spawns. The weather filter narrows the lists to one kind of weather. Looking for raid dens? <button type="button" class="lnk" onclick={() => onmode('dens')}>Sword/Shield dens</button>.</div>
-
-  {#if failed}<div class="note" style="margin-top:12px">Could not load the spawn data. Reload the page to try again.</div>
-  {:else if !data}<div class="note" style="margin-top:12px">Loading…</div>
-  {:else}
-  <div class="filters">
+<LocatorLayout title="Sword/Shield wild spawns" tag="where and in what weather" loading={!data} {failed}
+  blurb="Search a Pokémon to see where it spawns in the wild, with its rate and level, or browse a location. Lists are sorted by the highest rate first, then the highest level. Hover a Pokémon to see its dex number, its normal and shiny forms side by side, and where it spawns. The weather filter narrows the lists to one kind of weather.">
+  {#snippet options()}
     <div class="seg">
       {#each GAMES as [v, t] (v)}<button class:on={$swGame === v} onclick={() => swGame.set(v)}>{t}</button>{/each}
     </div>
     <div class="seg wx" aria-label="Weather">
       <button class:on={$swWeather === null} onclick={() => swWeather.set(null)}>Any weather</button>
-      {#each data.weathers.slice(1) as _, i (i)}<button class:on={$swWeather === i + 1} onclick={() => swWeather.set(i + 1)}>{weatherName(data, i + 1)}</button>{/each}
+      {#each data!.weathers.slice(1) as _, i (i)}<button class:on={$swWeather === i + 1} onclick={() => swWeather.set(i + 1)}>{weatherName(data!, i + 1)}</button>{/each}
     </div>
-  </div>
+  {/snippet}
 
-  <section class="card">
+  {#snippet search()}
+    {#if data}
     <SearchBox bind:value={query} placeholder="Pokémon name or dex number" />
     {#if query.trim() && !found.length}<div class="mut">Not found in the wild{$swGame === 'both' ? '' : ' in this game'}{$swWeather ? ` in ${weatherName(data, $swWeather).toLowerCase()} weather` : ''}. It may be a raid den Pokémon, a gift or a Max Lair reward instead.</div>{/if}
     {#each found as f (f.key)}
@@ -76,74 +72,68 @@
         </div>
       </div>
     {/each}
-  </section>
+    {/if}
+  {/snippet}
 
-  <div class="grid">
-    <section class="card">
-      <div class="seg">
-        {#each regionIds as r (r)}<button class:on={region === r} onclick={() => pickRegion(r)}>{data.regions[r]}</button>{/each}
+  {#snippet map()}
+    {#if data}
+    <LocatorMap map={GALAR_MAP} {region} selectedLoc={selected} {litRegions} {litLocs} onregion={pickRegion} onloc={pickLoc} />
+    <div class="mut" style="margin-top:6px">The circles on the zoomed maps mark the zone squares on the in-game map, so they are close but not exact. Map images: Serebii.net and in-game screenshots, Game Freak.</div>
+    {/if}
+  {/snippet}
+
+  {#snippet picker()}
+    {#if data}
+    <div class="seg">
+      {#each regionIds as r (r)}<button class:on={region === r} onclick={() => pickRegion(r)}>{data.regions[r]}</button>{/each}
+    </div>
+    <h3>{data.regions[region]}</h3>
+    <AreaChips items={locs} selected={selected} lit={litLocs} onselect={(id) => (selected = id)} />
+    {/if}
+  {/snippet}
+
+  {#snippet detail()}
+    {#if data}
+    {#if loc}
+    <h3>{loc.name} <span class="tag">{data.regions[loc.region]}</span></h3>
+    {#if !hasWeather(loc)}<div class="mut">Weather doesn't change what spawns here.</div>
+    {:else}
+      <div class="seg wx" aria-label="Weather at this location">
+        {#each locWeathers as w (w)}<button class:on={eff === w} onclick={() => swWeather.set(w)}>{weatherName(data, w)}</button>{/each}
       </div>
-      <h3>{data.regions[region]}</h3>
-      <AreaChips items={locs} selected={selected} lit={litLocs} onselect={(id) => (selected = id)} />
-    </section>
-    <section class="card">
-      <LocatorMap map={GALAR_MAP} {region} selectedLoc={selected} {litRegions} {litLocs} onregion={pickRegion} onloc={pickLoc} />
-      <div class="mut" style="margin-top:6px">The circles on the zoomed maps mark the zone squares on the in-game map, so they are close but not exact. Map images: Serebii.net and in-game screenshots, Game Freak.</div>
-    </section>
-  </div>
+      {#if eff !== null && !locWeathers.includes(eff)}<div class="mut" style="margin-top:6px">This location has no {weatherName(data, eff).toLowerCase()} weather.</div>{/if}
+    {/if}
+    {#each sections as s, si (si)}
+      <h4>{s.method}{#if s.area && s.area !== 'Main Area'} · {s.area}{/if} <span class="wl">{weatherLabel(data, loc, s.weathers)}</span></h4>
+      <table class="mk">
+        <thead><tr><th>Pokémon</th><th class="r">Rate</th><th class="r">Level</th></tr></thead>
+        <tbody>
+          {#each s.entries as e, ei (ei)}
+            {@const m = data.mons[e[0]]}
+            <tr class:found={found.some((f) => f.key === e[0])}>
+              <td><span class="nm"><MonPeek mon={m} places={() => wildPlaces(data!, e[0], $swGame, $swWeather)} note={filterNote} onplace={pickLoc}><Sprite file={m.file} size={32} shiny={false} /> {label(m)}</MonPeek>{#if both && e[4] !== 'B'} <VersionTag v={e[4] === 'S' ? 'sword' : 'shield'} />{/if}</span></td>
+              <td class="r">{e[1] === null ? '–' : `${Math.round(e[1] * 100) / 100}%`}</td>
+              <td class="r">{levelText(e[2], e[3])}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    {:else}
+      <div class="mut">Nothing is listed here for this game{$swWeather ? ' and weather' : ''}.</div>
+    {/each}
+    {#if sections.some((s) => s.method.startsWith('Special'))}<div class="mut" style="margin-top:8px">Special overworld encounters are the stronger Pokémon that wander the area. They have a fixed level and Serebii lists no rate for them.</div>{/if}
+    {/if}
+    {/if}
+  {/snippet}
 
-  {#if loc}
-    <section class="card">
-      <h3>{loc.name} <span class="tag">{data.regions[loc.region]}</span></h3>
-      {#if !hasWeather(loc)}<div class="mut">Weather doesn't change what spawns here.</div>
-      {:else}
-        <div class="seg wx" aria-label="Weather at this location">
-          {#each locWeathers as w (w)}<button class:on={eff === w} onclick={() => swWeather.set(w)}>{weatherName(data, w)}</button>{/each}
-        </div>
-        {#if eff !== null && !locWeathers.includes(eff)}<div class="mut" style="margin-top:6px">This location has no {weatherName(data, eff).toLowerCase()} weather.</div>{/if}
-      {/if}
-      {#each sections as s, si (si)}
-        <h4>{s.method}{#if s.area && s.area !== 'Main Area'} · {s.area}{/if} <span class="wl">{weatherLabel(data, loc, s.weathers)}</span></h4>
-        <table class="mk">
-          <thead><tr><th>Pokémon</th><th class="r">Rate</th><th class="r">Level</th></tr></thead>
-          <tbody>
-            {#each s.entries as e, ei (ei)}
-              {@const m = data.mons[e[0]]}
-              <tr class:found={found.some((f) => f.key === e[0])}>
-                <td><span class="nm"><MonPeek mon={m} places={() => wildPlaces(data!, e[0], $swGame, $swWeather)} note={filterNote} onplace={pickLoc}><Sprite file={m.file} size={32} shiny={false} /> {label(m)}</MonPeek>{#if both && e[4] !== 'B'} <VersionTag v={e[4] === 'S' ? 'sword' : 'shield'} />{/if}</span></td>
-                <td class="r">{e[1] === null ? '–' : `${Math.round(e[1] * 100) / 100}%`}</td>
-                <td class="r">{levelText(e[2], e[3])}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      {:else}
-        <div class="mut">Nothing is listed here for this game{$swWeather ? ' and weather' : ''}.</div>
-      {/each}
-      {#if sections.some((s) => s.method.startsWith('Special'))}<div class="mut" style="margin-top:8px">Special overworld encounters are the stronger Pokémon that wander the area. They have a fixed level and Serebii lists no rate for them.</div>{/if}
-    </section>
-  {/if}
-
-  <section class="card">
-    <h3>Credits</h3>
-    <div class="mut">Spawn tables come from <a href="https://www.serebii.net/pokearth/galar/" target="_blank" rel="noopener">Serebii.net's Galar Pokéarth</a>, which lists them as Sword and Shield spawn rates by weather. Gift Pokémon and static encounters are not included. Pokémon and the map artwork belong to Nintendo, Game Freak and The Pokémon Company.</div>
-  </section>
-  {/if}
-</div>
+  {#snippet credits()}
+    Spawn tables come from <a href="https://www.serebii.net/pokearth/galar/" target="_blank" rel="noopener">Serebii.net's Galar Pokéarth</a>, which lists them as Sword and Shield spawn rates by weather. Gift Pokémon and static encounters are not included. Pokémon and the map artwork belong to Nintendo, Game Freak and The Pokémon Company.
+  {/snippet}
+</LocatorLayout>
 
 <style>
-  .view > section, .view > .grid { margin-top: 14px; }
-  .filters { display: grid; gap: 8px; margin-top: 12px; }
   .wx { flex-wrap: wrap; }
-  .grid { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(280px, 380px); gap: 14px; align-items: start; }
-  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-  .card h3 { margin: 10px 0 8px; font-size: 15px; }
-  .card h4 { margin: 14px 0 6px; font-size: 13px; color: var(--mut); }
   .wl { font-weight: 600; color: var(--txt); background: var(--panel2); border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
-  .hit { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 12px; }
-  .hit ul { margin: 4px 0 0; padding-left: 16px; font-size: 12px; display: grid; gap: 3px; }
-  table.mk { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .mk .r, .mk th.r { text-align: right; }
   .mk tr.found td { background: rgba(255, 213, 74, 0.18); }
   .nm { display: inline-flex; align-items: center; gap: 6px; }
 </style>

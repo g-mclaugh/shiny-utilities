@@ -97,5 +97,4 @@
   .hit { display: flex; align-items: flex-start; gap: 10px; margin-top: 10px; }
   .row { font-size: 13px; margin-top: 2px; }
   .lnk:hover { text-decoration: underline; }
-  .mk tr.hl td { background: rgba(250, 204, 21, 0.1); }
 </style>

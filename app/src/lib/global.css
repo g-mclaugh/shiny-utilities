@@ -116,3 +116,4 @@ a.serebii{display:inline-block;margin-top:4px;font-size:12px;color:#7dd3fc}a.ser
 .view .mk th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);text-align:left;padding:3px 6px;border-bottom:1px solid var(--line)}
 .view .mk td{padding:2px 6px;border-bottom:1px solid #1f2a46}
 .view .r{text-align:right}
+.view .mk tr.hl td{background:rgba(250,204,21,.1)}

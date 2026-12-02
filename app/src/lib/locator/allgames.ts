@@ -2,11 +2,12 @@ import { findSpecies as lgFind, rateOf, type LgData } from '#lib/lgpe/logic';
 import { findSpawns, levelText, type WildData } from '#lib/swsh/wild';
 import { findDens, type DenData } from '#lib/swsh/logic';
 import { whereIs, type PlaData } from '#lib/arceus/logic';
+import { findWild, bestRate, rateText, levelText as plaLevel, SECTION_LABEL as PLA_SECTION, type WildData as PlaWildData } from '#lib/arceus/wild';
 import { findSpecies as guFind, groupHits, range, STAGE_LABEL, type GuData } from '#lib/bdsp/logic';
 import type { VKey } from './versions';
 
 /** Everything the cross-game search reads. */
-export interface AllSources { lgpe: LgData; wild: WildData; dens: DenData; pla: PlaData; gu: GuData }
+export interface AllSources { lgpe: LgData; wild: WildData; dens: DenData; pla: PlaData; plaWild: PlaWildData; gu: GuData }
 
 export interface SpotLine { name: string; detail: string; tag?: VKey }
 /** One view of one game that has the species. `game`/`mode` match the Locator tabs, so the row can link there. */
@@ -57,6 +58,11 @@ export function searchAll(src: AllSources, query: string): SpeciesResult[] {
     for (const h of f.hits) l.push({ name: h.loc.name, detail: `Den ${h.den.n} · ${h.den.kind}`, tag: denTag(h.games) });
   }
   for (const [d, l] of dens) add(d, dn.get(d)!, entry('swsh', 'dens', 'Sword / Shield · raid dens', l));
+
+  for (const f of findWild(src.plaWild, query))
+    add(f.d, f.n, entry('pla', 'wild', 'Legends: Arceus · wild spawns', f.hits.map((h) => ({
+      name: h.loc.name, detail: `${PLA_SECTION[h.sec] ?? h.sec}${h.spawn.alpha ? ' · alpha' : ''} · ${rateText(bestRate(h.spawn))} · Lv ${plaLevel(h.spawn.l)}`
+    }))));
 
   const pla = new Map<number, SpotLine[]>(), pn = new Map<number, string>();
   for (const h of whereIs(src.pla, query)) {

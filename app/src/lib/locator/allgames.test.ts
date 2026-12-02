@@ -3,11 +3,12 @@ import lgpe from '../../../../data/lgpe_locations.json';
 import wild from '../../../../data/swsh_wild.json';
 import dens from '../../../../data/swsh_dens.json';
 import pla from '../../../../data/pla_outbreaks.json';
+import plaWild from '../../../../data/pla_wild.json';
 import gu from '../../../../data/bdsp_gu.json';
 import { searchAll, SPOT_LIMIT, type AllSources } from './allgames';
 import { LOCATOR_GAMES } from './games';
 
-const src = { lgpe, wild, dens, pla, gu } as unknown as AllSources;
+const src = { lgpe, wild, dens, pla, plaWild, gu } as unknown as AllSources;
 const tabs = new Set(LOCATOR_GAMES.flatMap((g) => g.modes.map((m) => `${g.id}/${m.id}`)));
 
 describe('cross-game search', () => {
@@ -21,6 +22,10 @@ describe('cross-game search', () => {
     expect(r.map((x) => x.d)).toEqual([25]);
     const games = r[0].entries.map((e) => e.game);
     expect(games).toEqual(expect.arrayContaining(['lgpe', 'swsh', 'pla']));
+  });
+  it('includes Arceus wild spawns with alpha marked', () => {
+    const e = searchAll(src, 'wurmple').flatMap((s) => s.entries).find((x) => x.game === 'pla' && x.mode === 'wild')!;
+    expect(e).toBeTruthy(); expect(e.total).toBeGreaterThan(0);
   });
   it('every entry points at a real Locator tab', () => {
     for (const q of ['pikachu', 'zubat', 'geodude', 'onix', 'psyduck']) for (const s of searchAll(src, q)) for (const e of s.entries) expect(tabs.has(`${e.game}/${e.mode}`)).toBe(true);

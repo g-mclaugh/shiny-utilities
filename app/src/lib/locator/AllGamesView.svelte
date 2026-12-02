@@ -8,6 +8,7 @@
   import type { WildData } from '#lib/swsh/wild';
   import type { DenData } from '#lib/swsh/logic';
   import type { PlaData } from '#lib/arceus/logic';
+  import type { WildData as PlaWildData } from '#lib/arceus/wild';
   import type { GuData } from '#lib/bdsp/logic';
   import SearchBox from './SearchBox.svelte';
   import VersionTag from './VersionTag.svelte';
@@ -23,8 +24,8 @@
   onMount(() => {
     Promise.all([
       loadJSON<LgData>('data/lgpe_locations.json'), loadJSON<WildData>('data/swsh_wild.json'), loadJSON<DenData>('data/swsh_dens.json'),
-      loadJSON<PlaData>('data/pla_outbreaks.json'), loadJSON<GuData>('data/bdsp_gu.json')
-    ]).then(([lgpe, wild, dens, pla, gu]) => (src = { lgpe, wild, dens, pla, gu }), () => (failed = true));
+      loadJSON<PlaData>('data/pla_outbreaks.json'), loadJSON<PlaWildData>('data/pla_wild.json'), loadJSON<GuData>('data/bdsp_gu.json')
+    ]).then(([lgpe, wild, dens, pla, plaWild, gu]) => (src = { lgpe, wild, dens, pla, plaWild, gu }), () => (failed = true));
   });
 
   const results = $derived(src ? searchAll(src, query) : []);

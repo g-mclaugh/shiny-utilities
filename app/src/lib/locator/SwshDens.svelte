@@ -1,5 +1,6 @@
 <script lang="ts">
   import SearchBox from './SearchBox.svelte';
+  import LocatorLayout from './LocatorLayout.svelte';
   import { takeQuery } from './games';
   import AreaChips from './AreaChips.svelte';
   import VersionTag from './VersionTag.svelte';
@@ -13,7 +14,6 @@
   import { swGame } from '#lib/swsh/store';
   import { findDens, densOf, regionsOf, locationsOf, monsIn, gamesFor, label, type DenData, type Game } from '#lib/swsh/logic';
 
-  let { onmode }: { onmode: (m: 'wild' | 'dens') => void } = $props();
   let data = $state<DenData | null>(null);
   let failed = $state(false);
   let query = $state(takeQuery());
@@ -32,20 +32,23 @@
   const pickRegion = (r: string) => { region = r; selected = null; };
   const pickLoc = (id: string) => { const l = data?.locations.find((x) => x.id === id); if (l) { region = l.region; selected = id; } };
   const both = $derived($swGame === 'both');
+  /** how many dens each location has, drawn on the map (each den has a red-beam list and a purple-beam list) */
+  const badges = $derived(Object.fromEntries((data?.locations ?? []).map((l) => {
+    const c = l.dens.filter((d) => d.kind === 'common').length;
+    return [l.id, [{ text: String(Math.max(c, l.dens.length - c)), tone: 'plain' as const }]];
+  })));
 </script>
 
-<div class="view">
-  <h2 class="mh">Sword/Shield raid dens <span class="tag">which dens spawn which Pokémon</span></h2>
-  <div class="note">Search a Pokémon to see every den it can appear in, or browse a location. Each location has a common den (red beam) and a rare den (purple beam). Dens also change with Wild Area events and over time, so treat this as the standard list. Looking for wild Pokémon and weather? <button type="button" class="lnk" onclick={() => onmode('wild')}>Sword/Shield wild spawns</button>.</div>
+<LocatorLayout title="Sword/Shield raid dens" tag="which dens spawn which Pokémon" loading={!data} {failed}
+  blurb="Search a Pokémon to see every den it can appear in, or browse a location. Each den has a common list (red beam) and a rare list (purple beam), and each list has its own den number. Dens also change with Wild Area events and over time, so treat this as the standard list.">
+  {#snippet options()}
+    <div class="seg">
+      {#each GAMES as [v, t] (v)}<button class:on={$swGame === v} onclick={() => swGame.set(v)}>{t}</button>{/each}
+    </div>
+  {/snippet}
 
-  {#if failed}<div class="note" style="margin-top:12px">Could not load the den data. Reload the page to try again.</div>
-  {:else if !data}<div class="note" style="margin-top:12px">Loading…</div>
-  {:else}
-  <div class="seg" style="margin-top:12px">
-    {#each GAMES as [v, t] (v)}<button class:on={$swGame === v} onclick={() => swGame.set(v)}>{t}</button>{/each}
-  </div>
-
-  <section class="card">
+  {#snippet search()}
+    {#if data}
     <SearchBox bind:value={query} placeholder="Pokémon name or dex number" />
     {#if query.trim() && !found.length}<div class="mut">Not in any den{$swGame === 'both' ? '' : ' in this game'}. It may be a wild spawn, a gift or a Dynamax Adventures reward instead.</div>{/if}
     {#each found as f (f.key)}
@@ -64,57 +67,53 @@
         </div>
       </div>
     {/each}
-  </section>
+    {/if}
+  {/snippet}
 
-  <div class="grid">
-    <section class="card">
-      <div class="seg">
-        {#each data.regions as r (r.id)}<button class:on={region === r.id} onclick={() => pickRegion(r.id)}>{r.name}</button>{/each}
+  {#snippet map()}
+    {#if data}
+    <LocatorMap map={GALAR_MAP} {region} selectedLoc={selected} {litRegions} {litLocs} {badges} onregion={pickRegion} onloc={pickLoc} />
+    <div class="mut" style="margin-top:6px">The number above each circle is how many dens that location has. Each den has a red-beam list and a purple-beam list, shown with their den numbers when you pick the location. The circles mark the zone squares on the in-game map, so they are close but not exact. Map images: Serebii.net and in-game screenshots, Game Freak.</div>
+    {/if}
+  {/snippet}
+
+  {#snippet picker()}
+    {#if data}
+    <div class="seg">
+      {#each data.regions as r (r.id)}<button class:on={region === r.id} onclick={() => pickRegion(r.id)}>{r.name}</button>{/each}
+    </div>
+    <h3>{regionName}</h3>
+    <AreaChips items={locs} selected={selected} lit={litLocs} onselect={(id) => (selected = id)} />
+    {/if}
+  {/snippet}
+
+  {#snippet detail()}
+    {#if data}
+    {#if loc}
+    <h3>{loc.name} <span class="tag">{regionName}</span></h3>
+    {#each loc.dens as d (d.n)}
+      <h4>Den {d.n} · {d.kind === 'common' ? 'Common (red beam)' : 'Rare (purple beam)'}</h4>
+      <div class="mons">
+        {#each monsIn(d, $swGame) as k (k)}
+          {@const m = data.mons[k]}
+          <div class="mon" class:hit={found.some((f) => f.key === k)}>
+            <MonPeek mon={m} places={() => denPlaces(densOf(data!, k, $swGame), $swGame === 'both')} note={$swGame === 'both' ? undefined : 'this game'} onplace={pickLoc}><Sprite file={m.file} size={40} shiny={false} /> {label(m)}</MonPeek>
+            <span>{#if both && gamesFor(d, k) !== 'both'} <VersionTag v={gamesFor(d, k) === 'sword' ? 'sword' : 'shield'} />{/if}</span>
+          </div>
+        {/each}
       </div>
-      <h3>{regionName}</h3>
-      <AreaChips items={locs} selected={selected} lit={litLocs} onselect={(id) => (selected = id)} />
-    </section>
-    <section class="card">
-      <LocatorMap map={GALAR_MAP} {region} selectedLoc={selected} {litRegions} {litLocs} onregion={pickRegion} onloc={pickLoc} />
-      <div class="mut" style="margin-top:6px">The circles on the zoomed maps mark the zone squares on the in-game map, so they are close but not exact. Map images: Serebii.net and in-game screenshots, Game Freak.</div>
-    </section>
-  </div>
+    {/each}
+    <div class="mut" style="margin-top:8px">Which star levels each Pokémon appears at is on Serebii's den pages.</div>
+    {/if}
+    {/if}
+  {/snippet}
 
-  {#if loc}
-    <section class="card">
-      <h3>{loc.name} <span class="tag">{regionName}</span></h3>
-      {#each loc.dens as d (d.n)}
-        <h4>Den {d.n} · {d.kind === 'common' ? 'Common (red beam)' : 'Rare (purple beam)'}</h4>
-        <div class="mons">
-          {#each monsIn(d, $swGame) as k (k)}
-            {@const m = data.mons[k]}
-            <div class="mon" class:hit={found.some((f) => f.key === k)}>
-              <MonPeek mon={m} places={() => denPlaces(densOf(data!, k, $swGame), $swGame === 'both')} note={$swGame === 'both' ? undefined : 'this game'} onplace={pickLoc}><Sprite file={m.file} size={40} shiny={false} /> {label(m)}</MonPeek>
-              <span>{#if both && gamesFor(d, k) !== 'both'} <VersionTag v={gamesFor(d, k) === 'sword' ? 'sword' : 'shield'} />{/if}</span>
-            </div>
-          {/each}
-        </div>
-      {/each}
-      <div class="mut" style="margin-top:8px">Which star levels each Pokémon appears at is on Serebii's den pages.</div>
-    </section>
-  {/if}
-
-  <section class="card">
-    <h3>Credits</h3>
-    <div class="mut">Den contents come from <a href="https://www.serebii.net/swordshield/maxraidbattledens.shtml" target="_blank" rel="noopener">Serebii.net's Max Raid Battle den list</a>. Pokémon and the map artwork belong to Nintendo, Game Freak and The Pokémon Company.</div>
-  </section>
-  {/if}
-</div>
+  {#snippet credits()}
+    Den contents come from <a href="https://www.serebii.net/swordshield/maxraidbattledens.shtml" target="_blank" rel="noopener">Serebii.net's Max Raid Battle den list</a>. Pokémon and the map artwork belong to Nintendo, Game Freak and The Pokémon Company.
+  {/snippet}
+</LocatorLayout>
 
 <style>
-  .view > section, .view > .grid { margin-top: 14px; }
-  .grid { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(280px, 380px); gap: 14px; align-items: start; }
-  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-  .card h3 { margin: 10px 0 8px; font-size: 15px; }
-  .card h4 { margin: 12px 0 6px; font-size: 13px; color: var(--mut); }
-  .hit { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 12px; }
-  .hit ul { margin: 4px 0 0; padding-left: 16px; font-size: 12px; display: grid; gap: 3px; }
-  .mons { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 8px; }
   .mon { display: flex; align-items: center; gap: 6px; font-size: 12px; border-radius: 8px; padding: 0 4px; }
   .mon.hit { background: rgba(255, 213, 74, 0.18); }
 </style>

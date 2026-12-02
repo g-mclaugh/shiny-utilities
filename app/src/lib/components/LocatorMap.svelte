@@ -5,8 +5,10 @@
    * The Locator's interactive map. The whole-map view is an overview image with clickable region shapes; the zoomed view is an in-game map
    * screenshot with one clickable marker per place. Places and regions that match the searched Pokémon are lit gold.
    */
-  let { map, region, selectedLoc = null, litRegions = [], litLocs = new Set<string>(), onregion, onloc }: {
-    map: MapSpec; region: string; selectedLoc?: string | null; litRegions?: string[]; litLocs?: Set<string>; onregion: (r: string) => void; onloc: (id: string) => void;
+  /** A small numbered badge drawn above a marker (e.g. a raid den's number); `tone` picks its colour. */
+  type Badge = { text: string; tone: 'common' | 'rare' | 'plain' };
+  let { map, region, selectedLoc = null, litRegions = [], litLocs = new Set<string>(), badges = {}, onregion, onloc }: {
+    map: MapSpec; region: string; selectedLoc?: string | null; litRegions?: string[]; litLocs?: Set<string>; badges?: Record<string, Badge[]>; onregion: (r: string) => void; onloc: (id: string) => void;
   } = $props();
   let zoom = $state(true);
   const ov = $derived(map.overview);
@@ -39,6 +41,18 @@
           <circle cx={k.x} cy={k.y} r={17 * zoomed.u} class="zone dot" class:sel={selectedLoc === k.id} class:hl={litLocs.has(k.id)} role="button" tabindex="0" aria-label={k.name} onclick={() => onloc(k.id)} onkeydown={(e) => keys(e, () => onloc(k.id))}><title>{k.name}</title></circle>
         {:else}
           <circle cx={k.x} cy={k.y} r={9 * zoomed.u} class="dot gone" role="img" aria-label="{k.name} has no wild spawns listed"><title>{k.name}: no wild spawns listed</title></circle>
+        {/if}
+        {#if badges[k.id]?.length}
+          {@const u = zoomed.u}
+          {@const w = (t: string) => (t.length * 9 + 10) * u}
+          {@const total = badges[k.id].reduce((a, b) => a + w(b.text) + 3 * u, -3 * u)}
+          {#each badges[k.id] as b, i (i)}
+            {@const x0 = k.x - total / 2 + badges[k.id].slice(0, i).reduce((a, c) => a + w(c.text) + 3 * u, 0)}
+            <g class="badge {b.tone}" pointer-events="none">
+              <rect x={x0} y={k.y - 41 * u} width={w(b.text)} height={19 * u} rx={5 * u} />
+              <text x={x0 + w(b.text) / 2} y={k.y - 27.5 * u} text-anchor="middle" style:font-size="{14 * u}px" style:stroke-width="0">{b.text}</text>
+            </g>
+          {/each}
         {/if}
         <text x={k.x + (k.a === 'end' ? -22 : k.a === 'start' ? 22 : 0) * zoomed.u} y={k.a ? k.y + 5 * zoomed.u : k.y + (k.wild ? 31 : 24) * zoomed.u} text-anchor={k.a ?? 'middle'} dominant-baseline={k.a ? 'central' : 'auto'} class="il" style:font-size="{16 * zoomed.u}px" style:stroke-width="{4.5 * zoomed.u}px" class:sel={selectedLoc === k.id} class:hl={litLocs.has(k.id)} class:dim={!k.wild}>{k.name}</text>
       {/each}
@@ -100,4 +114,9 @@
   text.il { font-size: 16px; stroke-width: 4.5px; }
   text.il.dim { fill: #cfd6e6; font-weight: 500; }
   text.il.hl { fill: #ffd54a; }
+  .badge rect { stroke: #0b1020; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+  .badge.common rect { fill: #e5484d; }
+  .badge.rare rect { fill: #8e4ec6; }
+  .badge.plain rect { fill: #2b3a63; stroke: #fff; }
+  .badge text { fill: #fff; paint-order: normal; }
 </style>

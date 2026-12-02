@@ -8,6 +8,7 @@
   import LgpeView from '#lib/locator/LgpeView.svelte';
   import PlaView from '#lib/locator/PlaView.svelte';
   import BdspView from '#lib/locator/BdspView.svelte';
+  import PlaWild from '#lib/locator/PlaWild.svelte';
   import AllGamesView from '#lib/locator/AllGamesView.svelte';
 
   // ?game=swsh&mode=dens picks the view (old /galar and /galar-wild links land here); with no params the last choice is used
@@ -34,10 +35,10 @@
 
   {#if choice.game === 'all'}<AllGamesView onopen={(g, m, q) => { handOffQuery(q); go(g, m); }} />
   {:else if choice.game === 'swsh'}
-    {#if choice.mode === 'dens'}<SwshDens onmode={(m) => go('swsh', m)} />{:else}<SwshWild onmode={(m) => go('swsh', m)} />{/if}
+    {#if choice.mode === 'dens'}<SwshDens />{:else}<SwshWild />{/if}
   {:else if choice.game === 'lgpe'}<LgpeView />
   {:else if choice.game === 'bdsp'}<BdspView />
-  {:else if choice.game === 'pla'}<PlaView />
+  {:else if choice.game === 'pla'}{#if choice.mode === 'outbreaks'}<PlaView />{:else}<PlaWild />{/if}
   {/if}
 </div>
 
