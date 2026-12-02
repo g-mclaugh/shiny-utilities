@@ -24,7 +24,7 @@
 
 <svelte:head><title>Locator · Shiny Utilities</title></svelte:head>
 
-<div class="page">
+<div class="page" class:wide={choice.game === 'sv'}>
   <h1 style="font-size:20px">Locator <span class="tag">where each Pokémon can be found, on the map</span></h1>
   <div class="lt games" role="tablist" aria-label="Game">
     {#each LOCATOR_GAMES as g (g.id)}<button role="tab" aria-selected={choice.game === g.id} class:on={choice.game === g.id} onclick={() => go(g.id, null)}>{g.name}</button>{/each}
@@ -46,6 +46,7 @@
 
 <style>
   .page { padding: 18px; max-width: 1440px; margin: 0 auto; }
+  .page.wide { max-width: 1860px; }
   .tag { font-size: 12px; font-weight: 600; color: var(--mut); margin-left: 6px; }
   .games { margin-top: 12px; }
   .modes { margin-top: 10px; }
