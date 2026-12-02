@@ -75,13 +75,14 @@ describe('lookup', () => {
 });
 
 describe('Wild Area map zones', () => {
-  it('has one shape for every Wild Area den location, none duplicated, all inside the map', () => {
+  it('has one marker for every Wild Area den location, none duplicated, all inside the map', () => {
     const wild = data.locations.filter((l) => l.region === 'galar').map((l) => l.id).sort();
     expect(WILD_ZONES.map((z) => z.id).sort()).toEqual(wild);
     for (const z of WILD_ZONES) {
       expect(z.x).toBeGreaterThan(0);
-      expect(z.x + z.w).toBeLessThanOrEqual(728);
-      expect(z.y + z.h).toBeLessThanOrEqual(1420);
+      expect(z.x).toBeLessThanOrEqual(640);
+      expect(z.y).toBeGreaterThan(0);
+      expect(z.y).toBeLessThanOrEqual(1628);
     }
   });
   it('colours the Sword and Shield tags separately', () => {
