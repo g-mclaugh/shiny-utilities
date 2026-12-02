@@ -22,9 +22,9 @@
       <div class="lbl">Chain</div>
       <div class="big">{$radar.chain}{#if atMax}<span class="max"> max</span>{/if}</div>
       <div class="btns">
-        <button class="btn pri" type="button" onclick={() => set($radar.chain + 1)} disabled={atMax}>+1 Same species</button>
-        <button class="btn" type="button" onclick={() => set($radar.chain - 1)}>−1</button>
-        <button class="btn bad" type="button" onclick={() => set(0)}>Chain broke</button>
+        <button class="chip prim" type="button" onclick={() => set($radar.chain + 1)} disabled={atMax}>+1 Same species</button>
+        <button class="chip" type="button" onclick={() => set($radar.chain - 1)}>−1</button>
+        <button class="chip bad" type="button" onclick={() => set(0)}>Chain broke</button>
       </div>
       <label class="here">Set chain to
         <input type="number" min="0" max="40" step="1" value={$radar.chain} oninput={(e) => { set(+e.currentTarget.value || 0, $radar.uses); }}
@@ -37,9 +37,9 @@
 
       <h2>Radar uses at this chain</h2>
       <div class="btns">
-        <button class="btn" type="button" onclick={() => radar.update((r) => ({ ...r, uses: r.uses + 1 }))}>+1 radar use</button>
-        <button class="btn" type="button" onclick={() => radar.update((r) => ({ ...r, uses: Math.max(0, r.uses - 1) }))}>−1</button>
-        <button class="btn" type="button" onclick={() => radar.update((r) => ({ ...r, uses: 0 }))}>Reset</button>
+        <button class="chip" type="button" onclick={() => radar.update((r) => ({ ...r, uses: r.uses + 1 }))}>+1 radar use</button>
+        <button class="chip" type="button" onclick={() => radar.update((r) => ({ ...r, uses: Math.max(0, r.uses - 1) }))}>−1</button>
+        <button class="chip" type="button" onclick={() => radar.update((r) => ({ ...r, uses: 0 }))}>Reset</button>
       </div>
       <div class="note">Uses so far: <b>{$radar.uses}</b>. Re-using the radar to redraw the patches is how you hunt once the chain is built.</div>
     </section>
@@ -110,4 +110,9 @@
   .r { text-align: right; }
   .rules { margin: 6px 0 8px 18px; padding: 0; }
   summary { cursor: pointer; font-weight: 700; }
+  .page a { color: var(--acc); }
+  .page a:hover { text-decoration: underline; }
+  .chip.prim { background: var(--acc); color: #0b1020; border-color: transparent; font-weight: 700; }
+  .chip.bad { border-color: #7f1d1d; color: #f87171; }
+  .chip:disabled { opacity: 0.4; cursor: default; }
 </style>

@@ -27,9 +27,9 @@
       <div class="big">{$combo.combo}</div>
       <div class="note">Tier {COMBO_TIERS[tier].label}{next > 0 ? ` · ${next} more catch${next === 1 ? '' : 'es'} to the next tier` : ' · top tier'}</div>
       <div class="btns">
-        <button class="btn pri" type="button" onclick={() => setCombo($combo.combo + 1)}>+1 Caught</button>
-        <button class="btn" type="button" onclick={() => setCombo($combo.combo - 1)}>−1</button>
-        <button class="btn bad" type="button" onclick={() => combo.update((c) => ({ ...c, combo: 0, encounters: 0 }))}>Combo broke</button>
+        <button class="chip prim" type="button" onclick={() => setCombo($combo.combo + 1)}>+1 Caught</button>
+        <button class="chip" type="button" onclick={() => setCombo($combo.combo - 1)}>−1</button>
+        <button class="chip bad" type="button" onclick={() => combo.update((c) => ({ ...c, combo: 0, encounters: 0 }))}>Combo broke</button>
       </div>
       <label class="here">Set combo to
         <input type="number" min="0" step="1" value={$combo.combo} oninput={(e) => setCombo(+e.currentTarget.value || 0)}
@@ -49,9 +49,9 @@
 
       <h2>Spawns at this combo</h2>
       <div class="btns">
-        <button class="btn" type="button" onclick={() => bumpEnc(1)}>+1 spawn</button>
-        <button class="btn" type="button" onclick={() => bumpEnc(-1)}>−1</button>
-        <button class="btn" type="button" onclick={() => combo.update((c) => ({ ...c, encounters: 0 }))}>Reset</button>
+        <button class="chip" type="button" onclick={() => bumpEnc(1)}>+1 spawn</button>
+        <button class="chip" type="button" onclick={() => bumpEnc(-1)}>−1</button>
+        <button class="chip" type="button" onclick={() => combo.update((c) => ({ ...c, encounters: 0 }))}>Reset</button>
       </div>
       <div class="note">Spawns counted: <b>{$combo.encounters}</b>{#if $combo.encounters > 0} · a <b>{fmtPct(found)}</b> chance of a shiny by now{/if}.</div>
 
@@ -87,4 +87,9 @@
   .mk td { padding: 4px 6px; border-bottom: 1px solid #1f2a46; }
   .mk tr.cur td { background: #2a2540; color: var(--gold); font-weight: 700; }
   .r { text-align: right; }
+  .page a { color: var(--acc); }
+  .page a:hover { text-decoration: underline; }
+  .chip.prim { background: var(--acc); color: #0b1020; border-color: transparent; font-weight: 700; }
+  .chip.bad { border-color: #7f1d1d; color: #f87171; }
+  .chip:disabled { opacity: 0.4; cursor: default; }
 </style>
