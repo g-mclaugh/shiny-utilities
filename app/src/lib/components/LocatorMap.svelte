@@ -7,8 +7,8 @@
    */
   /** A small numbered badge drawn above a marker (e.g. a raid den's number); `tone` picks its colour. */
   type Badge = { text: string; tone: 'common' | 'rare' | 'plain' };
-  let { map, region, selectedLoc = null, litRegions = [], litLocs = new Set<string>(), badges = {}, selected = new Set<string>(), pan = false, onregion, onloc }: {
-    map: MapSpec; region: string; selectedLoc?: string | null; litRegions?: string[]; litLocs?: Set<string>; badges?: Record<string, Badge[]>; selected?: Set<string>; pan?: boolean; onregion: (r: string) => void; onloc: (id: string) => void;
+  let { map, region, selectedLoc = null, litRegions = [], litLocs = new Set<string>(), badges = {}, selected = new Set<string>(), current = null, pan = false, onregion, onloc }: {
+    map: MapSpec; region: string; selectedLoc?: string | null; litRegions?: string[]; litLocs?: Set<string>; badges?: Record<string, Badge[]>; selected?: Set<string>; current?: string | null; pan?: boolean; onregion: (r: string) => void; onloc: (id: string) => void;
   } = $props();
   let zoom = $state(true);
   const ov = $derived(map.overview);
@@ -63,7 +63,7 @@
 {#if zoomable}<div class="bar">
   <button class="chip" type="button" onclick={() => (zoom = !zoom)}>{zoom ? 'Show whole map' : 'Zoom to region'}</button>
 </div>{/if}
-<div class="wrap" class:whole={zoomable && !zoom} class:wide={!zoomable}>
+<div class="wrap" class:whole={zoomable && !zoom} class:wide={!zoomable} class:big={pan}>
   <svg bind:this={svgEl} viewBox={shown} role="group" aria-label={map.name} class:tiles={ov.variant === 'tiles'} class:px={ov.pixelated} class:pan={pan} class:grab={pan && !!vb} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onclickcapture={swallow}>
     <defs>
       <pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -102,12 +102,12 @@
           {#if sh.rect}<rect x={sh.rect[0]} y={sh.rect[1]} width={sh.rect[2] - sh.rect[0]} height={sh.rect[3] - sh.rect[1]} class="reg gone" role="img" aria-label={sh.title ?? sh.name}><title>{sh.title ?? sh.name}</title></rect>{/if}
         {:else}
           {@const on = () => onregion(sh.id)}
-          {@const cls = { off: sh.state === 'off', sel: region === sh.id || selected.has(sh.id), hl: sh.state !== 'off' && litRegions.includes(sh.id) }}
+          {@const cls = { off: sh.state === 'off', sel: region === sh.id || selected.has(sh.id), cur: current === sh.id, hl: sh.state !== 'off' && litRegions.includes(sh.id) }}
           <!-- svelte-ignore a11y_click_events_have_key_events -->
           {#if sh.path}<path d={sh.path} class="reg" class:off={cls.off} class:sel={cls.sel} class:hl={cls.hl} role="button" tabindex="0" aria-label={sh.name} onclick={on} onkeydown={(e) => keys(e, on)}><title>{sh.title ?? sh.name}</title></path>
           {:else if sh.points}<polygon points={sh.points} class="reg" class:off={cls.off} class:sel={cls.sel} class:hl={cls.hl} role="button" tabindex="0" aria-label={sh.name} onclick={on} onkeydown={(e) => keys(e, on)}><title>{sh.title ?? sh.name}</title></polygon>
           {:else if sh.ellipse}<ellipse cx={sh.ellipse[0]} cy={sh.ellipse[1]} rx={sh.ellipse[2]} ry={sh.ellipse[3]} class="reg" class:off={cls.off} class:sel={cls.sel} class:hl={cls.hl} role="button" tabindex="0" aria-label={sh.name} onclick={on} onkeydown={(e) => keys(e, on)}><title>{sh.title ?? sh.name}</title></ellipse>
-          {:else if sh.rect}<rect x={sh.rect[0]} y={sh.rect[1]} width={sh.rect[2] - sh.rect[0]} height={sh.rect[3] - sh.rect[1]} class="reg" class:off={cls.off} class:sel={cls.sel} class:hl={cls.hl} role="button" tabindex={sh.tab === false ? -1 : 0} aria-label={sh.name} onclick={on} onkeydown={(e) => keys(e, on)}><title>{sh.title ?? sh.name}</title></rect>{/if}
+          {:else if sh.rect}<rect x={sh.rect[0]} y={sh.rect[1]} width={sh.rect[2] - sh.rect[0]} height={sh.rect[3] - sh.rect[1]} class="reg" class:off={cls.off} class:sel={cls.sel} class:hl={cls.hl} class:cur={cls.cur} role="button" tabindex={sh.tab === false ? -1 : 0} aria-label={sh.name} onclick={on} onkeydown={(e) => keys(e, on)}><title>{sh.title ?? sh.name}</title></rect>{/if}
         {/if}
       {/each}
       {#if !zoomable || !zoom}
@@ -123,6 +123,7 @@
   .wrap { max-width: 420px; line-height: 0; }
   .wrap.whole { max-width: 300px; }
   .wrap.wide { max-width: 640px; }
+  .wrap.big { max-width: none; }
   svg.pan { touch-action: pan-y; }
   svg.grab { cursor: grab; }
   .bar { display: flex; align-items: center; gap: 4px; }
@@ -136,6 +137,7 @@
   .tiles .reg.off:hover { fill: rgba(150, 150, 150, 0.35); stroke: #9aa3b8; }
   .tiles .reg.hl { fill: rgba(255, 213, 74, 0.55); stroke: #ffb300; }
   .tiles .reg.sel { stroke: #7c9cff; stroke-width: 5; fill: rgba(124, 156, 255, 0.3); }
+  .tiles .reg.cur, .tiles .reg.cur.hl { stroke: #ff4fa3; stroke-width: 7; fill: rgba(255, 79, 163, 0.5); }
   .tiles .reg.off.sel { stroke: #9aa3b8; fill: rgba(150, 150, 150, 0.3); }
   svg { width: 100%; height: auto; display: block; border-radius: 10px; }
   .mut { color: var(--mut); font-size: 12px; margin-top: 6px; }

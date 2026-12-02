@@ -66,7 +66,7 @@
   const VK = ['', 'scarlet', 'violet'] as const;
 </script>
 
-<LocatorLayout title="Scarlet / Violet wild spawns" tag="Paldea, the Teal Mask and the Indigo Disk" loading={!data} {failed}
+<LocatorLayout wide title="Scarlet / Violet wild spawns" tag="Paldea, the Teal Mask and the Indigo Disk" loading={!data} {failed}
   blurb="Search a Pokémon to light up the map cells where it can spawn, or pick an area. Each cell is a block of the map with its own spawn list from Serebii, so click a cell to see exactly what spawns there; the area view adds up all of its cells.">
   {#snippet options()}
     <div class="seg" aria-label="Region">
@@ -82,7 +82,7 @@
   {#snippet search()}
     <SearchBox bind:value={query} placeholder="Species name or dex number" />
     {#if query.trim() && !hits.length}<div class="mut">No wild spawns found for that name.</div>{/if}
-    <div class="scroll">
+    <div class="scroll hits">
     {#each hits as h (h.dex)}
       <div class="hit">
         <Sprite file="{h.dex}.png" size={44} shiny={false} />
@@ -104,8 +104,8 @@
 
   {#snippet map()}
     {#if spec}
-      <LocatorMap map={spec} pan region={cell ? cellKey(cell) : ''} {selected} litRegions={[...lit]} onregion={onCell} onloc={() => {}} />
-      <div class="mut" style="margin-top:6px">Each cell is a block of the map. Gold cells have your search; the area you picked is outlined and the cell you clicked is shaded. Greyed cells have nothing for the chosen version. Map: <a href="https://www.serebii.net" target="_blank" rel="noopener">Serebii.net</a>.</div>
+      <LocatorMap map={spec} pan region="" current={byCell && cell ? cellKey(cell) : null} {selected} litRegions={[...lit]} onregion={onCell} onloc={() => {}} />
+      <div class="mut" style="margin-top:6px">Each cell is a block of the map. Gold cells have your search; the area you picked is outlined and the cell you are viewing is pink. Greyed cells have nothing for the chosen version. Map: <a href="https://www.serebii.net" target="_blank" rel="noopener">Serebii.net</a>.</div>
     {/if}
   {/snippet}
 
@@ -180,7 +180,8 @@
 <style>
   .hit ul { margin: 4px 0 0; }
   .scroll { max-height: 300px; overflow-y: auto; }
-  .scroll.tall { max-height: 520px; }
+  .scroll.tall { max-height: max(460px, calc(100vh - 260px)); }
+  .hits { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); column-gap: 18px; }
   .scroll.tall :global(thead th) { position: sticky; top: 0; background: var(--panel); }
   .sc { margin: 6px 0; }
   .subs { margin: 8px 0; }

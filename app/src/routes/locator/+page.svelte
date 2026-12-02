@@ -45,7 +45,7 @@
 </div>
 
 <style>
-  .page { padding: 18px; max-width: 980px; margin: 0 auto; }
+  .page { padding: 18px; max-width: 1440px; margin: 0 auto; }
   .tag { font-size: 12px; font-weight: 600; color: var(--mut); margin-left: 6px; }
   .games { margin-top: 12px; }
   .modes { margin-top: 10px; }

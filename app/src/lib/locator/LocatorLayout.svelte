@@ -4,8 +4,8 @@
    * One page structure for every game on the Locator, so each feels the same: a heading and note, optional options (version, weather…),
    * a search, then the map beside a picker and the detail for what is picked, then any extra sections and the credits.
    */
-  let { title, tag = '', blurb = '', loading = false, failed = false, options, search, map, picker, detail, more, credits }: {
-    title: string; tag?: string; blurb?: string; loading?: boolean; failed?: boolean;
+  let { title, tag = '', blurb = '', loading = false, failed = false, options, search, map, picker, detail, more, credits, wide = false }: {
+    title: string; wide?: boolean; tag?: string; blurb?: string; loading?: boolean; failed?: boolean;
     options?: Snippet; search?: Snippet; map?: Snippet; picker?: Snippet; detail?: Snippet; more?: Snippet; credits?: Snippet;
   } = $props();
 </script>
@@ -21,8 +21,8 @@
       {#if options}<div class="opts">{@render options()}</div>{/if}
       {#if search}<section class="card">{@render search()}</section>{/if}
       {#if map || picker || detail}
-        <div class="grid" class:one={!map}>
-          {#if map}<section class="card mapc">{@render map()}</section>{/if}
+        <div class="grid" class:one={!map} class:wide>
+          {#if map}<section class="card mapc" class:stick={wide}>{@render map()}</section>{/if}
           <div class="side">
             {#if picker}<section class="card">{@render picker()}</section>{/if}
             {#if detail}<section class="card">{@render detail()}</section>{/if}
@@ -40,9 +40,11 @@
   .stack { display: grid; gap: 14px; margin-top: 12px; }
   .opts { display: grid; gap: 8px; }
   .grid { display: grid; grid-template-columns: minmax(260px, 440px) 1fr; gap: 14px; align-items: start; }
+  .grid.wide { grid-template-columns: minmax(340px, 1.05fr) minmax(380px, 1fr); }
+  .stick { position: sticky; top: 12px; }
   .grid.one { grid-template-columns: 1fr; }
   .side { display: grid; gap: 14px; min-width: 0; }
-  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .grid, .grid.wide { grid-template-columns: 1fr; } .stick { position: static; } }
   :global(.view .stack > .card h3), :global(.view .side .card h3) { margin: 0 0 8px; font-size: 15px; }
   :global(.view .stack .card h4) { margin: 12px 0 6px; font-size: 13px; }
   :global(.view .hit) { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 12px; }
