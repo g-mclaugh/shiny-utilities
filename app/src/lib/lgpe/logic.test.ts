@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
-import { findSpecies, areasOf, inVersion, levelRange, type LgData } from './logic';
+import { findSpecies, areasOf, inVersion, levelRange, rateOf, byRateThenLevel, type LgData, type LgMon } from './logic';
 
 const root = new URL('../../../../', import.meta.url);
 const data: LgData = JSON.parse(readFileSync(new URL('data/lgpe_locations.json', root), 'utf8'));
@@ -74,5 +74,24 @@ describe('levelRange', () => {
     expect(levelRange('3 - 56')).toEqual([3, 56]);
     expect(levelRange('5')).toEqual([5, 5]);
     expect(levelRange('x')).toBeNull();
+  });
+});
+
+describe('sorting by rate then level', () => {
+  const m = (r: string, l: string, d = 1): LgMon => ({ d, n: 'x', v: 'B', r, l });
+  it('parses rates, with no rate lowest', () => {
+    expect(rateOf('30%')).toBe(30);
+    expect(rateOf('4%')).toBe(4);
+    expect(rateOf('')).toBe(-1);
+  });
+  it('puts the highest rate first, then the highest level', () => {
+    const list = [m('', '9'), m('5%', '3 - 6'), m('25%', '2 - 4'), m('25%', '5 - 7'), m('5%', '7')];
+    expect(list.sort(byRateThenLevel).map((x) => `${x.r || 'rare'} ${x.l}`)).toEqual(['25% 5 - 7', '25% 2 - 4', '5% 7', '5% 3 - 6', 'rare 9']);
+  });
+  it('orders every hit of a real search that way', () => {
+    for (const f of findSpecies(data, 'pidgey', 'both')) {
+      const hits = f.hits.map((h) => h.mon);
+      expect([...hits].sort(byRateThenLevel)).toEqual(hits);
+    }
   });
 });

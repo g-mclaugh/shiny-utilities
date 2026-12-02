@@ -1,32 +1,62 @@
 <script lang="ts">
   import { asset } from '#lib/config';
-  /** Region-level only: the Wild Area block and the Isle of Armor inset. Placed by eye over Serebii's Galar map (728x1420). The Crown Tundra isn't on this map. */
-  let { selected, highlight = [], onpick }: { selected: string; highlight?: string[]; onpick: (id: string) => void } = $props();
-  const keys = (e: KeyboardEvent, id: string) => (e.key === 'Enter' || e.key === ' ') && onpick(id);
+  import { WILD_ZONES, WILD_AREA_PATH, TUNDRA_PATH, VIEWS } from '#lib/swsh/zones';
+  /** Zoomed map of Serebii's Galar map. Wild Area zones are drawn and clickable; the other regions only have a whole-region shape. */
+  let { region, selectedLoc = null, litRegions = [], litLocs = new Set<string>(), onregion, onloc }: {
+    region: string; selectedLoc?: string | null; litRegions?: string[]; litLocs?: Set<string>; onregion: (r: string) => void; onloc: (id: string) => void;
+  } = $props();
+  let zoom = $state(true);
+  const view = $derived(zoom ? (VIEWS[region] ?? VIEWS.all) : VIEWS.all);
+  const keys = (e: KeyboardEvent, f: () => void) => (e.key === 'Enter' || e.key === ' ') && f();
+  const zones = $derived(zoom && region === 'galar');
+  const lbl = $derived(WILD_ZONES.filter((z) => z.id === selectedLoc || litLocs.has(z.id)));
 </script>
 
-<div class="wrap">
-  <img src={asset('assets/maps/galar.jpg')} alt="Map of the Galar region" />
-  <svg viewBox="0 0 728 1420" role="group" aria-label="Galar regions">
-    <!-- svelte-ignore a11y_click_events_have_key_events -->
-    <rect x="110" y="700" width="146" height="126" rx="10" class:sel={selected === 'galar'} class:hl={highlight.includes('galar')} role="button" tabindex="0" aria-label="Wild Area" onclick={() => onpick('galar')} onkeydown={(e) => keys(e, 'galar')}><title>Wild Area</title></rect>
-    <!-- svelte-ignore a11y_click_events_have_key_events -->
-    <ellipse cx="535" cy="510" rx="122" ry="122" class:sel={selected === 'ioa'} class:hl={highlight.includes('ioa')} role="button" tabindex="0" aria-label="Isle of Armor" onclick={() => onpick('ioa')} onkeydown={(e) => keys(e, 'ioa')}><title>Isle of Armor</title></ellipse>
-    <text x="183" y="690" text-anchor="middle" class:sel={selected === 'galar'}>Wild Area</text>
-    <text x="535" y="378" text-anchor="middle" class:sel={selected === 'ioa'}>Isle of Armor</text>
+<div class="bar">
+  <button class="chip" type="button" onclick={() => (zoom = !zoom)}>{zoom ? 'Show whole map' : 'Zoom to region'}</button>
+</div>
+<div class="wrap" class:whole={!zoom}>
+  <svg viewBox={view} role="group" aria-label="Galar map">
+    <image href={asset('assets/maps/galar.jpg')} x="0" y="0" width="728" height="1420" />
+    {#if !zones}
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <path d={WILD_AREA_PATH} class="reg" class:sel={region === 'galar'} class:hl={litRegions.includes('galar')} role="button" tabindex="0" aria-label="Wild Area" onclick={() => onregion('galar')} onkeydown={(e) => keys(e, () => onregion('galar'))}><title>Wild Area</title></path>
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <ellipse cx="535" cy="510" rx="122" ry="122" class="reg" class:sel={region === 'ioa'} class:hl={litRegions.includes('ioa')} role="button" tabindex="0" aria-label="Isle of Armor" onclick={() => onregion('ioa')} onkeydown={(e) => keys(e, () => onregion('ioa'))}><title>Isle of Armor</title></ellipse>
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <path d={TUNDRA_PATH} class="reg" class:sel={region === 'tct'} class:hl={litRegions.includes('tct')} role="button" tabindex="0" aria-label="Crown Tundra" onclick={() => onregion('tct')} onkeydown={(e) => keys(e, () => onregion('tct'))}><title>Crown Tundra</title></path>
+      {#if !zoom}
+        <text x="183" y="488" text-anchor="middle" class:sel={region === 'galar'}>Wild Area</text>
+        <text x="535" y="378" text-anchor="middle" class:sel={region === 'ioa'}>Isle of Armor</text>
+        <text x="200" y="1030" text-anchor="middle" class:sel={region === 'tct'}>Crown Tundra</text>
+      {/if}
+    {:else}
+      {#each WILD_ZONES as z (z.id)}
+        <!-- svelte-ignore a11y_click_events_have_key_events -->
+        <rect x={z.x} y={z.y} width={z.w} height={z.h} rx={z.rx ?? 4} class="zone" class:sel={selectedLoc === z.id} class:hl={litLocs.has(z.id)} role="button" tabindex="0" aria-label={z.name} onclick={() => onloc(z.id)} onkeydown={(e) => keys(e, () => onloc(z.id))}><title>{z.name}</title></rect>
+      {/each}
+      {#each lbl as z (z.id)}
+        <text x={z.x + z.w / 2} y={z.y + z.h / 2} text-anchor="middle" dominant-baseline="central" class="zl" class:sel={selectedLoc === z.id}>{z.name}</text>
+      {/each}
+    {/if}
   </svg>
 </div>
+{#if zoom && region !== 'galar'}<div class="mut">Zone positions aren't mapped for this region yet. Pick a zone from the list.</div>{/if}
 
 <style>
-  .wrap { position: relative; max-width: 360px; line-height: 0; }
-  img { width: 100%; height: auto; border-radius: 10px; display: block; }
-  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  rect, ellipse { fill: rgba(255, 255, 255, 0.03); stroke: rgba(255, 255, 255, 0.6); stroke-width: 3; stroke-dasharray: 10 7; cursor: pointer; }
-  rect:hover, ellipse:hover { fill: rgba(124, 156, 255, 0.3); }
-  rect:focus, ellipse:focus { outline: none; }
-  rect:focus-visible, ellipse:focus-visible { stroke: #fff; stroke-dasharray: none; }
-  rect.hl, ellipse.hl { fill: rgba(255, 213, 74, 0.45); stroke: #ffb300; stroke-dasharray: none; }
-  rect.sel, ellipse.sel { stroke: #7c9cff; stroke-width: 6; stroke-dasharray: none; }
-  text { font: 700 26px sans-serif; fill: #fff; stroke: #0b1020; stroke-width: 7px; paint-order: stroke; pointer-events: none; }
+  .bar { margin-bottom: 6px; }
+  .wrap { max-width: 360px; line-height: 0; }
+  .wrap.whole { max-width: 300px; }
+  svg { width: 100%; height: auto; display: block; border-radius: 10px; }
+  .mut { color: var(--mut); font-size: 12px; margin-top: 6px; }
+  .reg, .zone { fill: rgba(255, 255, 255, 0.03); stroke: rgba(255, 255, 255, 0.65); stroke-width: 2; stroke-dasharray: 6 4; cursor: pointer; vector-effect: non-scaling-stroke; }
+  .reg:hover, .zone:hover { fill: rgba(124, 156, 255, 0.35); }
+  .reg:focus, .zone:focus { outline: none; }
+  .reg:focus-visible, .zone:focus-visible { stroke: #fff; stroke-dasharray: none; }
+  .reg.hl, .zone.hl { fill: rgba(255, 213, 74, 0.5); stroke: #ffb300; stroke-dasharray: none; }
+  .reg.sel, .zone.sel { stroke: #7c9cff; stroke-width: 3; stroke-dasharray: none; }
+  .zone.hl.sel { stroke: #7c9cff; }
+  text { font: 700 24px sans-serif; fill: #fff; stroke: #0b1020; stroke-width: 6px; paint-order: stroke; pointer-events: none; }
   text.sel { fill: #ffd54a; }
+  text.zl { font-size: 5.5px; stroke-width: 1.6px; }
 </style>

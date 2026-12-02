@@ -5,7 +5,7 @@
   import KantoMap from '#lib/components/KantoMap.svelte';
   import { loadJSON } from '#lib/data';
   import { lgVersion } from '#lib/lgpe/store';
-  import { findSpecies, areasOf, inVersion, verLabel, type LgData, type Version } from '#lib/lgpe/logic';
+  import { findSpecies, areasOf, inVersion, byRateThenLevel, type LgData, type Version } from '#lib/lgpe/logic';
 
   let data = $state<LgData | null>(null);
   let failed = $state(false);
@@ -27,7 +27,7 @@
 
 <div class="page">
   <h1 style="font-size:20px">Let's Go map <span class="tag">where to find each Pokémon in Kanto</span></h1>
-  <div class="note">Search a Pokémon to light up the areas where it spawns, or click an area to see everything that spawns there. Pick your game to hide the other version's exclusives.</div>
+  <div class="note">Search a Pokémon to light up the areas where it spawns, or click an area to see everything that spawns there, most common first. Pick your game to hide the other version's exclusives.</div>
 
   {#if failed}<div class="note" style="margin-top:12px">Could not load the location data. Reload the page to try again.</div>
   {:else if !data}<div class="note" style="margin-top:12px">Loading…</div>
@@ -49,7 +49,7 @@
               {#each f.hits as h, i (i)}
                 <li>
                   <button class="lnk" onclick={() => pick(h.area.id)}>{h.area.name}{h.part ? ` (${h.part})` : ''}</button>
-                  · {h.kind}{h.mon.r ? ` ${h.mon.r}` : ''} · Lv {h.mon.l}{showAllVer && h.mon.v !== 'B' ? ` · ${h.mon.v === 'P' ? 'Pikachu only' : 'Eevee only'}` : ''}
+                  · {h.kind}{h.mon.r ? ` ${h.mon.r}` : ''} · Lv {h.mon.l}{#if showAllVer && h.mon.v !== 'B'} <span class="vtag {h.mon.v === 'P' ? 'pikachu' : 'eevee'}">{h.mon.v === 'P' ? 'Pikachu only' : 'Eevee only'}</span>{/if}
                 </li>
               {/each}
             </ul>
@@ -57,7 +57,7 @@
         </div>
       {/each}
       <KantoMap areas={data.areas} other={data.other} {selected} highlight={lit} onpick={pick} />
-      <div class="mut" style="margin-top:6px">Gold areas have your search. Hatched roads are Johto and aren't in the game. Map image: Serebii.net / Game Freak.</div>
+      <div class="mut" style="margin-top:6px">Gold areas have your search. Hatched roads are Johto and aren't in the game (hover for details). Map image: Serebii.net / Game Freak.</div>
     </section>
 
     <section class="card">
@@ -66,7 +66,7 @@
         {#each area.parts as p, pi (pi)}
           {#if p.name}<h4>{p.name}</h4>{/if}
           {#each p.groups as g, gi (gi)}
-            {@const rows = g.mons.filter((m) => inVersion(m, $lgVersion))}
+            {@const rows = g.mons.filter((m) => inVersion(m, $lgVersion)).sort(byRateThenLevel)}
             {#if rows.length}
               <div class="lbl">{g.kind}</div>
               <table class="mk">
@@ -74,7 +74,7 @@
                   {#each rows as m, mi (mi)}
                     <tr>
                       <td><Sprite file={`${m.d}.png`} size={32} /></td>
-                      <td>{m.n}{#if showAllVer && m.v !== 'B'} <span class="vtag">{m.v === 'P' ? 'Pikachu' : 'Eevee'}</span>{/if}</td>
+                      <td>{m.n}{#if showAllVer && m.v !== 'B'} <span class="vtag {m.v === 'P' ? 'pikachu' : 'eevee'}">{m.v === 'P' ? 'Pikachu' : 'Eevee'}</span>{/if}</td>
                       <td class="r">{m.r || 'rare'}</td>
                       <td class="r">Lv {m.l}</td>
                     </tr>
@@ -127,6 +127,5 @@
   .mk { width: 100%; border-collapse: collapse; font-size: 13px; }
   .mk td { padding: 2px 6px; border-bottom: 1px solid #1f2a46; }
   .r { text-align: right; white-space: nowrap; }
-  .vtag { font-size: 10px; font-weight: 700; color: var(--gold); border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; margin-left: 4px; }
   .page a { color: var(--acc); }
 </style>

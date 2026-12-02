@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
+import { WILD_ZONES } from './zones';
 import { findDens, regionsOf, monsIn, gamesFor, label, type DenData } from './logic';
 
 const root = new URL('../../../../', import.meta.url);
@@ -70,5 +71,23 @@ describe('lookup', () => {
     const both = monsIn(d, 'both');
     expect(new Set(both).size).toBe(both.length);
     expect(monsIn(d, 'sword').every((k) => d.sword.includes(k))).toBe(true);
+  });
+});
+
+describe('Wild Area map zones', () => {
+  it('has one shape for every Wild Area den location, none duplicated, all inside the map', () => {
+    const wild = data.locations.filter((l) => l.region === 'galar').map((l) => l.id).sort();
+    expect(WILD_ZONES.map((z) => z.id).sort()).toEqual(wild);
+    for (const z of WILD_ZONES) {
+      expect(z.x).toBeGreaterThan(0);
+      expect(z.x + z.w).toBeLessThanOrEqual(728);
+      expect(z.y + z.h).toBeLessThanOrEqual(1420);
+    }
+  });
+  it('colours the Sword and Shield tags separately', () => {
+    const css = readFileSync(new URL('app/src/lib/global.css', root), 'utf8');
+    const sword = css.match(/\.vtag\.sword\{color:(#\w+)/)![1];
+    const shield = css.match(/\.vtag\.shield\{color:(#\w+)/)![1];
+    expect(sword).not.toBe(shield);
   });
 });

@@ -19,6 +19,17 @@ const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 export interface Hit { area: LgArea; part: string; kind: string; mon: LgMon }
 export interface Found { d: number; n: string; hits: Hit[] }
 
+/** Spawn rate as a number: "30%" is 30, and a spawn with no listed rate (a rare spawn) sorts last. */
+export const rateOf = (r: string) => { const m = r.match(/(\d+(?:\.\d+)?)\s*%/); return m ? Number(m[1]) : -1; };
+
+/** Highest rate first, then highest level, then the lowest-level end of the range, then dex number. */
+export function byRateThenLevel(a: LgMon, b: LgMon): number {
+  const ra = rateOf(a.r), rb = rateOf(b.r);
+  if (ra !== rb) return rb - ra;
+  const la = levelRange(a.l) ?? [0, 0], lb = levelRange(b.l) ?? [0, 0];
+  return lb[1] - la[1] || lb[0] - la[0] || a.d - b.d;
+}
+
 /** All places a species can be found, grouped by species. Matches the start of a name or a dex number. */
 export function findSpecies(data: LgData, query: string, v: Version): Found[] {
   const q = fold(query.trim());
@@ -31,6 +42,7 @@ export function findSpecies(data: LgData, query: string, v: Version): Found[] {
     f.hits.push({ area, part: p.name, kind: g.kind, mon: m });
     out.set(m.d, f);
   }
+  for (const f of out.values()) f.hits.sort((a, b) => byRateThenLevel(a.mon, b.mon));
   return [...out.values()].sort((a, b) => a.d - b.d);
 }
 

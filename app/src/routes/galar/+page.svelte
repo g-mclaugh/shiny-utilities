@@ -51,7 +51,7 @@
             {#each f.hits as h (`${h.loc.id}-${h.den.n}`)}
               <li>
                 <button class="lnk" onclick={() => pickLoc(h.loc.id)}>{h.loc.name}</button>
-                · Den {h.den.n} · {h.den.kind}{both && h.games !== 'both' ? ` · ${h.games === 'sword' ? 'Sword only' : 'Shield only'}` : ''}
+                · Den {h.den.n} · {h.den.kind}{#if both && h.games !== 'both'} <span class="vtag {h.games}">{h.games === 'sword' ? 'Sword only' : 'Shield only'}</span>{/if}
               </li>
             {/each}
           </ul>
@@ -71,11 +71,10 @@
           <button class="chip" class:on={selected === l.id} class:lit={litLocs.has(l.id)} onclick={() => (selected = l.id)}>{l.name}</button>
         {/each}
       </div>
-      {#if region === 'tct'}<div class="mut" style="margin-top:8px">There is no overview map for the Crown Tundra here yet.</div>{/if}
     </section>
     <section class="card">
-      <GalarMap selected={region} highlight={litRegions} onpick={pickRegion} />
-      <div class="mut" style="margin-top:6px">Areas are approximate. Map image: Serebii.net / Game Freak.</div>
+      <GalarMap {region} selectedLoc={selected} {litRegions} {litLocs} onregion={pickRegion} onloc={pickLoc} />
+      <div class="mut" style="margin-top:6px">Zone shapes are placed by eye, so they are approximate. Map image: Serebii.net / Game Freak.</div>
     </section>
   </div>
 
@@ -89,7 +88,7 @@
             {@const m = data.mons[k]}
             <div class="mon" class:hit={found.some((f) => f.key === k)}>
               <Sprite file={m.file} size={40} />
-              <span>{label(m)}{#if both && gamesFor(d, k) !== 'both'} <span class="vtag">{gamesFor(d, k) === 'sword' ? 'Sword' : 'Shield'}</span>{/if}</span>
+              <span>{label(m)}{#if both && gamesFor(d, k) !== 'both'} <span class="vtag {gamesFor(d, k)}">{gamesFor(d, k) === 'sword' ? 'Sword' : 'Shield'}</span>{/if}</span>
             </div>
           {/each}
         </div>
@@ -109,7 +108,7 @@
   .page { padding: 18px; max-width: 980px; margin: 0 auto; }
   .page > section, .page > .grid { margin-top: 14px; }
   .tag { font-size: 12px; font-weight: 600; color: var(--mut); margin-left: 6px; }
-  .grid { display: grid; grid-template-columns: 1fr minmax(240px, 360px); gap: 14px; align-items: start; }
+  .grid { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(280px, 380px); gap: 14px; align-items: start; }
   @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
   .card { padding: 14px; }
   .card h3 { margin: 10px 0 8px; font-size: 15px; }
@@ -125,6 +124,5 @@
   .mons { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 8px; }
   .mon { display: flex; align-items: center; gap: 6px; font-size: 12px; border-radius: 8px; padding: 0 4px; }
   .mon.hit { background: rgba(255, 213, 74, 0.18); }
-  .vtag { font-size: 10px; font-weight: 700; color: var(--gold); border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; margin-left: 4px; }
   .page a { color: var(--acc); }
 </style>
