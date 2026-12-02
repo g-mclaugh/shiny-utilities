@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Sprite from '#lib/components/Sprite.svelte';
+  import HisuiMap from '#lib/components/HisuiMap.svelte';
   import Toggle from '#lib/components/Toggle.svelte';
   import { loadJSON } from '#lib/data';
   import { charm } from '#lib/stores';
@@ -24,6 +25,8 @@
   const base = $derived(plaOdds({ research, charm: $charm, outbreak: 'none' }));
   const odds = $derived(plaOdds(input));
   const found = $derived(data ? whereIs(data, query) : []);
+  // areas where the searched species can appear, for the kind of outbreak selected
+  const lit = $derived([...new Set(found.flatMap((h) => h.where.filter((w) => w.kind === kind).map((w) => w.area)))]);
   const range = (r: [number, number] | null | undefined) => (r ? (r[0] === r[1] ? `${r[0]}` : `${r[0]}–${r[1]}`) : '—');
   const spawns = $derived(SPAWNS[kind]);
   const kindName = (k: OutbreakKind) => (k === 'mo' ? 'Mass outbreak' : 'Massive mass outbreak');
@@ -54,6 +57,12 @@
         </div>
       </div>
     {/each}
+  </section>
+
+  <section class="card">
+    <h3>Map <span class="tag">{query.trim() && found.length ? `highlighted: where your search appears in ${kind === 'mo' ? 'mass' : 'massive mass'} outbreaks` : 'click an area'}</span></h3>
+    <HisuiMap selected={area} highlight={lit} onpick={(a) => (area = a)} />
+    <div class="mut" style="margin-top:6px">Area outlines are approximate. Map image: Game Freak / The Pokémon Company, via Serebii.net.</div>
   </section>
 
   <div class="tabs">
@@ -127,7 +136,7 @@
   <section class="card">
     <h3>Credits</h3>
     <div class="mut">
-      Outbreak species lists and shiny rates: <a href="https://www.serebii.net/legendsarceus/" target="_blank" rel="noopener">Serebii.net</a>.
+      Map image (Game Freak / The Pokémon Company) and outbreak species lists and shiny rates: <a href="https://www.serebii.net/legendsarceus/" target="_blank" rel="noopener">Serebii.net</a>.
       Outbreak mechanics: <a href="https://bulbapedia.bulbagarden.net/wiki/Mass_outbreak" target="_blank" rel="noopener">Bulbapedia</a>.
       Level ranges: the altissimo1 Supplementary Series. Thanks to all three and to the community members who tested these mechanics. Shiny odds on this page are calculated by Shiny Utilities and checked against the published figures.
     </div>
