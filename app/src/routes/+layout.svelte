@@ -16,6 +16,8 @@
     ['/odds', 'Odds'],
     ['/hunts', 'Hunt tracker'],
     ['/breeding', 'Breeding'],
+    ['/radar', 'Poké Radar'],
+    ['/combo', 'Catch combo'],
     ['/dex', 'My dex'],
     ['/collection', 'My collection'],
     ['/backup', 'Backup']
