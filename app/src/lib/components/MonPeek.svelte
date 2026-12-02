@@ -56,7 +56,7 @@
     {#if extra}
       <div class="forms">
         <div class="fh"><span></span><span>Normal</span><span class="sh">Shiny</span></div>
-        {#each [{ label: extra.base ?? 'Default', file: mon.file }, ...extra.forms] as f (f.file)}
+        {#each [{ label: extra.base ?? 'Default', file: `${mon.d}.png` }, ...extra.forms] as f (f.file)}
           <div class="fr"><span class="fl">{f.label}{#if SYM[f.label]} <span class="gs {f.label}">{SYM[f.label]}</span>{/if}</span>
             <span class="fs"><Sprite file={f.file} size={72} shiny={false} /></span>
             <span class="fs"><Sprite file={f.file} size={72} /></span></div>
