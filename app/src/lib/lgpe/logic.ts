@@ -5,7 +5,9 @@ export interface LgMon { d: number; n: string; v: 'B' | 'P' | 'E'; r: string; l:
 export interface LgGroup { kind: string; mons: LgMon[] }
 export interface LgPart { name: string; groups: LgGroup[] }
 export interface LgArea { id: string; name: string; rects: [number, number, number, number][]; parts: LgPart[] }
-export interface LgData { source: string; areas: LgArea[] }
+/** Places on the map with no wild spawns: towns and cities, or places that are not in Let's Go (Routes 26-28, Tohjo Falls). */
+export interface LgOther { id: string; name: string; rects: [number, number, number, number][]; town: boolean }
+export interface LgData { source: string; areas: LgArea[]; other: LgOther[] }
 
 /** Map is shown at 4x the source image. */
 export const MAP_SCALE = 4;

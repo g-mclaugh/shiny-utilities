@@ -18,6 +18,7 @@
   const found = $derived(data ? findSpecies(data, query, $lgVersion) : []);
   const lit = $derived(areasOf(found));
   const area = $derived(data?.areas.find((a) => a.id === selected) ?? null);
+  const none = $derived(data?.other.find((a) => a.id === selected) ?? null);
   const pick = (id: string) => (selected = id);
   const showAllVer = $derived($lgVersion === 'both');
 </script>
@@ -55,7 +56,7 @@
           </div>
         </div>
       {/each}
-      <KantoMap areas={data.areas} {selected} highlight={lit} onpick={pick} />
+      <KantoMap areas={data.areas} other={data.other} {selected} highlight={lit} onpick={pick} />
       <div class="mut" style="margin-top:6px">Gold areas have your search. Map image: Serebii.net / Game Freak.</div>
     </section>
 
@@ -83,6 +84,9 @@
             {/if}
           {/each}
         {/each}
+      {:else if none}
+        <h3>{none.name}</h3>
+        <div class="mut">{none.town ? 'No wild Pokémon spawn in towns and cities.' : "This place isn't part of Let's Go, so there are no spawns to show."}</div>
       {/if}
     </section>
   </div>
