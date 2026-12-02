@@ -1,11 +1,11 @@
 import { parseCsv } from '../dex/csv';
 import { blank, type Gender, type Mon } from './types';
 
-const HEAD = ['Species', 'Dex', 'Form', 'Nickname', 'Gender', 'Game', 'Method', 'Ball', 'Date', 'Favorite', 'Notes', 'Added', 'Tag', 'Event'];
+const HEAD = ['Species', 'Dex', 'Form', 'Nickname', 'Gender', 'Game', 'Method', 'Ball', 'Date', 'Favorite', 'Notes', 'Added', 'Tag', 'Event', 'Shiny'];
 const cell = (v: unknown) => { const s = String(v ?? ''); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 
 export function buildCollectionCsv(list: Mon[]): string {
-  const rows = [HEAD, ...list.map((m) => [m.species, m.dex, m.form, m.nickname, m.gender, m.game, m.method, m.ball, m.date, m.fav ? 1 : 0, m.notes, m.added, m.tag, m.event ? 1 : 0])];
+  const rows = [HEAD, ...list.map((m) => [m.species, m.dex, m.form, m.nickname, m.gender, m.game, m.method, m.ball, m.date, m.fav ? 1 : 0, m.notes, m.added, m.tag, m.event ? 1 : 0, m.shiny === false ? 0 : 1])];
   return '﻿' + rows.map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
 }
 
@@ -20,7 +20,7 @@ export function readCollectionCsv(text: string): { list: Mon[] } | { error: stri
     const dex = +g('dex');
     if (!g('species') || !dex) return;
     const gender = g('gender').toUpperCase();
-    list.push({ ...blank(), id: `imp${Date.now().toString(36)}${i}`, dex, species: g('species'), form: g('form'), nickname: g('nickname'), gender: (['M', 'F', 'N'].includes(gender) ? gender : '') as Gender, game: g('game'), method: g('method'), ball: g('ball'), date: g('date'), fav: g('favorite') === '1', notes: g('notes'), tag: g('tag'), event: g('event') === '1', added: +g('added') || Date.now() - i });
+    list.push({ ...blank(), id: `imp${Date.now().toString(36)}${i}`, dex, species: g('species'), form: g('form'), nickname: g('nickname'), gender: (['M', 'F', 'N'].includes(gender) ? gender : '') as Gender, game: g('game'), method: g('method'), ball: g('ball'), date: g('date'), fav: g('favorite') === '1', notes: g('notes'), tag: g('tag'), event: g('event') === '1', shiny: at('shiny') < 0 || g('shiny') !== '0', added: +g('added') || Date.now() - i });
   });
   return list.length ? { list } : { error: 'No Pokémon found in that file.' };
 }

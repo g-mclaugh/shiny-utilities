@@ -2,7 +2,7 @@
   import { loadJSON } from '#lib/data';
   import { loadRoster } from '#lib/dex/roster';
   import type { RosterRow } from '#lib/dex/csv';
-  import { collection, saveMon, removeMon, toggleFav } from '#lib/collection/store';
+  import { collection, saveMon, removeMon, toggleFav, shinyDefault } from '#lib/collection/store';
   import { blank, GAMES, METHODS, type Mon } from '#lib/collection/types';
   import { buildCollectionCsv, genderRule, readCollectionCsv } from '#lib/collection/io';
   import { norm } from '#lib/types';
@@ -18,15 +18,16 @@
   let sort = $state<'recent' | 'dex' | 'name'>('dex');
   let favOnly = $state(false);
   let gameF = $state('');
+  let kindF = $state<'' | 'shiny' | 'reg'>('');
   let msg = $state('');
   let editing = $state<Mon | null>(null);
   let sq = $state('');
 
-  const spr = (d: number) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/${d}.png`;
+  const spr = (d: number, shiny = true) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${shiny ? 'shiny/' : ''}${d}.png`;
   const SYM = { M: '♂', F: '♀', N: '' } as const;
   const shown = $derived.by(() => {
     const v = norm(q);
-    const l = $collection.filter((m) => (!favOnly || m.fav) && (!gameF || m.game === gameF) && (!v || norm(m.nickname + ' ' + m.species + ' ' + m.notes + ' ' + (m.tag ?? '')).includes(v)));
+    const l = $collection.filter((m) => (!favOnly || m.fav) && (!gameF || m.game === gameF) && (!kindF || (kindF === 'shiny') === (m.shiny !== false)) && (!v || norm(m.nickname + ' ' + m.species + ' ' + m.notes + ' ' + (m.tag ?? '')).includes(v)));
     return [...l].sort((a, b) => (sort === 'dex' ? a.dex - b.dex || b.added - a.added : sort === 'name' ? (a.nickname || a.species).localeCompare(b.nickname || b.species) : b.added - a.added));
   });
   const species = $derived.by(() => {
@@ -35,7 +36,7 @@
   });
   const rule = $derived(editing && editing.dex ? genderRule(editing.dex, gtable) : 'pick');
 
-  function add() { editing = blank(); sq = ''; }
+  function add() { editing = { ...blank(), shiny: $shinyDefault }; sq = ''; }
   function pick(r: RosterRow) {
     if (!editing) return;
     editing.dex = r.d; editing.species = r.n; editing.form = /^\d+$/.test(r.f) ? r.f : '';
@@ -48,7 +49,7 @@
   function download() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([buildCollectionCsv($collection)], { type: 'text/csv;charset=utf-8' }));
-    a.download = `shiny-collection-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `collection-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click(); URL.revokeObjectURL(a.href);
   }
   async function onFile(e: Event) {
@@ -67,15 +68,17 @@
 <svelte:head><title>My collection · Shiny Utilities</title></svelte:head>
 
 <div class="page">
-  <h1 style="font-size:20px">My shiny collection</h1>
-  <div class="note">Your own showcase, separate from the living dex: keep duplicates, event shinies, nicknames, and anything outside the official dex. Stored <b>only in this browser</b>; use the backup button to keep a copy.</div>
+  <h1 style="font-size:20px">My collection</h1>
+  <div class="note">Your own showcase, separate from the living dex: keep duplicates, shiny and regular Pokémon, events, nicknames, and anything outside the official dex. Stored <b>only in this browser</b>; use the backup button to keep a copy.</div>
 
   <div class="card tools">
-    <button class="chip prim" onclick={add}>＋ Add a shiny</button>
+    <button class="chip prim" onclick={add}>＋ Add a Pokémon</button>
     <input type="text" placeholder="Search nickname, species, notes…" bind:value={q} style="max-width:260px" />
     <select bind:value={sort}><option value="recent">Newest first</option><option value="dex">Dex number</option><option value="name">Name</option></select>
+    <select bind:value={kindF} aria-label="Shiny or regular"><option value="">Shiny + regular</option><option value="shiny">✨ Shiny only</option><option value="reg">Regular only</option></select>
     <select bind:value={gameF}><option value="">All games</option>{#each GAMES as g}<option>{g}</option>{/each}</select>
     <label class="ck" style="margin:0"><input type="checkbox" bind:checked={favOnly} /> ★ only</label>
+    <label class="ck" style="margin:0" title="New entries start marked shiny. Turn off if you are logging regular Pokémon."><input type="checkbox" bind:checked={$shinyDefault} /> New ones are shiny</label>
     <span style="flex:1"></span>
     <button class="chip" onclick={download} disabled={!$collection.length}>⬇ Backup (CSV)</button>
     <label class="chip pick">⬆ Import<input type="file" accept=".csv,text/csv" onchange={onFile} hidden /></label>
@@ -84,13 +87,14 @@
 
   <h2>{shown.length} shown <small>of {$collection.length}</small></h2>
   {#if !$collection.length}
-    <div class="empty">Nothing here yet. Press <b>＋ Add a shiny</b> to start your collection.</div>
+    <div class="empty">Nothing here yet. Press <b>＋ Add a Pokémon</b> to start your collection.</div>
   {/if}
   <div class="grid">
     {#each shown as m (m.id)}
       <div class="mon" role="button" tabindex="0" onclick={() => (editing = { ...m })} onkeydown={(e) => e.key === 'Enter' && (editing = { ...m })}>
         <button class="star" class:on={m.fav} title="Favorite" onclick={(e) => { e.stopPropagation(); toggleFav(m.id); }}>★</button>
-        <img src={spr(m.dex)} alt="" loading="lazy" width="96" height="96" />
+        <img src={spr(m.dex, m.shiny !== false)} alt="" loading="lazy" width="96" height="96" />
+        {#if m.shiny !== false}<span class="sh" title="Shiny">✨</span>{/if}
         <b class="nm">{m.nickname || m.species}{#if m.gender && m.gender !== 'N'} <span class="g {m.gender}">{SYM[m.gender]}</span>{/if}</b>
         {#if m.tag}<span class="tg">{m.tag}</span>{/if}{#if m.event}<span class="ev">Event / Not-OT</span>{/if}
         {#if m.nickname}<small>{m.species}{m.form ? ` · form ${m.form}` : ''}</small>{/if}
@@ -102,13 +106,14 @@
 
 {#if editing}
   <div class="back" role="presentation" onclick={(e) => e.target === e.currentTarget && (editing = null)}>
-    <div class="dlg" role="dialog" aria-modal="true" aria-label="Edit shiny">
-      <h2 style="margin-top:0">{editing.id ? 'Edit shiny' : 'Add a shiny'}</h2>
+    <div class="dlg" role="dialog" aria-modal="true" aria-label="Edit Pokémon">
+      <h2 style="margin-top:0">{editing.id ? 'Edit Pokémon' : 'Add a Pokémon'}</h2>
       {#if !editing.dex}
         <input type="text" placeholder="Search a Pokémon by name or dex number…" bind:value={sq} />
-        <div class="sl">{#each species as r (r.k)}<button class="sug" onclick={() => pick(r)}><img src={spr(r.d)} alt="" width="36" height="36" />{r.n}{r.f && r.f !== 'f' ? ` (form ${r.f})` : ''} <small>#{r.d}</small></button>{/each}</div>
+        <div class="sl">{#each species as r (r.k)}<button class="sug" onclick={() => pick(r)}><img src={spr(r.d, $shinyDefault)} alt="" width="36" height="36" />{r.n}{r.f && r.f !== 'f' ? ` (form ${r.f})` : ''} <small>#{r.d}</small></button>{/each}</div>
       {:else}
-        <div class="who"><img src={spr(editing.dex)} alt="" width="64" height="64" /><div><b>{editing.species}</b> <small>#{editing.dex}</small>{#if !editing.id}<br /><button class="lnk" onclick={() => { editing!.dex = 0; editing!.species = ''; }}>change</button>{/if}</div></div>
+        <div class="who"><img src={spr(editing.dex, editing.shiny)} alt="" width="64" height="64" /><div><b>{editing.species}</b> <small>#{editing.dex}</small>{#if !editing.id}<br /><button class="lnk" onclick={() => { editing!.dex = 0; editing!.species = ''; }}>change</button>{/if}</div></div>
+        <label class="ck"><input type="checkbox" bind:checked={editing.shiny} /> ✨ Shiny</label>
         <label class="fld">Nickname<input type="text" bind:value={editing.nickname} placeholder="Optional" maxlength="30" /></label>
         <div class="fld">Gender
           {#if rule === 'N'}<small>Genderless, so only a name applies.</small>
@@ -148,6 +153,7 @@
   .mon:hover { border-color: var(--gold); }
   .tg { position: absolute; top: 6px; right: 8px; max-width: 70%; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: var(--gold); color: #1a1a1a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ev { font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; }
+  .sh { position: absolute; top: 6px; left: 8px; font-size: 13px; }
   .star { position: absolute; top: 4px; right: 6px; background: none; border: 0; color: #475569; font-size: 18px; cursor: pointer; }
   .star.on { color: var(--gold); }
   .nm { font-size: 13px; }

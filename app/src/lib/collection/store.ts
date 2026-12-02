@@ -1,8 +1,11 @@
-import { persisted } from '../persist';
+import { boolStore, persisted } from '../persist';
 import type { Mon } from './types';
 
 /** Private: only in this browser's localStorage. Backed up with the CSV/JSON export on the collection page. */
 export const collection = persisted<Mon[]>('sv_collection', []);
+
+/** New entries start marked shiny (turn off if you are logging regular Pokémon). */
+export const shinyDefault = boolStore('sv_collection_shiny_default', true);
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 export function saveMon(m: Mon) {

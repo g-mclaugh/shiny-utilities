@@ -96,10 +96,9 @@ html.reg .spr{background-image:url(sprites-regular.webp)}
 .switch[aria-pressed="true"] .tr{background:var(--gold)}
 .switch[aria-pressed="true"] .tr::after{transform:translateX(12px)}
 .types{display:flex;gap:6px;flex-wrap:wrap}
-.tc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:3px 10px 3px 7px;font-size:13px;font-weight:500}
-.tc::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--tcol)}
+.tc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:2px 10px 2px 3px;font-size:13px;font-weight:500}
+.ti{display:block;flex:none;border-radius:50%}
 .tc[aria-pressed="true"]{background:var(--tcol);border-color:var(--tcol);color:var(--tink)}
-.tc[aria-pressed="true"]::before{background:var(--tink);opacity:.55}
 .lab{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .clear{border:0;background:transparent;color:var(--iris);font-weight:600;padding:6px}
 
@@ -173,7 +172,7 @@ html.reg .spr{background-image:url(sprites-regular.webp)}
 #panel h2{font:700 24px/1.1 var(--font-d);letter-spacing:-.01em;margin:6px 0 2px}
 .pm{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
 .ptypes{display:flex;gap:6px;margin:10px 0}
-.tp{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--tcol);color:var(--tink)}
+.tp{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 4px;border-radius:99px;font-size:12px;font-weight:600;background:var(--tcol);color:var(--tink)}
 .pg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 14px}
 .pg div{background:var(--panel2);border-radius:10px;padding:6px 4px;text-align:center;font-size:12px;color:var(--muted)}
 .pg b{display:block;color:var(--ink);font:600 13px var(--font-d);font-variant-numeric:tabular-nums}
@@ -298,6 +297,7 @@ var S={bk:null,model:null,atlas:null,avail:null,view:'lite',mode:'boxes',quick:f
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function lum(hex){var n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)/255}
+function ticon(t,n){return '<img class="ti" src="../types/'+String(t).toLowerCase()+'.png" alt="" width="'+n+'" height="'+n+'" loading="lazy">'}
 function tink(t){return lum(TCOL[t]||'#888888')>0.62?'#1a1a1a':'#ffffff'}
 function fmt(n){return Number(n).toLocaleString('en-US')}
 
@@ -482,6 +482,7 @@ function loadRosterIdx(){
     }).catch(function(){});
   }catch(e){}
 }
+function logOk(m){return S.kind==='shiny'?m.shiny!==false:true}
 function evtOn(id){return S.evtBy[id]!==false}
 var PINKEY='shinydex.pins',PINS={},ASSIGN=null;
 function loadPins(){try{PINS=JSON.parse(localStorage.getItem(PINKEY)||'{}')||{}}catch(e){PINS={}};ASSIGN=null}
@@ -507,7 +508,7 @@ function computeAssign(){
     var pk=PINS[id]||{},ks=keysOf(id);
     Object.keys(pk).forEach(function(k){
       var m=byId[pk[k]];
-      if(!m||!ks[k]||slotKeyFor(m)!==k||(!evtOn(id)&&m.event)||(S.sep&&used[m.id]))return;
+      if(!m||!ks[k]||!logOk(m)||slotKeyFor(m)!==k||(!evtOn(id)&&m.event)||(S.sep&&used[m.id]))return;
       by[id][k]=m;used[m.id]=id;
     });
   });
@@ -515,7 +516,7 @@ function computeAssign(){
     var ks=keysOf(id);
     Object.keys(ks).forEach(function(k){
       if(by[id][k])return;
-      var c=(LOG.byKey[k]||[]).filter(function(m){return (evtOn(id)||!m.event)&&(!S.sep||!used[m.id])});
+      var c=(LOG.byKey[k]||[]).filter(function(m){return logOk(m)&&(evtOn(id)||!m.event)&&(!S.sep||!used[m.id])});
       if(!c.length)return;
       c.sort(function(a,b){return (b.fav?1:0)-(a.fav?1:0)||(a.added||0)-(b.added||0)});
       by[id][k]=c[0];if(S.sep)used[c[0].id]=id;
@@ -525,7 +526,7 @@ function computeAssign(){
 }
 function assign(){if(!ASSIGN&&S.model)ASSIGN=computeAssign();return ASSIGN||{by:{},used:{}}}
 function logFor(e){
-  var b=e&&e.lf;if(!b||S.kind!=='shiny'||!LOG.idx)return [];
+  var b=e&&e.lf;if(!b||!LOG.idx)return [];
   var keys=(b===e)?[b.key]:[b.key,b.key+'-f'],out=[],A=assign().by[S.scope]||{};
   keys.forEach(function(k){if(A[k])out.push(A[k])});
   return out;
@@ -643,9 +644,9 @@ function renderSummary(){
   '<div>'+barHtml(c,'bar')+'<div class="counts"><span><i class="dot have"></i><b>'+fmt(c.have)+'</b> complete in Home</span><span><i class="dot game"></i><b>'+fmt(c.game)+'</b> in a game</span><span><i class="dot evo"></i><b>'+fmt(c.evo)+'</b> need evolving</span><span><i class="dot miss"></i><b>'+fmt(c.miss)+'</b> missing</span></div></div>';
 }
 function logPanel(e){
-  if(S.kind!=='shiny'||!LOG.idx||!e.lf)return '';
+  if(!LOG.idx||!e.lf)return '';
   var A=assign(),by=A.by[S.scope]||{},keys=(e.lf===e)?[e.lf.key]:[e.lf.key,e.lf.key+'-f'],pins=PINS[S.scope]||{};
-  var cands=[];keys.forEach(function(k){(LOG.byKey[k]||[]).forEach(function(m){if(evtOn(S.scope)||!m.event)cands.push({m:m,k:k})})});
+  var cands=[];keys.forEach(function(k){(LOG.byKey[k]||[]).forEach(function(m){if(logOk(m)&&(evtOn(S.scope)||!m.event))cands.push({m:m,k:k})})});
   var h='<div class="lab">In your collection</div>';
   if(cands.length&&S.fill==='manual'&&!by[cands[0].k]&&!cands.some(function(c){return by[c.k]}))h+='<p class="note">Fill is set to "Only the ones I choose", so pick one with "Use this".</p>';
   if(!cands.length)h+='<p class="note">Nothing in your collection fills this slot'+(S.scope==='home'?'':' yet')+'.'+(S.sep&&S.scope!=='home'?' With separate game boxes on, a game dex is only filled by extra copies.':'')+'</p>';
@@ -671,7 +672,7 @@ function migrateDex(){
     var c=ST.codes[k],st=stat(c),base=k.replace(/-f$/,''),rv=LOG.rev[base],b=S.model.byKey[k];
     if((st.k!=='have'&&st.k!=='pend')||!rv||!b){left[k]=c;return}
     if(LOG.byKey[k]&&LOG.byKey[k].length){dropped++;return}
-    made.push({id:'dx'+Date.now().toString(36)+made.length,dex:rv.d,species:rv.n,form:rv.f,nickname:'',gender:/-f$/.test(k)?'F':'',game:'',method:'',ball:'',date:'',notes:'',fav:false,added:Date.now()-made.length,tag:st.k==='pend'?String(c).trim():'',event:false});
+    made.push({id:'dx'+Date.now().toString(36)+made.length,dex:rv.d,species:rv.n,form:rv.f,nickname:'',gender:/-f$/.test(k)?'F':'',game:'',method:'',ball:'',date:'',notes:'',fav:false,added:Date.now()-made.length,tag:st.k==='pend'?String(c).trim():'',event:false,shiny:true});
   });
   if(!made.length&&!dropped)return 0;
   snapshot('Before moving the dex into the collection');
@@ -686,13 +687,13 @@ function renderSet(){
    '<span class="lab">Dex for</span><select class="sel" id="scope" aria-label="Whole collection or one game"><option value="home">Everything (Home)</option>'+
    GAMES.map(function(g){return '<option value="'+g.id+'"'+(S.scope===g.id?' selected':'')+'>Only '+esc(g.label)+'</option>'}).join('')+'</select>';
   if(S.kind==='shiny'&&S.scope==='home'&&LOG.idx&&Object.keys(ST.codes).some(function(k){var t=stat(ST.codes[k]);return t.k==='have'||t.k==='pend'}))h+='<div class="migb">Your dex progress is saved the old way and is not in your collection yet. Moving it lets the game dexes and the Pokémon picker use it.</div>';
-  if(S.kind==='shiny'&&LOG.idx){
+  if(LOG.idx){
     h+='<button type="button" class="chip tgl" id="evt" role="switch" aria-checked="'+evtOn(S.scope)+'" aria-pressed="'+evtOn(S.scope)+'" title="Turn off to leave event and traded Pokémon out of this dex">Count event / Not-OT: <b>'+(evtOn(S.scope)?'On':'Off')+'</b></button>';
     h+='<button type="button" class="chip tgl" id="sep" role="switch" aria-checked="'+S.sep+'" aria-pressed="'+S.sep+'" title="When on, each Pokémon in your collection fills only one dex, so extra copies are what fill your game dexes">Separate game boxes: <b>'+(S.sep?'On':'Off')+'</b></button>';
-    var nc=S.scope==='home'?Object.keys(ST.codes).filter(function(k){var t=stat(ST.codes[k]);return t.k==='have'||t.k==='pend'}).length:0;
+    var nc=S.kind==='shiny'&&S.scope==='home'?Object.keys(ST.codes).filter(function(k){var t=stat(ST.codes[k]);return t.k==='have'||t.k==='pend'}).length:0;
     if(nc)h+=S.migArm?'<button type="button" class="chip c-have" id="mig">Tap again: add '+nc+' to the collection</button><button type="button" class="chip" id="migx">Cancel</button>':'<button type="button" class="chip" id="mig" title="Turns your saved dex progress into entries in My collection">Move my dex into the collection</button>';
   }
-  if(S.kind==='shiny'&&LOG.idx){
+  if(LOG.idx){
     h+='<button type="button" class="chip" id="optb" aria-expanded="'+S.optOpen+'">Fill options '+(S.optOpen?'▴':'▾')+'</button>';
     if(S.optOpen){
       h+='<div class="setopts"><div class="lab">How slots are filled</div><div class="seg" role="group" aria-label="How slots are filled"><button type="button" data-fill="auto" aria-pressed="'+(S.fill!=='manual')+'">Automatically</button><button type="button" data-fill="manual" aria-pressed="'+(S.fill==='manual')+'">Only the ones I choose</button></div>'+
@@ -703,14 +704,14 @@ function renderSet(){
       h+='</ol></div>';
     }
   }
-  if(S.scope!=='home')h+='<span class="lab" style="text-transform:none;letter-spacing:0">'+(S.kind==='shiny'&&LOG.idx?'Boxes for '+esc(gameLabel(S.scope))+', filled from your collection in that game\'s Pokédex order.':'Tracks what you have caught in '+esc(gameLabel(S.scope))+', separate from your Home progress.')+'</span>';
+  if(S.scope!=='home')h+='<span class="lab" style="text-transform:none;letter-spacing:0">'+(LOG.idx?'Boxes for '+esc(gameLabel(S.scope))+', filled from your collection in that game\'s Pokédex order.':'Tracks what you have caught in '+esc(gameLabel(S.scope))+', separate from your Home progress.')+'</span>';
   $('setbar').innerHTML=h;
   document.documentElement.classList.toggle('reg',S.kind==='reg');
   document.querySelector('h1').textContent=dexName();document.title=dexName();
   $('sub').textContent=S.kind==='reg'?'Track every Pokémon, box by box. Your progress is saved in this browser.':'Track every shiny, box by box. Your progress is saved in this browser.';
 }
 function setSet(kind,scope){
-  S.kind=kind;S.scope=scope;S.f.game='';S.f.region='';S.sel=null;$('panel').hidden=true;saveUi();
+  S.kind=kind;S.scope=scope;ASSIGN=null;S.f.game='';S.f.region='';S.sel=null;$('panel').hidden=true;saveUi();
   setKeys();loadStore();reapply();renderAll();
 }
 function renderViews(){
@@ -737,7 +738,7 @@ function buildTools(){
   $('tools').innerHTML=h;
   var st=[['all','All'],['have','Collected'],['miss','Missing'],['evo','Needs evolving']];
   $('segStatus').innerHTML=st.map(function(s){return '<button type="button" data-status="'+s[0]+'">'+s[1]+'</button>'}).join('');
-  $('types').innerHTML=TYPES.map(function(t){return '<button type="button" class="tc" data-type="'+t+'" aria-pressed="false" style="--tcol:'+TCOL[t]+';--tink:'+tink(t)+'">'+t+'</button>'}).join('');
+  $('types').innerHTML=TYPES.map(function(t){return '<button type="button" class="tc" data-type="'+t+'" aria-pressed="false" style="--tcol:'+TCOL[t]+';--tink:'+tink(t)+'">'+ticon(t,20)+t+'</button>'}).join('');
   toolsBuilt=true;
 }
 function syncTools(){
@@ -873,11 +874,11 @@ function renderPanel(){
   var e=S.sel,p=$('panel');
   if(!e){p.hidden=true;p.innerHTML='';return}
   var st=statusOf(e),list=curList().filter(match),ix=list.indexOf(e);
-  var types=e.types.map(function(t){return '<span class="tp" style="--tcol:'+(TCOL[t]||'#888')+';--tink:'+tink(t)+'">'+esc(t)+'</span>'}).join('');
+  var types=e.types.map(function(t){return '<span class="tp" style="--tcol:'+(TCOL[t]||'#888')+';--tink:'+tink(t)+'">'+ticon(t,16)+esc(t)+'</span>'}).join('');
   var games=GAMES.map(function(g){var v=avail(e,g.id);return '<div class="'+(v?'':'na')+'" title="'+esc(g.label)+'">'+esc(g.short)+'<b>'+(v?esc(v):'none')+'</b></div>'}).join('');
   var where='Box '+e.box+' · Row '+e.row+' · Slot '+e.slot;
   var edit=e.lf?
-    ((S.kind==='shiny'&&LOG.idx)?logPanel(e)+((e.lf&&e.lf.j)?'<div class="stl"><button type="button" class="chip c-miss" data-set="1">Clear the old progress mark</button></div>':''):
+    ((LOG.idx)?logPanel(e)+((e.lf&&e.lf.j)?'<div class="stl"><button type="button" class="chip c-miss" data-set="1">Clear the old progress mark</button></div>':''):
      (S.scope!=='home'?'<div class="lab">'+esc(gameLabel(S.scope))+'</div><div class="stl"><button type="button" class="chip c-have" data-set="0" aria-pressed="'+(st.k==='have')+'">Caught in '+esc(gameLabel(S.scope))+'</button><button type="button" class="chip c-miss" data-set="1" aria-pressed="'+(st.k==='miss')+'">Not caught</button></div>':nextSteps(st)+catchForm(S.draft)+'<div class="stl"><button type="button" class="chip c-miss" data-set="1" aria-pressed="'+(st.k==='miss')+'">Mark as missing</button></div>'))+
     '<p class="note">Saved on this device. Download a backup from the top of the page now and then.</p>':
     '<p class="note">This entry cannot be edited.</p>';
@@ -982,7 +983,7 @@ document.addEventListener('click',function(ev){
   if(t.hasAttribute('data-ladd')&&S.sel&&S.sel.lf){
     var rv=LOG.rev[S.sel.lf.key.replace(/-f$/,'')];if(!rv)return;
     var v=function(id){var x=$(id);return x?x.value.trim():''};
-    var ent={id:'dx'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),dex:rv.d,species:rv.n,form:rv.f,nickname:v('lgNick'),gender:v('lgG'),game:v('lgGame'),method:'',ball:v('lgBall'),date:'',notes:'',fav:false,added:Date.now(),tag:v('lgTag'),event:!!($('lgEv')&&$('lgEv').checked)};
+    var ent={id:'dx'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),dex:rv.d,species:rv.n,form:rv.f,nickname:v('lgNick'),gender:v('lgG'),game:v('lgGame'),method:'',ball:v('lgBall'),date:'',notes:'',fav:false,added:Date.now(),tag:v('lgTag'),event:!!($('lgEv')&&$('lgEv').checked),shiny:S.kind==='shiny'};
     if(saveLog([ent].concat(LOG.all))){loadLog();renderAll();toast(label(S.sel)+': added to your collection')}else toast('Could not save (browser storage is full or blocked)');
     return;
   }

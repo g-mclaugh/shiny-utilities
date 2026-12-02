@@ -30,7 +30,7 @@ export const ownedIds = derived([dexCodes, useDex, collection, rosterIdx], ([c, 
   if (!on) return s;
   for (const k in c) if (collected(c[k])) s.add(k);
   // every shiny in My collection also counts as owned
-  for (const m of col) { const k = idx.get(`${m.dex}:${/^\d+$/.test(m.form) ? m.form : '0'}`); if (k) s.add(k); }
+  for (const m of col) { if (m.shiny === false) continue; const k = idx.get(`${m.dex}:${/^\d+$/.test(m.form) ? m.form : '0'}`); if (k) s.add(k); }
   return s;
 });
 let started = false;

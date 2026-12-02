@@ -18,7 +18,9 @@ export interface Mon {
   tag: string;
   /** an event / distribution / traded (Not-OT) Pokémon rather than one you caught yourself */
   event: boolean;
+  /** a shiny; entries saved before this flag existed count as shiny */
+  shiny: boolean;
 }
 export const GAMES = ['X/Y', 'ORAS', 'Sun/Moon', 'USUM', 'Sword/Shield', "Let's Go", 'BDSP', 'Legends: Arceus', 'Scarlet/Violet', 'Legends: Z-A', 'Other'];
 export const METHODS = ['Wild / random encounter', 'Mass outbreak', 'Isolated encounter (sandwich)', 'Masuda method', 'Soft reset', 'Raid / Tera raid', 'Event / gift', 'Trade', 'Other'];
-export const blank = (): Mon => ({ id: '', dex: 0, species: '', form: '', nickname: '', gender: '', game: '', method: '', ball: '', date: '', notes: '', fav: false, added: 0, tag: '', event: false });
+export const blank = (): Mon => ({ id: '', dex: 0, species: '', form: '', nickname: '', gender: '', game: '', method: '', ball: '', date: '', notes: '', fav: false, added: 0, tag: '', event: false, shiny: true });
