@@ -2,9 +2,11 @@
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import { LOCATOR_GAMES, OTHER_PAGES, locatorChoice, validChoice } from '#lib/locator/games';
+  import { LOCATOR_GAMES, locatorChoice, validChoice } from '#lib/locator/games';
   import SwshWild from '#lib/locator/SwshWild.svelte';
   import SwshDens from '#lib/locator/SwshDens.svelte';
+  import LgpeView from '#lib/locator/LgpeView.svelte';
+  import PlaView from '#lib/locator/PlaView.svelte';
 
   // ?game=swsh&mode=dens picks the view (old /galar and /galar-wild links land here); with no params the last choice is used
   const choice = $derived(validChoice(page.url.searchParams.get('game'), page.url.searchParams.get('mode'), $locatorChoice));
@@ -23,14 +25,15 @@
   <div class="lt games" role="tablist" aria-label="Game">
     {#each LOCATOR_GAMES as g (g.id)}<button role="tab" aria-selected={choice.game === g.id} class:on={choice.game === g.id} onclick={() => go(g.id, null)}>{g.name}</button>{/each}
   </div>
-  <div class="mut other">Also on their own pages for now: {#each OTHER_PAGES as o, i (o.path)}{i ? ', ' : ''}<a href={resolve(o.path, {})}>{o.name}</a>{/each}.</div>
 
-  <div class="lt modes" role="tablist" aria-label="View">
+  {#if game.modes.length > 1}<div class="lt modes" role="tablist" aria-label="View">
     {#each game.modes as m (m.id)}<button role="tab" aria-selected={choice.mode === m.id} class:on={choice.mode === m.id} onclick={() => go(game.id, m.id)}>{m.name}</button>{/each}
-  </div>
+  </div>{/if}
 
   {#if choice.game === 'swsh'}
     {#if choice.mode === 'dens'}<SwshDens onmode={(m) => go('swsh', m)} />{:else}<SwshWild onmode={(m) => go('swsh', m)} />{/if}
+  {:else if choice.game === 'lgpe'}<LgpeView />
+  {:else if choice.game === 'pla'}<PlaView />
   {/if}
 </div>
 
@@ -39,8 +42,6 @@
   .tag { font-size: 12px; font-weight: 600; color: var(--mut); margin-left: 6px; }
   .games { margin-top: 12px; }
   .modes { margin-top: 10px; }
-  .other { margin-top: 6px; font-size: 12px; }
-  .other a { color: var(--acc); }
   .lt { display: flex; gap: 4px; flex-wrap: wrap; }
   .lt button { border: 1px solid var(--line); background: var(--panel2); color: var(--mut); border-radius: 8px; padding: 6px 12px; font: inherit; font-weight: 600; cursor: pointer; }
   .lt button:hover { color: var(--txt); border-color: #44537e; }

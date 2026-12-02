@@ -9,18 +9,28 @@
     map: MapSpec; region: string; selectedLoc?: string | null; litRegions?: string[]; litLocs?: Set<string>; onregion: (r: string) => void; onloc: (id: string) => void;
   } = $props();
   let zoom = $state(true);
-  const zoomed = $derived(zoom ? (map.regions[region] ?? null) : null);
   const ov = $derived(map.overview);
-  const view = $derived(zoomed ? zoomed.view : zoom ? (map.zoomBoxes?.[region] ?? `0 0 ${ov.w} ${ov.h}`) : `0 0 ${ov.w} ${ov.h}`);
+  /** maps with no zoomed views (Let's Go, Hisui) are always the overview */
+  const zoomable = $derived(Object.keys(map.regions).length > 0);
+  const zoomed = $derived(zoomable && zoom ? (map.regions[region] ?? null) : null);
+  const whole = $derived(ov.view ?? `0 0 ${ov.w} ${ov.h}`);
+  const view = $derived(zoomed ? zoomed.view : zoomable && zoom ? (map.zoomBoxes?.[region] ?? whole) : whole);
+  const ls = $derived(ov.labelSize ?? 24);
   const keys = (e: KeyboardEvent, f: () => void) => (e.key === 'Enter' || e.key === ' ') && f();
   const note = $derived(zoomed ? (map.notes?.[region] ?? map.note ?? '') : '');
 </script>
 
-<div class="bar">
+{#if zoomable}<div class="bar">
   <button class="chip" type="button" onclick={() => (zoom = !zoom)}>{zoom ? 'Show whole map' : 'Zoom to region'}</button>
-</div>
-<div class="wrap" class:whole={!zoom}>
-  <svg viewBox={view} role="group" aria-label={map.name}>
+</div>{/if}
+<div class="wrap" class:whole={zoomable && !zoom} class:wide={!zoomable}>
+  <svg viewBox={view} role="group" aria-label={map.name} class:tiles={ov.variant === 'tiles'} class:px={ov.pixelated}>
+    <defs>
+      <pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <path d="M0 0H12V12H0Z" fill="rgba(12, 18, 38, 0.78)" />
+        <path d="M0 0H5V12H0Z" fill="rgba(160, 170, 195, 0.35)" />
+      </pattern>
+    </defs>
     {#if zoomed}
       <image href={asset(zoomed.image)} x="0" y="0" width={zoomed.w} height={zoomed.h} />
       {#each zoomed.markers as k (k.id)}
@@ -34,17 +44,22 @@
       {/each}
     {:else}
       <image href={asset(ov.image)} x="0" y="0" width={ov.w} height={ov.h} />
-      {#each ov.shapes as sh (sh.id)}
-        {#if sh.path}
+      {#each ov.shapes as sh, i (i)}
+        {#if sh.state === 'gone'}
+          <!-- hover only: the place is not in this game -->
+          {#if sh.rect}<rect x={sh.rect[0]} y={sh.rect[1]} width={sh.rect[2] - sh.rect[0]} height={sh.rect[3] - sh.rect[1]} class="reg gone" role="img" aria-label={sh.title ?? sh.name}><title>{sh.title ?? sh.name}</title></rect>{/if}
+        {:else}
+          {@const on = () => onregion(sh.id)}
+          {@const cls = { off: sh.state === 'off', sel: region === sh.id, hl: sh.state !== 'off' && litRegions.includes(sh.id) }}
           <!-- svelte-ignore a11y_click_events_have_key_events -->
-          <path d={sh.path} class="reg" class:sel={region === sh.id} class:hl={litRegions.includes(sh.id)} role="button" tabindex="0" aria-label={sh.name} onclick={() => onregion(sh.id)} onkeydown={(e) => keys(e, () => onregion(sh.id))}><title>{sh.name}</title></path>
-        {:else if sh.ellipse}
-          <!-- svelte-ignore a11y_click_events_have_key_events -->
-          <ellipse cx={sh.ellipse[0]} cy={sh.ellipse[1]} rx={sh.ellipse[2]} ry={sh.ellipse[3]} class="reg" class:sel={region === sh.id} class:hl={litRegions.includes(sh.id)} role="button" tabindex="0" aria-label={sh.name} onclick={() => onregion(sh.id)} onkeydown={(e) => keys(e, () => onregion(sh.id))}><title>{sh.name}</title></ellipse>
+          {#if sh.path}<path d={sh.path} class="reg" class:off={cls.off} class:sel={cls.sel} class:hl={cls.hl} role="button" tabindex="0" aria-label={sh.name} onclick={on} onkeydown={(e) => keys(e, on)}><title>{sh.title ?? sh.name}</title></path>
+          {:else if sh.points}<polygon points={sh.points} class="reg" class:off={cls.off} class:sel={cls.sel} class:hl={cls.hl} role="button" tabindex="0" aria-label={sh.name} onclick={on} onkeydown={(e) => keys(e, on)}><title>{sh.title ?? sh.name}</title></polygon>
+          {:else if sh.ellipse}<ellipse cx={sh.ellipse[0]} cy={sh.ellipse[1]} rx={sh.ellipse[2]} ry={sh.ellipse[3]} class="reg" class:off={cls.off} class:sel={cls.sel} class:hl={cls.hl} role="button" tabindex="0" aria-label={sh.name} onclick={on} onkeydown={(e) => keys(e, on)}><title>{sh.title ?? sh.name}</title></ellipse>
+          {:else if sh.rect}<rect x={sh.rect[0]} y={sh.rect[1]} width={sh.rect[2] - sh.rect[0]} height={sh.rect[3] - sh.rect[1]} class="reg" class:off={cls.off} class:sel={cls.sel} class:hl={cls.hl} role="button" tabindex={sh.tab === false ? -1 : 0} aria-label={sh.name} onclick={on} onkeydown={(e) => keys(e, on)}><title>{sh.title ?? sh.name}</title></rect>{/if}
         {/if}
       {/each}
-      {#if !zoom}
-        {#each ov.shapes as sh (sh.id)}<text x={sh.label[0]} y={sh.label[1]} text-anchor="middle" class:sel={region === sh.id}>{sh.name}</text>{/each}
+      {#if !zoomable || !zoom}
+        {#each ov.shapes as sh, i (i)}{#if sh.label}<text x={sh.label[0]} y={sh.label[1]} text-anchor="middle" style:font-size="{ls}px" style:stroke-width="{ls / 4}px" class:sel={region === sh.id}>{sh.name}</text>{/if}{/each}
       {/if}
     {/if}
   </svg>
@@ -55,6 +70,18 @@
   .bar { margin-bottom: 6px; }
   .wrap { max-width: 420px; line-height: 0; }
   .wrap.whole { max-width: 300px; }
+  .wrap.wide { max-width: 640px; }
+  svg.px image { image-rendering: pixelated; }
+  .reg.off { fill: rgba(150, 150, 150, 0.12); }
+  .reg.off:hover { fill: rgba(150, 150, 150, 0.35); stroke: #9aa3b8; }
+  .reg.gone { fill: url(#hatch); cursor: default; stroke: transparent; }
+  .reg.gone:hover { stroke: #cbd5e1; fill: url(#hatch); }
+  .tiles .reg { fill: rgba(255, 255, 255, 0.02); stroke: transparent; stroke-dasharray: none; stroke-width: 3; }
+  .tiles .reg:hover { fill: rgba(124, 156, 255, 0.35); stroke: #7c9cff; }
+  .tiles .reg.off:hover { fill: rgba(150, 150, 150, 0.35); stroke: #9aa3b8; }
+  .tiles .reg.hl { fill: rgba(255, 213, 74, 0.55); stroke: #ffb300; }
+  .tiles .reg.sel { stroke: #7c9cff; stroke-width: 5; fill: rgba(124, 156, 255, 0.3); }
+  .tiles .reg.off.sel { stroke: #9aa3b8; fill: rgba(150, 150, 150, 0.3); }
   svg { width: 100%; height: auto; display: block; border-radius: 10px; }
   .mut { color: var(--mut); font-size: 12px; margin-top: 6px; }
   .reg, .zone { fill: rgba(255, 255, 255, 0.03); stroke: rgba(255, 255, 255, 0.65); stroke-width: 2; stroke-dasharray: 6 4; cursor: pointer; vector-effect: non-scaling-stroke; }

@@ -18,7 +18,7 @@
     ['/breeding', 'Breeding'],
     ['/radar', 'Poké Radar'],
     ['/combo', 'Catch combo'],
-    ['/sandwich', 'Sandwiches'], ['/locator', 'Locator'], ['/arceus', 'Legends: Arceus'], ['/kanto', 'Let\'s Go map'],
+    ['/sandwich', 'Sandwiches'], ['/locator', 'Locator'],
     ['/dex', 'My dex'],
     ['/collection', 'My collection'],
     ['/backup', 'Backup']
