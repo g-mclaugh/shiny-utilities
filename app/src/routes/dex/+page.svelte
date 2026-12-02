@@ -4,7 +4,7 @@
   import type { Mon } from '#lib/collection/types';
   import MonEditor from '#lib/collection/MonEditor.svelte';
   // The dex tracker ships with this site (static/dex-tracker) and shares this origin, so its saved progress is shared with these tools.
-  const SRC = resolve('/dex-tracker/' as any, {}) + '?v=6';
+  const SRC = resolve('/dex-tracker/' as any, {}) + '?v=7';
   let adding = $state<Mon | null>(null);
   let frame: HTMLIFrameElement;
 

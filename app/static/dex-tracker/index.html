@@ -43,8 +43,6 @@ h1{font:700 clamp(26px,4vw,38px)/1.05 var(--font-d);letter-spacing:-.02em;margin
 .top p{margin:6px 0 0;color:var(--muted)}
 .setbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
 html.reg .spr{background-image:url(sprites-regular.webp)}
-html.flat .spr{background-image:url(sprites2d-shiny.webp)}
-html.flat.reg .spr{background-image:url(sprites2d-regular.webp)}
 .sync{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
 .btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 12px;font-weight:500}
 .btn:hover{border-color:var(--iris)}
@@ -305,9 +303,6 @@ function fmt(n){return Number(n).toLocaleString('en-US')}
 
 /* ---------- saved UI state ---------- */
 try{var u=JSON.parse(localStorage.getItem('shinydex.ui')||'{}');if(u.view)S.view=u.view;if(u.mode)S.mode=u.mode;if(u.quick)S.quick=true;if(u.rtab==='game')S.rtab='game';if(u.kind==='reg')S.kind='reg';if(u.evtBy&&typeof u.evtBy==='object')S.evtBy=u.evtBy;if(u.evt===false)S.evtBy.home=false;if(u.sep)S.sep=true;if(u.fill==='manual')S.fill='manual';if(Array.isArray(u.order))S.order=u.order;if(typeof u.scope==='string'&&/^[a-z0-9]+$/.test(u.scope))S.scope=u.scope}catch(e){}
-/* The site-wide Models / Sprites switch (the header of the site writes sv_art; this page shares its origin). Forms with no classic sprite keep their model. */
-function applyArt(){var f=false;try{f=localStorage.getItem('sv_art')==='"sprites"'||localStorage.getItem('sv_art')==='sprites'}catch(e){}document.documentElement.classList.toggle('flat',f)}
-applyArt();window.addEventListener('storage',function(e){if(!e.key||e.key==='sv_art')applyArt()});
 function saveUi(){try{localStorage.setItem('shinydex.ui',JSON.stringify({view:S.view,mode:S.mode,quick:S.quick,rtab:S.rtab,kind:S.kind,scope:S.scope,evtBy:S.evtBy,sep:S.sep,fill:S.fill,order:S.order}))}catch(e){}}
 
 /* ---------- sheet parsing ---------- */

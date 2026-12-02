@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { artStyle, artChain } from '#lib/art';
+  import { artChain } from '#lib/art';
   let { file, size = 36, shiny = true }: { file: string | null; size?: number; shiny?: boolean } = $props();
-  const chain = $derived(file ? artChain($artStyle, file, shiny) : []);
-  // each failed load moves to the next source (classic sprite -> shipped model -> older folder -> PokeAPI model)
+  const chain = $derived(file ? artChain(file, shiny) : []);
+  // each failed load moves to the next source (shipped model -> older folder -> PokeAPI model)
   let step = $state(0);
   $effect(() => { chain; step = 0; });
   const url = $derived(chain[Math.min(step, chain.length - 1)] ?? '');
