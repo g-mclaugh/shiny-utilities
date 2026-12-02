@@ -180,6 +180,8 @@ html.reg .spr{background-image:url(sprites-regular.webp)}
 .pg div.na b{color:var(--muted);font-weight:400}
 .stl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .lgrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.chip.tgl[aria-pressed="true"]{background:var(--iris);border-color:var(--iris);color:var(--iris-ink)}
+.chip.tgl b{font-weight:800;margin-left:2px}
 .migb{flex-basis:100%;background:var(--panel);border:1px solid var(--gold);border-radius:10px;padding:8px 12px;font-size:13px}
 .setopts{flex-basis:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px}
 .setopts small{display:block;color:var(--muted);margin-top:6px}
@@ -553,8 +555,10 @@ function renderRegions(){
     }).join('');
   }else{
     var by={};REGIONS.forEach(function(r){by[r.id]=[]});
-    view.forEach(function(e){var r=regionOf(e);if(r)by[r].push(e)});
-    tiles=REGIONS.map(function(r){
+    view.forEach(function(e){if(S.scope==='home'&&S.f.game&&!avail(e,S.f.game))return;var r=regionOf(e);if(r)by[r].push(e)});
+    /* a game with no Pokémon from a region (e.g. ORAS has nothing from Unova onward) does not list that region */
+    if(S.f.region&&!by[S.f.region].length)S.f.region='';
+    tiles=REGIONS.filter(function(r){return by[r.id].length}).map(function(r){
       var c=counts(by[r.id]),pct=c.total?Math.round(c.caught/c.total*100):0;
       return '<button type="button" class="rt" data-region="'+r.id+'" aria-pressed="'+(S.f.region===r.id)+'" title="'+esc(r.name+': '+c.have+' complete in Home, '+(c.game+c.evo)+' caught elsewhere, '+c.miss+' missing')+'">'+
         '<div class="rn">'+esc(r.name)+'<small>Gen '+r.gen+'</small></div><div class="rp">'+pct+'<small>%</small></div>'+barHtml(c,'m')+'<div class="rc">'+fmt(c.caught)+' / '+fmt(c.total)+'</div></button>';
@@ -683,8 +687,8 @@ function renderSet(){
    GAMES.map(function(g){return '<option value="'+g.id+'"'+(S.scope===g.id?' selected':'')+'>Only '+esc(g.label)+'</option>'}).join('')+'</select>';
   if(S.kind==='shiny'&&S.scope==='home'&&LOG.idx&&Object.keys(ST.codes).some(function(k){var t=stat(ST.codes[k]);return t.k==='have'||t.k==='pend'}))h+='<div class="migb">Your dex progress is saved the old way and is not in your collection yet. Moving it lets the game dexes and the Pokémon picker use it.</div>';
   if(S.kind==='shiny'&&LOG.idx){
-    h+='<button type="button" class="chip" id="evt" aria-pressed="'+evtOn(S.scope)+'" title="Turn off to leave event and traded Pokémon out of this dex">Count event / Not-OT</button>';
-    h+='<button type="button" class="chip" id="sep" aria-pressed="'+S.sep+'" title="When on, each Pokémon in your collection fills only one dex, so extra copies are what fill your game dexes">Separate game boxes</button>';
+    h+='<button type="button" class="chip tgl" id="evt" role="switch" aria-checked="'+evtOn(S.scope)+'" aria-pressed="'+evtOn(S.scope)+'" title="Turn off to leave event and traded Pokémon out of this dex">Count event / Not-OT: <b>'+(evtOn(S.scope)?'On':'Off')+'</b></button>';
+    h+='<button type="button" class="chip tgl" id="sep" role="switch" aria-checked="'+S.sep+'" aria-pressed="'+S.sep+'" title="When on, each Pokémon in your collection fills only one dex, so extra copies are what fill your game dexes">Separate game boxes: <b>'+(S.sep?'On':'Off')+'</b></button>';
     var nc=S.scope==='home'?Object.keys(ST.codes).filter(function(k){var t=stat(ST.codes[k]);return t.k==='have'||t.k==='pend'}).length:0;
     if(nc)h+=S.migArm?'<button type="button" class="chip c-have" id="mig">Tap again: add '+nc+' to the collection</button><button type="button" class="chip" id="migx">Cancel</button>':'<button type="button" class="chip" id="mig" title="Turns your saved dex progress into entries in My collection">Move my dex into the collection</button>';
   }
