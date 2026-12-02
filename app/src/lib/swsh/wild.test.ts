@@ -91,3 +91,27 @@ describe('spawnsOf', () => {
     expect(spawnsOf(data, 'no-such-key', 'both', null)).toEqual([]);
   });
 });
+
+describe('other forms data', () => {
+  const forms = JSON.parse(readFileSync(new URL('data/mon_forms.json', root), 'utf8')) as import('./forms').FormsData;
+  it('only lists species that spawn in the wild, with sprites for both versions', () => {
+    const dexes = new Set(Object.values(data.mons).map((m) => String(m.d)));
+    for (const [d, f] of Object.entries(forms)) {
+      expect(dexes.has(d), d).toBe(true);
+      expect(f.forms.length).toBeGreaterThan(0);
+      for (const x of f.forms) for (const kind of ['normal', 'shiny']) expect(existsSync(new URL(`assets/sprites/home/${kind}/${x.file}`, root)), `${kind} ${x.file}`).toBe(true);
+    }
+  });
+  it('includes known gender and stripe differences but not regional forms', () => {
+    expect(forms['678'].forms[0].label).toBe('Female');
+    expect(forms['876'].forms[0].label).toBe('Female');
+    expect(forms['550'].base).toBe('Red-Striped');
+    expect(forms['52']).toBeUndefined();
+    expect(forms['263']).toBeUndefined();
+  });
+  it('has icons for every method and weather', async () => {
+    const { methodIcon, weatherIcon } = await import('./forms');
+    for (const m of data.methods) expect(methodIcon(m), m).not.toBe('');
+    for (let w = 1; w < data.weathers.length; w++) expect(weatherIcon(w), String(w)).not.toBe('');
+  });
+});

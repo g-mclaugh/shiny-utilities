@@ -9,13 +9,18 @@
   import { label, type Game } from '#lib/swsh/logic';
   import { findSpawns, regionsOf, locationsOf, sectionsFor, weatherLabel, weatherName, hasWeather, levelText, rateText, type WildData } from '#lib/swsh/wild';
 
+  import type { FormsData } from '#lib/swsh/forms';
   let data = $state<WildData | null>(null);
+  let forms = $state<FormsData>({});
   let failed = $state(false);
   let query = $state('');
   let region = $state('galar');
   let selected = $state<string | null>(null);
 
-  onMount(() => { loadJSON<WildData>('data/swsh_wild.json').then((d) => (data = d), () => (failed = true)); });
+  onMount(() => {
+    loadJSON<WildData>('data/swsh_wild.json').then((d) => (data = d), () => (failed = true));
+    loadJSON<FormsData>('data/mon_forms.json').then((f) => (forms = f), () => {});
+  });
 
   const GAMES: [Game, string][] = [['both', 'Both games'], ['sword', 'Sword'], ['shield', 'Shield']];
   const found = $derived(data ? findSpawns(data, query, $swGame, $swWeather) : []);
@@ -60,7 +65,7 @@
       <div class="hit">
         <Sprite file={f.mon.file} size={44} shiny={false} />
         <div>
-          <MonPeek {data} monKey={f.key} game={$swGame} weather={$swWeather} onloc={pickLoc}><b>{label(f.mon)}</b></MonPeek> <span class="mut">{f.hits.length} spawn{f.hits.length === 1 ? '' : 's'}</span>
+          <MonPeek {data} {forms} monKey={f.key} game={$swGame} weather={$swWeather} onloc={pickLoc}><b>{label(f.mon)}</b></MonPeek> <span class="mut">{f.hits.length} spawn{f.hits.length === 1 ? '' : 's'}</span>
           <ul>
             {#each f.hits as h, i (i)}
               <li>
@@ -110,7 +115,7 @@
             {#each s.entries as e, ei (ei)}
               {@const m = data.mons[e[0]]}
               <tr class:found={found.some((f) => f.key === e[0])}>
-                <td><span class="nm"><MonPeek {data} monKey={e[0]} game={$swGame} weather={$swWeather} onloc={pickLoc}><Sprite file={m.file} size={32} shiny={false} /> {label(m)}</MonPeek>{#if both && e[4] !== 'B'} <span class="vtag {e[4] === 'S' ? 'sword' : 'shield'}">{vname(e[4])}</span>{/if}</span></td>
+                <td><span class="nm"><MonPeek {data} {forms} monKey={e[0]} game={$swGame} weather={$swWeather} onloc={pickLoc}><Sprite file={m.file} size={32} shiny={false} /> {label(m)}</MonPeek>{#if both && e[4] !== 'B'} <span class="vtag {e[4] === 'S' ? 'sword' : 'shield'}">{vname(e[4])}</span>{/if}</span></td>
                 <td class="r">{e[1] === null ? '–' : `${Math.round(e[1] * 100) / 100}%`}</td>
                 <td class="r">{levelText(e[2], e[3])}</td>
               </tr>

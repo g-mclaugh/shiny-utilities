@@ -2,15 +2,17 @@
   import type { Snippet } from 'svelte';
   import Sprite from '#lib/components/Sprite.svelte';
   import { label, type Game, type SMon } from '#lib/swsh/logic';
-  import { spawnsOf, levelText, rateText, weatherLabel, type WildData } from '#lib/swsh/wild';
+  import { spawnsOf, levelText, weatherName, type WildData, type Hit } from '#lib/swsh/wild';
+  import type { FormsData } from '#lib/swsh/forms';
+  import { methodIcon, weatherIcon } from '#lib/swsh/forms';
 
   /** A Pokémon name/sprite that opens a card on hover or focus, and stays open when clicked: dex number, normal and shiny side by side, and where it spawns. */
-  let { data, monKey, game, weather, onloc, children }: {
-    data: WildData; monKey: string; game: Game; weather: number | null; onloc?: (id: string) => void; children: Snippet;
+  let { data, forms = {}, monKey, game, weather, onloc, children }: {
+    data: WildData; forms?: FormsData; monKey: string; game: Game; weather: number | null; onloc?: (id: string) => void; children: Snippet;
   } = $props();
 
   const mon = $derived<SMon>(data.mons[monKey]);
-  const MAX = 6;
+  const MAX = 5;
   let hover = $state(false);
   let pinned = $state(false);
   let x = $state(8);
@@ -22,6 +24,19 @@
   const open = $derived(hover || pinned);
   const hits = $derived(open ? spawnsOf(data, monKey, game, weather) : []);
   const filtered = $derived(game !== 'both' || weather !== null);
+  /** Other forms worth showing (gender and similar); regional forms have their own entry and show none. */
+  const extra = $derived(mon.fl ? null : (forms[String(mon.d)] ?? null));
+  interface Place { hit: Hit; more: number }
+  /** One row per location: its best spawn, plus how many other spawns it has there. */
+  const places = $derived.by<Place[]>(() => {
+    const out: Place[] = [];
+    for (const h of hits) {
+      const p = out.find((x) => x.hit.loc.id === h.loc.id);
+      if (p) p.more++; else out.push({ hit: h, more: 0 });
+    }
+    return out;
+  });
+  const wx = (h: Hit) => (h.weathers.includes(0) || h.weathers.length > 4 ? null : h.weathers);
   const uid = `peek-${Math.random().toString(36).slice(2, 8)}`;
 
   function place() {
@@ -53,23 +68,39 @@
     style="left:{x}px;{up ? `bottom:${y}px` : `top:${y}px`}" onmouseenter={show} onmouseleave={hide}>
     <div class="hd"><span class="dex">#{String(mon.d).padStart(3, '0')}</span> <b>{label(mon)}</b>
       <button class="x" type="button" aria-label="Close" onclick={close}>×</button></div>
-    <div class="pair">
-      <figure><Sprite file={mon.file} size={96} shiny={false} /><figcaption>Normal</figcaption></figure>
-      <figure><Sprite file={mon.file} size={96} shiny={true} /><figcaption class="sh">Shiny</figcaption></figure>
-    </div>
+    {#if extra}
+      <div class="forms">
+        <div class="fh"><span></span><span>Normal</span><span class="sh">Shiny</span></div>
+        {#each [{ label: extra.base ?? 'Default', file: mon.file }, ...extra.forms] as f (f.file)}
+          <div class="fr"><span class="fl">{f.label}</span>
+            <span class="fs"><Sprite file={f.file} size={72} shiny={false} /></span>
+            <span class="fs"><Sprite file={f.file} size={72} shiny={true} /></span></div>
+        {/each}
+      </div>
+    {:else}
+      <div class="pair">
+        <figure><Sprite file={mon.file} size={96} shiny={false} /><figcaption>Normal</figcaption></figure>
+        <figure><Sprite file={mon.file} size={96} shiny={true} /><figcaption class="sh">Shiny</figcaption></figure>
+      </div>
+    {/if}
     <div class="loc">
-      {#if !hits.length}<div class="mut">No wild spawns{filtered ? ' with the current game and weather' : ''}.</div>
+      {#if !places.length}<div class="mut">No wild spawns{filtered ? ' with the current game and weather' : ''}.</div>
       {:else}
-        <div class="lh">Where it spawns{filtered ? ' (current game and weather)' : ''}</div>
+        <div class="lh">Found in {places.length} place{places.length === 1 ? '' : 's'}{#if filtered} <span class="mut">(current game and weather)</span>{/if}</div>
         <ul>
-          {#each hits.slice(0, MAX) as h, i (i)}
+          {#each places.slice(0, MAX) as p (p.hit.loc.id)}
+            {@const h = p.hit}
             <li>
-              {#if onloc}<button type="button" class="lnk" onclick={() => pick(h.loc.id)}>{h.loc.name}</button>{:else}{h.loc.name}{/if}{#if h.area && h.area !== 'Main Area'}{' '}<span class="mut">({h.area})</span>{/if}
-              <span class="mut">· {h.method} · {rateText(h.rate)} · Lv {levelText(h.lo, h.hi)} · {weatherLabel(data, h.loc, h.weathers)}</span>
+              <span class="ic" title={h.method}>{methodIcon(h.method)}</span>
+              <span class="mid">
+                {#if onloc}<button type="button" class="lnk" onclick={() => pick(h.loc.id)}>{h.loc.name}</button>{:else}<b>{h.loc.name}</b>{/if}
+                <span class="sub">Lv {levelText(h.lo, h.hi)}{#if wx(h)}{' · '}{#each wx(h)! as w (w)}<span title={weatherName(data, w)}>{weatherIcon(w)}</span>{/each}{/if}{#if p.more}{' · '}+{p.more} more here{/if}</span>
+              </span>
+              <span class="rt">{#if h.rate === null}<span class="mut">wanders</span>{:else}<b>{Math.round(h.rate * 100) / 100}%</b><span class="bar"><i style="width:{Math.min(100, h.rate)}%"></i></span>{/if}</span>
             </li>
           {/each}
         </ul>
-        {#if hits.length > MAX}<div class="mut">and {hits.length - MAX} more. Search the name to see them all.</div>{/if}
+        {#if places.length > MAX}<div class="mut more">and {places.length - MAX} more place{places.length - MAX === 1 ? '' : 's'}. Search the name to see them all.</div>{/if}
       {/if}
     </div>
   </div>
@@ -88,8 +119,23 @@
   figure { margin: 0; text-align: center; background: var(--panel2); border-radius: 10px; padding: 6px 10px 4px; }
   figcaption { font-size: 11px; color: var(--mut); margin-top: 2px; }
   figcaption.sh { color: #ffd54a; font-weight: 700; }
-  .lh { font-weight: 700; margin-bottom: 4px; }
-  ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; }
+  .forms { margin: 6px 0; background: var(--panel2); border-radius: 10px; padding: 6px 8px; display: grid; gap: 2px; }
+  .fh, .fr { display: grid; grid-template-columns: 64px 1fr 1fr; align-items: center; text-align: center; }
+  .fh { font-size: 11px; color: var(--mut); }
+  .fh .sh { color: #ffd54a; font-weight: 700; }
+  .fr + .fr { border-top: 1px solid var(--line); }
+  .fl { text-align: left; font-size: 11px; color: var(--mut); font-weight: 600; }
+  .fs { display: flex; justify-content: center; }
+  .lh { font-weight: 700; margin: 8px 0 6px; }
+  ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  li { display: grid; grid-template-columns: 26px 1fr 64px; gap: 8px; align-items: center; }
+  .ic { width: 26px; height: 26px; border-radius: 8px; background: var(--panel2); display: grid; place-items: center; font-size: 14px; }
+  .mid { display: grid; min-width: 0; }
+  .sub { color: var(--mut); font-size: 11px; }
+  .rt { display: grid; justify-items: end; gap: 3px; font-size: 12px; }
+  .bar { width: 100%; height: 5px; border-radius: 3px; background: var(--panel2); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, #5aa2ff, #7cf0c9); border-radius: 3px; }
+  .more { margin-top: 6px; }
   .mut { color: var(--mut); }
-  .lnk { background: none; border: 0; padding: 0; color: var(--acc); cursor: pointer; font: inherit; text-decoration: underline; }
+  .lnk { background: none; border: 0; padding: 0; color: var(--acc); cursor: pointer; font: inherit; text-decoration: underline; text-align: left; justify-self: start; }
 </style>
