@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
-import { findSpawns, sectionsFor, weatherLabel, byRateThenLevel, inGame, weatherOk, hasWeather, type WildData, type WEntry } from './wild';
+import { findSpawns, spawnsOf, sectionsFor, weatherLabel, byRateThenLevel, inGame, weatherOk, hasWeather, type WildData, type WEntry } from './wild';
 import { WILD_ZONES } from './zones';
 
 const root = new URL('../../../../', import.meta.url);
@@ -19,7 +19,10 @@ describe('wild spawn data', () => {
       expect(l.areas[g.a]).not.toBeUndefined();
       for (const e of g.e) { expect(data.mons[e[0]], e[0]).toBeTruthy(); expect(e[2]).toBeLessThanOrEqual(e[3]); }
     }
-    for (const m of Object.values(data.mons)) expect(existsSync(new URL(`assets/sprites/home/shiny/${m.file}`, root)), m.file).toBe(true);
+    for (const m of Object.values(data.mons)) {
+      expect(existsSync(new URL(`assets/sprites/home/shiny/${m.file}`, root)), `shiny ${m.file}`).toBe(true);
+      expect(existsSync(new URL(`assets/sprites/home/normal/${m.file}`, root)), `normal ${m.file}`).toBe(true);
+    }
   });
   it('has random spawn tables that add up to about 100% in each game', () => {
     const known = new Set(['dappled-grove', 'courageous-cavern', 'soothing-wetlands', 'training-lowlands']); // sums Serebii itself gets wrong
@@ -73,5 +76,18 @@ describe('sorting and weather', () => {
   it('filters by game', () => {
     const only = findSpawns(data, 'lotad', 'sword', null).flatMap((f) => f.hits);
     expect(only.every((h) => h.games !== 'H')).toBe(true);
+  });
+});
+
+describe('spawnsOf', () => {
+  it('matches the hits findSpawns lists for the same species', () => {
+    const f = findSpawns(data, 'wingull', 'both', null)[0];
+    expect(spawnsOf(data, f.key, 'both', null)).toEqual(f.hits);
+    expect(f.hits.length).toBeGreaterThan(0);
+  });
+  it('respects the game filter and is empty for a species with no spawns', () => {
+    const f = findSpawns(data, 'jangmo', 'both', null).find((x) => x.mon.n === 'Jangmo-o');
+    if (f) for (const h of spawnsOf(data, f.key, 'shield', null)) expect(h.games).not.toBe('S');
+    expect(spawnsOf(data, 'no-such-key', 'both', null)).toEqual([]);
   });
 });

@@ -3,6 +3,7 @@
   import { resolve } from '$app/paths';
   import Sprite from '#lib/components/Sprite.svelte';
   import GalarMap from '#lib/components/GalarMap.svelte';
+  import MonPeek from '#lib/components/MonPeek.svelte';
   import { loadJSON } from '#lib/data';
   import { swGame, swWeather } from '#lib/swsh/store';
   import { label, type Game } from '#lib/swsh/logic';
@@ -37,7 +38,7 @@
 
 <div class="page">
   <h1 style="font-size:20px">Sword/Shield wild spawns <span class="tag">where and in what weather</span></h1>
-  <div class="note">Search a Pokémon to see where it spawns in the wild, with its rate and level, or browse a location. Lists are sorted by the highest rate first, then the highest level. The weather filter narrows the lists to one kind of weather. Looking for raid dens? <a href={resolve('/galar', {})}>Sword/Shield dens</a>.</div>
+  <div class="note">Search a Pokémon to see where it spawns in the wild, with its rate and level, or browse a location. Lists are sorted by the highest rate first, then the highest level. Hover or click a Pokémon to see its dex number, its normal and shiny forms side by side, and where it spawns. The weather filter narrows the lists to one kind of weather. Looking for raid dens? <a href={resolve('/galar', {})}>Sword/Shield dens</a>.</div>
 
   {#if failed}<div class="note" style="margin-top:12px">Could not load the spawn data. Reload the page to try again.</div>
   {:else if !data}<div class="note" style="margin-top:12px">Loading…</div>
@@ -57,9 +58,9 @@
     {#if query.trim() && !found.length}<div class="mut">Not found in the wild{$swGame === 'both' ? '' : ' in this game'}{$swWeather ? ` in ${weatherName(data, $swWeather).toLowerCase()} weather` : ''}. It may be a raid den Pokémon, a gift or a Max Lair reward instead.</div>{/if}
     {#each found as f (f.key)}
       <div class="hit">
-        <Sprite file={f.mon.file} size={44} />
+        <Sprite file={f.mon.file} size={44} shiny={false} />
         <div>
-          <b>{label(f.mon)}</b> <span class="mut">{f.hits.length} spawn{f.hits.length === 1 ? '' : 's'}</span>
+          <MonPeek {data} monKey={f.key} game={$swGame} weather={$swWeather} onloc={pickLoc}><b>{label(f.mon)}</b></MonPeek> <span class="mut">{f.hits.length} spawn{f.hits.length === 1 ? '' : 's'}</span>
           <ul>
             {#each f.hits as h, i (i)}
               <li>
@@ -109,7 +110,7 @@
             {#each s.entries as e, ei (ei)}
               {@const m = data.mons[e[0]]}
               <tr class:found={found.some((f) => f.key === e[0])}>
-                <td><span class="nm"><Sprite file={m.file} size={32} /> {label(m)}{#if both && e[4] !== 'B'} <span class="vtag {e[4] === 'S' ? 'sword' : 'shield'}">{vname(e[4])}</span>{/if}</span></td>
+                <td><span class="nm"><MonPeek {data} monKey={e[0]} game={$swGame} weather={$swWeather} onloc={pickLoc}><Sprite file={m.file} size={32} shiny={false} /> {label(m)}</MonPeek>{#if both && e[4] !== 'B'} <span class="vtag {e[4] === 'S' ? 'sword' : 'shield'}">{vname(e[4])}</span>{/if}</span></td>
                 <td class="r">{e[1] === null ? '–' : `${Math.round(e[1] * 100) / 100}%`}</td>
                 <td class="r">{levelText(e[2], e[3])}</td>
               </tr>

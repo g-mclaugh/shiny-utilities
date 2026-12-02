@@ -54,27 +54,32 @@ type Loc2 = WLoc;
 export interface Found { key: string; mon: SMon; hits: Hit[] }
 
 /** Every place a species spawns for the chosen game and weather, best rates first. */
+/** Every wild spawn of one species/form (by key), merged across weathers and sorted rate desc, then level desc. */
+export function spawnsOf(d: WildData, key: string, game: Game, weather: number | null): Hit[] {
+  const hits: Hit[] = [];
+  for (const loc of d.locations) {
+    for (const g of loc.g) {
+      if (!weatherOk(g.w, weather)) continue;
+      for (const e of g.e) {
+        if (e[0] !== key || !inGame(e[4], game)) continue;
+        const area = loc.areas[g.a], method = d.methods[g.m];
+        const prev = hits.find((h) => h.loc === loc && h.area === area && h.method === method && h.rate === e[1] && h.lo === e[2] && h.hi === e[3] && h.games === e[4]);
+        if (prev) { if (!prev.weathers.includes(g.w)) prev.weathers.push(g.w); }
+        else hits.push({ loc, area, method, weathers: [g.w], rate: e[1], lo: e[2], hi: e[3], games: e[4] });
+      }
+    }
+  }
+  return hits.sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1) || b.hi - a.hi || b.lo - a.lo || a.loc.name.localeCompare(b.loc.name));
+}
+
 export function findSpawns(d: WildData, query: string, game: Game, weather: number | null): Found[] {
   const q = fold(query.trim());
   if (!q) return [];
   const out: Found[] = [];
   for (const [key, mon] of Object.entries(d.mons)) {
     if (!(fold(mon.n).startsWith(q) || String(mon.d) === q || fold(label(mon)).startsWith(q))) continue;
-    const hits: Hit[] = [];
-    for (const loc of d.locations) {
-      for (const g of loc.g) {
-        if (!weatherOk(g.w, weather)) continue;
-        for (const e of g.e) {
-          if (e[0] !== key || !inGame(e[4], game)) continue;
-          const area = loc.areas[g.a], method = d.methods[g.m];
-          const prev = hits.find((h) => h.loc === loc && h.area === area && h.method === method && h.rate === e[1] && h.lo === e[2] && h.hi === e[3] && h.games === e[4]);
-          if (prev) { if (!prev.weathers.includes(g.w)) prev.weathers.push(g.w); }
-          else hits.push({ loc, area, method, weathers: [g.w], rate: e[1], lo: e[2], hi: e[3], games: e[4] });
-        }
-      }
-    }
+    const hits = spawnsOf(d, key, game, weather);
     if (hits.length) {
-      hits.sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1) || b.hi - a.hi || b.lo - a.lo || a.loc.name.localeCompare(b.loc.name));
       out.push({ key, mon, hits });
     }
   }
