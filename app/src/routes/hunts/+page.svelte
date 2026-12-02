@@ -1,4 +1,6 @@
 <script lang="ts">
+  import MonPeek from '#lib/components/MonPeek.svelte';
+  import { dexMon, homeSrc } from '#lib/peek';
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
@@ -100,7 +102,7 @@
     {@const pr = progress(h.count, o.p)}
     <section class="card hunt">
       <div class="top">
-        <img src={spr(h.dex)} alt="" width="72" height="72" />
+        <MonPeek mon={dexMon(h.dex, h.species)} src={homeSrc}><img src={spr(h.dex)} alt="" width="72" height="72" /></MonPeek>
         <div class="who2">
           <b class="nm">{h.species}</b> <small>#{h.dex} · {gameOdds(h.game).label} · started {day(h.started)}</small>
           <div class="note">1 in {fmtN(o.one)} per {h.odds.masuda ? 'egg' : 'encounter'} · 50% by {fmtN(o.half)}, 90% by {fmtN(o.ninety)}</div>
@@ -131,7 +133,7 @@
     <h2>Finished hunts</h2>
     {#each past as h (h.id)}
       <div class="card past">
-        <img src={spr(h.dex)} alt="" width="40" height="40" />
+        <MonPeek mon={dexMon(h.dex, h.species)} src={homeSrc}><img src={spr(h.dex)} alt="" width="40" height="40" /></MonPeek>
         <div class="grow"><b>{h.species}</b> <small>{h.result === 'found' ? '✨ found' : 'gave up'} · {day(h.ended)} · {gameOdds(h.game).label}</small>
           <div class="note">{fmtN(h.count)} {unit(h)} (1 in {fmtN(od(h).one)} odds){h.notes ? ` · ${h.notes}` : ''}</div></div>
         <button class="chip" onclick={() => reopenHunt(h.id)}>Reopen</button>

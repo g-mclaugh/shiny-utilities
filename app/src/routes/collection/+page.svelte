@@ -1,4 +1,6 @@
 <script lang="ts">
+  import MonPeek from '#lib/components/MonPeek.svelte';
+  import { dexMon, homeSrc } from '#lib/peek';
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
@@ -84,7 +86,7 @@
     {#each shown as m (m.id)}
       <div class="mon" role="button" tabindex="0" onclick={() => edit(m)} onkeydown={(e) => e.key === 'Enter' && edit(m)}>
         <button class="star" class:on={m.fav} title="Favorite" onclick={(e) => { e.stopPropagation(); toggleFav(m.id); }}>★</button>
-        <img src={spr(m.dex, m.shiny !== false)} alt="" loading="lazy" width="96" height="96" />
+        <MonPeek mon={dexMon(m.dex, m.species)} src={homeSrc}><img src={spr(m.dex, m.shiny !== false)} alt="" loading="lazy" width="96" height="96" /></MonPeek>
         {#if m.shiny !== false}<span class="sh" title="Shiny">✨</span>{/if}
         <b class="nm">{m.nickname || m.species}{#if m.gender && m.gender !== 'N'} <span class="g {m.gender}">{SYM[m.gender]}</span>{/if}</b>
         {#if m.tag}<span class="tg">{m.tag}</span>{/if}{#if m.event}<span class="ev">Event / Not-OT</span>{/if}

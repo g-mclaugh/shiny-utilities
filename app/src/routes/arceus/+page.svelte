@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
   import Sprite from '#lib/components/Sprite.svelte';
   import HisuiMap from '#lib/components/HisuiMap.svelte';
+  import MonPeek from '#lib/components/MonPeek.svelte';
+  import { arceusPlaces } from '#lib/peek';
   import Toggle from '#lib/components/Toggle.svelte';
   import { loadJSON } from '#lib/data';
   import { charm } from '#lib/stores';
@@ -25,6 +27,7 @@
   const base = $derived(plaOdds({ research, charm: $charm, outbreak: 'none' }));
   const odds = $derived(plaOdds(input));
   const found = $derived(data ? whereIs(data, query) : []);
+  const placesFor = (m: { d: number; fl?: string }) => arceusPlaces(data ? (whereIs(data, String(m.d)).find((h) => h.mon.d === m.d && (h.mon.fl ?? '') === (m.fl ?? ''))?.where ?? []) : []);
   // areas where the searched species can appear, for the kind of outbreak selected
   const lit = $derived([...new Set(found.flatMap((h) => h.where.filter((w) => w.kind === kind).map((w) => w.area)))]);
   const range = (r: [number, number] | null | undefined) => (r ? (r[0] === r[1] ? `${r[0]}` : `${r[0]}–${r[1]}`) : '—');
@@ -48,9 +51,9 @@
     {#if query.trim() && !found.length}<div class="mut">No outbreak lists that species. It may only appear as a regular spawn or in a distortion.</div>{/if}
     {#each found as h (h.mon.d + (h.mon.fl ?? ''))}
       <div class="hit">
-        <Sprite file={h.mon.file} size={44} />
+        <Sprite file={h.mon.file} size={44} shiny={false} />
         <div>
-          <b>{label(h.mon)}</b>
+          <MonPeek mon={h.mon} places={() => arceusPlaces(h.where)} onplace={(a) => (area = a)}><b>{label(h.mon)}</b></MonPeek>
           <div class="mut">
             {#each h.where as w, i (w.area + w.kind)}{i ? ' · ' : ''}{w.area} ({w.kind === 'mo' ? 'mass' : 'massive mass'}){/each}
           </div>
@@ -93,7 +96,7 @@
           <thead><tr><th></th><th>Pokémon</th><th class="r">Level</th><th class="r">Alpha</th></tr></thead>
           <tbody>
             {#each mons as m (m.d + (m.fl ?? ''))}
-              <tr><td><Sprite file={m.file} size={36} /></td><td>{label(m)}</td><td class="r">{range(m.lv)}</td><td class="r">{range(m.alpha)}</td></tr>
+              <tr><td><MonPeek mon={m} places={() => placesFor(m)} onplace={(a) => (area = a)}><Sprite file={m.file} size={36} shiny={false} /></MonPeek></td><td>{label(m)}</td><td class="r">{range(m.lv)}</td><td class="r">{range(m.alpha)}</td></tr>
             {/each}
           </tbody>
         </table>
@@ -101,7 +104,7 @@
       {:else}
         <div class="mons">
           {#each mons as m (m.d + (m.fl ?? ''))}
-            <div class="mon"><Sprite file={m.file} size={44} /><span>{label(m)}</span></div>
+            <div class="mon"><MonPeek mon={m} places={() => placesFor(m)} onplace={(a) => (area = a)}><Sprite file={m.file} size={44} shiny={false} /> {label(m)}</MonPeek></div>
           {/each}
         </div>
       {/if}

@@ -3,6 +3,8 @@
   import { resolve } from '$app/paths';
   import Sprite from '#lib/components/Sprite.svelte';
   import KantoMap from '#lib/components/KantoMap.svelte';
+  import MonPeek from '#lib/components/MonPeek.svelte';
+  import { kantoPlaces } from '#lib/peek';
   import { loadJSON } from '#lib/data';
   import { lgVersion } from '#lib/lgpe/store';
   import { findSpecies, areasOf, inVersion, byRateThenLevel, type LgData, type Version } from '#lib/lgpe/logic';
@@ -20,6 +22,7 @@
   const area = $derived(data?.areas.find((a) => a.id === selected) ?? null);
   const none = $derived(data?.other.find((a) => a.id === selected) ?? null);
   const pick = (id: string) => (selected = id);
+  const hitsFor = (d: number) => (data ? (findSpecies(data, String(d), $lgVersion).find((f) => f.d === d)?.hits ?? []) : []);
   const showAllVer = $derived($lgVersion === 'both');
 </script>
 
@@ -42,9 +45,9 @@
       {#if query.trim() && !found.length}<div class="mut" style="margin-top:8px">Not listed as a wild spawn in {$lgVersion === 'both' ? 'either game' : 'this game'}. It may be a gift, trade, evolution or fixed encounter.</div>{/if}
       {#each found as f (f.d)}
         <div class="hit">
-          <Sprite file={`${f.d}.png`} size={44} />
+          <Sprite file={`${f.d}.png`} size={44} shiny={false} />
           <div>
-            <b>{f.n}</b>
+            <MonPeek mon={{ d: f.d, n: f.n, file: `${f.d}.png` }} places={() => kantoPlaces(f.hits, showAllVer)} note={showAllVer ? undefined : 'this game'} onplace={pick}><b>{f.n}</b></MonPeek>
             <ul>
               {#each f.hits as h, i (i)}
                 <li>
@@ -73,7 +76,7 @@
                 <tbody>
                   {#each rows as m, mi (mi)}
                     <tr>
-                      <td><Sprite file={`${m.d}.png`} size={32} /></td>
+                      <td colspan="1"><MonPeek mon={{ d: m.d, n: m.n, file: `${m.d}.png` }} places={() => kantoPlaces(hitsFor(m.d), showAllVer)} note={showAllVer ? undefined : 'this game'} onplace={pick}><Sprite file={`${m.d}.png`} size={32} shiny={false} /></MonPeek></td>
                       <td>{m.n}{#if showAllVer && m.v !== 'B'} <span class="vtag {m.v === 'P' ? 'pikachu' : 'eevee'}">{m.v === 'P' ? 'Pikachu' : 'Eevee'}</span>{/if}</td>
                       <td class="r">{m.r || 'rare'}</td>
                       <td class="r">Lv {m.l}</td>

@@ -8,6 +8,8 @@
   import { comps, habitat } from '#lib/isolation/engine';
   import type { IsoController } from '#lib/isolation/controller.svelte';
   import Sprite from '../Sprite.svelte';
+  import MonPeek from '#lib/components/MonPeek.svelte';
+  import { svMon } from '#lib/peek';
   import TypeChip from '../TypeChip.svelte';
   import Icon from '../Icon.svelte';
   import Items from '../Items.svelte';
@@ -57,7 +59,7 @@
     <div class="stat ok"><b>✔ Fully isolated</b><div class="note">With {cap(type)} Encounter Power, {tn} is the only Pokémon that can spawn in this zone.</div></div>
   {:else}
     <div class="stat warn"><b>⚠ Not fully isolated</b><div class="note">{cap(type)} Encounter Power also lets these Pokémon spawn here, so only about <b>{Math.round(info.share.frac * 100)}%</b> of {cap(type)} spawns here would be {tn}{known ? '' : ' (weights estimated)'}:</div>
-      <div style="margin-top:6px">{#each [...info.pool].sort((x, y) => Number(isT(y.k)) - Number(isT(x.k))) as p (p.k)}<span class="ing fill" class:me={isT(p.k)}><Sprite file={S[p.k].shiny} size={28} />{cap(S[p.k].name)} · {Math.round((wOf(p) / tot) * 100)}%</span>{/each}</div></div>
+      <div style="margin-top:6px">{#each [...info.pool].sort((x, y) => Number(isT(y.k)) - Number(isT(x.k))) as p (p.k)}<span class="ing fill" class:me={isT(p.k)}><MonPeek mon={svMon(S[p.k])}><Sprite file={S[p.k].shiny} size={28} />{cap(S[p.k].name)}</MonPeek> · {Math.round((wOf(p) / tot) * 100)}%</span>{/each}</div></div>
   {/if}
   <div class="dir"><b>Where to stand</b><div style="margin-top:4px">Inside the <b>{z.tier === 'iso' ? 'gold' : 'orange'} shaded area</b> on the map ({z.pct.toFixed(1)}% of the region), at least the safety margin away from its white outline. Terrain: {hab}.</div></div>
 
@@ -72,7 +74,7 @@
 
   <h2>{cap(type)}-type pool this sandwich forces</h2>
   <div class="pool">{#each info.pool as p (p.k)}<div class="seg2" style="flex:{wOf(p)};background:{isT(p.k) ? '#fbbf24' : TCOL[type] + '66'}" title={cap(S[p.k].name)}>{#if wOf(p) / tot > 0.12}<Sprite file={S[p.k].shiny} size={30} />{/if}</div>{/each}</div>
-  <table class="pt"><tbody>{#each info.pool as p (p.k)}<tr class:me={isT(p.k)}><td><Sprite file={S[p.k].shiny} size={36} /></td><td><b>{cap(S[p.k].name)}</b>{#if isT(p.k)} <small>(target)</small>{/if}</td><td>{#each S[p.k].types as t}<TypeChip {t} />{' '}{/each}</td><td class="r">{Math.round((wOf(p) / tot) * 100)}%</td></tr>{/each}</tbody></table>
+  <table class="pt"><tbody>{#each info.pool as p (p.k)}<tr class:me={isT(p.k)}><td><MonPeek mon={svMon(S[p.k])}><Sprite file={S[p.k].shiny} size={36} /></MonPeek></td><td><b>{cap(S[p.k].name)}</b>{#if isT(p.k)} <small>(target)</small>{/if}</td><td>{#each S[p.k].types as t}<TypeChip {t} />{' '}{/each}</td><td class="r">{Math.round((wOf(p) / tot) * 100)}%</td></tr>{/each}</tbody></table>
   {#if info.other.length}<div class="note">Won't spawn with {cap(type)} Encounter: {info.other.map((o) => cap(S[o.k].name)).join(', ')}</div>{/if}
   {#if z.tier !== 'iso' && cs.length}<div class="note" style="margin-top:4px">Competitors here: {cs.map((c) => `${c.name} (${c.pct}%)`).join(', ')}</div>{/if}
 

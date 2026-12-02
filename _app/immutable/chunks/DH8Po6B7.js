@@ -1,0 +1,1 @@
+import{o as e}from"./CkGgKbke.js";var t=()=>e(`data/dex_roster.json`);function n(e){let t=new Map;for(let n of e){let e=/^\d+$/.test(n.f)?n.f:n.f===``?`0`:null;e!==null&&t.set(`${n.d}:${e}`,n.k)}return t}export{t as n,n as t};

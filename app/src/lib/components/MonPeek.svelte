@@ -1,17 +1,20 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import Sprite from '#lib/components/Sprite.svelte';
-  import { label, type Game, type SMon } from '#lib/swsh/logic';
-  import { spawnsOf, levelText, weatherName, type WildData, type Hit } from '#lib/swsh/wild';
-  import type { FormsData } from '#lib/swsh/forms';
-  import { methodIcon, weatherIcon } from '#lib/swsh/forms';
+  import { loadJSON } from '#lib/data';
+  import { loadForms, type FormsData } from '#lib/swsh/forms';
+  import type { PeekMon, PeekPlace } from '#lib/peek';
 
-  /** A Pokémon name/sprite that opens a card on hover or focus, and stays open when clicked: dex number, normal and shiny side by side, and where it spawns. */
-  let { data, forms = {}, monKey, game, weather, onloc, children }: {
-    data: WildData; forms?: FormsData; monKey: string; game: Game; weather: number | null; onloc?: (id: string) => void; children: Snippet;
+  /**
+   * A Pokémon name/sprite that opens a card on hover or focus and stays open when clicked: dex number, normal and shiny side by side
+   * (with gender and other form differences), and, when the page gives them, the places it can be found.
+   * `src` replaces the default local sprite folder for the main sprite (pages that know species by dex number only).
+   */
+  let { mon, places, note, onplace, src, children }: {
+    mon: PeekMon; places?: PeekPlace[] | (() => PeekPlace[]); note?: string; onplace?: (id: string) => void;
+    src?: (file: string, shiny: boolean) => string; children: Snippet;
   } = $props();
 
-  const mon = $derived<SMon>(data.mons[monKey]);
   const MAX = 5;
   let hover = $state(false);
   let pinned = $state(false);
@@ -20,24 +23,13 @@
   let up = $state(false);
   let btn = $state<HTMLButtonElement>();
   let card = $state<HTMLDivElement>();
+  let forms = $state<FormsData>({});
   let timer: ReturnType<typeof setTimeout> | undefined;
   const open = $derived(hover || pinned);
-  const hits = $derived(open ? spawnsOf(data, monKey, game, weather) : []);
-  const filtered = $derived(game !== 'both' || weather !== null);
-  /** Other forms worth showing (gender and similar); regional forms have their own entry and show none. */
-  const extra = $derived(mon.fl ? null : (forms[String(mon.d)] ?? null));
-  interface Place { hit: Hit; more: number }
-  /** One row per location: its best spawn, plus how many other spawns it has there. */
-  const places = $derived.by<Place[]>(() => {
-    const out: Place[] = [];
-    for (const h of hits) {
-      const p = out.find((x) => x.hit.loc.id === h.loc.id);
-      if (p) p.more++; else out.push({ hit: h, more: 0 });
-    }
-    return out;
-  });
-  const wx = (h: Hit) => (h.weathers.includes(0) || h.weathers.length > 4 ? null : h.weathers);
+  const list = $derived(open && places ? (typeof places === 'function' ? places() : places) : []);
+  const extra = $derived(mon.fl || mon.noForms ? null : (forms[String(mon.d)] ?? null));
   const uid = `peek-${Math.random().toString(36).slice(2, 8)}`;
+  $effect(() => { if (open) loadForms(loadJSON).then((f) => (forms = f)); });
 
   function place() {
     if (!btn) return;
@@ -55,54 +47,60 @@
     const t = e.target as Node;
     if (pinned && !btn?.contains(t) && !card?.contains(t)) close();
   }
-  function pick(id: string) { close(); onloc?.(id); }
+  function pick(id: string) { close(); onplace?.(id); }
+  const nm = $derived(mon.fl ? `${mon.fl} ${mon.n}` : mon.n);
 </script>
 
-<svelte:window onclick={outside} onkeydown={(e) => e.key === 'Escape' && close()} onscroll={() => open && place()} onresize={() => open && place()} />
+<svelte:window onclickcapture={outside} onkeydown={(e) => e.key === 'Escape' && close()} onscroll={() => open && place()} onresize={() => open && place()} />
 
 <button bind:this={btn} class="peek" type="button" aria-haspopup="dialog" aria-expanded={open} aria-controls={uid}
-  onmouseenter={show} onmouseleave={hide} onfocus={show} onblur={hide} onclick={toggle}>{@render children()}</button>
+  onmouseenter={show} onmouseleave={hide} onfocus={show} onblur={hide} onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && e.stopPropagation()} onclick={(e) => { e.stopPropagation(); toggle(); }}>{@render children()}</button>
+
+{#snippet pic(file: string, shiny: boolean, size: number, remote: boolean)}
+  {#if remote && src}<img src={src(file, shiny)} alt="" width={size} height={size} />{:else}<Sprite {file} {size} {shiny} />{/if}
+{/snippet}
 
 {#if open}
-  <div bind:this={card} id={uid} class="card2" class:pin={pinned} role="dialog" tabindex="-1" aria-label="{label(mon)} details"
+  <div bind:this={card} id={uid} class="card2" class:pin={pinned} role="dialog" tabindex="-1" aria-label="{nm} details"
     style="left:{x}px;{up ? `bottom:${y}px` : `top:${y}px`}" onmouseenter={show} onmouseleave={hide}>
-    <div class="hd"><span class="dex">#{String(mon.d).padStart(3, '0')}</span> <b>{label(mon)}</b>
+    <div class="hd"><span class="dex">#{String(mon.d).padStart(3, '0')}</span> <b>{nm}</b>
       <button class="x" type="button" aria-label="Close" onclick={close}>×</button></div>
     {#if extra}
       <div class="forms">
         <div class="fh"><span></span><span>Normal</span><span class="sh">Shiny</span></div>
-        {#each [{ label: extra.base ?? 'Default', file: mon.file }, ...extra.forms] as f (f.file)}
+        {#each [{ label: extra.base ?? 'Default', file: mon.file, remote: true }, ...extra.forms.map((f) => ({ ...f, remote: false }))] as f (f.file)}
           <div class="fr"><span class="fl">{f.label}</span>
-            <span class="fs"><Sprite file={f.file} size={72} shiny={false} /></span>
-            <span class="fs"><Sprite file={f.file} size={72} shiny={true} /></span></div>
+            <span class="fs">{@render pic(f.file, false, 72, f.remote)}</span>
+            <span class="fs">{@render pic(f.file, true, 72, f.remote)}</span></div>
         {/each}
       </div>
     {:else}
       <div class="pair">
-        <figure><Sprite file={mon.file} size={96} shiny={false} /><figcaption>Normal</figcaption></figure>
-        <figure><Sprite file={mon.file} size={96} shiny={true} /><figcaption class="sh">Shiny</figcaption></figure>
+        <figure>{@render pic(mon.file, false, 96, true)}<figcaption>Normal</figcaption></figure>
+        <figure>{@render pic(mon.file, true, 96, true)}<figcaption class="sh">Shiny</figcaption></figure>
       </div>
     {/if}
-    <div class="loc">
-      {#if !places.length}<div class="mut">No wild spawns{filtered ? ' with the current game and weather' : ''}.</div>
-      {:else}
-        <div class="lh">Found in {places.length} place{places.length === 1 ? '' : 's'}{#if filtered} <span class="mut">(current game and weather)</span>{/if}</div>
-        <ul>
-          {#each places.slice(0, MAX) as p (p.hit.loc.id)}
-            {@const h = p.hit}
-            <li>
-              <span class="ic" title={h.method}>{methodIcon(h.method)}</span>
-              <span class="mid">
-                {#if onloc}<button type="button" class="lnk" onclick={() => pick(h.loc.id)}>{h.loc.name}</button>{:else}<b>{h.loc.name}</b>{/if}
-                <span class="sub">Lv {levelText(h.lo, h.hi)}{#if wx(h)}{' · '}{#each wx(h)! as w (w)}<span title={weatherName(data, w)}>{weatherIcon(w)}</span>{/each}{/if}{#if p.more}{' · '}+{p.more} more here{/if}</span>
-              </span>
-              <span class="rt">{#if h.rate === null}<span class="mut">wanders</span>{:else}<b>{Math.round(h.rate * 100) / 100}%</b><span class="bar"><i style="width:{Math.min(100, h.rate)}%"></i></span>{/if}</span>
-            </li>
-          {/each}
-        </ul>
-        {#if places.length > MAX}<div class="mut more">and {places.length - MAX} more place{places.length - MAX === 1 ? '' : 's'}. Search the name to see them all.</div>{/if}
-      {/if}
-    </div>
+    {#if places}
+      <div class="loc">
+        {#if !list.length}<div class="mut">{note ?? 'Not found in the current list.'}</div>
+        {:else}
+          <div class="lh">Found in {list.length} place{list.length === 1 ? '' : 's'}{#if note} <span class="mut">({note})</span>{/if}</div>
+          <ul>
+            {#each list.slice(0, MAX) as p (p.id + p.sub)}
+              <li>
+                <span class="ic">{p.icon}</span>
+                <span class="mid">
+                  {#if onplace}<button type="button" class="lnk" onclick={() => pick(p.id)}>{p.name}</button>{:else}<b>{p.name}</b>{/if}
+                  <span class="sub">{p.sub ?? ''}{#if p.tag}{' '}<span class="vtag {p.tag.cls}">{p.tag.text}</span>{/if}</span>
+                </span>
+                <span class="rt">{#if typeof p.rate === 'number'}<b>{Math.round(p.rate * 100) / 100}%</b><span class="bar"><i style="width:{Math.min(100, p.rate)}%"></i></span>{:else if p.side}<span class="mut">{p.side}</span>{/if}</span>
+              </li>
+            {/each}
+          </ul>
+          {#if list.length > MAX}<div class="mut more">and {list.length - MAX} more place{list.length - MAX === 1 ? '' : 's'}. Search the name to see them all.</div>{/if}
+        {/if}
+      </div>
+    {/if}
   </div>
 {/if}
 

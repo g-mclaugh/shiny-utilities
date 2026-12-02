@@ -12,3 +12,9 @@ export const methodIcon = (method: string) => METHOD_ICONS.find(([re]) => re.tes
 /** Index follows `WildData.weathers`: 0 all, 1 normal, 2 overcast, 3 raining, 4 thunderstorm, 5 intense sun, 6 snowing, 7 snowstorm, 8 sandstorm, 9 fog. */
 const WEATHER_ICONS = ['', '🌤️', '☁️', '🌧️', '⛈️', '☀️', '🌨️', '❄️', '🏜️', '🌫️'];
 export const weatherIcon = (w: number) => WEATHER_ICONS[w] ?? '';
+
+let cache: Promise<FormsData> | null = null;
+/** Loads `data/mon_forms.json` once for the whole app (the card asks for it the first time one opens). */
+export function loadForms(load: <T>(path: string) => Promise<T>): Promise<FormsData> {
+  return (cache ??= load<FormsData>('data/mon_forms.json').catch(() => ({} as FormsData)));
+}

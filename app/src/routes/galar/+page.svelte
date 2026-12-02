@@ -3,9 +3,11 @@
   import { resolve } from '$app/paths';
   import Sprite from '#lib/components/Sprite.svelte';
   import GalarMap from '#lib/components/GalarMap.svelte';
+  import MonPeek from '#lib/components/MonPeek.svelte';
+  import { denPlaces } from '#lib/peek';
   import { loadJSON } from '#lib/data';
   import { swGame } from '#lib/swsh/store';
-  import { findDens, regionsOf, locationsOf, monsIn, gamesFor, label, type DenData, type Game } from '#lib/swsh/logic';
+  import { findDens, densOf, regionsOf, locationsOf, monsIn, gamesFor, label, type DenData, type Game } from '#lib/swsh/logic';
 
   let data = $state<DenData | null>(null);
   let failed = $state(false);
@@ -45,9 +47,9 @@
     {#if query.trim() && !found.length}<div class="mut">Not in any den{$swGame === 'both' ? '' : ' in this game'}. It may be a wild spawn, a gift or a Dynamax Adventures reward instead.</div>{/if}
     {#each found as f (f.key)}
       <div class="hit">
-        <Sprite file={f.mon.file} size={44} />
+        <Sprite file={f.mon.file} size={44} shiny={false} />
         <div>
-          <b>{label(f.mon)}</b> <span class="mut">{f.hits.length} den{f.hits.length === 1 ? '' : 's'}</span>
+          <MonPeek mon={f.mon} places={() => denPlaces(densOf(data!, f.key, $swGame), $swGame === 'both')} note={$swGame === 'both' ? undefined : 'this game'} onplace={pickLoc}><b>{label(f.mon)}</b></MonPeek> <span class="mut">{f.hits.length} den{f.hits.length === 1 ? '' : 's'}</span>
           <ul>
             {#each f.hits as h (`${h.loc.id}-${h.den.n}`)}
               <li>
@@ -88,8 +90,8 @@
           {#each monsIn(d, $swGame) as k (k)}
             {@const m = data.mons[k]}
             <div class="mon" class:hit={found.some((f) => f.key === k)}>
-              <Sprite file={m.file} size={40} />
-              <span>{label(m)}{#if both && gamesFor(d, k) !== 'both'} <span class="vtag {gamesFor(d, k)}">{gamesFor(d, k) === 'sword' ? 'Sword' : 'Shield'}</span>{/if}</span>
+              <MonPeek mon={m} places={() => denPlaces(densOf(data!, k, $swGame), $swGame === 'both')} note={$swGame === 'both' ? undefined : 'this game'} onplace={pickLoc}><Sprite file={m.file} size={40} shiny={false} /> {label(m)}</MonPeek>
+              <span>{#if both && gamesFor(d, k) !== 'both'} <span class="vtag {gamesFor(d, k)}">{gamesFor(d, k) === 'sword' ? 'Sword' : 'Shield'}</span>{/if}</span>
             </div>
           {/each}
         </div>

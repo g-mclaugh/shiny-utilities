@@ -7,6 +7,8 @@
   import TypeChip from '../TypeChip.svelte';
   import Icon from '../Icon.svelte';
   import Sprite from '../Sprite.svelte';
+  import MonPeek from '#lib/components/MonPeek.svelte';
+  import { svMon } from '#lib/peek';
   import Pin from '../Pin.svelte';
   import Swatch from '../Swatch.svelte';
   import RecipeIngredients from '../RecipeIngredients.svelte';
@@ -33,7 +35,7 @@
 </script>
 
 <div class="target">
-  <Sprite file={entry.k ? app.species[entry.k].shiny : null} size={72} />
+  {#if entry.k}<MonPeek mon={svMon(app.species[entry.k])}><Sprite file={app.species[entry.k].shiny} size={72} /></MonPeek>{:else}<Sprite file={null} size={72} />{/if}
   <div>
     <b style="font-size:16px">{entry.label}</b> <small>{sp ? '#' + sp.dex : ''}</small><br />
     {#each types as t}<TypeChip {t} />{' '}{/each}

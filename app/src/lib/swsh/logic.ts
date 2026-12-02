@@ -19,6 +19,13 @@ export const monsIn = (den: Den, g: Game) => [...new Set([...(g !== 'shield' ? d
 export interface Hit { loc: Loc; den: Den; games: 'both' | 'sword' | 'shield' }
 export interface Found { key: string; mon: SMon; hits: Hit[] }
 
+/** Every den one species (by key) can spawn in. */
+export function densOf(data: DenData, key: string, g: Game): Hit[] {
+  const hits: Hit[] = [];
+  for (const loc of data.locations) for (const den of loc.dens) if (has(den, key, g)) hits.push({ loc, den, games: gamesFor(den, key)! });
+  return hits;
+}
+
 /** All dens a species can spawn in. Matches the start of a name or a dex number; regional forms and G-Max count as their own entries. */
 export function findDens(data: DenData, query: string, g: Game): Found[] {
   const q = fold(query.trim());
@@ -26,8 +33,7 @@ export function findDens(data: DenData, query: string, g: Game): Found[] {
   const out: Found[] = [];
   for (const [key, mon] of Object.entries(data.mons)) {
     if (!(fold(mon.n).startsWith(q) || String(mon.d) === q || fold(label(mon)).startsWith(q))) continue;
-    const hits: Hit[] = [];
-    for (const loc of data.locations) for (const den of loc.dens) if (has(den, key, g)) hits.push({ loc, den, games: gamesFor(den, key)! });
+    const hits = densOf(data, key, g);
     if (hits.length) out.push({ key, mon, hits });
   }
   return out.sort((a, b) => a.mon.d - b.mon.d || a.key.localeCompare(b.key));

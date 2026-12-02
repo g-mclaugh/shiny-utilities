@@ -94,10 +94,10 @@ describe('spawnsOf', () => {
 
 describe('other forms data', () => {
   const forms = JSON.parse(readFileSync(new URL('data/mon_forms.json', root), 'utf8')) as import('./forms').FormsData;
-  it('only lists species that spawn in the wild, with sprites for both versions', () => {
-    const dexes = new Set(Object.values(data.mons).map((m) => String(m.d)));
+  it('lists forms with sprites for both versions, including the species that spawn in the wild', () => {
+    expect(Object.keys(forms).length).toBeGreaterThan(90);
     for (const [d, f] of Object.entries(forms)) {
-      expect(dexes.has(d), d).toBe(true);
+      expect(Number(d)).toBeGreaterThan(0);
       expect(f.forms.length).toBeGreaterThan(0);
       for (const x of f.forms) for (const kind of ['normal', 'shiny']) expect(existsSync(new URL(`assets/sprites/home/${kind}/${x.file}`, root)), `${kind} ${x.file}`).toBe(true);
     }

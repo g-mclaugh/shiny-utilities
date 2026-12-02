@@ -6,6 +6,8 @@
   import { isOwned } from '#lib/dex/stores';
   import TypeChip from '../TypeChip.svelte';
   import Sprite from '../Sprite.svelte';
+  import MonPeek from '#lib/components/MonPeek.svelte';
+  import { svMon } from '#lib/peek';
 
   let { ctl }: { ctl: IsoController } = $props();
   const T = $derived(ctl.target ? ctl.app.species[ctl.target.keys[0]] : null);
@@ -32,7 +34,7 @@
   </div>
 {:else if T}
   <div class="target">
-    <Sprite file={T.shiny} size={64} />
+    <MonPeek mon={svMon(T)}><Sprite file={T.shiny} size={64} /></MonPeek>
     <div><b>{cap(T.name)}</b> <small>#{T.dex}</small><br />
       {#each types as t (t)}<button class="chip tsel" class:cur={t === ctl.type} onclick={() => ctl.setType(t)}><TypeChip {t} /></button>{' '}{/each}
       <div class="note">Choose the type to force with Encounter Power</div>

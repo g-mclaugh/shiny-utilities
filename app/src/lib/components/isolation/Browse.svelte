@@ -6,6 +6,8 @@
   import { hideOwned, isOwned, useDex } from '#lib/dex/stores';
   import TypeChip from '../TypeChip.svelte';
   import Sprite from '../Sprite.svelte';
+  import MonPeek from '#lib/components/MonPeek.svelte';
+  import { svMon } from '#lib/peek';
   import type { RegionKey } from '#lib/outbreak/types';
 
   let { ctl }: { ctl: IsoController } = $props();
@@ -30,7 +32,7 @@
     <h2>{cap(T)} sandwich · {verName(ctl.ver)}</h2>
     {#snippet row(r: (typeof rows)[number])}
       <div class="bt" role="button" tabindex="0" onclick={() => ctl.setTarget(r.n, T)} onkeydown={(e) => e.key === 'Enter' && ctl.setTarget(r.n, T)}>
-        <Sprite file={ctl.app.species[r.k].shiny} size={40} />
+        <MonPeek mon={svMon(ctl.app.species[r.k])}><Sprite file={ctl.app.species[r.k].shiny} size={40} /></MonPeek>
         <div class="meta"><b>{cap(ctl.app.species[r.k].name)}</b>{#if $isOwned(r.dex, ctl.app.species[r.k].form)} <b style="color:var(--gold)">✓ owned</b>{/if} <small>#{r.dex}</small> {#each ctl.app.species[r.k].types.filter((x) => x !== T) as t}<TypeChip {t} />{' '}{/each}<br />
           {#if r.iso}<span style="color:var(--gold)">✔ Isolated · {r.iso} spot{r.iso > 1 ? 's' : ''}</span>{:else}<span style="color:#fb923c">⚠ Shares with {r.comps.join(', ') || r.mn + ' other'}</span>{/if}
           <small>· {r.regs.map((g) => REGN[g]).join(', ')}</small></div>
