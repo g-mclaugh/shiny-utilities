@@ -2,78 +2,96 @@ import type { MapSpec, Shape } from '#lib/locator/map';
 
 export type SvRegion = 'paldea' | 'kitakami' | 'terarium';
 export type SvVer = 'both' | 'scarlet' | 'violet';
-export const SV_REGIONS: { id: SvRegion; name: string; page: string; d: number; half: number }[] = [
-  { id: 'paldea', name: 'Paldea', page: 'Paldea', d: 5000, half: 125 },
-  { id: 'kitakami', name: 'Kitakami', page: 'Kitakami', d: 2000, half: 50 },
-  { id: 'terarium', name: 'Blueberry (Terarium)', page: 'Blueberry', d: 2000, half: 50 }
+export const SV_REGIONS: { id: SvRegion; name: string; half: number }[] = [
+  { id: 'paldea', name: 'Paldea', half: 125 },
+  { id: 'kitakami', name: 'Kitakami', half: 50 },
+  { id: 'terarium', name: 'Blueberry (Terarium)', half: 50 }
 ];
 export const MAP_PX = 1280;
 
-export interface SvTile { id: number; x: number; y: number; a: number; v?: string; sp: string[] }
-export interface SvApp { species: Record<string, { dex: number; form: number; name: string }>; regions: Record<SvRegion, { d: number; tiles: SvTile[] }>; pages: string[] }
-export interface SvRow {
-  page: string; region: string; section: string; dex: string; name: string; form: string | null; scarlet: string; violet: string; level: string;
-  weights: { morning: string; day: string; evening: string; night: string }; media: string[];
-}
-export interface SvEnc { rows: SvRow[] }
+/**
+ * One spawn listing of a map cell, as Serebii publishes it per cell:
+ * [sprite key (dex number, plus a form letter like "194-p"), name, level range, biomes, where (l/w/f = land/water/flying), times (m/d/e/n), nearby-spawn note, version (0 both, 1 Scarlet, 2 Violet)].
+ */
+export type CellRow = [string, string, string, string, string, string, string, number];
+/** A map cell: its centre on the 5000- or 2000-unit map, the area it is in, and every listing of the tables stacked on it. */
+export type Cell = [number, number, string, CellRow[]];
+export interface SvData { [region: string]: { d: number; cells: Cell[] } }
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+export const dexOf = (r: CellRow) => parseInt(r[0], 10);
+export const rowOn = (r: CellRow, ver: SvVer) => ver === 'both' || r[7] === 0 || (ver === 'scarlet' ? r[7] === 1 : r[7] === 2);
+export const cellKey = (c: Cell) => `c${c[0]}_${c[1]}`;
+export const cellRows = (c: Cell, ver: SvVer) => c[3].filter((r) => rowOn(r, ver));
 
-/** Species keys (like p250) whose name starts with the query, or whose dex number is the query. */
-export function findKeys(app: SvApp, query: string): string[] {
-  const q = fold(query);
-  if (!q) return [];
+/** Species (dex number -> name) that appear anywhere, for searching. */
+export function speciesIndex(data: SvData): Map<number, string> {
+  const m = new Map<number, string>();
+  for (const rg of Object.values(data)) for (const c of rg.cells) for (const r of c[3]) if (!m.has(dexOf(r))) m.set(dexOf(r), r[1]);
+  return m;
+}
+/** Dex numbers whose name starts with the query, or that equal it. */
+export function findDex(index: Map<number, string>, query: string): Set<number> {
+  const q = fold(query), out = new Set<number>();
+  if (!q) return out;
   const num = /^\d+$/.test(query.trim()) ? Number(query.trim()) : null;
-  return Object.entries(app.species).filter(([, s]) => (num !== null ? s.dex === num : fold(s.name).startsWith(q))).map(([k]) => k);
+  for (const [d, n] of index) if (num !== null ? d === num : fold(n).startsWith(q)) out.add(d);
+  return out;
 }
-
-/** A tile counts for a version when it is shared or belongs to that version. */
-export const tileOn = (t: SvTile, ver: SvVer) => ver === 'both' || !t.v || t.v === 'plain' || t.v === ver;
-
-/** Areas (page names) whose published spawn lists include one of these dex numbers, per region page name. */
-export function areasWith(enc: SvEnc, regionPage: string, dexes: Set<number>, ver: SvVer): Set<string> {
+export const cellHas = (c: Cell, dex: Set<number>, ver: SvVer) => c[3].some((r) => dex.has(dexOf(r)) && rowOn(r, ver));
+export function litCells(data: SvData, region: SvRegion, dex: Set<number>, ver: SvVer): Set<string> {
   const out = new Set<string>();
-  if (!dexes.size) return out;
-  for (const r of enc.rows) if (r.region === regionPage && dexes.has(Number(r.dex)) && rowOn(r, ver)) out.add(r.page);
+  if (dex.size) for (const c of data[region].cells) if (cellHas(c, dex, ver)) out.add(cellKey(c));
   return out;
 }
-
-/**
- * Map cells to light: a cell counts when its area's published list includes the species AND the cell's own spawn table can produce it
- * (the second test keeps cave-only or water-only spawns off the rest of a big area).
- */
-export function litTiles(app: SvApp, region: SvRegion, keys: string[], ver: SvVer, areas: Set<string>): Set<number> {
-  const ks = new Set(keys), out = new Set<number>();
-  if (!ks.size || !areas.size) return out;
-  for (const t of app.regions[region].tiles) if (tileOn(t, ver) && areas.has(app.pages[t.a]) && t.sp.some((k) => ks.has(k))) out.add(t.id);
-  return out;
+/** Areas of a region that have a cell with the species. */
+export function areasWith(data: SvData, region: SvRegion, dex: Set<number>, ver: SvVer): string[] {
+  const s = new Set<string>();
+  if (dex.size) for (const c of data[region].cells) if (cellHas(c, dex, ver)) s.add(c[2]);
+  return [...s].sort();
 }
-
-export const tileKey = (id: number) => `t${id}`;
-
-export function buildMap(app: SvApp, region: SvRegion, ver: SvVer): MapSpec {
-  const r = SV_REGIONS.find((x) => x.id === region)!, k = MAP_PX / r.d, h = r.half * k;
-  const shapes: Shape[] = app.regions[region].tiles.map((t) => {
-    const area = app.pages[t.a];
-    return {
-      id: tileKey(t.id), name: area, rect: [t.x * k - h, t.y * k - h, t.x * k + h, t.y * k + h],
-      state: tileOn(t, ver) ? undefined : 'gone', title: tileOn(t, ver) ? area : `${area} (${t.v === 'scarlet' ? 'Scarlet' : 'Violet'} only)`, tab: false
-    };
-  });
-  return { name: `Map of ${r.name} with a cell for each spawn area`, overview: { image: `assets/maps/sv-${region}.jpg`, w: MAP_PX, h: MAP_PX, variant: 'tiles', shapes }, regions: {} };
-}
-
-/** Areas of a region, in name order, with their tile ids. */
-export function areasOf(app: SvApp, region: SvRegion): Map<string, number[]> {
-  const m = new Map<string, number[]>();
-  for (const t of app.regions[region].tiles) { const n = app.pages[t.a]; m.set(n, [...(m.get(n) ?? []), t.id]); }
+/** Areas of a region with their cells, in name order. */
+export function areasOf(data: SvData, region: SvRegion): Map<string, Cell[]> {
+  const m = new Map<string, Cell[]>();
+  for (const c of data[region].cells) m.set(c[2], [...(m.get(c[2]) ?? []), c]);
   return new Map([...m].sort((a, b) => a[0].localeCompare(b[0])));
 }
 
-export const rowOn = (r: SvRow, ver: SvVer) => ver === 'both' ? r.scarlet === 'yes' || r.violet === 'yes' : r[ver] === 'yes';
-export const rowsOf = (enc: SvEnc, regionPage: string, area: string, ver: SvVer) => enc.rows.filter((r) => r.region === regionPage && r.page === area && rowOn(r, ver));
-export const TIMES = ['morning', 'day', 'evening', 'night'] as const;
-export const weight = (r: SvRow, t: (typeof TIMES)[number]) => Number(r.weights[t]) || 0;
+export function buildMap(data: SvData, region: SvRegion, ver: SvVer): MapSpec {
+  const r = SV_REGIONS.find((x) => x.id === region)!, k = MAP_PX / data[region].d, h = r.half * k;
+  const shapes: Shape[] = data[region].cells.map((c) => {
+    const on = cellRows(c, ver).length > 0;
+    return { id: cellKey(c), name: c[2], rect: [c[0] * k - h, c[1] * k - h, c[0] * k + h, c[1] * k + h], state: on ? undefined : 'off', title: c[2], tab: false };
+  });
+  return { name: `Map of ${r.name} with a cell for each spawn table`, overview: { image: `assets/maps/sv-${region}.jpg`, w: MAP_PX, h: MAP_PX, variant: 'tiles', shapes }, regions: {} };
+}
 
-/** Species names in app_data are lower case; capitalise each word (and the part after a hyphen). */
-export const title = (n: string) => n.replace(/(^|[\s-])([a-z])/g, (_, a, b) => a + b.toUpperCase());
+/** One species across the cells of an area: its level span, where, and in how many cells it can appear. */
+export interface AreaMon { dex: number; key: string; name: string; lo: number; hi: number; biomes: string[]; where: string; times: string; cells: number; ver: number }
+export function summarise(cells: Cell[], ver: SvVer): { mons: AreaMon[]; total: number } {
+  const by = new Map<string, AreaMon>();
+  for (const c of cells) {
+    const seen = new Set<string>();
+    for (const r of cellRows(c, ver)) {
+      const [lo, hi] = r[2].split('-').map(Number);
+      const e = by.get(r[0]) ?? { dex: dexOf(r), key: r[0], name: r[1], lo, hi: hi ?? lo, biomes: [], where: '', times: '', cells: 0, ver: r[7] };
+      by.set(r[0], e);
+      e.lo = Math.min(e.lo, lo); e.hi = Math.max(e.hi, hi ?? lo);
+      for (const b of r[3].split(',').map((x) => x.trim()).filter(Boolean)) if (!e.biomes.includes(b)) e.biomes.push(b);
+      for (const ch of r[4]) if (!e.where.includes(ch)) e.where += ch;
+      for (const ch of r[5]) if (!e.times.includes(ch)) e.times += ch;
+      if (!seen.has(r[0])) { seen.add(r[0]); e.cells++; }
+      if (e.ver !== r[7]) e.ver = 0;
+    }
+  }
+  return { mons: [...by.values()].sort((a, b) => a.dex - b.dex || a.key.localeCompare(b.key)), total: cells.length };
+}
+export const WHERE: Record<string, string> = { l: 'Land', w: 'Water', f: 'Flying' };
+export const whereText = (w: string) => [...w].map((c) => WHERE[c] ?? c).join(' / ');
+export const timesText = (t: string) => (t.length === 4 ? 'All day' : [...t].map((c) => ({ m: 'Morning', d: 'Day', e: 'Evening', n: 'Night' } as Record<string, string>)[c]).join(', '));
+export const levelText = (r: CellRow) => r[2].replace('-', '–');
+export const biomeList = (rows: CellRow[]) => [...new Set(rows.flatMap((r) => r[3].split(',').map((x) => x.trim()).filter(Boolean)))].sort();
+export const rowHasBiome = (r: CellRow, b: string) => r[3].split(',').some((x) => x.trim() === b);
+
+/** Species names in Serebii's data are already capitalised; kept for the search hit title. */
+export const title = (n: string) => n;

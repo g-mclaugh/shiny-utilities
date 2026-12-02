@@ -4,11 +4,11 @@ import { findDens, type DenData } from '#lib/swsh/logic';
 import { whereIs, type PlaData } from '#lib/arceus/logic';
 import { findWild, bestRate, rateText, levelText as plaLevel, SECTION_LABEL as PLA_SECTION, type WildData as PlaWildData } from '#lib/arceus/wild';
 import { findSpecies as guFind, groupHits, range, STAGE_LABEL, type GuData } from '#lib/bdsp/logic';
-import { findKeys, areasWith, SV_REGIONS, rowsOf, title as svTitle, type SvApp, type SvEnc } from '#lib/sv/logic';
+import { speciesIndex, findDex, areasWith, areasOf, summarise, SV_REGIONS, type SvData } from '#lib/sv/logic';
 import type { VKey } from './versions';
 
 /** Everything the cross-game search reads. */
-export interface AllSources { lgpe: LgData; wild: WildData; dens: DenData; pla: PlaData; plaWild: PlaWildData; gu: GuData; svApp: SvApp; svEnc: SvEnc }
+export interface AllSources { lgpe: LgData; wild: WildData; dens: DenData; pla: PlaData; plaWild: PlaWildData; gu: GuData; sv: SvData }
 
 export interface SpotLine { name: string; detail: string; tag?: VKey }
 /** One view of one game that has the species. `game`/`mode` match the Locator tabs, so the row can link there. */
@@ -79,16 +79,19 @@ export function searchAll(src: AllSources, query: string): SpeciesResult[] {
     add(g.mon.d, g.mon.n, entry('bdsp', 'gu', 'Brilliant Diamond / Shining Pearl · Grand Underground', lines));
   }
 
-  const svKeys = findKeys(src.svApp, query), svDex = new Map<number, string>();
-  for (const k of svKeys) svDex.set(src.svApp.species[k].dex, svTitle(src.svApp.species[k].name));
-  for (const [d, name] of svDex) {
+  const svIdx = speciesIndex(src.sv);
+  for (const d of findDex(svIdx, query)) {
     const lines: SpotLine[] = [];
-    for (const r of SV_REGIONS) for (const area of areasWith(src.svEnc, r.page, new Set([d]), 'both')) {
-      const rows = rowsOf(src.svEnc, r.page, area, 'both').filter((x) => Number(x.dex) === d);
-      const sc = rows.some((x) => x.scarlet === 'yes'), vi = rows.some((x) => x.violet === 'yes');
-      lines.push({ name: area, detail: `${r.name} · Lv ${[...new Set(rows.map((x) => x.level.replace('-', '–')))].join(', ')}`, tag: sc === vi ? undefined : sc ? 'scarlet' : 'violet' });
+    for (const r of SV_REGIONS) {
+      const areas = areasOf(src.sv, r.id), want = new Set([d]);
+      for (const area of areasWith(src.sv, r.id, want, 'both')) {
+        const mons = summarise(areas.get(area) ?? [], 'both').mons.filter((m) => m.dex === d);
+        const lo = Math.min(...mons.map((m) => m.lo)), hi = Math.max(...mons.map((m) => m.hi));
+        const v = mons.every((m) => m.ver === 1) ? 'scarlet' : mons.every((m) => m.ver === 2) ? 'violet' : undefined;
+        lines.push({ name: area, detail: `${r.name} · Lv ${lo === hi ? lo : `${lo}–${hi}`}`, tag: v });
+      }
     }
-    add(d, name, entry('sv', 'wild', 'Scarlet / Violet · wild spawns', lines));
+    add(d, svIdx.get(d)!, entry('sv', 'wild', 'Scarlet / Violet · wild spawns', lines));
   }
 
   return [...by.entries()].sort((a, b) => a[0] - b[0]).map(([d, v]) => ({ d, name: v.name, entries: v.entries }));

@@ -1,50 +1,59 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { findKeys, areasWith, litTiles, areasOf, rowsOf, buildMap, tileOn, title, SV_REGIONS, type SvApp, type SvEnc } from './logic';
+import { speciesIndex, findDex, litCells, areasWith, areasOf, buildMap, cellRows, summarise, cellKey, dexOf, SV_REGIONS, type SvData } from './logic';
 
 const root = new URL('../../../../data/', import.meta.url);
-const app: SvApp = JSON.parse(readFileSync(new URL('app_data.json', root), 'utf8'));
-const enc: SvEnc = JSON.parse(readFileSync(new URL('encounters.json', root), 'utf8'));
-
+const data: SvData = JSON.parse(readFileSync(new URL('sv_cells.json', root), 'utf8'));
 const forms: Record<string, string> = JSON.parse(readFileSync(new URL('sv_forms.json', root), 'utf8'));
+const idx = speciesIndex(data);
+const cellAt = (region: 'paldea' | 'kitakami' | 'terarium', x: number, y: number) => data[region].cells.find((c) => c[0] === x && c[1] === y)!;
 
-describe('SV locator', () => {
-  it('every form row has a sprite file', () => {
-    for (const r of enc.rows) if (r.dex.includes('-')) expect(forms[r.dex], r.dex).toMatch(/^\d+(-[a-z-]+)?\.png$/);
+describe('SV locator (per-cell data)', () => {
+  it('has cells in all three regions, each with an area', () => {
+    for (const r of SV_REGIONS) { expect(data[r.id].cells.length).toBeGreaterThan(100); for (const c of data[r.id].cells) expect(c[2]).toBeTruthy(); }
   });
-  it('region page names match the encounter rows', () => {
-    for (const r of SV_REGIONS) expect(enc.rows.some((x) => x.region === r.page), r.page).toBe(true);
+  it('every sprite key has a model file', () => {
+    for (const r of SV_REGIONS) for (const c of data[r.id].cells) for (const row of c[3]) expect(forms[row[0]] ?? `${parseInt(row[0], 10)}.png`, row[0]).toMatch(/^\d+(-[a-z-]+)?\.png$/);
   });
-  it('every tile area is a known page and has a row list or is cave-only', () => {
-    for (const r of SV_REGIONS) for (const t of app.regions[r.id].tiles) expect(app.pages[t.a]).toBeTruthy();
+  it('Asado Desert cells match what Serebii shows for their tables', () => {
+    const big = data.paldea.cells.find((c) => c[2] === 'Asado Desert' && c[3].some((r) => r[1] === 'Diglett'))!;
+    const names = big[3].map((r) => r[1]);
+    for (const n of ['Diglett', 'Dugtrio', 'Meowth', 'Gastly', 'Chansey', 'Tauros', 'Ditto', 'Flaaffy', 'Murkrow', 'Girafarig', 'Dunsparce']) expect(names).toContain(n);
+    expect(cellRows(big, 'both').length).toBeGreaterThan(30);
   });
-  it('finds species by prefix and dex number', () => {
-    expect(findKeys(app, 'gib').some((k) => app.species[k].dex === 443)).toBe(true);
-    expect(findKeys(app, '443').every((k) => app.species[k].dex === 443)).toBe(true);
-    expect(findKeys(app, '')).toEqual([]);
+  it('version-only rows are tagged and filtered', () => {
+    const c = data.paldea.cells.find((x) => x[3].some((r) => r[7] === 1))!;
+    expect(cellRows(c, 'violet').every((r) => r[7] !== 1)).toBe(true);
+    expect(cellRows(c, 'scarlet').some((r) => r[7] === 1)).toBe(true);
   });
-  it('Gible: published areas, and cells only inside them', () => {
-    const keys = findKeys(app, 'gible'), ar = areasWith(enc, 'Paldea', new Set([443]), 'both');
-    expect(ar.has('West Province (Area One)')).toBe(true);
-    expect(ar.has('Asado Desert')).toBe(false);
-    const lit = litTiles(app, 'paldea', keys, 'both', ar);
+  it('finds species by prefix and by dex number', () => {
+    expect([...findDex(idx, 'gib')]).toContain(443);
+    expect([...findDex(idx, '443')]).toEqual([443]);
+    expect(findDex(idx, '').size).toBe(0);
+  });
+  it('lights exactly the cells that list the species', () => {
+    const lit = litCells(data, 'paldea', new Set([443]), 'both');
     expect(lit.size).toBeGreaterThan(0);
-    for (const t of app.regions.paldea.tiles) if (lit.has(t.id)) expect(ar.has(app.pages[t.a])).toBe(true);
+    for (const c of data.paldea.cells) expect(lit.has(cellKey(c))).toBe(c[3].some((r) => dexOf(r) === 443));
+    expect(areasWith(data, 'paldea', new Set([443]), 'both').length).toBeGreaterThan(0);
   });
-  it('version filter keeps only that version', () => {
-    const sc = areasWith(enc, 'Paldea', new Set([443]), 'scarlet');
-    for (const p of sc) expect(rowsOf(enc, 'Paldea', p, 'scarlet').length).toBeGreaterThan(0);
-    const v = app.regions.paldea.tiles.find((t) => t.v === 'violet')!;
-    expect(tileOn(v, 'scarlet')).toBe(false);
-    expect(tileOn(v, 'both')).toBe(true);
+  it('forms count under their dex number', () => {
+    const lit = litCells(data, 'paldea', findDex(idx, 'wooper'), 'both');
+    expect(lit.size).toBeGreaterThan(0);
   });
-  it('map has one cell per tile, inside the image', () => {
-    const m = buildMap(app, 'kitakami', 'both');
-    expect(m.overview.shapes.length).toBe(app.regions.kitakami.tiles.length);
-    for (const s of m.overview.shapes) { expect(s.rect![0]).toBeGreaterThanOrEqual(-70); expect(s.rect![2]).toBeLessThanOrEqual(1280 + 70); }
+  it('area summary counts cells', () => {
+    const cells = areasOf(data, 'paldea').get('Asado Desert')!;
+    const s = summarise(cells, 'both');
+    expect(s.total).toBe(cells.length);
+    const dig = s.mons.find((m) => m.name === 'Diglett')!;
+    expect(dig.cells).toBeGreaterThan(0); expect(dig.cells).toBeLessThanOrEqual(s.total); expect(dig.lo).toBeLessThanOrEqual(dig.hi);
   });
-  it('areas group tiles', () => {
-    const a = areasOf(app, 'paldea'); expect([...a.values()].reduce((n, v) => n + v.length, 0)).toBe(app.regions.paldea.tiles.length);
+  it('map has one rect per cell inside the image', () => {
+    for (const r of SV_REGIONS) {
+      const m = buildMap(data, r.id, 'both');
+      expect(m.overview.shapes.length).toBe(data[r.id].cells.length);
+      for (const s of m.overview.shapes) { expect(s.rect![0]).toBeGreaterThanOrEqual(-70); expect(s.rect![2]).toBeLessThanOrEqual(1280 + 70); }
+    }
   });
-  it('capitalises names', () => { expect(title('mr. mime')).toBe('Mr. Mime'); expect(title('ho-oh')).toBe('Ho-Oh'); });
+  it('terarium and kitakami cell exist at known coordinates', () => { expect(cellAt('kitakami', 850, 1550)).toBeTruthy(); expect(cellAt('terarium', 1050, 1050)).toBeTruthy(); });
 });

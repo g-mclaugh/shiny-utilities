@@ -5,12 +5,11 @@ import dens from '../../../../data/swsh_dens.json';
 import pla from '../../../../data/pla_outbreaks.json';
 import plaWild from '../../../../data/pla_wild.json';
 import gu from '../../../../data/bdsp_gu.json';
-import svApp from '../../../../data/app_data.json';
-import svEnc from '../../../../data/encounters.json';
+import sv from '../../../../data/sv_cells.json';
 import { searchAll, SPOT_LIMIT, type AllSources } from './allgames';
 import { LOCATOR_GAMES } from './games';
 
-const src = { lgpe, wild, dens, pla, plaWild, gu, svApp, svEnc } as unknown as AllSources;
+const src = { lgpe, wild, dens, pla, plaWild, gu, sv } as unknown as AllSources;
 const tabs = new Set(LOCATOR_GAMES.flatMap((g) => g.modes.map((m) => `${g.id}/${m.id}`)));
 
 describe('cross-game search', () => {
