@@ -11,7 +11,6 @@
   import TargetBox from '#lib/components/isolation/TargetBox.svelte';
   import Browse from '#lib/components/isolation/Browse.svelte';
   import ZoneDetail from '#lib/components/isolation/ZoneDetail.svelte';
-  import { useDex } from '#lib/dex/stores';
   import Toggle from '#lib/components/Toggle.svelte';
   import TypeChip from '#lib/components/TypeChip.svelte';
   import Sprite from '#lib/components/Sprite.svelte';
@@ -57,7 +56,6 @@
       <h2>Shiny odds</h2>
       <Toggle on={$charm} label="✨ Shiny Charm" sub="I have it (+2 shiny rolls)" onclick={() => charm.update((v) => !v)} />
       <div class="odds"><span class="big">1 in {fmtN(a.one)}</span> with Sparkling Power Lv.3{$charm ? ' + Shiny Charm' : ''} · 50% by ~{fmtN(a.half)} encounters, 90% by ~{fmtN(a.ninety)} <br />Without the sandwich: 1 in {fmtN(b.one)}</div>
-      <Toggle on={$useDex} label="📘 Use my dex" sub="Mark Pokémon I already have (set up on the My dex page)" onclick={() => useDex.update((v) => !v)} />
       <h2>Target Pokémon</h2>
       <TargetSearch {ctl} />
       <TargetBox {ctl} />

@@ -5,7 +5,7 @@
   import { resolve } from '$app/paths';
   import Planner from '#lib/components/Planner.svelte';
   import { openPlanner } from '#lib/stores';
-  import { initDex } from '#lib/dex/stores';
+  import { initDex, useDex } from '#lib/dex/stores';
   initDex();
   // Pages serves /outbreaks.html as a file, but the client router only knows /outbreaks
   $effect(() => { const p = page.url.pathname; if (page.status === 404 && p.endsWith('.html')) goto(p.replace(/\.html$/, '') + page.url.search, { replaceState: true }); });
@@ -24,6 +24,7 @@
     <a class="brand" href={resolve('/', {})}>✨ Shiny Utilities</a>
     <nav>{#each links as [p, l]}<a href={resolve(p as '/isolation', {})} class:on={on(p)}>{l}</a>{/each}</nav>
     <span class="sp"></span>
+    <button type="button" class="dexsw" class:on={$useDex} role="switch" aria-checked={$useDex} onclick={() => useDex.update((v) => !v)} title="Mark Pokémon you already own (from My dex and My collection) in the isolation hunter and outbreak finder"><span class="sw"></span>📘 Use my dex</button>
     <button class="chip" onclick={() => openPlanner()}>🧮 Herba planner</button>
   </header>
   <main>{@render children()}</main>

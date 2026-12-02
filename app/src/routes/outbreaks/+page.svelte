@@ -11,7 +11,6 @@
   import DetailPanel from '#lib/components/outbreak/DetailPanel.svelte';
   import Counter from '#lib/components/outbreak/Counter.svelte';
   import TestLog from '#lib/components/outbreak/TestLog.svelte';
-  import { useDex } from '#lib/dex/stores';
   import Toggle from '#lib/components/Toggle.svelte';
   import Pin from '#lib/components/Pin.svelte';
 
@@ -53,7 +52,6 @@
   <aside>
     <h1>SV Outbreak Finder</h1>
     <div class="sub">Where a species' mass outbreak can appear, plus the sandwiches for getting it and for hunting it.</div>
-    <Toggle on={$useDex} label="📘 Use my dex" sub="Mark Pokémon I already have (set up on the My dex page)" onclick={() => useDex.update((v) => !v)} />
     <h2>Outbreak Pokémon</h2>
     {#if data}
       <SpeciesSearch list={data.idx.list} species={data.app.species} value={entry?.label ?? ''} onpick={(n) => pick(n)} />

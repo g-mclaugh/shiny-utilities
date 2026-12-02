@@ -15,7 +15,7 @@
   });
 
   let q = $state('');
-  let sort = $state<'recent' | 'dex' | 'name'>('recent');
+  let sort = $state<'recent' | 'dex' | 'name'>('dex');
   let favOnly = $state(false);
   let gameF = $state('');
   let msg = $state('');
