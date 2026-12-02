@@ -11,17 +11,18 @@ export const STAGE_LABEL: Record<string, string> = {
 };
 export const isCavern = (h: string) => /Cavern$/.test(h);
 
-/** Every place a species (by name fragment or dex number) can appear. */
+/** Every place a species (start of its name, or its dex number) can appear. */
+const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 export function findSpecies(data: GuData, query: string): GuHit[] {
-  const q = query.trim().toLowerCase();
+  const q = fold(query);
   if (!q) return [];
-  const num = /^\d+$/.test(q) ? Number(q) : null;
+  const num = /^\d+$/.test(query.trim()) ? Number(query.trim()) : null;
   const out: GuHit[] = [];
   for (const [hideaway, vs] of Object.entries(data.hideaways))
     for (const ver of ['BD', 'SP'] as Ver[])
       for (const stage of data.stages)
         for (const mon of vs[ver][stage] ?? [])
-          if (num !== null ? mon.d === num : mon.n.toLowerCase().includes(q)) out.push({ hideaway, ver, stage, mon });
+          if (num !== null ? mon.d === num : fold(mon.n).startsWith(q)) out.push({ hideaway, ver, stage, mon });
   return out;
 }
 

@@ -2,12 +2,13 @@
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import { LOCATOR_GAMES, locatorChoice, validChoice } from '#lib/locator/games';
+  import { LOCATOR_GAMES, locatorChoice, validChoice, handOffQuery } from '#lib/locator/games';
   import SwshWild from '#lib/locator/SwshWild.svelte';
   import SwshDens from '#lib/locator/SwshDens.svelte';
   import LgpeView from '#lib/locator/LgpeView.svelte';
   import PlaView from '#lib/locator/PlaView.svelte';
   import BdspView from '#lib/locator/BdspView.svelte';
+  import AllGamesView from '#lib/locator/AllGamesView.svelte';
 
   // ?game=swsh&mode=dens picks the view (old /galar and /galar-wild links land here); with no params the last choice is used
   const choice = $derived(validChoice(page.url.searchParams.get('game'), page.url.searchParams.get('mode'), $locatorChoice));
@@ -31,7 +32,8 @@
     {#each game.modes as m (m.id)}<button role="tab" aria-selected={choice.mode === m.id} class:on={choice.mode === m.id} onclick={() => go(game.id, m.id)}>{m.name}</button>{/each}
   </div>{/if}
 
-  {#if choice.game === 'swsh'}
+  {#if choice.game === 'all'}<AllGamesView onopen={(g, m, q) => { handOffQuery(q); go(g, m); }} />
+  {:else if choice.game === 'swsh'}
     {#if choice.mode === 'dens'}<SwshDens onmode={(m) => go('swsh', m)} />{:else}<SwshWild onmode={(m) => go('swsh', m)} />{/if}
   {:else if choice.game === 'lgpe'}<LgpeView />
   {:else if choice.game === 'bdsp'}<BdspView />

@@ -1,4 +1,8 @@
 <script lang="ts">
+  import SearchBox from './SearchBox.svelte';
+  import { takeQuery } from './games';
+  import AreaChips from './AreaChips.svelte';
+  import VersionTag from './VersionTag.svelte';
   import { onMount } from 'svelte';
   import Sprite from '#lib/components/Sprite.svelte';
   import LocatorMap from '#lib/components/LocatorMap.svelte';
@@ -13,7 +17,7 @@
   let { onmode }: { onmode: (m: 'wild' | 'dens') => void } = $props();
   let data = $state<WildData | null>(null);
   let failed = $state(false);
-  let query = $state('');
+  let query = $state(takeQuery());
   let region = $state('galar');
   let selected = $state<string | null>(null);
 
@@ -34,7 +38,6 @@
   const pickLoc = (id: string) => { const l = data?.locations.find((x) => x.id === id); if (l) { region = l.region; selected = id; } };
   const both = $derived($swGame === 'both');
   const filterNote = $derived($swGame !== 'both' || $swWeather !== null ? 'current game and weather' : undefined);
-  const vname = (v: string) => (v === 'S' ? 'Sword' : 'Shield');
 </script>
 
 <div class="view">
@@ -55,7 +58,7 @@
   </div>
 
   <section class="card">
-    <input class="search" placeholder="Pokémon name or dex number" bind:value={query} />
+    <SearchBox bind:value={query} placeholder="Pokémon name or dex number" />
     {#if query.trim() && !found.length}<div class="mut">Not found in the wild{$swGame === 'both' ? '' : ' in this game'}{$swWeather ? ` in ${weatherName(data, $swWeather).toLowerCase()} weather` : ''}. It may be a raid den Pokémon, a gift or a Max Lair reward instead.</div>{/if}
     {#each found as f (f.key)}
       <div class="hit">
@@ -66,7 +69,7 @@
             {#each f.hits as h, i (i)}
               <li>
                 <button class="lnk" onclick={() => pickLoc(h.loc.id)}>{h.loc.name}</button>{#if h.area && h.area !== 'Main Area'} <span class="mut">({h.area})</span>{/if}
-                · {h.method} · <b>{rateText(h.rate)}</b> · Lv {levelText(h.lo, h.hi)} · <span class="mut">{weatherLabel(data, h.loc, h.weathers)}</span>{#if both && h.games !== 'B'} <span class="vtag {h.games === 'S' ? 'sword' : 'shield'}">{vname(h.games)} only</span>{/if}
+                · {h.method} · <b>{rateText(h.rate)}</b> · Lv {levelText(h.lo, h.hi)} · <span class="mut">{weatherLabel(data, h.loc, h.weathers)}</span>{#if both && h.games !== 'B'} <VersionTag v={h.games === 'S' ? 'sword' : 'shield'} only />{/if}
               </li>
             {/each}
           </ul>
@@ -81,11 +84,7 @@
         {#each regionIds as r (r)}<button class:on={region === r} onclick={() => pickRegion(r)}>{data.regions[r]}</button>{/each}
       </div>
       <h3>{data.regions[region]}</h3>
-      <div class="locs">
-        {#each locs as l (l.id)}
-          <button class="chip" class:on={selected === l.id} class:lit={litLocs.has(l.id)} onclick={() => (selected = l.id)}>{l.name}</button>
-        {/each}
-      </div>
+      <AreaChips items={locs} selected={selected} lit={litLocs} onselect={(id) => (selected = id)} />
     </section>
     <section class="card">
       <LocatorMap map={GALAR_MAP} {region} selectedLoc={selected} {litRegions} {litLocs} onregion={pickRegion} onloc={pickLoc} />
@@ -111,7 +110,7 @@
             {#each s.entries as e, ei (ei)}
               {@const m = data.mons[e[0]]}
               <tr class:found={found.some((f) => f.key === e[0])}>
-                <td><span class="nm"><MonPeek mon={m} places={() => wildPlaces(data!, e[0], $swGame, $swWeather)} note={filterNote} onplace={pickLoc}><Sprite file={m.file} size={32} shiny={false} /> {label(m)}</MonPeek>{#if both && e[4] !== 'B'} <span class="vtag {e[4] === 'S' ? 'sword' : 'shield'}">{vname(e[4])}</span>{/if}</span></td>
+                <td><span class="nm"><MonPeek mon={m} places={() => wildPlaces(data!, e[0], $swGame, $swWeather)} note={filterNote} onplace={pickLoc}><Sprite file={m.file} size={32} shiny={false} /> {label(m)}</MonPeek>{#if both && e[4] !== 'B'} <VersionTag v={e[4] === 'S' ? 'sword' : 'shield'} />{/if}</span></td>
                 <td class="r">{e[1] === null ? '–' : `${Math.round(e[1] * 100) / 100}%`}</td>
                 <td class="r">{levelText(e[2], e[3])}</td>
               </tr>
@@ -133,30 +132,18 @@
 </div>
 
 <style>
-  .mh { font-size: 17px; margin: 18px 0 0; text-transform: none; letter-spacing: 0; color: var(--txt); }
   .view > section, .view > .grid { margin-top: 14px; }
-  .tag { font-size: 12px; font-weight: 600; color: var(--mut); margin-left: 6px; }
   .filters { display: grid; gap: 8px; margin-top: 12px; }
   .wx { flex-wrap: wrap; }
   .grid { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(280px, 380px); gap: 14px; align-items: start; }
   @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-  .card { padding: 14px; }
   .card h3 { margin: 10px 0 8px; font-size: 15px; }
   .card h4 { margin: 14px 0 6px; font-size: 13px; color: var(--mut); }
   .wl { font-weight: 600; color: var(--txt); background: var(--panel2); border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
-  .mut { color: var(--mut); font-size: 12px; }
-  .search { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--txt); font: inherit; margin-bottom: 8px; }
   .hit { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 12px; }
   .hit ul { margin: 4px 0 0; padding-left: 16px; font-size: 12px; display: grid; gap: 3px; }
-  .lnk { background: none; border: 0; padding: 0; color: var(--acc); cursor: pointer; font: inherit; text-decoration: underline; }
-  .locs { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip.on { background: var(--acc); color: #0b1020; border-color: transparent; font-weight: 700; }
-  .chip.lit { border-color: #ffb300; box-shadow: 0 0 0 1px #ffb300 inset; }
   table.mk { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .mk th { text-align: left; color: var(--mut); font-size: 11px; font-weight: 600; padding: 4px 6px; }
-  .mk td { padding: 2px 6px; border-top: 1px solid var(--line); }
   .mk .r, .mk th.r { text-align: right; }
   .mk tr.found td { background: rgba(255, 213, 74, 0.18); }
   .nm { display: inline-flex; align-items: center; gap: 6px; }
-  .view a { color: var(--acc); }
 </style>

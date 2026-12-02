@@ -1,4 +1,7 @@
 <script lang="ts">
+  import SearchBox from './SearchBox.svelte';
+  import { takeQuery } from './games';
+  import AreaChips from './AreaChips.svelte';
   import { onMount } from 'svelte';
   import Sprite from '#lib/components/Sprite.svelte';
   import LocatorMap from '#lib/components/LocatorMap.svelte';
@@ -19,7 +22,7 @@
   let area = $state('Obsidian Fieldlands');
   let kind = $state<OutbreakKind>('mo');
   let research = $state<Research>('none');
-  let query = $state('');
+  let query = $state(takeQuery());
 
   onMount(() => { loadJSON<PlaData>('data/pla_outbreaks.json').then((d) => (data = d), () => (failed = true)); });
 
@@ -46,7 +49,7 @@
   {:else}
   <section class="card">
     <h3>Find a Pokémon</h3>
-    <input class="search" placeholder="Species name or dex number" bind:value={query} />
+    <SearchBox bind:value={query} placeholder="Species name or dex number" />
     {#if query.trim() && !found.length}<div class="mut">No outbreak lists that species. It may only appear as a regular spawn or in a distortion.</div>{/if}
     {#each found as h (h.mon.d + (h.mon.fl ?? ''))}
       <div class="hit">
@@ -67,9 +70,7 @@
     <div class="mut" style="margin-top:6px">Area outlines are approximate. Map image: Game Freak / The Pokémon Company, via Serebii.net.</div>
   </section>
 
-  <div class="tabs">
-    {#each data.areas as a (a)}<button class="chip" class:on={a === area} onclick={() => (area = a)}>{a}</button>{/each}
-  </div>
+  <AreaChips items={data.areas.map((a) => ({ id: a, name: a }))} selected={area} onselect={(a) => (area = a)} />
 
   <div class="grid">
     <section class="card">
@@ -147,29 +148,16 @@
 </div>
 
 <style>
-  .mh { font-size: 17px; margin: 18px 0 0; text-transform: none; letter-spacing: 0; color: var(--txt); }
-  .view > section, .view > .tabs, .view > .grid { margin-top: 14px; }
-  .tag { font-size: 12px; font-weight: 600; color: var(--mut); margin-left: 6px; }
+  .view > section, .view > :global(.tabs), .view > .grid { margin-top: 14px; }
   .grid { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 14px; align-items: start; }
   @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-  .card { padding: 14px; }
   .card h3 { margin: 0 0 8px; font-size: 15px; }
   .card h4 { margin: 14px 0 6px; font-size: 13px; }
   .card ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; }
   .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mut); margin-top: 8px; }
-  .mut { color: var(--mut); font-size: 12px; }
   .big { font-size: 34px; font-weight: 800; color: var(--gold); line-height: 1.1; margin-top: 10px; }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-  .chip.on { background: var(--acc); color: #0b1020; border-color: transparent; font-weight: 700; }
-  .search { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--txt); font: inherit; }
   .hit { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
   .mons { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; }
   .mon { display: flex; align-items: center; gap: 6px; font-size: 12px; }
   .dist { display: grid; gap: 8px; }
-  .mk { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .mk th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mut); text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--line); }
-  .mk td { padding: 2px 6px; border-bottom: 1px solid #1f2a46; }
-  .r { text-align: right; }
-  .view a { color: var(--acc); }
-  .view a:hover { text-decoration: underline; }
 </style>

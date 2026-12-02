@@ -1,4 +1,8 @@
 <script lang="ts">
+  import SearchBox from './SearchBox.svelte';
+  import { takeQuery } from './games';
+  import AreaChips from './AreaChips.svelte';
+  import VersionTag from './VersionTag.svelte';
   import { onMount } from 'svelte';
   import Sprite from '#lib/components/Sprite.svelte';
   import MonPeek from '#lib/components/MonPeek.svelte';
@@ -8,7 +12,7 @@
 
   let data = $state<GuData | null>(null);
   let failed = $state(false);
-  let query = $state('');
+  let query = $state(takeQuery());
   let hideaway = $state('Spacious Cave');
   let ver = $state<Ver | 'both'>('both');
 
@@ -16,8 +20,7 @@
 
   const found = $derived(data ? groupHits(findSpecies(data, query)) : []);
   const names = $derived(data ? Object.keys(data.hideaways) : []);
-  const vname = (v: Ver) => VERSIONS.find((x) => x.id === v)!.name;
-  const cls = (v: Ver) => (v === 'BD' ? 'bd' : 'sp');
+  const cls = (v: Ver): 'bd' | 'sp' => (v === 'BD' ? 'bd' : 'sp');
   const shown = $derived(ver === 'both' ? (['BD', 'SP'] as Ver[]) : [ver]);
   const lit = $derived(new Set(found.flatMap((f) => [...f.places.keys()])));
 </script>
@@ -31,7 +34,7 @@
   {:else}
   <section class="card">
     <h3>Find a Pokémon</h3>
-    <input class="search" placeholder="Species name or dex number" bind:value={query} />
+    <SearchBox bind:value={query} placeholder="Species name or dex number" />
     {#if query.trim() && !found.length}<div class="mut">No hideaway lists that species.</div>{/if}
     {#each found as f (f.mon.d)}
       <div class="hit">
@@ -42,7 +45,7 @@
             <div class="row">
               <button class="lnk" onclick={() => (hideaway = h)}>{h}</button>
               {#each [...stages] as [st, x] (st)}
-                <span class="mut">· {STAGE_LABEL[st] ?? st}, Lv {range(x.l)}{x.r !== null ? `, ${x.r}%` : ''}{#if verTag(x.ver)}<span class="vtag {cls(verTag(x.ver) as Ver)}">{vname(verTag(x.ver) as Ver)}</span>{/if}</span>
+                <span class="mut">· {STAGE_LABEL[st] ?? st}, Lv {range(x.l)}{x.r !== null ? `, ${x.r}%` : ''}{#if verTag(x.ver)}<VersionTag v={cls(verTag(x.ver) as Ver)} />{/if}</span>
               {/each}
             </div>
           {/each}
@@ -51,9 +54,7 @@
     {/each}
   </section>
 
-  <div class="tabs">
-    {#each names as h (h)}<button class="chip" class:on={h === hideaway} class:lit={lit.has(h)} onclick={() => (hideaway = h)}>{h}</button>{/each}
-  </div>
+  <AreaChips items={names.map((h) => ({ id: h, name: h }))} selected={hideaway} {lit} onselect={(h) => (hideaway = h)} />
 
   <section class="card">
     <h3>{hideaway} <span class="tag">{isCavern(hideaway) ? 'cavern' : 'cave'}</span></h3>
@@ -65,7 +66,7 @@
       {#each shown as v (v)}
         {@const mons = data.hideaways[hideaway][v][st] ?? []}
         {#if mons.length}
-          <h4>{STAGE_LABEL[st] ?? st}{#if ver === 'both'}<span class="vtag {cls(v)}">{vname(v)}</span>{/if}</h4>
+          <h4>{STAGE_LABEL[st] ?? st}{#if ver === 'both'}<VersionTag v={cls(v)} />{/if}</h4>
           <table class="mk">
             <thead><tr><th></th><th>Pokémon</th><th class="r">Level</th><th class="r">Rate</th></tr></thead>
             <tbody>
@@ -90,25 +91,11 @@
 </div>
 
 <style>
-  .mh { font-size: 17px; margin: 18px 0 0; text-transform: none; letter-spacing: 0; color: var(--txt); }
-  .view > section, .view > .tabs { margin-top: 14px; }
-  .tag { font-size: 12px; font-weight: 600; color: var(--mut); margin-left: 6px; }
-  .card { padding: 14px; }
+  .view > section, .view > :global(.tabs) { margin-top: 14px; }
   .card h3 { margin: 0 0 8px; font-size: 15px; }
   .card h4 { margin: 14px 0 6px; font-size: 13px; }
-  .mut { color: var(--mut); font-size: 12px; }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-  .chip.on { background: var(--acc); color: #0b1020; border-color: transparent; font-weight: 700; }
-  .chip.lit:not(.on) { border-color: var(--gold); }
-  .search { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--txt); font: inherit; }
   .hit { display: flex; align-items: flex-start; gap: 10px; margin-top: 10px; }
   .row { font-size: 13px; margin-top: 2px; }
-  .lnk { background: none; border: 0; padding: 0; color: var(--acc); font: inherit; cursor: pointer; }
   .lnk:hover { text-decoration: underline; }
-  .mk { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .mk th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mut); text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--line); }
-  .mk td { padding: 2px 6px; border-bottom: 1px solid #1f2a46; }
   .mk tr.hl td { background: rgba(250, 204, 21, 0.1); }
-  .r { text-align: right; }
-  .view a { color: var(--acc); }
 </style>

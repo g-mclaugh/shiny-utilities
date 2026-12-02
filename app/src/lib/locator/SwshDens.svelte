@@ -1,4 +1,8 @@
 <script lang="ts">
+  import SearchBox from './SearchBox.svelte';
+  import { takeQuery } from './games';
+  import AreaChips from './AreaChips.svelte';
+  import VersionTag from './VersionTag.svelte';
   import { onMount } from 'svelte';
   import Sprite from '#lib/components/Sprite.svelte';
   import LocatorMap from '#lib/components/LocatorMap.svelte';
@@ -12,7 +16,7 @@
   let { onmode }: { onmode: (m: 'wild' | 'dens') => void } = $props();
   let data = $state<DenData | null>(null);
   let failed = $state(false);
-  let query = $state('');
+  let query = $state(takeQuery());
   let region = $state('galar');
   let selected = $state<string | null>(null);
 
@@ -42,7 +46,7 @@
   </div>
 
   <section class="card">
-    <input class="search" placeholder="Pokémon name or dex number" bind:value={query} />
+    <SearchBox bind:value={query} placeholder="Pokémon name or dex number" />
     {#if query.trim() && !found.length}<div class="mut">Not in any den{$swGame === 'both' ? '' : ' in this game'}. It may be a wild spawn, a gift or a Dynamax Adventures reward instead.</div>{/if}
     {#each found as f (f.key)}
       <div class="hit">
@@ -53,7 +57,7 @@
             {#each f.hits as h (`${h.loc.id}-${h.den.n}`)}
               <li>
                 <button class="lnk" onclick={() => pickLoc(h.loc.id)}>{h.loc.name}</button>
-                · Den {h.den.n} · {h.den.kind}{#if both && h.games !== 'both'} <span class="vtag {h.games}">{h.games === 'sword' ? 'Sword only' : 'Shield only'}</span>{/if}
+                · Den {h.den.n} · {h.den.kind}{#if both && h.games !== 'both'} <VersionTag v={h.games === 'sword' ? 'sword' : 'shield'} only />{/if}
               </li>
             {/each}
           </ul>
@@ -68,11 +72,7 @@
         {#each data.regions as r (r.id)}<button class:on={region === r.id} onclick={() => pickRegion(r.id)}>{r.name}</button>{/each}
       </div>
       <h3>{regionName}</h3>
-      <div class="locs">
-        {#each locs as l (l.id)}
-          <button class="chip" class:on={selected === l.id} class:lit={litLocs.has(l.id)} onclick={() => (selected = l.id)}>{l.name}</button>
-        {/each}
-      </div>
+      <AreaChips items={locs} selected={selected} lit={litLocs} onselect={(id) => (selected = id)} />
     </section>
     <section class="card">
       <LocatorMap map={GALAR_MAP} {region} selectedLoc={selected} {litRegions} {litLocs} onregion={pickRegion} onloc={pickLoc} />
@@ -90,7 +90,7 @@
             {@const m = data.mons[k]}
             <div class="mon" class:hit={found.some((f) => f.key === k)}>
               <MonPeek mon={m} places={() => denPlaces(densOf(data!, k, $swGame), $swGame === 'both')} note={$swGame === 'both' ? undefined : 'this game'} onplace={pickLoc}><Sprite file={m.file} size={40} shiny={false} /> {label(m)}</MonPeek>
-              <span>{#if both && gamesFor(d, k) !== 'both'} <span class="vtag {gamesFor(d, k)}">{gamesFor(d, k) === 'sword' ? 'Sword' : 'Shield'}</span>{/if}</span>
+              <span>{#if both && gamesFor(d, k) !== 'both'} <VersionTag v={gamesFor(d, k) === 'sword' ? 'sword' : 'shield'} />{/if}</span>
             </div>
           {/each}
         </div>
@@ -107,24 +107,14 @@
 </div>
 
 <style>
-  .mh { font-size: 17px; margin: 18px 0 0; text-transform: none; letter-spacing: 0; color: var(--txt); }
   .view > section, .view > .grid { margin-top: 14px; }
-  .tag { font-size: 12px; font-weight: 600; color: var(--mut); margin-left: 6px; }
   .grid { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(280px, 380px); gap: 14px; align-items: start; }
   @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-  .card { padding: 14px; }
   .card h3 { margin: 10px 0 8px; font-size: 15px; }
   .card h4 { margin: 12px 0 6px; font-size: 13px; color: var(--mut); }
-  .mut { color: var(--mut); font-size: 12px; }
-  .search { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--txt); font: inherit; margin-bottom: 8px; }
   .hit { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 12px; }
   .hit ul { margin: 4px 0 0; padding-left: 16px; font-size: 12px; display: grid; gap: 3px; }
-  .lnk { background: none; border: 0; padding: 0; color: var(--acc); cursor: pointer; font: inherit; text-decoration: underline; }
-  .locs { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip.on { background: var(--acc); color: #0b1020; border-color: transparent; font-weight: 700; }
-  .chip.lit { border-color: #ffb300; box-shadow: 0 0 0 1px #ffb300 inset; }
   .mons { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 8px; }
   .mon { display: flex; align-items: center; gap: 6px; font-size: 12px; border-radius: 8px; padding: 0 4px; }
   .mon.hit { background: rgba(255, 213, 74, 0.18); }
-  .view a { color: var(--acc); }
 </style>

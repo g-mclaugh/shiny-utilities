@@ -5,6 +5,7 @@ export interface LocatorGame { id: string; name: string; blurb: string; modes: {
 
 /** Games that live on the Locator, in the order of their tabs. */
 export const LOCATOR_GAMES: LocatorGame[] = [
+  { id: 'all', name: 'All games', blurb: 'Search every game at once', modes: [{ id: 'search', name: 'Search' }] },
   { id: 'lgpe', name: "Let's Go", blurb: 'Kanto, Pikachu and Eevee', modes: [{ id: 'wild', name: 'Wild spawns' }] },
   { id: 'swsh', name: 'Sword / Shield', blurb: 'Galar, Isle of Armor and Crown Tundra', modes: [{ id: 'wild', name: 'Wild spawns' }, { id: 'dens', name: 'Raid dens' }] },
   { id: 'bdsp', name: 'Brilliant Diamond / Shining Pearl', blurb: 'Sinnoh Grand Underground', modes: [{ id: 'gu', name: 'Grand Underground' }] },
@@ -19,3 +20,8 @@ export const validChoice = (game: string | null, mode: string | null, fallback: 
   const mo = g.modes.find((x) => x.id === mode) ?? g.modes.find((x) => x.id === fallback.mode) ?? g.modes[0];
   return { game: g.id, mode: mo.id };
 };
+
+/** The "All games" search passes its query to the view the person opens, so they land on the same Pokémon. */
+let pending = '';
+export const handOffQuery = (q: string) => { pending = q; };
+export const takeQuery = () => { const q = pending; pending = ''; return q; };

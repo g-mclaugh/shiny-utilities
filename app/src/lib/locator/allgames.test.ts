@@ -1,0 +1,44 @@
+import { describe, it, expect } from 'vitest';
+import lgpe from '../../../../data/lgpe_locations.json';
+import wild from '../../../../data/swsh_wild.json';
+import dens from '../../../../data/swsh_dens.json';
+import pla from '../../../../data/pla_outbreaks.json';
+import gu from '../../../../data/bdsp_gu.json';
+import { searchAll, SPOT_LIMIT, type AllSources } from './allgames';
+import { LOCATOR_GAMES } from './games';
+
+const src = { lgpe, wild, dens, pla, gu } as unknown as AllSources;
+const tabs = new Set(LOCATOR_GAMES.flatMap((g) => g.modes.map((m) => `${g.id}/${m.id}`)));
+
+describe('cross-game search', () => {
+  it('returns nothing for an empty or unknown query', () => {
+    expect(searchAll(src, '')).toEqual([]);
+    expect(searchAll(src, '   ')).toEqual([]);
+    expect(searchAll(src, 'zzzzz')).toEqual([]);
+  });
+  it('finds Pikachu in several games, grouped under one species', () => {
+    const r = searchAll(src, 'pikachu');
+    expect(r.map((x) => x.d)).toEqual([25]);
+    const games = r[0].entries.map((e) => e.game);
+    expect(games).toEqual(expect.arrayContaining(['lgpe', 'swsh', 'pla']));
+  });
+  it('every entry points at a real Locator tab', () => {
+    for (const q of ['pikachu', 'zubat', 'geodude', 'onix', 'psyduck']) for (const s of searchAll(src, q)) for (const e of s.entries) expect(tabs.has(`${e.game}/${e.mode}`)).toBe(true);
+  });
+  it('matches by dex number and by the start of a name only', () => {
+    expect(searchAll(src, '41')[0].name).toBe('Zubat');
+    expect(searchAll(src, 'chu').length).toBe(0); // not a substring search
+  });
+  it('limits the spots shown but reports the real total', () => {
+    for (const s of searchAll(src, 'zubat')) for (const e of s.entries) { expect(e.spots.length).toBeLessThanOrEqual(SPOT_LIMIT); expect(e.total).toBeGreaterThanOrEqual(e.spots.length); }
+  });
+  it('tags single-version spawns', () => {
+    const e = searchAll(src, 'purugly').flatMap((s) => s.entries).find((x) => x.game === 'bdsp')!;
+    expect(e).toBeTruthy();
+    expect(searchAll(src, 'purugly').flatMap((s) => s.entries).flatMap((x) => x.spots).some((p) => p.tag === 'sp')).toBe(true);
+  });
+  it('lists entries in a stable order, lowest dex first', () => {
+    const r = searchAll(src, 'g'); const d = r.map((x) => x.d);
+    expect(d).toEqual([...d].sort((a, b) => a - b));
+  });
+});

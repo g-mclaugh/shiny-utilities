@@ -1,4 +1,7 @@
 <script lang="ts">
+  import SearchBox from './SearchBox.svelte';
+  import { takeQuery } from './games';
+  import VersionTag from './VersionTag.svelte';
   import { onMount } from 'svelte';
   import { resolve } from '$app/paths';
   import Sprite from '#lib/components/Sprite.svelte';
@@ -12,7 +15,7 @@
 
   let data = $state<LgData | null>(null);
   let failed = $state(false);
-  let query = $state('');
+  let query = $state(takeQuery());
   let selected = $state('route1');
 
   onMount(() => { loadJSON<LgData>('data/lgpe_locations.json').then((d) => (data = d), () => (failed = true)); });
@@ -40,7 +43,7 @@
 
   <div class="grid">
     <section class="card">
-      <input class="search" placeholder="Pokémon name or dex number" bind:value={query} />
+      <SearchBox bind:value={query} placeholder="Pokémon name or dex number" />
       {#if query.trim() && !found.length}<div class="mut" style="margin-top:8px">Not listed as a wild spawn in {$lgVersion === 'both' ? 'either game' : 'this game'}. It may be a gift, trade, evolution or fixed encounter.</div>{/if}
       {#each found as f (f.d)}
         <div class="hit">
@@ -51,7 +54,7 @@
               {#each f.hits as h, i (i)}
                 <li>
                   <button class="lnk" onclick={() => pick(h.area.id)}>{h.area.name}{h.part ? ` (${h.part})` : ''}</button>
-                  · {h.kind}{h.mon.r ? ` ${h.mon.r}` : ''} · Lv {h.mon.l}{#if showAllVer && h.mon.v !== 'B'} <span class="vtag {h.mon.v === 'P' ? 'pikachu' : 'eevee'}">{h.mon.v === 'P' ? 'Pikachu only' : 'Eevee only'}</span>{/if}
+                  · {h.kind}{h.mon.r ? ` ${h.mon.r}` : ''} · Lv {h.mon.l}{#if showAllVer && h.mon.v !== 'B'} <VersionTag v={h.mon.v === 'P' ? 'pikachu' : 'eevee'} only />{/if}
                 </li>
               {/each}
             </ul>
@@ -76,7 +79,7 @@
                   {#each rows as m, mi (mi)}
                     <tr>
                       <td colspan="1"><MonPeek mon={{ d: m.d, n: m.n, file: `${m.d}.png` }} places={() => kantoPlaces(hitsFor(m.d), showAllVer)} note={showAllVer ? undefined : 'this game'} onplace={pick}><Sprite file={`${m.d}.png`} size={32} shiny={false} /></MonPeek></td>
-                      <td>{m.n}{#if showAllVer && m.v !== 'B'} <span class="vtag {m.v === 'P' ? 'pikachu' : 'eevee'}">{m.v === 'P' ? 'Pikachu' : 'Eevee'}</span>{/if}</td>
+                      <td>{m.n}{#if showAllVer && m.v !== 'B'} <VersionTag v={m.v === 'P' ? 'pikachu' : 'eevee'} />{/if}</td>
                       <td class="r">{m.r || 'rare'}</td>
                       <td class="r">Lv {m.l}</td>
                     </tr>
@@ -111,23 +114,13 @@
 </div>
 
 <style>
-  .mh { font-size: 17px; margin: 18px 0 0; text-transform: none; letter-spacing: 0; color: var(--txt); }
   .view > section { margin-top: 14px; }
-  .tag { font-size: 12px; font-weight: 600; color: var(--mut); margin-left: 6px; }
   .grid { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(280px, 1fr); gap: 14px; margin-top: 14px; align-items: start; }
   @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-  .card { padding: 14px; }
   .card h3 { margin: 0 0 8px; font-size: 15px; }
   .card h4 { margin: 10px 0 2px; font-size: 13px; color: var(--mut); }
-  .mut { color: var(--mut); font-size: 12px; }
   .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mut); margin-top: 10px; }
-  .search { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--txt); font: inherit; margin-bottom: 10px; }
   .hit { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 12px; }
   .hit ul, .info { margin: 4px 0 0; padding-left: 16px; font-size: 12px; display: grid; gap: 4px; }
   .info { font-size: 13px; gap: 6px; }
-  .lnk { background: none; border: 0; padding: 0; color: var(--acc); cursor: pointer; font: inherit; text-decoration: underline; }
-  .mk { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .mk td { padding: 2px 6px; border-bottom: 1px solid #1f2a46; }
-  .r { text-align: right; white-space: nowrap; }
-  .view a { color: var(--acc); }
 </style>
