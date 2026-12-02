@@ -8,7 +8,6 @@
   import { loadJSON } from '#lib/data';
   import { findWild, areasOf, locsOf, bySpawn, bestRate, levelText, rateText, whenText, label, SECTION_LABEL, type WildData, type WSpawn } from '#lib/arceus/wild';
   import LocatorLayout from './LocatorLayout.svelte';
-  import SearchBox from './SearchBox.svelte';
   import AreaChips from './AreaChips.svelte';
   import { takeQuery } from './games';
 
@@ -39,11 +38,13 @@
   const rateLine = (s: WSpawn) => s.p.map(([r, cs]) => `${rateText(r)}${data && !(cs.length === 1 && data.conds[cs[0]] === 'All Day - All Weather') ? ` ${whenText(cs.map((c) => data!.conds[c]))}` : ''}`);
 </script>
 
-<LocatorLayout title="Legends: Arceus wild spawns" tag="regular, alpha and special spawns by location" loading={!data} {failed}
+<LocatorLayout bind:query placeholder="Pokémon name or dex number" selKey={selected ?? area} title="Legends: Arceus wild spawns" tag="regular, alpha and special spawns by location" loading={!data} {failed}
   blurb="Everything that lives in each location, including alpha Pokémon, Pokémon in shaking trees and ore deposits, and the ones that only appear at certain times or in certain weather. Mass outbreaks and space-time distortions are on the other view.">
-  {#snippet search()}
-    <SearchBox bind:value={query} placeholder="Pokémon name or dex number" />
+  {#snippet options()}
     <Toggle on={alphaOnly} label="Alpha only" sub="Hide regular spawns" onclick={() => (alphaOnly = !alphaOnly)} />
+  {/snippet}
+
+  {#snippet results()}
     {#if query.trim() && !found.length}<div class="mut">{alphaOnly ? 'No alpha of that Pokémon spawns in the wild.' : 'Not a wild spawn anywhere in Hisui. It may only appear in outbreaks or distortions.'}</div>{/if}
     {#each found as f (f.d)}
       <div class="hit">

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import SearchBox from './SearchBox.svelte';
   import LocatorLayout from './LocatorLayout.svelte';
   import { takeQuery } from './games';
   import AreaChips from './AreaChips.svelte';
@@ -11,6 +10,7 @@
   import MonPeek from '#lib/components/MonPeek.svelte';
   import { denPlaces } from '#lib/peek';
   import { loadJSON } from '#lib/data';
+  import { asset } from '#lib/config';
   import { swGame } from '#lib/swsh/store';
   import { findDens, densOf, regionsOf, locationsOf, monsIn, gamesFor, label, type DenData, type Game } from '#lib/swsh/logic';
 
@@ -19,8 +19,12 @@
   let query = $state(takeQuery());
   let region = $state('galar');
   let selected = $state<string | null>(null);
+  let pics = $state<Record<string, string[]>>({});
 
-  onMount(() => { loadJSON<DenData>('data/swsh_dens.json').then((d) => (data = d), () => (failed = true)); });
+  onMount(() => {
+    loadJSON<DenData>('data/swsh_dens.json').then((d) => (data = d), () => (failed = true));
+    loadJSON<Record<string, string[]>>('data/swsh_den_pics.json').then((d) => (pics = d), () => {});
+  });
 
   const GAMES: [Game, string][] = [['both', 'Both games'], ['sword', 'Sword'], ['shield', 'Shield']];
   const found = $derived(data ? findDens(data, query, $swGame) : []);
@@ -39,17 +43,16 @@
   })));
 </script>
 
-<LocatorLayout title="Sword/Shield raid dens" tag="which dens spawn which Pokémon" loading={!data} {failed}
-  blurb="Search a Pokémon to see every den it can appear in, or browse a location. Each den has a common list (red beam) and a rare list (purple beam), and each list has its own den number. Dens also change with Wild Area events and over time, so treat this as the standard list.">
+<LocatorLayout bind:query placeholder="Pokémon name or dex number" selKey={selected} title="Sword/Shield raid dens" tag="which dens spawn which Pokémon" loading={!data} {failed}
+  blurb="Search a Pokémon to see every den it can appear in, or browse a location. Each den has a common list (red beam) and a rare list (purple beam), and each list has its own den number. Dens also change with Wild Area events and over time, so treat this as the standard list. The number above each map circle is how many dens that location has; pick a location to see their den numbers and in-game screenshots. Map images: Serebii.net and in-game screenshots, Game Freak.">
   {#snippet options()}
     <div class="seg">
       {#each GAMES as [v, t] (v)}<button class:on={$swGame === v} onclick={() => swGame.set(v)}>{t}</button>{/each}
     </div>
   {/snippet}
 
-  {#snippet search()}
+  {#snippet results()}
     {#if data}
-    <SearchBox bind:value={query} placeholder="Pokémon name or dex number" />
     {#if query.trim() && !found.length}<div class="mut">Not in any den{$swGame === 'both' ? '' : ' in this game'}. It may be a wild spawn, a gift or a Dynamax Adventures reward instead.</div>{/if}
     {#each found as f (f.key)}
       <div class="hit">
@@ -73,7 +76,7 @@
   {#snippet map()}
     {#if data}
     <LocatorMap map={GALAR_MAP} {region} selectedLoc={selected} {litRegions} {litLocs} {badges} onregion={pickRegion} onloc={pickLoc} />
-    <div class="mut" style="margin-top:6px">The number above each circle is how many dens that location has. Each den has a red-beam list and a purple-beam list, shown with their den numbers when you pick the location. The circles mark the zone squares on the in-game map, so they are close but not exact. Map images: Serebii.net and in-game screenshots, Game Freak.</div>
+    <div class="mut">The number above each circle is how many dens that location has. Circles mark zone squares, so they are close but not exact.</div>
     {/if}
   {/snippet}
 
@@ -91,6 +94,14 @@
     {#if data}
     {#if loc}
     <h3>{loc.name} <span class="tag">{regionName}</span></h3>
+    {#if pics[loc.id]?.length}
+      <h4>Where to look <span class="mut">(in-game screenshots of this location's den spots, from Serebii)</span></h4>
+      <div class="pics">
+        {#each pics[loc.id] as f, i (f)}
+          <figure><img src={asset(`assets/dens/${f}`)} alt="{loc.name}, den spot {i + 1}" loading="lazy" /><figcaption>Spot {i + 1}</figcaption></figure>
+        {/each}
+      </div>
+    {/if}
     {#each loc.dens as d (d.n)}
       <h4>Den {d.n} · {d.kind === 'common' ? 'Common (red beam)' : 'Rare (purple beam)'}</h4>
       <div class="mons">
@@ -114,6 +125,9 @@
 </LocatorLayout>
 
 <style>
+  .pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-bottom: 6px; }
+  .pics figure { margin: 0; } .pics img { width: 100%; border-radius: 8px; display: block; background: var(--panel2); aspect-ratio: 16 / 9; object-fit: cover; }
+  .pics figcaption { font-size: 11px; color: var(--mut); text-align: center; }
   .mon { display: flex; align-items: center; gap: 6px; font-size: 12px; border-radius: 8px; padding: 0 4px; }
   .mon.hit { background: rgba(255, 213, 74, 0.18); }
 </style>

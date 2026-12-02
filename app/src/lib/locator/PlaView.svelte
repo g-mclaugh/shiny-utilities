@@ -1,5 +1,4 @@
 <script lang="ts">
-  import SearchBox from './SearchBox.svelte';
   import { takeQuery } from './games';
   import AreaChips from './AreaChips.svelte';
   import LocatorLayout from './LocatorLayout.svelte';
@@ -41,10 +40,9 @@
   const RES: [Research, string][] = [['none', 'No research'], ['l10', 'Level 10'], ['perfect', 'Perfect']];
 </script>
 
-<LocatorLayout title="Legends: Arceus outbreaks" tag="outbreaks and space-time distortions" loading={!data} {failed}
+<LocatorLayout bind:query placeholder="Species name or dex number" selKey={area} title="Legends: Arceus outbreaks" tag="outbreaks and space-time distortions" loading={!data} {failed}
   blurb="Which Pokémon can show up in each area's mass outbreaks and massive mass outbreaks, with the shiny odds for each. Species lists and levels come from community research, credited at the bottom.">
-  {#snippet search()}
-    <SearchBox bind:value={query} placeholder="Species name or dex number" />
+  {#snippet results()}
     {#if query.trim() && !found.length}<div class="mut">No outbreak lists that species. It may only appear as a regular spawn or in a distortion.</div>{/if}
     {#each found as h (h.mon.d + (h.mon.fl ?? ''))}
       <div class="hit">

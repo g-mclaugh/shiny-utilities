@@ -1,5 +1,4 @@
 <script lang="ts">
-  import SearchBox from './SearchBox.svelte';
   import LocatorLayout from './LocatorLayout.svelte';
   import LocatorMap from '#lib/components/LocatorMap.svelte';
   import { GU_MAP, ROOM_COUNT } from '#lib/bdsp/map';
@@ -28,7 +27,7 @@
   const lit = $derived(new Set(found.flatMap((f) => [...f.places.keys()])));
 </script>
 
-<LocatorLayout title="Brilliant Diamond / Shining Pearl" tag="Grand Underground hideaways" loading={!data} {failed}
+<LocatorLayout bind:query placeholder="Species name or dex number" selKey={hideaway} title="Brilliant Diamond / Shining Pearl" tag="Grand Underground hideaways" loading={!data} {failed}
   blurb="Every hideaway has its own spawn list, and more Pokémon join it as you progress. The unlock stages below follow Serebii's labels. Search a Pokémon to light up the rooms it can appear in, or pick a room or hideaway. Percentages are only published for rare spawns; other stages list the level range.">
   {#snippet options()}
     <div class="seg">
@@ -37,8 +36,7 @@
     </div>
   {/snippet}
 
-  {#snippet search()}
-    <SearchBox bind:value={query} placeholder="Species name or dex number" />
+  {#snippet results()}
     {#if query.trim() && !found.length}<div class="mut">No hideaway lists that species.</div>{/if}
     {#each found as f (f.mon.d)}
       <div class="hit">

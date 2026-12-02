@@ -1,5 +1,4 @@
 <script lang="ts">
-  import SearchBox from './SearchBox.svelte';
   import LocatorLayout from './LocatorLayout.svelte';
   import { takeQuery } from './games';
   import AreaChips from './AreaChips.svelte';
@@ -40,7 +39,7 @@
   const filterNote = $derived($swGame !== 'both' || $swWeather !== null ? 'current game and weather' : undefined);
 </script>
 
-<LocatorLayout title="Sword/Shield wild spawns" tag="where and in what weather" loading={!data} {failed}
+<LocatorLayout bind:query placeholder="Pokémon name or dex number" selKey={selected} title="Sword/Shield wild spawns" tag="where and in what weather" loading={!data} {failed}
   blurb="Search a Pokémon to see where it spawns in the wild, with its rate and level, or browse a location. Lists are sorted by the highest rate first, then the highest level. Hover a Pokémon to see its dex number, its normal and shiny forms side by side, and where it spawns. The weather filter narrows the lists to one kind of weather.">
   {#snippet options()}
     <div class="seg">
@@ -52,9 +51,8 @@
     </div>
   {/snippet}
 
-  {#snippet search()}
+  {#snippet results()}
     {#if data}
-    <SearchBox bind:value={query} placeholder="Pokémon name or dex number" />
     {#if query.trim() && !found.length}<div class="mut">Not found in the wild{$swGame === 'both' ? '' : ' in this game'}{$swWeather ? ` in ${weatherName(data, $swWeather).toLowerCase()} weather` : ''}. It may be a raid den Pokémon, a gift or a Max Lair reward instead.</div>{/if}
     {#each found as f (f.key)}
       <div class="hit">

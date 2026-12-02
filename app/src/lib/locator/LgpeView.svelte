@@ -1,5 +1,4 @@
 <script lang="ts">
-  import SearchBox from './SearchBox.svelte';
   import AreaChips from './AreaChips.svelte';
   import LocatorLayout from './LocatorLayout.svelte';
   import { takeQuery } from './games';
@@ -32,7 +31,7 @@
   const showAllVer = $derived($lgVersion === 'both');
 </script>
 
-<LocatorLayout title="Let's Go map" tag="where to find each Pokémon in Kanto" loading={!data} {failed}
+<LocatorLayout bind:query placeholder="Pokémon name or dex number" selKey={selected} title="Let's Go map" tag="where to find each Pokémon in Kanto" loading={!data} {failed}
   blurb="Search a Pokémon to light up the areas where it spawns, or click an area to see everything that spawns there, most common first. Pick your game to hide the other version's exclusives.">
   {#snippet options()}
     <div class="seg">
@@ -40,8 +39,7 @@
     </div>
   {/snippet}
 
-  {#snippet search()}
-    <SearchBox bind:value={query} placeholder="Pokémon name or dex number" />
+  {#snippet results()}
     {#if query.trim() && !found.length}<div class="mut">Not listed as a wild spawn in {$lgVersion === 'both' ? 'either game' : 'this game'}. It may be a gift, trade, evolution or fixed encounter.</div>{/if}
     {#each found as f (f.d)}
       <div class="hit">
