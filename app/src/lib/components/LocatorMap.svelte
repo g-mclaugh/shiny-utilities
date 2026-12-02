@@ -7,8 +7,8 @@
    */
   /** A small numbered badge drawn above a marker (e.g. a raid den's number); `tone` picks its colour. */
   type Badge = { text: string; tone: 'common' | 'rare' | 'plain' };
-  let { map, region, selectedLoc = null, litRegions = [], litLocs = new Set<string>(), badges = {}, selected = new Set<string>(), onregion, onloc }: {
-    map: MapSpec; region: string; selectedLoc?: string | null; litRegions?: string[]; litLocs?: Set<string>; badges?: Record<string, Badge[]>; selected?: Set<string>; onregion: (r: string) => void; onloc: (id: string) => void;
+  let { map, region, selectedLoc = null, litRegions = [], litLocs = new Set<string>(), badges = {}, selected = new Set<string>(), pan = false, onregion, onloc }: {
+    map: MapSpec; region: string; selectedLoc?: string | null; litRegions?: string[]; litLocs?: Set<string>; badges?: Record<string, Badge[]>; selected?: Set<string>; pan?: boolean; onregion: (r: string) => void; onloc: (id: string) => void;
   } = $props();
   let zoom = $state(true);
   const ov = $derived(map.overview);
@@ -17,16 +17,54 @@
   const zoomed = $derived(zoomable && zoom ? (map.regions[region] ?? null) : null);
   const whole = $derived(ov.view ?? `0 0 ${ov.w} ${ov.h}`);
   const view = $derived(zoomed ? zoomed.view : zoomable && zoom ? (map.zoomBoxes?.[region] ?? whole) : whole);
+  /** Pan and zoom (opt-in): wheel or the buttons zoom, dragging pans. `vb` is the current view box, null for the default. */
+  let vb = $state<[number, number, number, number] | null>(null);
+  let svgEl = $state<SVGSVGElement>();
+  let drag: { x: number; y: number; vb: [number, number, number, number]; moved: boolean } | null = null;
+  const box = (v: string) => v.split(/\s+/).map(Number) as [number, number, number, number];
+  const shown = $derived(pan && vb ? vb.join(' ') : view);
+  const MAXZOOM = 8;
+  function zoomBy(f: number, fx = 0.5, fy = 0.5) {
+    const b = vb ?? box(view), base = box(whole);
+    const w = Math.min(base[2], Math.max(base[2] / MAXZOOM, b[2] / f)), h = w * (base[3] / base[2]);
+    const x = Math.min(base[0] + base[2] - w, Math.max(base[0], b[0] + (b[2] - w) * fx)), y = Math.min(base[1] + base[3] - h, Math.max(base[1], b[1] + (b[3] - h) * fy));
+    vb = w >= base[2] - 0.01 ? null : [x, y, w, h];
+  }
+  function onwheel(e: WheelEvent) {
+    if (!pan || !svgEl || (!vb && !e.ctrlKey && !e.metaKey)) return; // page scrolling is only taken over once zoomed in, or with Ctrl
+    e.preventDefault();
+    const r = svgEl.getBoundingClientRect();
+    zoomBy(e.deltaY < 0 ? 1.25 : 0.8, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+  }
+  function down(e: PointerEvent) { if (pan && vb && e.button === 0) drag = { x: e.clientX, y: e.clientY, vb: [...vb], moved: false }; }
+  function move(e: PointerEvent) {
+    if (!drag || !svgEl) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+    drag.moved = true;
+    const r = svgEl.getBoundingClientRect(), base = box(whole), b = drag.vb;
+    const x = Math.min(base[0] + base[2] - b[2], Math.max(base[0], b[0] - (dx / r.width) * b[2])), y = Math.min(base[1] + base[3] - b[3], Math.max(base[1], b[1] - (dy / r.height) * b[3]));
+    vb = [x, y, b[2], b[3]];
+  }
+  function up() { if (drag?.moved) setTimeout(() => (drag = null)); else drag = null; }
+  $effect(() => { const el = svgEl; if (!el || !pan) return; el.addEventListener('wheel', onwheel, { passive: false }); return () => el.removeEventListener('wheel', onwheel); });
+  const swallow = (e: Event) => { if (drag?.moved) { e.stopPropagation(); e.preventDefault(); } };
   const ls = $derived(ov.labelSize ?? 24);
   const keys = (e: KeyboardEvent, f: () => void) => (e.key === 'Enter' || e.key === ' ') && f();
   const note = $derived(zoomed ? (map.notes?.[region] ?? map.note ?? '') : '');
 </script>
 
+{#if pan}<div class="bar">
+  <button class="chip" type="button" onclick={() => zoomBy(1.5)} aria-label="Zoom in">+</button>
+  <button class="chip" type="button" onclick={() => zoomBy(1 / 1.5)} aria-label="Zoom out">−</button>
+  <button class="chip" type="button" onclick={() => (vb = null)} disabled={!vb}>Reset</button>
+  <span class="mut" style="margin-left:6px">Ctrl + scroll or the buttons zoom; drag to move.</span>
+</div>{/if}
 {#if zoomable}<div class="bar">
   <button class="chip" type="button" onclick={() => (zoom = !zoom)}>{zoom ? 'Show whole map' : 'Zoom to region'}</button>
 </div>{/if}
 <div class="wrap" class:whole={zoomable && !zoom} class:wide={!zoomable}>
-  <svg viewBox={view} role="group" aria-label={map.name} class:tiles={ov.variant === 'tiles'} class:px={ov.pixelated}>
+  <svg bind:this={svgEl} viewBox={shown} role="group" aria-label={map.name} class:tiles={ov.variant === 'tiles'} class:px={ov.pixelated} class:pan={pan} class:grab={pan && !!vb} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onclickcapture={swallow}>
     <defs>
       <pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <path d="M0 0H12V12H0Z" fill="rgba(12, 18, 38, 0.78)" />
@@ -85,6 +123,9 @@
   .wrap { max-width: 420px; line-height: 0; }
   .wrap.whole { max-width: 300px; }
   .wrap.wide { max-width: 640px; }
+  svg.pan { touch-action: pan-y; }
+  svg.grab { cursor: grab; }
+  .bar { display: flex; align-items: center; gap: 4px; }
   svg.px image { image-rendering: pixelated; }
   .reg.off { fill: rgba(150, 150, 150, 0.12); }
   .reg.off:hover { fill: rgba(150, 150, 150, 0.35); stroke: #9aa3b8; }

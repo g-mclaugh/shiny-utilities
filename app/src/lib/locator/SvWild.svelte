@@ -19,6 +19,9 @@
   let region = $state<SvRegion>('paldea');
   let area = $state<string | null>(null);
   let ver = $state<SvVer>('both');
+  /** a single map cell picked on the map (null: show the whole area) */
+  let cell = $state<number | null>(null);
+  let scope = $state<'cell' | 'area'>('cell');
 
   onMount(() => { Promise.all([loadJSON<SvApp>('data/app_data.json'), loadJSON<SvEnc>('data/encounters.json')]).then(([a, e]) => { app = a; enc = e; }, () => (failed = true)); });
 
@@ -31,7 +34,12 @@
   const litAreas = $derived(new Set([...areas.keys()].filter((n) => listed.has(n))));
   const spec = $derived(app ? buildMap(app, region, ver) : null);
   const selected = $derived(new Set((area ? areas.get(area) ?? [] : []).map(tileKey)));
-  const rows = $derived(enc && area ? rowsOf(enc, reg.page, area, ver) : []);
+  const areaRows = $derived(enc && area ? rowsOf(enc, reg.page, area, ver) : []);
+  const tile = $derived(app && cell !== null ? app.regions[region].tiles.find((t) => t.id === cell) ?? null : null);
+  /** the dex numbers one cell's own spawn table can produce */
+  const cellDex = $derived(tile ? new Set(tile.sp.map((k) => Math.floor(parseInt(k.slice(1), 10) / 10))) : null);
+  const byCell = $derived(!!cellDex && scope === 'cell');
+  const rows = $derived(byCell ? areaRows.filter((r) => cellDex!.has(parseInt(r.dex, 10))) : areaRows);
   const sections = $derived([...new Set(rows.map((r) => r.section))]);
   /** Where the searched species spawns, in every region (one line per species and region). */
   const hits = $derived.by(() => {
@@ -52,8 +60,8 @@
     return out.sort((a, b) => a.dex - b.dex).slice(0, 12);
   });
   const rn = (id: SvRegion) => SV_REGIONS.find((r) => r.id === id)!.name;
-  const pick = (r: SvRegion, a: string | null) => { region = r; area = a; };
-  const onTile = (id: string) => { if (!app) return; const t = app.regions[region].tiles.find((x) => tileKey(x.id) === id); if (t) area = app.pages[t.a]; };
+  const pick = (r: SvRegion, a: string | null) => { region = r; area = a; cell = null; };
+  const onTile = (id: string) => { if (!app) return; const t = app.regions[region].tiles.find((x) => tileKey(x.id) === id); if (t) { area = app.pages[t.a]; cell = t.id; } };
   const verTag = (r: { scarlet: string; violet: string }): 'scarlet' | 'violet' | null => (ver !== 'both' || (r.scarlet === 'yes') === (r.violet === 'yes') ? null : r.scarlet === 'yes' ? 'scarlet' : 'violet');
   const lvl = (l: string) => l.replace('-', '–');
   const isHit = (r: { dex: string }) => wanted.has(Number(r.dex));
@@ -75,6 +83,7 @@
   {#snippet search()}
     <SearchBox bind:value={query} placeholder="Species name or dex number" />
     {#if query.trim() && !hits.length}<div class="mut">No wild spawns found for that name.</div>{/if}
+    <div class="scroll">
     {#each hits as h (h.dex)}
       <div class="hit">
         <Sprite file="{h.dex}.png" size={44} shiny={false} />
@@ -91,27 +100,35 @@
         </div>
       </div>
     {/each}
+    </div>
   {/snippet}
 
   {#snippet map()}
     {#if spec}
-      <LocatorMap map={spec} region="" {selected} litRegions={[...lit].map(tileKey)} onregion={onTile} onloc={() => {}} />
-      <div class="mut" style="margin-top:6px">Each cell is a block of the map. Gold cells have your search, and the selected area is outlined. Cells that are only in the other version are greyed out. Map: <a href="https://www.serebii.net" target="_blank" rel="noopener">Serebii.net</a>.</div>
+      <LocatorMap map={spec} pan region={cell !== null ? tileKey(cell) : ""} {selected} litRegions={[...lit].map(tileKey)} onregion={onTile} onloc={() => {}} />
+      <div class="mut" style="margin-top:6px">Each cell is a block of the map. Gold cells have your search; the area you picked is outlined and the cell you clicked is shaded. Cells that are only in the other version are greyed out. Map: <a href="https://www.serebii.net" target="_blank" rel="noopener">Serebii.net</a>.</div>
     {/if}
   {/snippet}
 
   {#snippet picker()}
     <h3>Areas in {reg.name}</h3>
-    <AreaChips items={[...areas.keys()].map((n) => ({ id: n, name: n }))} selected={area} lit={litAreas} onselect={(n) => (area = n)} />
+    <AreaChips items={[...areas.keys()].map((n) => ({ id: n, name: n }))} selected={area} lit={litAreas} onselect={(n) => { area = n; cell = null; }} />
   {/snippet}
 
   {#snippet detail()}
     {#if area}
       <h3>{area} <span class="tag">{areas.get(area)?.length ?? 0} map cells</span></h3>
+      {#if tile}
+        <div class="seg" aria-label="Scope">
+          <button class:on={scope === 'cell'} onclick={() => (scope = 'cell')}>This cell</button>
+          <button class:on={scope === 'area'} onclick={() => (scope = 'area')}>Whole area</button>
+        </div>
+        <div class="mut sc">{byCell ? `The cell you clicked can spawn ${rows.length} of this area's ${areaRows.length} listings. Cells in one area differ (water, caves and land are separate), so check the cell you stand in.` : `All ${areaRows.length} listings of the area. Not every Pokémon spawns in every cell.`}</div>
+      {:else}<div class="mut sc">Not every Pokémon spawns in every cell of an area. Click a cell on the map to see only what that cell can spawn.</div>{/if}
       {#if !rows.length}<div class="mut">No wild spawns are listed for this area in the chosen version.</div>{/if}
       {#each sections as sec (sec)}
         {#if sections.length > 1 || sec !== 'Pokémon'}<h4>{sec}</h4>{/if}
-        <table class="mk">
+        <div class="scroll tall"><table class="mk">
           <thead><tr><th></th><th>Pokémon</th><th class="r">Level</th>{#each TIMES as t (t)}<th class="r">{t.slice(0, 3)}</th>{/each}</tr></thead>
           <tbody>
             {#each rows.filter((r) => r.section === sec) as r, i (i)}
@@ -123,7 +140,7 @@
               </tr>
             {/each}
           </tbody>
-        </table>
+        </table></div>
       {/each}
     {:else}
       <div class="mut">Pick an area, or click a cell on the map, to see its spawn list.</div>
@@ -137,4 +154,8 @@
 
 <style>
   .hit ul { margin: 4px 0 0; }
+  .scroll { max-height: 300px; overflow-y: auto; }
+  .scroll.tall { max-height: 520px; }
+  .scroll.tall :global(thead th) { position: sticky; top: 0; background: var(--panel); }
+  .sc { margin: 6px 0; }
 </style>
