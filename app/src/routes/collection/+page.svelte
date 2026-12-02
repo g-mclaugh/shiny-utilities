@@ -1,5 +1,7 @@
 <script lang="ts">
   import { page } from '$app/state';
+  import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
   import { collection, saveMon, toggleFav, shinyDefault, trainerName, newMon } from '#lib/collection/store';
   import { GAMES, type Mon } from '#lib/collection/types';
   import { buildCollectionCsv, readCollectionCsv } from '#lib/collection/io';
@@ -27,7 +29,11 @@
   // "?add=<dex>&form=<n>&shiny=0" (used by the dex when it runs outside the My dex page) opens the form on a chosen Pokémon
   $effect(() => {
     const u = page.url.searchParams, d = +(u.get('add') ?? 0);
-    if (d && !editing) editing = newMon({ dex: d, species: u.get('n') ?? '', form: u.get('form') ?? '', gender: (u.get('g') ?? '') as Mon['gender'], shiny: u.get('shiny') !== '0', ot: $trainerName });
+    // the hunt tracker also passes game, method, date and notes for a shiny it just found
+    if (!d || editing) return;
+    editing = newMon({ dex: d, species: u.get('n') ?? '', form: u.get('form') ?? '', gender: (u.get('g') ?? '') as Mon['gender'], shiny: u.get('shiny') !== '0', ot: $trainerName, game: u.get('game') ?? '', method: u.get('method') ?? '', date: u.get('date') ?? '', notes: u.get('notes') ?? '' });
+    // consume the prefill so closing or saving the form doesn't reopen it
+    goto(resolve('/collection', {}), { replace: true, reset: false });
   });
   function save() { if (!editing || !editing.dex) return; saveMon(editing); editing = null; }
   function download() {
