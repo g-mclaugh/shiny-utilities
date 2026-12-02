@@ -6,7 +6,7 @@
   import type { PeekMon, PeekPlace } from '#lib/peek';
 
   /**
-   * A Pokémon name/sprite that opens a card on hover or focus and stays open when clicked: dex number, normal and shiny side by side
+   * A Pokémon name/sprite that opens a card on hover or focus (never on click, so a click keeps whatever the page already does with it): dex number, normal and shiny side by side
    * (with gender and other form differences), and, when the page gives them, the places it can be found.
    * `src` replaces the default local sprite folder for the main sprite (pages that know species by dex number only).
    */
@@ -16,8 +16,7 @@
   } = $props();
 
   const MAX = 5;
-  let hover = $state(false);
-  let pinned = $state(false);
+  let open = $state(false);
   let x = $state(8);
   let y = $state(8);
   let up = $state(false);
@@ -25,9 +24,8 @@
   let card = $state<HTMLDivElement>();
   let forms = $state<FormsData>({});
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const open = $derived(hover || pinned);
   const list = $derived(open && places ? (typeof places === 'function' ? places() : places) : []);
-  const extra = $derived(mon.fl || mon.noForms ? null : (forms[String(mon.d)] ?? null));
+  const extra = $derived(mon.noForms || (mon.fl && mon.fl !== 'G-Max') ? null : (forms[String(mon.d)] ?? null));
   const uid = `peek-${Math.random().toString(36).slice(2, 8)}`;
   $effect(() => { if (open) loadForms(loadJSON).then((f) => (forms = f)); });
 
@@ -39,37 +37,32 @@
     up = r.bottom + 340 > window.innerHeight && r.top > 340;
     y = up ? window.innerHeight - r.top + 6 : r.bottom + 6;
   }
-  const show = () => { clearTimeout(timer); place(); hover = true; };
-  const hide = () => { clearTimeout(timer); timer = setTimeout(() => (hover = false), 150); };
-  const toggle = () => { place(); pinned = !pinned; if (!pinned) hover = false; };
-  const close = () => { pinned = false; hover = false; };
-  function outside(e: MouseEvent) {
-    const t = e.target as Node;
-    if (pinned && !btn?.contains(t) && !card?.contains(t)) close();
-  }
+  const show = () => { clearTimeout(timer); place(); open = true; };
+  const hide = () => { clearTimeout(timer); timer = setTimeout(() => (open = false), 150); };
+  const close = () => { clearTimeout(timer); open = false; };
+  const SYM: Record<string, string> = { Male: '♂', Female: '♀' };
   function pick(id: string) { close(); onplace?.(id); }
   const nm = $derived(mon.fl ? `${mon.fl} ${mon.n}` : mon.n);
 </script>
 
-<svelte:window onclickcapture={outside} onkeydown={(e) => e.key === 'Escape' && close()} onscroll={() => open && place()} onresize={() => open && place()} />
+<svelte:window onkeydown={(e) => e.key === 'Escape' && close()} onscroll={() => open && place()} onresize={() => open && place()} />
 
 <button bind:this={btn} class="peek" type="button" aria-haspopup="dialog" aria-expanded={open} aria-controls={uid}
-  onmouseenter={show} onmouseleave={hide} onfocus={show} onblur={hide} onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && e.stopPropagation()} onclick={(e) => { e.stopPropagation(); toggle(); }}>{@render children()}</button>
+  onmouseenter={show} onmouseleave={hide} onfocus={show} onblur={hide} onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && e.stopPropagation()} onclick={(e) => e.detail === 0 && e.stopPropagation()}>{@render children()}</button>
 
 {#snippet pic(file: string, shiny: boolean, size: number, remote: boolean)}
   {#if remote && src}<img src={src(file, shiny)} alt="" width={size} height={size} />{:else}<Sprite {file} {size} {shiny} />{/if}
 {/snippet}
 
 {#if open}
-  <div bind:this={card} id={uid} class="card2" class:pin={pinned} role="dialog" tabindex="-1" aria-label="{nm} details"
+  <div bind:this={card} id={uid} class="card2" role="dialog" tabindex="-1" aria-label="{nm} details"
     style="left:{x}px;{up ? `bottom:${y}px` : `top:${y}px`}" onmouseenter={show} onmouseleave={hide}>
-    <div class="hd"><span class="dex">#{String(mon.d).padStart(3, '0')}</span> <b>{nm}</b>
-      <button class="x" type="button" aria-label="Close" onclick={close}>×</button></div>
+    <div class="hd"><span class="dex">#{String(mon.d).padStart(3, '0')}</span> <b>{nm}</b></div>
     {#if extra}
       <div class="forms">
         <div class="fh"><span></span><span>Normal</span><span class="sh">Shiny</span></div>
         {#each [{ label: extra.base ?? 'Default', file: mon.file, remote: true }, ...extra.forms.map((f) => ({ ...f, remote: false }))] as f (f.file)}
-          <div class="fr"><span class="fl">{f.label}</span>
+          <div class="fr"><span class="fl">{f.label}{#if SYM[f.label]} <span class="gs {f.label}">{SYM[f.label]}</span>{/if}</span>
             <span class="fs">{@render pic(f.file, false, 72, f.remote)}</span>
             <span class="fs">{@render pic(f.file, true, 72, f.remote)}</span></div>
         {/each}
@@ -105,14 +98,15 @@
 {/if}
 
 <style>
-  .peek { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; }
+  .peek { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: inherit; text-align: left; display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; }
   .peek:hover { color: var(--acc); }
   .peek:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
   .card2 { position: fixed; z-index: 50; width: min(300px, calc(100vw - 16px)); box-sizing: border-box; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5); font-size: 12px; line-height: 1.35; color: var(--txt); text-align: left; }
-  .card2.pin { border-color: var(--acc); }
   .hd { display: flex; align-items: center; gap: 6px; font-size: 14px; }
   .dex { color: var(--mut); font-variant-numeric: tabular-nums; }
-  .x { margin-left: auto; background: none; border: 0; color: var(--mut); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 2px; }
+  .gs { font-size: 14px; font-weight: 700; }
+  .gs.Male { color: #5aa2ff; }
+  .gs.Female { color: #ff7eb6; }
   .pair { display: flex; justify-content: center; gap: 16px; margin: 6px 0; }
   figure { margin: 0; text-align: center; background: var(--panel2); border-radius: 10px; padding: 6px 10px 4px; }
   figcaption { font-size: 11px; color: var(--mut); margin-top: 2px; }
