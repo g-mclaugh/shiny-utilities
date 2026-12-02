@@ -8,11 +8,9 @@
   /**
    * A Pokémon name/sprite that opens a card on hover or focus (never on click, so a click keeps whatever the page already does with it): dex number, normal and shiny side by side
    * (with gender and other form differences), and, when the page gives them, the places it can be found.
-   * `src` replaces the default local sprite folder for the main sprite (pages that know species by dex number only).
    */
-  let { mon, places, note, onplace, src, children }: {
-    mon: PeekMon; places?: PeekPlace[] | (() => PeekPlace[]); note?: string; onplace?: (id: string) => void;
-    src?: (file: string, shiny: boolean) => string; children: Snippet;
+  let { mon, places, note, onplace, children }: {
+    mon: PeekMon; places?: PeekPlace[] | (() => PeekPlace[]); note?: string; onplace?: (id: string) => void; children: Snippet;
   } = $props();
 
   const MAX = 5;
@@ -50,9 +48,6 @@
 <button bind:this={btn} class="peek" type="button" aria-haspopup="dialog" aria-expanded={open} aria-controls={uid}
   onmouseenter={show} onmouseleave={hide} onfocus={show} onblur={hide} onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && e.stopPropagation()} onclick={(e) => e.detail === 0 && e.stopPropagation()}>{@render children()}</button>
 
-{#snippet pic(file: string, shiny: boolean, size: number, remote: boolean)}
-  {#if remote && src}<img src={src(file, shiny)} alt="" width={size} height={size} />{:else}<Sprite {file} {size} {shiny} />{/if}
-{/snippet}
 
 {#if open}
   <div bind:this={card} id={uid} class="card2" role="dialog" tabindex="-1" aria-label="{nm} details"
@@ -61,16 +56,16 @@
     {#if extra}
       <div class="forms">
         <div class="fh"><span></span><span>Normal</span><span class="sh">Shiny</span></div>
-        {#each [{ label: extra.base ?? 'Default', file: mon.file, remote: true }, ...extra.forms.map((f) => ({ ...f, remote: false }))] as f (f.file)}
+        {#each [{ label: extra.base ?? 'Default', file: mon.file }, ...extra.forms] as f (f.file)}
           <div class="fr"><span class="fl">{f.label}{#if SYM[f.label]} <span class="gs {f.label}">{SYM[f.label]}</span>{/if}</span>
-            <span class="fs">{@render pic(f.file, false, 72, f.remote)}</span>
-            <span class="fs">{@render pic(f.file, true, 72, f.remote)}</span></div>
+            <span class="fs"><Sprite file={f.file} size={72} shiny={false} /></span>
+            <span class="fs"><Sprite file={f.file} size={72} /></span></div>
         {/each}
       </div>
     {:else}
       <div class="pair">
-        <figure>{@render pic(mon.file, false, 96, true)}<figcaption>Normal</figcaption></figure>
-        <figure>{@render pic(mon.file, true, 96, true)}<figcaption class="sh">Shiny</figcaption></figure>
+        <figure><Sprite file={mon.file} size={96} shiny={false} /><figcaption>Normal</figcaption></figure>
+        <figure><Sprite file={mon.file} size={96} /><figcaption class="sh">Shiny</figcaption></figure>
       </div>
     {/if}
     {#if places}

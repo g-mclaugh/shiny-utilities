@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { wildPlaces, denPlaces, kantoPlaces, arceusPlaces, svMon, dexMon, homeSrc } from './peek';
+import { wildPlaces, denPlaces, kantoPlaces, arceusPlaces, svMon, dexMon } from './peek';
 import { findSpawns, type WildData } from './swsh/wild';
 import { findDens, type DenData } from './swsh/logic';
 import { findSpecies, type LgData } from './lgpe/logic';
@@ -44,7 +44,5 @@ describe('card places', () => {
     expect(svMon({ dex: 128, form: 1, name: 'tauros', shiny: '128-paldea.png' })).toMatchObject({ n: 'Tauros', noForms: true });
     expect(svMon({ dex: 25, form: 0, name: 'pikachu', shiny: '25.png' }).noForms).toBe(false);
     expect(dexMon(25, 'Pikachu').file).toBe('25.png');
-    expect(homeSrc('25.png', true)).toContain('/other/home/shiny/25.png');
-    expect(homeSrc('25.png', false)).toContain('/other/home/25.png');
   });
 });

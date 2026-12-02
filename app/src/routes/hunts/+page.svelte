@@ -1,6 +1,7 @@
 <script lang="ts">
+  import Sprite from '#lib/components/Sprite.svelte';
   import MonPeek from '#lib/components/MonPeek.svelte';
-  import { dexMon, homeSrc } from '#lib/peek';
+  import { dexMon } from '#lib/peek';
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
@@ -14,7 +15,6 @@
   import type { RosterRow } from '#lib/dex/csv';
   import { norm } from '#lib/types';
 
-  const spr = (d: number) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/${d}.png`;
 
   // --- starting a hunt ---
   let roster = $state<RosterRow[]>([]);
@@ -82,9 +82,9 @@
       <h2 style="margin-top:0">New hunt</h2>
       {#if !pickedRow}
         <input type="text" placeholder="Search a Pokémon by name or dex number…" bind:value={sq} />
-        <div class="sl">{#each matches as r (r.k)}<button class="sug" onclick={() => { pickedRow = r; sq = ''; }}><img src={spr(r.d)} alt="" width="36" height="36" />{r.n}{r.f && r.f !== 'f' ? ` (form ${r.f})` : ''} <small>#{r.d}</small></button>{/each}</div>
+        <div class="sl">{#each matches as r (r.k)}<button class="sug" onclick={() => { pickedRow = r; sq = ''; }}><Sprite file="{r.d}.png" size={36} />{r.n}{r.f && r.f !== 'f' ? ` (form ${r.f})` : ''} <small>#{r.d}</small></button>{/each}</div>
       {:else}
-        <div class="who"><img src={spr(pickedRow.d)} alt="" width="56" height="56" /><b>{pickedRow.n}</b> <small>#{pickedRow.d}</small> <button class="lnk" onclick={() => (pickedRow = null)}>change</button></div>
+        <div class="who"><Sprite file="{pickedRow.d}.png" size={56} /><b>{pickedRow.n}</b> <small>#{pickedRow.d}</small> <button class="lnk" onclick={() => (pickedRow = null)}>change</button></div>
         <h2>Game</h2>
         <div class="seg">{#each GAME_ODDS as g}<button type="button" class:on={game === g.id} onclick={() => (game = g.id)}>{g.label}</button>{/each}</div>
         <h2>Boosts</h2>
@@ -102,7 +102,7 @@
     {@const pr = progress(h.count, o.p)}
     <section class="card hunt">
       <div class="top">
-        <MonPeek mon={dexMon(h.dex, h.species)} src={homeSrc}><img src={spr(h.dex)} alt="" width="72" height="72" /></MonPeek>
+        <MonPeek mon={dexMon(h.dex, h.species)}><Sprite file="{h.dex}.png" size={72} /></MonPeek>
         <div class="who2">
           <b class="nm">{h.species}</b> <small>#{h.dex} · {gameOdds(h.game).label} · started {day(h.started)}</small>
           <div class="note">1 in {fmtN(o.one)} per {h.odds.masuda ? 'egg' : 'encounter'} · 50% by {fmtN(o.half)}, 90% by {fmtN(o.ninety)}</div>
@@ -133,7 +133,7 @@
     <h2>Finished hunts</h2>
     {#each past as h (h.id)}
       <div class="card past">
-        <MonPeek mon={dexMon(h.dex, h.species)} src={homeSrc}><img src={spr(h.dex)} alt="" width="40" height="40" /></MonPeek>
+        <MonPeek mon={dexMon(h.dex, h.species)}><Sprite file="{h.dex}.png" size={40} /></MonPeek>
         <div class="grow"><b>{h.species}</b> <small>{h.result === 'found' ? '✨ found' : 'gave up'} · {day(h.ended)} · {gameOdds(h.game).label}</small>
           <div class="note">{fmtN(h.count)} {unit(h)} (1 in {fmtN(od(h).one)} odds){h.notes ? ` · ${h.notes}` : ''}</div></div>
         <button class="chip" onclick={() => reopenHunt(h.id)}>Reopen</button>

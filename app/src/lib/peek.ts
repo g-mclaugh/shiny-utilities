@@ -64,6 +64,5 @@ export function svMon(sp: { dex: number; form: number; name: string; shiny: stri
   return { d: sp.dex, n: cap(sp.name), file: sp.shiny, noForms: sp.form !== 0 };
 }
 
-/** A Pokémon known only by national dex number (collection, hunts); sprites come from PokeAPI's HOME set. */
+/** A Pokémon known only by national dex number (collection, hunts). */
 export const dexMon = (d: number, n: string): PeekMon => ({ d, n, file: `${d}.png` });
-export const homeSrc = (file: string, shiny: boolean) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${shiny ? 'shiny/' : ''}${file}`;

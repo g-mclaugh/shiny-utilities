@@ -1,6 +1,7 @@
 <script lang="ts">
+  import Sprite from '#lib/components/Sprite.svelte';
   import MonPeek from '#lib/components/MonPeek.svelte';
-  import { dexMon, homeSrc } from '#lib/peek';
+  import { dexMon } from '#lib/peek';
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
@@ -17,8 +18,8 @@
   let kindF = $state<'' | 'shiny' | 'reg'>('');
   let msg = $state('');
   let editing = $state<Mon | null>(null);
+  let clearing = $state(false);
 
-  const spr = (d: number, shiny = true) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${shiny ? 'shiny/' : ''}${d}.png`;
   const SYM = { M: '♂', F: '♀', N: '' } as const;
   const shown = $derived.by(() => {
     const v = norm(q);
@@ -37,6 +38,7 @@
     // consume the prefill so closing or saving the form doesn't reopen it
     goto(resolve('/collection', {}), { replace: true, reset: false });
   });
+  function clearAll() { collection.set([]); clearing = false; msg = 'Your collection is empty.'; }
   function save() { if (!editing || !editing.dex) return; saveMon(editing); editing = null; }
   function download() {
     const a = document.createElement('a');
@@ -75,7 +77,19 @@
     <span style="flex:1"></span>
     <button class="chip" onclick={download} disabled={!$collection.length}>⬇ Backup (CSV)</button>
     <label class="chip pick">⬆ Import<input type="file" accept=".csv,text/csv" onchange={onFile} hidden /></label>
+    <button class="chip bad" onclick={() => (clearing = true)} disabled={!$collection.length}>🗑 Clear collection</button>
   </div>
+  {#if clearing}
+    <div class="card clr" role="alertdialog" aria-label="Clear your collection?">
+      <b>Delete all {$collection.length} Pokémon from your collection?</b>
+      <div class="note">This can't be undone. Download a backup first if you might want them back (you can re-import it later). Your dex and hunts are not touched.</div>
+      <div class="row">
+        <button class="chip" onclick={download}>⬇ Backup (CSV) first</button>
+        <button class="chip bad" onclick={clearAll}>Yes, delete everything</button>
+        <button class="chip" onclick={() => (clearing = false)}>Cancel</button>
+      </div>
+    </div>
+  {/if}
   {#if msg}<div class="note" style="margin:6px 0">{msg}</div>{/if}
 
   <h2>{shown.length} shown <small>of {$collection.length}</small></h2>
@@ -86,7 +100,7 @@
     {#each shown as m (m.id)}
       <div class="mon" role="button" tabindex="0" onclick={() => edit(m)} onkeydown={(e) => e.key === 'Enter' && edit(m)}>
         <button class="star" class:on={m.fav} title="Favorite" onclick={(e) => { e.stopPropagation(); toggleFav(m.id); }}>★</button>
-        <MonPeek mon={dexMon(m.dex, m.species)} src={homeSrc}><img src={spr(m.dex, m.shiny !== false)} alt="" loading="lazy" width="96" height="96" /></MonPeek>
+        <MonPeek mon={dexMon(m.dex, m.species)}><Sprite file="{m.dex}.png" shiny={m.shiny !== false} size={96} /></MonPeek>
         {#if m.shiny !== false}<span class="sh" title="Shiny">✨</span>{/if}
         <b class="nm">{m.nickname || m.species}{#if m.gender && m.gender !== 'N'} <span class="g {m.gender}">{SYM[m.gender]}</span>{/if}</b>
         {#if m.tag}<span class="tg">{m.tag}</span>{/if}{#if m.event}<span class="ev">Event / Not-OT</span>{/if}
@@ -108,7 +122,10 @@
   select { padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--txt); }
   .pick { cursor: pointer; }
   .prim { background: #3b4a7a; border-color: #5b6cff; }
-  .danger { color: #f87171; }
+  .danger, .bad { color: #f87171; }
+  .bad:not(:disabled):hover { border-color: #f87171; }
+  .clr { margin-top: 10px; border-color: #7f1d1d; background: #2a1010; display: grid; gap: 8px; }
+  .clr .row { display: flex; gap: 8px; flex-wrap: wrap; }
   .empty { margin: 24px 0; padding: 28px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; color: var(--mut); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .mon { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); cursor: pointer; text-align: center; }

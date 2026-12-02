@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Sprite from '#lib/components/Sprite.svelte';
   import { loadJSON } from '#lib/data';
   import { loadRoster } from '#lib/dex/roster';
   import type { RosterRow } from '#lib/dex/csv';
@@ -26,7 +27,6 @@
     return () => { document.body.style.overflow = prev; };
   });
 
-  const spr = (d: number, shiny = true) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${shiny ? 'shiny/' : ''}${d}.png`;
   const species = $derived.by(() => {
     const v = norm(sq);
     return roster.filter((r) => r.f !== 'f' && (!v || norm(r.n).includes(v) || String(r.d) === sq.trim())).slice(0, 8);
@@ -46,9 +46,9 @@
       <h2 style="margin-top:0">{mon.id ? 'Edit Pokémon' : 'Add a Pokémon'}</h2>
       {#if !mon.dex}
         <input type="text" placeholder="Search a Pokémon by name or dex number…" bind:value={sq} use:autofocus />
-        <div class="sl">{#each species as r (r.k)}<button class="sug" onclick={() => pick(r)}><img src={spr(r.d, $shinyDefault)} alt="" width="36" height="36" />{r.n}{r.f && r.f !== 'f' ? ` (form ${r.f})` : ''} <small>#{r.d}</small></button>{/each}</div>
+        <div class="sl">{#each species as r (r.k)}<button class="sug" onclick={() => pick(r)}><Sprite file="{r.d}.png" shiny={$shinyDefault} size={36} />{r.n}{r.f && r.f !== 'f' ? ` (form ${r.f})` : ''} <small>#{r.d}</small></button>{/each}</div>
       {:else}
-        <div class="who"><img src={spr(mon.dex, mon.shiny)} alt="" width="64" height="64" /><div><b>{mon.species}</b> <small>#{mon.dex}</small>{#if !mon.id}<br /><button class="lnk" onclick={() => { mon.dex = 0; mon.species = ''; }}>change</button>{/if}</div></div>
+        <div class="who"><Sprite file="{mon.dex}.png" shiny={mon.shiny} size={64} /><div><b>{mon.species}</b> <small>#{mon.dex}</small>{#if !mon.id}<br /><button class="lnk" onclick={() => { mon.dex = 0; mon.species = ''; }}>change</button>{/if}</div></div>
         <label class="ck"><input type="checkbox" bind:checked={mon.shiny} /> ✨ Shiny</label>
         <label class="fld">Nickname<input type="text" bind:value={mon.nickname} placeholder="Optional" maxlength="30" /></label>
         <div class="fld">Gender

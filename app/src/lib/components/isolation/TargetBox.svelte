@@ -15,7 +15,6 @@
   const serebii = $derived(T ? `https://www.serebii.net/pokedex-sv/${T.name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '')}/` : '');
   const st = $derived(ctl.status);
   const evo = $derived(ctl.evo);
-  const mi = (d: number) => missNames.find((m) => m.dex === d)?.img ?? '';
   const sw = (l: HintLine) => ctl.switchTo(l.v, l.sw, l.t);
   const showTip = $derived(evo?.tip && !(evo.cur?.e && evo.cur.e.iso));
 
@@ -27,7 +26,7 @@
 
 {#if ctl.noSpawn}
   <div class="target">
-    <img src={ctl.noSpawn.img} alt="" />
+    <Sprite file="{ctl.noSpawn.dex}.png" size={64} />
     <div><b>{ctl.noSpawn.label}</b> <small>#{ctl.noSpawn.dex}</small>
       <div class="stat bad" style="margin-top:6px"><b>No wild spawns</b><div class="note">{ctl.noSpawn.label} isn't in the wild spawn data (starter, gift, evolution, legendary or fixed encounter), so it can't be isolated with Encounter Power.</div></div>
     </div>
@@ -72,7 +71,7 @@
       {#each evo.items as it (it.x)}
         {@const pt = it.par ? typesOfDex(ctl.app, ctl.idx, it.par) : []}
         <div class="evo" class:cur={it.x === ctl.evoDex} role="button" tabindex="0" onclick={() => evoClick(it)} onkeydown={(e) => e.key === 'Enter' && evoClick(it)}>
-          {#if it.nk}<Sprite file={ctl.app.species[ctl.idx.byName[it.nk][0]].shiny} size={38} />{:else}<img src={mi(it.x)} alt="" />{/if}
+          {#if it.nk}<Sprite file={ctl.app.species[ctl.idx.byName[it.nk][0]].shiny} size={38} />{:else}<Sprite file="{it.x}.png" size={38} />{/if}
           <div><b>{nameOfDex(ctl.app, ctl.idx, it.x)}{#if $isOwned(it.x)} <span class="own">✓</span>{/if}</b>
             <span class="evt">{#each typesOfDex(ctl.app, ctl.idx, it.x) as t}<span class="tchip" class:newt={it.par && !pt.includes(t)} style="background:{TCOL[t]}">{t}</span>{/each}</span>
             {#if it.par && FAM[ctl.evoDex].some((f) => f[0] === it.par) && (ctl.idx.keyByDex[it.par] || missNames.some((m) => m.dex === it.par))}<small>from {nameOfDex(ctl.app, ctl.idx, it.par)}</small>{/if}
@@ -90,7 +89,7 @@
 
 <style>
   .target { display: flex; gap: 10px; align-items: center; margin-top: 10px; background: var(--panel2); padding: 8px; border-radius: 10px; }
-  .target img { width: 64px; height: 64px; }
+  .target :global(img) { width: 64px; height: 64px; }
   .own { color: var(--gold); font-size: 12px; font-weight: 700; margin-top: 2px; }
   .tsel { background: none; border: 0; padding: 0; margin: 2px; cursor: pointer; border-radius: 999px; }
   .tsel.cur { outline: 2px solid #fbbf24; }
