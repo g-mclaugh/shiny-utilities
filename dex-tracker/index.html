@@ -460,6 +460,7 @@ function holder(e){
 /* ---------- shared collection log (sv_collection, written by the My collection page and by this one) ---------- */
 var LOGKEY='sv_collection';
 var LOG={all:[],byKey:{},idx:null,rev:{}};
+var BALLOPTS=["Poké Ball", "Great Ball", "Ultra Ball", "Master Ball", "Safari Ball", "Fast Ball", "Level Ball", "Lure Ball", "Heavy Ball", "Love Ball", "Friend Ball", "Moon Ball", "Sport Ball", "Net Ball", "Nest Ball", "Repeat Ball", "Timer Ball", "Luxury Ball", "Premier Ball", "Dive Ball", "Dusk Ball", "Heal Ball", "Quick Ball", "Cherish Ball", "Park Ball", "Dream Ball", "Beast Ball", "Strange Ball", "Feather Ball", "Wing Ball", "Jet Ball", "Leaden Ball", "Gigaton Ball", "Origin Ball"];
 var GAMEOPTS=['X/Y','ORAS','Sun/Moon','USUM','Sword/Shield',"Let's Go",'BDSP','Legends: Arceus','Scarlet/Violet','Legends: Z-A','Other'];
 function slotKeyFor(m){
   if(!LOG.idx||!S.model)return '';
@@ -659,8 +660,8 @@ function logPanel(e){
   h+='<details class="lgadd"'+(cands.length?'':' open')+'><summary>Add one to your collection</summary>'+
     '<label>Nickname<input id="lgNick" maxlength="30" placeholder="Optional"></label>'+
     '<label>Gender<select id="lgG"><option value="">Not set</option><option value="M">♂ Male</option><option value="F"'+(e.g==='-f'?' selected':'')+'>♀ Female</option></select></label>'+
-    '<label>Game<select id="lgGame"><option value="">—</option>'+GAMEOPTS.map(function(g){return '<option>'+esc(g)+'</option>'}).join('')+'</select></label>'+
-    '<label>Ball<input id="lgBall" placeholder="e.g. Love Ball"></label>'+
+    '<label>Game caught<select id="lgGame"><option value="">—</option>'+GAMEOPTS.map(function(g){return '<option>'+esc(g)+'</option>'}).join('')+'</select></label>'+
+    '<label>Ball<select id="lgBall"><option value="">—</option>'+BALLOPTS.map(function(g){return '<option>'+esc(g)+'</option>'}).join('')+'</select></label>'+
     '<label>Tag <small>(shown in the slot corner)</small><input id="lgTag" maxlength="12" placeholder="Optional"></label>'+
     '<label class="lgck"><input type="checkbox" id="lgEv"> Event / Not-OT (not caught by you)</label>'+
     '<button type="button" class="chip c-have" data-ladd="1">Add to collection</button></details>';
@@ -732,9 +733,7 @@ function buildTools(){
    '<div class="seg" id="segMode" role="group" aria-label="Layout"><button type="button" data-mode="boxes">Boxes</button><button type="button" data-mode="grid">Grid</button></div>'+
    '<button class="switch" id="quick" type="button" aria-pressed="false" title="Tap a missing Pokémon to log a catch"><span class="tr"></span>Quick catch</button></div>'+
    '<div class="row"><span class="lab">Type</span><div class="types" id="types"></div></div>'+
-   '<div class="row"><span class="lab">Currently in</span><select class="sel" id="where" aria-label="Currently in game"></select>'+
-   '<span class="lab">Available in</span><select class="sel" id="game" aria-label="Available in game"><option value="">Any game</option>'+GAMES.map(function(g){return '<option value="'+g.id+'">'+esc(g.label)+'</option>'}).join('')+'</select>'+
-   '<button class="clear" id="clear" type="button" hidden>Clear filters</button></div>';
+   '<div class="row"><button class="clear" id="clear" type="button" hidden>Clear filters</button></div>';
   $('tools').innerHTML=h;
   var st=[['all','All'],['have','Collected'],['miss','Missing'],['evo','Needs evolving']];
   $('segStatus').innerHTML=st.map(function(s){return '<button type="button" data-status="'+s[0]+'">'+s[1]+'</button>'}).join('');
@@ -749,11 +748,6 @@ function syncTools(){
   [].forEach.call($('segMode').children,function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-mode')===S.mode))});
   $('quick').setAttribute('aria-pressed',String(S.quick));
   [].forEach.call($('types').children,function(b){b.setAttribute('aria-pressed',String(!!f.types[b.getAttribute('data-type')]))});
-  var wc={HOME:0,TBE:0};
-  curList().forEach(function(e){var t=statusOf(e);if(t.k==='have')wc.HOME++;else if(t.k==='pend'){if(t.tbe){wc.TBE++;wc.HOME++}else if(t.game){var u=t.game.toUpperCase();wc[u]=(wc[u]||0)+1}}});
-  var wopts=[['','Anywhere'],['HOME','In Home ('+wc.HOME+')']].concat(gameCodes('').map(function(c){var u=c.toUpperCase();return [u,c+' ('+(wc[u]||0)+')']}));
-  $('where').innerHTML=wopts.map(function(o){return '<option value="'+esc(o[0])+'"'+(f.where===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join('');
-  $('game').value=f.game;
   $('clear').hidden=!anyFilter();
 }
 function naFor(e){return S.scope==='home'&&!!(S.f.game&&!avail(e,S.f.game))}

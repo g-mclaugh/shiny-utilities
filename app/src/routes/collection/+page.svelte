@@ -3,7 +3,7 @@
   import { loadRoster } from '#lib/dex/roster';
   import type { RosterRow } from '#lib/dex/csv';
   import { collection, saveMon, removeMon, toggleFav, shinyDefault } from '#lib/collection/store';
-  import { blank, GAMES, METHODS, type Mon } from '#lib/collection/types';
+  import { blank, GAMES, METHODS, BALLS, type Mon } from '#lib/collection/types';
   import { buildCollectionCsv, genderRule, readCollectionCsv } from '#lib/collection/io';
   import { norm } from '#lib/types';
 
@@ -12,6 +12,15 @@
   $effect(() => {
     loadRoster().then((r) => (roster = r));
     loadJSON<Record<string, string>>('data/dex_gender.json').then((g) => (gtable = g)).catch(() => {});
+  });
+
+  const autofocus = (n: HTMLElement) => { n.focus(); };
+  // keep the page behind the dialog from scrolling while it is open
+  $effect(() => {
+    if (!editing) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
   });
 
   let q = $state('');
@@ -91,7 +100,7 @@
   {/if}
   <div class="grid">
     {#each shown as m (m.id)}
-      <div class="mon" role="button" tabindex="0" onclick={() => (editing = { ...m })} onkeydown={(e) => e.key === 'Enter' && (editing = { ...m })}>
+      <div class="mon" role="button" tabindex="0" onclick={() => (editing = { ...m, shiny: m.shiny !== false })} onkeydown={(e) => e.key === 'Enter' && (editing = { ...m, shiny: m.shiny !== false })}>
         <button class="star" class:on={m.fav} title="Favorite" onclick={(e) => { e.stopPropagation(); toggleFav(m.id); }}>★</button>
         <img src={spr(m.dex, m.shiny !== false)} alt="" loading="lazy" width="96" height="96" />
         {#if m.shiny !== false}<span class="sh" title="Shiny">✨</span>{/if}
@@ -109,7 +118,7 @@
     <div class="dlg" role="dialog" aria-modal="true" aria-label="Edit Pokémon">
       <h2 style="margin-top:0">{editing.id ? 'Edit Pokémon' : 'Add a Pokémon'}</h2>
       {#if !editing.dex}
-        <input type="text" placeholder="Search a Pokémon by name or dex number…" bind:value={sq} />
+        <input type="text" placeholder="Search a Pokémon by name or dex number…" bind:value={sq} use:autofocus />
         <div class="sl">{#each species as r (r.k)}<button class="sug" onclick={() => pick(r)}><img src={spr(r.d, $shinyDefault)} alt="" width="36" height="36" />{r.n}{r.f && r.f !== 'f' ? ` (form ${r.f})` : ''} <small>#{r.d}</small></button>{/each}</div>
       {:else}
         <div class="who"><img src={spr(editing.dex, editing.shiny)} alt="" width="64" height="64" /><div><b>{editing.species}</b> <small>#{editing.dex}</small>{#if !editing.id}<br /><button class="lnk" onclick={() => { editing!.dex = 0; editing!.species = ''; }}>change</button>{/if}</div></div>
@@ -121,10 +130,10 @@
           {:else}<div class="seg"><button class:on={editing.gender === ''} onclick={() => (editing!.gender = '')}>Not set</button><button class:on={editing.gender === 'M'} onclick={() => (editing!.gender = 'M')}>♂ Male</button><button class:on={editing.gender === 'F'} onclick={() => (editing!.gender = 'F')}>♀ Female</button></div>{/if}
         </div>
         <div class="two">
-          <label class="fld">Game<select bind:value={editing.game}><option value="">—</option>{#each GAMES as g}<option>{g}</option>{/each}</select></label>
+          <label class="fld">Game caught<select bind:value={editing.game}><option value="">—</option>{#each GAMES as g}<option>{g}</option>{/each}</select></label>
           <label class="fld">Date caught<input type="date" bind:value={editing.date} /></label>
           <label class="fld">How you found it<select bind:value={editing.method}><option value="">—</option>{#each METHODS as g}<option>{g}</option>{/each}</select></label>
-          <label class="fld">Ball<input type="text" bind:value={editing.ball} placeholder="e.g. Love Ball" /></label>
+          <label class="fld">Ball<select bind:value={editing.ball}><option value="">—</option>{#each BALLS as b}<option>{b}</option>{/each}{#if editing.ball && !BALLS.includes(editing.ball)}<option>{editing.ball}</option>{/if}</select></label>
         </div>
         <label class="fld">Tag <small>(optional, shown in the corner of its dex slot)</small><input type="text" bind:value={editing.tag} placeholder="e.g. SV box, trade" maxlength="12" /></label>
         <label class="ck"><input type="checkbox" bind:checked={editing.event} /> Event / Not-OT (a distribution, gift or trade, not caught by you)</label>
@@ -159,6 +168,7 @@
   .nm { font-size: 13px; }
   .g.M { color: #60a5fa; } .g.F { color: #f472b6; }
   small { color: var(--mut); }
+  .dlg { overscroll-behavior: contain; }
   .back { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: grid; place-items: center; z-index: 3000; padding: 12px; }
   .dlg { width: min(520px, 100%); max-height: 92vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
   .fld { display: block; margin: 10px 0; font-size: 12px; color: var(--mut); }
