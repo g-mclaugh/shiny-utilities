@@ -96,7 +96,7 @@
       {/each}
     {:else}
       <image href={asset(ov.image)} x="0" y="0" width={ov.w} height={ov.h} />
-      {#each ov.shapes as sh, i (i)}
+      {#each current ? [...ov.shapes.filter((x) => x.id !== current), ...ov.shapes.filter((x) => x.id === current)] : ov.shapes as sh, i (i)}
         {#if sh.state === 'gone'}
           <!-- hover only: the place is not in this game -->
           {#if sh.rect}<rect x={sh.rect[0]} y={sh.rect[1]} width={sh.rect[2] - sh.rect[0]} height={sh.rect[3] - sh.rect[1]} class="reg gone" role="img" aria-label={sh.title ?? sh.name}><title>{sh.title ?? sh.name}</title></rect>{/if}

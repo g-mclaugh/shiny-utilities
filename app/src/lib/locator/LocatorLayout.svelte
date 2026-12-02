@@ -41,7 +41,7 @@
   .opts { display: grid; gap: 8px; }
   .grid { display: grid; grid-template-columns: minmax(260px, 440px) 1fr; gap: 14px; align-items: start; }
   .grid.wide { grid-template-columns: minmax(340px, 1.05fr) minmax(380px, 1fr); }
-  .stick { position: sticky; top: 12px; }
+  .stick { position: sticky; top: calc(var(--topbar-h, 52px) + 12px); }
   .grid.one { grid-template-columns: 1fr; }
   .side { display: grid; gap: 14px; min-width: 0; }
   @media (max-width: 760px) { .grid, .grid.wide { grid-template-columns: 1fr; } .stick { position: static; } }

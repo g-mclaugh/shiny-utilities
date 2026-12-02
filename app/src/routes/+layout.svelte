@@ -10,6 +10,9 @@
   // Pages serves /outbreaks.html as a file, but the client router only knows /outbreaks
   $effect(() => { const p = page.url.pathname; if (page.status === 404 && p.endsWith('.html')) goto(p.replace(/\.html$/, '') + page.url.search, { replaceState: true }); });
   let { children } = $props();
+  /** the sticky top bar's height, so sticky things below it (the Locator map) can sit under it */
+  let barH = $state(52);
+  $effect(() => { document.documentElement.style.setProperty('--topbar-h', `${barH}px`); });
   const links = [
     ['/isolation', 'Isolation hunter'],
     ['/outbreaks', 'Outbreak finder'],
@@ -27,7 +30,7 @@
 </script>
 
 <div class="shell">
-  <header class="topbar">
+  <header class="topbar" bind:offsetHeight={barH}>
     <a class="brand" href={resolve('/', {})}>✨ Shiny Utilities</a>
     <nav>{#each links as [p, l]}<a href={resolve(p as '/isolation', {})} class:on={on(p)}>{l}</a>{/each}</nav>
     <span class="sp"></span>
