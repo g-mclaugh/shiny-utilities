@@ -15,6 +15,7 @@
     ['/outbreaks', 'Outbreak finder'],
     ['/odds', 'Odds'],
     ['/hunts', 'Hunt tracker'],
+    ['/breeding', 'Breeding'],
     ['/dex', 'My dex'],
     ['/collection', 'My collection'],
     ['/backup', 'Backup']

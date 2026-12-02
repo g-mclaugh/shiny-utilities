@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import OddsControls from '#lib/components/OddsControls.svelte';
@@ -26,6 +27,16 @@
     return v ? roster.filter((r) => r.f !== 'f' && (norm(r.n).includes(v) || String(r.d) === sq.trim())).slice(0, 8) : [];
   });
   function openForm() { odds = { charm: $charm }; pickedRow = null; sq = ''; creating = true; }
+  // "/hunts?new=1&game=swsh&masuda=1&charm=1" (from the breeding planner) opens the form with that game and those boosts already set
+  $effect(() => {
+    const u = page.url.searchParams;
+    if (u.get('new') !== '1' || creating) return;
+    const g = u.get('game') ?? '';
+    openForm();
+    if (GAME_ODDS.some((x) => x.id === g)) game = g;
+    odds = { charm: u.get('charm') === '1' || $charm, masuda: u.get('masuda') === '1' };
+    goto(resolve('/hunts', {}), { replace: true, reset: false });
+  });
   function start() {
     if (!pickedRow) return;
     addHunt(newHunt({ dex: pickedRow.d, species: pickedRow.n, form: /^\d+$/.test(pickedRow.f) ? pickedRow.f : '', game, odds: applicable(odds, game) }));

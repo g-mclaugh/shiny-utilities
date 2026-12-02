@@ -2,11 +2,12 @@
   import Toggle from './Toggle.svelte';
   import { charm } from '#lib/stores';
   import { ROLLS, DEFAULT_DENOM, type OddsInput } from '#lib/odds';
-  import { gameOdds } from '#lib/hunts/types';
+  import { gameOdds, type Boost } from '#lib/hunts/types';
 
   /** The boosts that apply in the chosen game; toggles for the rest are hidden. `syncCharm` keeps the site-wide Shiny Charm switch in step. */
-  let { game, odds = $bindable(), syncCharm = true }: { game: string; odds: OddsInput; syncCharm?: boolean } = $props();
-  const boosts = $derived(gameOdds(game).boosts);
+  let { game, odds = $bindable(), syncCharm = true, only }: { game: string; odds: OddsInput; syncCharm?: boolean; only?: Boost[] } = $props();
+  /** `only` narrows the list further, e.g. the breeding page shows just the boosts that apply to eggs. */
+  const boosts = $derived(gameOdds(game).boosts.filter((b) => !only || only.includes(b)));
   const custom = $derived(game === 'other');
 
   function flip(k: 'charm' | 'masuda' | 'sparkling') {
