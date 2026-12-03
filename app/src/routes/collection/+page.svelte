@@ -6,7 +6,7 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { collection, saveMon, toggleFav, shinyDefault, trainerName, newMon } from '#lib/collection/store';
-  import { GAMES, type Mon } from '#lib/collection/types';
+  import { GAMES, HOME, LOCATION_GROUPS, locationGame, type Mon } from '#lib/collection/types';
   import { buildCollectionCsv, readCollectionCsv } from '#lib/collection/io';
   import MonEditor from '#lib/collection/MonEditor.svelte';
   import { norm } from '#lib/types';
@@ -15,6 +15,7 @@
   let sort = $state<'recent' | 'dex' | 'name'>('dex');
   let favOnly = $state(false);
   let gameF = $state('');
+  let locF = $state('');
   let kindF = $state<'' | 'shiny' | 'reg'>('');
   let msg = $state('');
   let editing = $state<Mon | null>(null);
@@ -23,18 +24,18 @@
   const SYM = { M: '♂', F: '♀', N: '' } as const;
   const shown = $derived.by(() => {
     const v = norm(q);
-    const l = $collection.filter((m) => (!favOnly || m.fav) && (!gameF || m.game === gameF) && (!kindF || (kindF === 'shiny') === (m.shiny !== false)) && (!v || norm(m.nickname + ' ' + m.species + ' ' + m.notes + ' ' + (m.tag ?? '') + ' ' + (m.mark ?? '') + ' ' + (m.ot ?? '') + ' ' + (m.ribbons ?? []).join(' ')).includes(v)));
+    const l = $collection.filter((m) => (!favOnly || m.fav) && (!gameF || m.game === gameF) && (!locF || (locF === HOME ? locationGame(m.location ?? '') === 'home' : (m.location ?? '') === locF)) && (!kindF || (kindF === 'shiny') === (m.shiny !== false)) && (!v || norm(m.nickname + ' ' + m.species + ' ' + m.notes + ' ' + (m.tag ?? '') + ' ' + (m.mark ?? '') + ' ' + (m.ot ?? '') + ' ' + (m.ribbons ?? []).join(' ')).includes(v)));
     return [...l].sort((a, b) => (sort === 'dex' ? a.dex - b.dex || b.added - a.added : sort === 'name' ? (a.nickname || a.species).localeCompare(b.nickname || b.species) : b.added - a.added));
   });
 
-  function edit(m: Mon) { editing = { ...m, shiny: m.shiny !== false, mark: m.mark ?? '', ribbons: [...(m.ribbons ?? [])], ot: m.ot ?? '' }; }
+  function edit(m: Mon) { editing = { ...m, shiny: m.shiny !== false, mark: m.mark ?? '', ribbons: [...(m.ribbons ?? [])], ot: m.ot ?? '', location: m.location ?? '' }; }
   function add() { editing = newMon({ shiny: $shinyDefault, ot: $trainerName }); }
   // "?add=<dex>&form=<n>&shiny=0" (used by the dex when it runs outside the My dex page) opens the form on a chosen Pokémon
   $effect(() => {
     const u = page.url.searchParams, d = +(u.get('add') ?? 0);
     // the hunt tracker also passes game, method, date and notes for a shiny it just found
     if (!d || editing) return;
-    editing = newMon({ dex: d, species: u.get('n') ?? '', form: u.get('form') ?? '', gender: (u.get('g') ?? '') as Mon['gender'], shiny: u.get('shiny') !== '0', ot: $trainerName, game: u.get('game') ?? '', method: u.get('method') ?? '', date: u.get('date') ?? '', notes: u.get('notes') ?? '' });
+    editing = newMon({ dex: d, species: u.get('n') ?? '', form: u.get('form') ?? '', gender: (u.get('g') ?? '') as Mon['gender'], shiny: u.get('shiny') !== '0', ot: $trainerName, game: u.get('game') ?? '', location: u.get('loc') ?? '', method: u.get('method') ?? '', date: u.get('date') ?? '', notes: u.get('notes') ?? '' });
     // consume the prefill so closing or saving the form doesn't reopen it
     goto(resolve('/collection', {}), { replace: true, reset: false });
   });
@@ -70,7 +71,8 @@
     <input type="text" placeholder="Search nickname, species, notes…" bind:value={q} style="max-width:260px" />
     <select bind:value={sort}><option value="recent">Newest first</option><option value="dex">Dex number</option><option value="name">Name</option></select>
     <select bind:value={kindF} aria-label="Shiny or regular"><option value="">Shiny + regular</option><option value="shiny">✨ Shiny only</option><option value="reg">Regular only</option></select>
-    <select bind:value={gameF}><option value="">All games</option>{#each GAMES as g}<option>{g}</option>{/each}</select>
+    <select bind:value={gameF} aria-label="Game caught in"><option value="">Caught in: any game</option>{#each GAMES as g}<option>{g}</option>{/each}</select>
+    <select bind:value={locF} aria-label="Currently stored in"><option value="">Stored in: anywhere</option><option value={HOME}>{HOME}</option>{#each LOCATION_GROUPS as g (g.label)}<optgroup label={g.label}>{#each g.versions as v (v)}<option>{v}</option>{/each}</optgroup>{/each}</select>
     <label class="ck" style="margin:0"><input type="checkbox" bind:checked={favOnly} /> ★ only</label>
     <label class="ck" style="margin:0" title="Your original-trainer name. New entries start with it as their OT."><span>Trainer name</span> <input type="text" class="tn" bind:value={$trainerName} maxlength="12" placeholder="for OT" /></label>
     <label class="ck" style="margin:0" title="New entries start marked shiny. Turn off if you are logging regular Pokémon."><input type="checkbox" bind:checked={$shinyDefault} /> New ones are shiny</label>
@@ -107,6 +109,7 @@
         {#if m.mark}<span class="mk" title="Mark">🏷 {m.mark}</span>{/if}{#if m.ribbons?.length}<span class="rb" title={m.ribbons.join(', ')}>🎀 {m.ribbons.length} ribbon{m.ribbons.length === 1 ? '' : 's'}</span>{/if}
         {#if m.nickname}<small>{m.species}{m.form ? ` · form ${m.form}` : ''}</small>{/if}
         <small>{[m.game, m.date].filter(Boolean).join(' · ')}</small>
+        {#if m.location && m.location !== HOME}<small>In {m.location}</small>{/if}
         {#if m.ot}<small>OT {m.ot}</small>{/if}
       </div>
     {/each}

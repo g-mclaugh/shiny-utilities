@@ -4,7 +4,7 @@
   import { loadRoster } from '#lib/dex/roster';
   import type { RosterRow } from '#lib/dex/csv';
   import { removeMon, shinyDefault, trainerName } from '#lib/collection/store';
-  import { GAMES, METHODS, BALLS, type Mon } from '#lib/collection/types';
+  import { GAMES, METHODS, BALLS, HOME, LOCATION_GROUPS, OTHER_LOCATIONS, type Mon } from '#lib/collection/types';
   import { genderRule } from '#lib/collection/io';
   import { MARK_GROUPS, RIBBON_GROUPS } from '#lib/collection/awards';
   import { norm } from '#lib/types';
@@ -57,8 +57,15 @@
           {:else}<div class="seg"><button class:on={mon.gender === ''} onclick={() => (mon.gender = '')}>Not set</button><button class:on={mon.gender === 'M'} onclick={() => (mon.gender = 'M')}>♂ Male</button><button class:on={mon.gender === 'F'} onclick={() => (mon.gender = 'F')}>♀ Female</button></div>{/if}
         </div>
         <div class="two">
-          <label class="fld">Game caught<select bind:value={mon.game}><option value="">—</option>{#each GAMES as g}<option>{g}</option>{/each}</select></label>
+          <label class="fld">Game caught in<select bind:value={mon.game}><option value="">—</option>{#each GAMES as g}<option>{g}</option>{/each}</select></label>
           <label class="fld">Date caught<input type="date" bind:value={mon.date} /></label>
+          <label class="fld wide">Currently stored in <small>(may differ from where it was caught)</small>
+            <select bind:value={mon.location}>
+              <option value="">{HOME} (default)</option>
+              {#each LOCATION_GROUPS as g (g.label)}<optgroup label={g.label}>{#each g.versions as v (v)}<option>{v}</option>{/each}</optgroup>{/each}
+              <optgroup label="Elsewhere">{#each OTHER_LOCATIONS as o (o)}<option>{o}</option>{/each}</optgroup>
+            </select>
+          </label>
           <label class="fld">How you found it<select bind:value={mon.method}><option value="">—</option>{#each METHODS as g}<option>{g}</option>{/each}</select></label>
           <label class="fld">Ball<select bind:value={mon.ball}><option value="">—</option>{#each BALLS as b}<option>{b}</option>{/each}{#if mon.ball && !BALLS.includes(mon.ball)}<option>{mon.ball}</option>{/if}</select></label>
         </div>
@@ -96,6 +103,7 @@
   .fld { display: block; margin: 10px 0; font-size: 12px; color: var(--mut); }
   .fld input, .fld select { display: block; width: 100%; margin-top: 4px; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--txt); font: inherit; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .two .wide { grid-column: 1 / -1; }
   .who { display: flex; gap: 10px; align-items: center; }
   .lnk { background: none; border: 0; color: #7dd3fc; cursor: pointer; padding: 0; font-size: 12px; }
   .sl { margin-top: 8px; }

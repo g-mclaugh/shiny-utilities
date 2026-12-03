@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { buildCollectionCsv, genderRule, readCollectionCsv } from './io';
-import { blank } from './types';
+import { blank, locationGame, LOCATION_GROUPS } from './types';
 const table = JSON.parse(readFileSync(new URL('../../../../data/dex_gender.json', import.meta.url), 'utf8'));
 describe('collection', () => {
   it('round-trips through CSV including commas, quotes and newlines', () => {
@@ -9,6 +9,22 @@ describe('collection', () => {
     const r = readCollectionCsv(buildCollectionCsv([m]));
     expect('error' in r).toBe(false);
     if (!('error' in r)) expect(r.list[0]).toMatchObject({ dex: 25, species: 'Pikachu', nickname: 'Sparky, "Jr."', gender: 'F', notes: 'line1\nline2', fav: true, date: '2026-01-02' });
+  });
+  it('keeps where a Pokémon is stored through CSV, and old entries count as Home', () => {
+    const m = { ...blank(), id: 'b', dex: 6, species: 'Charizard', game: 'Sword/Shield', location: 'Shield' };
+    const r = readCollectionCsv(buildCollectionCsv([m]));
+    if (!('error' in r)) expect(r.list[0]).toMatchObject({ game: 'Sword/Shield', location: 'Shield' });
+    const old = readCollectionCsv('Species,Dex,Game\nPikachu,25,USUM\n');
+    if (!('error' in old)) expect(old.list[0].location).toBe('');
+  });
+  it('maps storage locations to dex games', () => {
+    expect(locationGame('')).toBe('home');
+    expect(locationGame('Pokémon Home')).toBe('home');
+    expect(locationGame('Sword')).toBe('swsh');
+    expect(locationGame('Violet')).toBe('sv');
+    expect(locationGame("Let's Go Eevee")).toBe('lgpe');
+    expect(locationGame('Pokémon GO')).toBe('other');
+    expect(LOCATION_GROUPS.flatMap((g) => g.versions).length).toBe(new Set(LOCATION_GROUPS.flatMap((g) => g.versions)).size);
   });
   it('rejects wrong files', () => { expect('error' in readCollectionCsv('a,b\n1,2')).toBe(true); });
   it('gender rules', () => {

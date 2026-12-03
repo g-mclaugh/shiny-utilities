@@ -292,7 +292,7 @@ var DEFAULT_GAMES=['SV','ORAS','USUM','SwSh','BDSP','LGPE','PLA','PLZA','SM','XY
 var TYPES=['Normal','Fire','Water','Electric','Grass','Ice','Fighting','Poison','Ground','Flying','Psychic','Bug','Rock','Ghost','Dragon','Dark','Steel','Fairy'];
 var TCOL={Normal:'#A8A77A',Fire:'#EE8130',Water:'#6390F0',Electric:'#F7D02C',Grass:'#7AC74C',Ice:'#96D9D6',Fighting:'#C22E28',Poison:'#A33EA1',Ground:'#E2BF65',Flying:'#A98FF3',Psychic:'#F95587',Bug:'#A6B91A',Rock:'#B6A136',Ghost:'#735797',Dragon:'#6F35FC',Dark:'#705746',Steel:'#B7B7CE',Fairy:'#D685AD'};
 
-var S={bk:null,model:null,atlas:null,avail:null,view:'lite',mode:'boxes',quick:false,kind:'shiny',scope:'home',evtBy:{},sep:false,fill:'auto',order:null,optOpen:false,migArm:false,
+var S={bk:null,model:null,atlas:null,avail:null,view:'lite',mode:'boxes',quick:false,kind:'shiny',scope:'home',evtBy:{},sep:false,dx:{},fill:'auto',order:null,optOpen:false,migArm:false,
   rtab:'region',f:{status:'all',types:{},where:'',game:'',q:'',region:''},sel:null,catchFor:null,draft:{game:'',evo:false},pending:0,loadedAt:0,loading:false,err:null};
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -302,8 +302,8 @@ function tink(t){return lum(TCOL[t]||'#888888')>0.62?'#1a1a1a':'#ffffff'}
 function fmt(n){return Number(n).toLocaleString('en-US')}
 
 /* ---------- saved UI state ---------- */
-try{var u=JSON.parse(localStorage.getItem('shinydex.ui')||'{}');if(u.view)S.view=u.view;if(u.mode)S.mode=u.mode;if(u.quick)S.quick=true;if(u.rtab==='game')S.rtab='game';if(u.kind==='reg')S.kind='reg';if(u.evtBy&&typeof u.evtBy==='object')S.evtBy=u.evtBy;if(u.evt===false)S.evtBy.home=false;if(u.sep)S.sep=true;if(u.fill==='manual')S.fill='manual';if(Array.isArray(u.order))S.order=u.order;if(typeof u.scope==='string'&&/^[a-z0-9]+$/.test(u.scope))S.scope=u.scope}catch(e){}
-function saveUi(){try{localStorage.setItem('shinydex.ui',JSON.stringify({view:S.view,mode:S.mode,quick:S.quick,rtab:S.rtab,kind:S.kind,scope:S.scope,evtBy:S.evtBy,sep:S.sep,fill:S.fill,order:S.order}))}catch(e){}}
+try{var u=JSON.parse(localStorage.getItem('shinydex.ui')||'{}');if(u.view)S.view=u.view;if(u.mode)S.mode=u.mode;if(u.quick)S.quick=true;if(u.rtab==='game')S.rtab='game';if(u.kind==='reg')S.kind='reg';if(u.evtBy&&typeof u.evtBy==='object')S.evtBy=u.evtBy;if(u.evt===false)S.evtBy.home=false;if(u.sep)S.sep=true;if(u.dx&&typeof u.dx==='object')S.dx=u.dx;if(u.fill==='manual')S.fill='manual';if(Array.isArray(u.order))S.order=u.order;if(typeof u.scope==='string'&&/^[a-z0-9]+$/.test(u.scope))S.scope=u.scope}catch(e){}
+function saveUi(){try{localStorage.setItem('shinydex.ui',JSON.stringify({view:S.view,mode:S.mode,quick:S.quick,rtab:S.rtab,kind:S.kind,scope:S.scope,evtBy:S.evtBy,sep:S.sep,dx:S.dx,fill:S.fill,order:S.order}))}catch(e){}}
 
 /* ---------- sheet parsing ---------- */
 function rowsOf(res){
@@ -461,6 +461,20 @@ function holder(e){
 var LOGKEY='sv_collection';
 var LOG={all:[],byKey:{},idx:null,rev:{}};
 var BALLOPTS=["Poké Ball", "Great Ball", "Ultra Ball", "Master Ball", "Safari Ball", "Fast Ball", "Level Ball", "Lure Ball", "Heavy Ball", "Love Ball", "Friend Ball", "Moon Ball", "Sport Ball", "Net Ball", "Nest Ball", "Repeat Ball", "Timer Ball", "Luxury Ball", "Premier Ball", "Dive Ball", "Dusk Ball", "Heal Ball", "Quick Ball", "Cherish Ball", "Park Ball", "Dream Ball", "Beast Ball", "Strange Ball", "Feather Ball", "Wing Ball", "Jet Ball", "Leaden Ball", "Gigaton Ball", "Origin Ball"];
+/* Where a collection entry is kept: '' / 'Pokémon Home' = Home, a game version = that game's cartridge, anything else = 'other'.
+   Each dex has its own settings: where it looks for Pokémon (Anywhere / only Home / only in a game) and whether a copy it uses is no longer available to the dexes below it. */
+var LOCGAME={'X':'xy','Y':'xy','Omega Ruby':'oras','Alpha Sapphire':'oras','Sun':'sm','Moon':'sm','Ultra Sun':'usum','Ultra Moon':'usum','Sword':'swsh','Shield':'swsh',"Let's Go Pikachu":'lgpe',"Let's Go Eevee":'lgpe','Brilliant Diamond':'bdsp','Shining Pearl':'bdsp','Legends: Arceus':'pla','Scarlet':'sv','Violet':'sv','Legends: Z-A':'plza'};
+function locGame(m){var l=m.location||'';if(!l||l==='Pokémon Home')return 'home';return LOCGAME[l]||'other'}
+function dxOf(id){return S.dx[id]||{}}
+function dxWhere(id){var w=dxOf(id).where;return w==='home'||w==='game'?w:'any'}
+function dxClaim(id){var c=dxOf(id).claim;return typeof c==='boolean'?c:S.sep}
+function anyClaim(){return setIds().some(dxClaim)}
+function locOk(m,id){var w=dxWhere(id);if(w==='any')return true;var g=locGame(m);if(w==='home')return g==='home';return id==='home'?(g!=='home'&&g!=='other'):g===id}
+function firstVersion(gid){for(var k in LOCGAME)if(LOCGAME[k]===gid)return k;return ''}
+function whereOpts(){
+  var w=dxWhere(S.scope),g=S.scope==='home';
+  return [['any','Anywhere (Home or a game)'],['home','Only in Pokémon Home'],['game',g?'Only inside a game':'Only inside '+gameLabel(S.scope)]].map(function(o){return '<option value="'+o[0]+'"'+(w===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join('');
+}
 var GAMEOPTS=['X/Y','ORAS','Sun/Moon','USUM','Sword/Shield',"Let's Go",'BDSP','Legends: Arceus','Scarlet/Violet','Legends: Z-A','Other'];
 function slotKeyFor(m){
   if(!LOG.idx||!S.model)return '';
@@ -500,7 +514,7 @@ function keysOf(id){
   return M._ks[id];
 }
 /* Which collection entry fills which slot, for every dex. Pinned entries first, then the favorite / oldest candidate.
-   With "separate game boxes" on, an entry fills only one dex (Home is served first), so duplicates are what populate the game dexes. */
+   A dex only takes entries kept where it looks (locOk). Where a dex has "Each copy counts once" on, an entry it uses is not available to the dexes below it in the priority order, so duplicates are what populate those. */
 function computeAssign(){
   var by={},used={},ids=setIds(),byId={};
   ids.forEach(function(id){by[id]={}});
@@ -509,18 +523,18 @@ function computeAssign(){
     var pk=PINS[id]||{},ks=keysOf(id);
     Object.keys(pk).forEach(function(k){
       var m=byId[pk[k]];
-      if(!m||!ks[k]||!logOk(m)||slotKeyFor(m)!==k||(!evtOn(id)&&m.event)||(S.sep&&used[m.id]))return;
-      by[id][k]=m;used[m.id]=id;
+      if(!m||!ks[k]||!logOk(m)||slotKeyFor(m)!==k||(!evtOn(id)&&m.event)||!locOk(m,id)||used[m.id])return;
+      by[id][k]=m;if(dxClaim(id))used[m.id]=id;
     });
   });
   if(S.fill!=='manual')ids.forEach(function(id){
     var ks=keysOf(id);
     Object.keys(ks).forEach(function(k){
       if(by[id][k])return;
-      var c=(LOG.byKey[k]||[]).filter(function(m){return logOk(m)&&(evtOn(id)||!m.event)&&(!S.sep||!used[m.id])});
+      var c=(LOG.byKey[k]||[]).filter(function(m){return logOk(m)&&(evtOn(id)||!m.event)&&locOk(m,id)&&!used[m.id]});
       if(!c.length)return;
       c.sort(function(a,b){return (b.fav?1:0)-(a.fav?1:0)||(a.added||0)-(b.added||0)});
-      by[id][k]=c[0];if(S.sep)used[c[0].id]=id;
+      by[id][k]=c[0];if(dxClaim(id))used[c[0].id]=id;
     });
   });
   return {by:by,used:used};
@@ -647,15 +661,15 @@ function renderSummary(){
 function logPanel(e){
   if(!LOG.idx||!e.lf)return '';
   var A=assign(),by=A.by[S.scope]||{},keys=(e.lf===e)?[e.lf.key]:[e.lf.key,e.lf.key+'-f'],pins=PINS[S.scope]||{};
-  var cands=[];keys.forEach(function(k){(LOG.byKey[k]||[]).forEach(function(m){if(logOk(m)&&(evtOn(S.scope)||!m.event))cands.push({m:m,k:k})})});
+  var cands=[],skipped=0;keys.forEach(function(k){(LOG.byKey[k]||[]).forEach(function(m){if(logOk(m)&&(evtOn(S.scope)||!m.event)){if(locOk(m,S.scope))cands.push({m:m,k:k});else skipped++}})});
   var h='<div class="lab">In your collection</div>';
   if(cands.length&&S.fill==='manual'&&!by[cands[0].k]&&!cands.some(function(c){return by[c.k]}))h+='<p class="note">Fill is set to "Only the ones I choose", so pick one with "Use this".</p>';
-  if(!cands.length)h+='<p class="note">Nothing in your collection fills this slot'+(S.scope==='home'?'':' yet')+'.'+(S.sep&&S.scope!=='home'?' With separate game boxes on, a game dex is only filled by extra copies.':'')+'</p>';
+  if(!cands.length)h+='<p class="note">Nothing in your collection fills this slot'+(S.scope==='home'?'':' yet')+'.'+(skipped?' '+skipped+(skipped===1?' copy is':' copies are')+' kept somewhere this dex does not look (see "Fill from" above).':'')+(anyClaim()&&S.scope!=='home'?' Where "Each copy counts once" is on, a dex only gets copies the dexes above it did not use.':'')+'</p>';
   cands.forEach(function(c){
-    var m=c.m,using=by[c.k]===m,pinned=pins[c.k]===m.id,elsewhere=S.sep&&A.used[m.id]&&A.used[m.id]!==S.scope?A.used[m.id]:'';
+    var m=c.m,using=by[c.k]===m,pinned=pins[c.k]===m.id,elsewhere=A.used[m.id]&&A.used[m.id]!==S.scope?A.used[m.id]:'';
     var btn=using?(pinned?'<button type="button" class="chip" data-lunpin="'+esc(c.k)+'">Unpin</button>':'<span class="evb">Using</span>'):
       '<button type="button" class="chip" data-lpin="'+esc(m.id)+'" title="'+(elsewhere?'Moves it here from '+esc(setName(elsewhere)):'Use this one for this slot')+'">'+(elsewhere?'Use here':'Use this')+'</button>';
-    h+='<div class="lgrow"><div><b>'+esc(m.nickname||m.species)+'</b>'+(m.gender==='F'?' ♀':m.gender==='M'?' ♂':'')+(m.fav?' ★':'')+(m.event?' <span class="evb">Event / Not-OT</span>':'')+(pinned?' <span class="evb">Pinned</span>':'')+'<small>'+esc([m.ball,m.game,m.date,m.tag].filter(Boolean).join(' · '))+(elsewhere?(m.ball||m.game||m.date||m.tag?' · ':'')+'in '+esc(setName(elsewhere)):'')+'</small></div><div class="lgb">'+btn+'<button type="button" class="chip" data-lrm="'+esc(m.id)+'" title="Remove from your collection">✕</button></div></div>';
+    h+='<div class="lgrow"><div><b>'+esc(m.nickname||m.species)+'</b>'+(m.gender==='F'?' ♀':m.gender==='M'?' ♂':'')+(m.fav?' ★':'')+(m.event?' <span class="evb">Event / Not-OT</span>':'')+(pinned?' <span class="evb">Pinned</span>':'')+'<small>'+esc([m.ball,m.game,(m.location&&m.location!=='Pokémon Home'?'kept in '+m.location:''),m.date,m.tag].filter(Boolean).join(' · '))+(elsewhere?(m.ball||m.game||m.date||m.tag?' · ':'')+'in '+esc(setName(elsewhere)):'')+'</small></div><div class="lgb">'+btn+'<button type="button" class="chip" data-lrm="'+esc(m.id)+'" title="Remove from your collection">✕</button></div></div>';
   });
   h+='<div class="lgadd"><button type="button" class="chip c-have" data-ladd="1">＋ Add to your collection…</button></div>';
   return h;
@@ -683,7 +697,8 @@ function renderSet(){
   if(S.kind==='shiny'&&S.scope==='home'&&LOG.idx&&Object.keys(ST.codes).some(function(k){var t=stat(ST.codes[k]);return t.k==='have'||t.k==='pend'}))h+='<div class="migb">Your dex progress is saved the old way and is not in your collection yet. Moving it lets the game dexes and the Pokémon picker use it.</div>';
   if(LOG.idx){
     h+='<button type="button" class="chip tgl" id="evt" role="switch" aria-checked="'+evtOn(S.scope)+'" aria-pressed="'+evtOn(S.scope)+'" title="Turn off to leave event and traded Pokémon out of this dex">Count event / Not-OT: <b>'+(evtOn(S.scope)?'On':'Off')+'</b></button>';
-    h+='<button type="button" class="chip tgl" id="sep" role="switch" aria-checked="'+S.sep+'" aria-pressed="'+S.sep+'" title="When on, each Pokémon in your collection fills only one dex, so extra copies are what fill your game dexes">Separate game boxes: <b>'+(S.sep?'On':'Off')+'</b></button>';
+    h+='<span class="lab">Fill from</span><select class="sel" id="where" aria-label="Where this dex looks for Pokémon" title="Which of your collection entries this dex may use, by where they are kept (the Currently stored in field)">'+whereOpts()+'</select>';
+    h+='<button type="button" class="chip tgl" id="claim" role="switch" aria-checked="'+dxClaim(S.scope)+'" aria-pressed="'+dxClaim(S.scope)+'" title="When on, a copy this dex uses is not available to the dexes below it in the priority order, so you need extra copies to fill them">Each copy counts once: <b>'+(dxClaim(S.scope)?'On':'Off')+'</b></button>';
     var nc=S.kind==='shiny'&&S.scope==='home'?Object.keys(ST.codes).filter(function(k){var t=stat(ST.codes[k]);return t.k==='have'||t.k==='pend'}).length:0;
     if(nc)h+=S.migArm?'<button type="button" class="chip c-have" id="mig">Tap again: add '+nc+' to the collection</button><button type="button" class="chip" id="migx">Cancel</button>':'<button type="button" class="chip" id="mig" title="Turns your saved dex progress into entries in My collection">Move my dex into the collection</button>';
   }
@@ -692,7 +707,7 @@ function renderSet(){
     if(S.optOpen){
       h+='<div class="setopts"><div class="lab">How slots are filled</div><div class="seg" role="group" aria-label="How slots are filled"><button type="button" data-fill="auto" aria-pressed="'+(S.fill!=='manual')+'">Automatically</button><button type="button" data-fill="manual" aria-pressed="'+(S.fill==='manual')+'">Only the ones I choose</button></div>'+
         '<small>'+(S.fill==='manual'?'A slot stays empty until you pick a Pokémon for it with "Use this".':'A slot uses your favorite, otherwise your oldest, and you can still pick a different one.')+'</small>';
-      h+='<div class="lab" style="margin-top:10px">Order for extra copies'+(S.sep?'':' <small style="text-transform:none;letter-spacing:0">(used when Separate game boxes is on)</small>')+'</div><ol class="ordl">';
+      h+='<div class="lab" style="margin-top:10px">Quick setup</div><div class="lgadd" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="chip" data-preset="home" title="Every dex uses what is in Pokémon Home; one copy can count in several dexes">Everything in Home</button><button type="button" class="chip" data-preset="homegames" title="Every dex uses Home, and each copy counts once, so extra copies fill the game dexes and the national dex comes first">Game dexes in Home, separate from the national dex</button><button type="button" class="chip" data-preset="games" title="The national dex uses Home; each game dex uses only Pokémon kept inside that game">Game dexes inside the games</button></div><small>Sets "Fill from" and "Each copy counts once" for every dex at once. You can still change each dex afterwards.</small><div class="lab" style="margin-top:10px">Priority when dexes share copies'+(anyClaim()?'':' <small style="text-transform:none;letter-spacing:0">(used when a dex has "Each copy counts once" on)</small>')+'</div><ol class="ordl">';
       var ids=setIds();
       ids.forEach(function(id,i){h+='<li><span>'+esc(id==='home'?'Home (all Pokémon)':gameLabel(id))+'</span><button type="button" class="chip" data-ord="'+id+':-1"'+(i===0?' disabled':'')+' aria-label="Move up">↑</button><button type="button" class="chip" data-ord="'+id+':1"'+(i===ids.length-1?' disabled':'')+' aria-label="Move down">↓</button></li>'});
       h+='</ol></div>';
@@ -956,7 +971,13 @@ document.addEventListener('click',function(ev){
   if(t.id==='optb'){S.optOpen=!S.optOpen;renderSet();return}
   if(t.hasAttribute('data-fill')){S.fill=t.getAttribute('data-fill')==='manual'?'manual':'auto';ASSIGN=null;saveUi();renderAll();return}
   if(t.hasAttribute('data-ord')){var op=t.getAttribute('data-ord').split(':'),ol=setIds(),oi=ol.indexOf(op[0]),oj=oi+(+op[1]);if(oi>=0&&oj>=0&&oj<ol.length){var tmp=ol[oi];ol[oi]=ol[oj];ol[oj]=tmp;S.order=ol;ASSIGN=null;saveUi();renderAll()}return}
-  if(t.id==='sep'){S.sep=!S.sep;ASSIGN=null;saveUi();renderAll();return}
+  if(t.id==='claim'){S.dx[S.scope]=Object.assign({},dxOf(S.scope),{claim:!dxClaim(S.scope)});ASSIGN=null;saveUi();renderAll();return}
+  if(t.hasAttribute('data-preset')){
+    var pr=t.getAttribute('data-preset'),pids=setIds();S.dx={};
+    pids.forEach(function(id){S.dx[id]=pr==='games'?{where:id==='home'?'home':'game',claim:false}:{where:'home',claim:pr==='homegames'}});
+    if(pr==='homegames')S.order=['home'].concat(pids.filter(function(id){return id!=='home'}));
+    S.sep=false;ASSIGN=null;saveUi();renderAll();return;
+  }
   if(t.hasAttribute('data-lpin')){var pm=LOG.all.filter(function(m){return m.id===t.getAttribute('data-lpin')})[0];if(pm){var pk=slotKeyFor(pm);(PINS[S.scope]=PINS[S.scope]||{})[pk]=pm.id;savePins();renderAll()}return}
   if(t.hasAttribute('data-lunpin')){if(PINS[S.scope])delete PINS[S.scope][t.getAttribute('data-lunpin')];savePins();renderAll();return}
   if(t.id==='migx'){S.migArm=false;renderSet();return}
@@ -970,9 +991,9 @@ document.addEventListener('click',function(ev){
   if(t.hasAttribute('data-ladd')&&S.sel&&S.sel.lf){
     var rv=LOG.rev[S.sel.lf.key.replace(/-f$/,'')];if(!rv)return;
     var g=/-f$/.test(S.sel.lf.key)||S.sel.g==='-f'?'F':'';
-    var msg={type:'sv-add',dex:rv.d,species:rv.n,form:rv.f,gender:g,shiny:S.kind==='shiny'};
+    var loc=S.scope!=='home'&&dxWhere(S.scope)==='game'?firstVersion(S.scope):'',msg={type:'sv-add',dex:rv.d,species:rv.n,form:rv.f,gender:g,shiny:S.kind==='shiny',location:loc};
     if(window.parent&&window.parent!==window)window.parent.postMessage(msg,location.origin);
-    else location.href='../collection/?add='+rv.d+'&n='+encodeURIComponent(rv.n)+'&form='+encodeURIComponent(rv.f)+(g?'&g='+g:'')+(S.kind==='shiny'?'':'&shiny=0');
+    else location.href='../collection/?add='+rv.d+'&n='+encodeURIComponent(rv.n)+'&form='+encodeURIComponent(rv.f)+(g?'&g='+g:'')+(S.kind==='shiny'?'':'&shiny=0')+(loc?'&loc='+encodeURIComponent(loc):'');
     return;
   }
   if(t.hasAttribute('data-kind')){setSet(t.getAttribute('data-kind'),S.scope);return}
@@ -1010,6 +1031,7 @@ document.addEventListener('input',function(ev){if(ev.target.id==='q'){S.f.q=ev.t
 document.addEventListener('change',function(ev){
   if(ev.target.id==='where'){S.f.where=ev.target.value;renderAll()}
   if(ev.target.id==='scope'){setSet(S.kind,ev.target.value);return}
+  if(ev.target.id==='where'){S.dx[S.scope]=Object.assign({},dxOf(S.scope),{where:ev.target.value});ASSIGN=null;saveUi();renderAll();return}
   if(ev.target.id==='game'){S.f.game=ev.target.value;renderAll()}
 });
 document.addEventListener('keydown',function(ev){

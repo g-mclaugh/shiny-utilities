@@ -7,7 +7,10 @@ export interface Mon {
   form: string;
   nickname: string;
   gender: Gender;
+  /** the game (series) it was caught in */
   game: string;
+  /** where it is kept right now: '' / 'Pokémon Home' for Home, or the specific game version (e.g. 'Sword'); see LOCATION_GROUPS */
+  location: string;
   method: string;
   ball: string;
   date: string;
@@ -29,4 +32,26 @@ export interface Mon {
 export const GAMES = ['X/Y', 'ORAS', 'Sun/Moon', 'USUM', 'Sword/Shield', "Let's Go", 'BDSP', 'Legends: Arceus', 'Scarlet/Violet', 'Legends: Z-A', 'Other'];
 export const BALLS = ['Poké Ball', 'Great Ball', 'Ultra Ball', 'Master Ball', 'Safari Ball', 'Fast Ball', 'Level Ball', 'Lure Ball', 'Heavy Ball', 'Love Ball', 'Friend Ball', 'Moon Ball', 'Sport Ball', 'Net Ball', 'Nest Ball', 'Repeat Ball', 'Timer Ball', 'Luxury Ball', 'Premier Ball', 'Dive Ball', 'Dusk Ball', 'Heal Ball', 'Quick Ball', 'Cherish Ball', 'Park Ball', 'Dream Ball', 'Beast Ball', 'Strange Ball', 'Feather Ball', 'Wing Ball', 'Jet Ball', 'Leaden Ball', 'Gigaton Ball', 'Origin Ball'];
 export const METHODS = ['Wild / random encounter', 'Mass outbreak', 'Isolated encounter (sandwich)', 'Masuda method', 'Soft reset', 'Raid / Tera raid', 'Event / gift', 'Trade', 'Other'];
-export const blank = (): Mon => ({ id: '', dex: 0, species: '', form: '', nickname: '', gender: '', game: '', method: '', ball: '', date: '', notes: '', fav: false, added: 0, tag: '', event: false, shiny: true, mark: '', ribbons: [], ot: '' });
+export const blank = (): Mon => ({ id: '', dex: 0, species: '', form: '', nickname: '', gender: '', game: '', location: '', method: '', ball: '', date: '', notes: '', fav: false, added: 0, tag: '', event: false, shiny: true, mark: '', ribbons: [], ot: '' });
+
+/** Where a Pokémon can currently be kept. A blank location means Pokémon Home, so entries saved before this field existed behave as stored in Home. */
+export const HOME = 'Pokémon Home';
+export const LOCATION_GROUPS: { label: string; game: string; versions: string[] }[] = [
+  { label: 'X / Y', game: 'xy', versions: ['X', 'Y'] },
+  { label: 'Omega Ruby / Alpha Sapphire', game: 'oras', versions: ['Omega Ruby', 'Alpha Sapphire'] },
+  { label: 'Sun / Moon', game: 'sm', versions: ['Sun', 'Moon'] },
+  { label: 'Ultra Sun / Ultra Moon', game: 'usum', versions: ['Ultra Sun', 'Ultra Moon'] },
+  { label: 'Sword / Shield', game: 'swsh', versions: ['Sword', 'Shield'] },
+  { label: "Let's Go", game: 'lgpe', versions: ["Let's Go Pikachu", "Let's Go Eevee"] },
+  { label: 'Brilliant Diamond / Shining Pearl', game: 'bdsp', versions: ['Brilliant Diamond', 'Shining Pearl'] },
+  { label: 'Legends: Arceus', game: 'pla', versions: ['Legends: Arceus'] },
+  { label: 'Scarlet / Violet', game: 'sv', versions: ['Scarlet', 'Violet'] },
+  { label: 'Legends: Z-A', game: 'plza', versions: ['Legends: Z-A'] }
+];
+export const OTHER_LOCATIONS = ['Pokémon GO', 'Other'];
+/** 'home' (blank or Pokémon Home), a dex game id ('swsh', 'sv', ...) for a specific game version, or 'other' for anything else. */
+export function locationGame(loc: string): string {
+  if (!loc || loc === HOME) return 'home';
+  for (const g of LOCATION_GROUPS) if (g.versions.includes(loc)) return g.game;
+  return 'other';
+}
