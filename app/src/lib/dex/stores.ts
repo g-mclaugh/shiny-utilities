@@ -4,7 +4,7 @@ import { collected, type Codes } from './csv';
 
 /** Private: lives only in this browser's localStorage; the site ships with an empty dex. */
 const ownCodes = persisted<Codes>('sv_dex', {});
-/** The dex tracker (static/dex-tracker, same origin) keeps its progress in localStorage 'shinydex.v1'; read it so both stay in step. */
+/** The dex keeps its older progress codes in localStorage 'shinydex.v1' (newer progress is in My collection); read them so everything stays in step. */
 function readStandalone(): Codes {
   try { const s = JSON.parse(localStorage.getItem('shinydex.v1') || 'null'); return s && typeof s.codes === 'object' && s.codes ? s.codes : {}; } catch { return {}; }
 }

@@ -1,0 +1,81 @@
+<script lang="ts">
+  import { GAMES, REGIONS, VIEWS, gameLabel } from './model';
+  import type { Dex } from './dex.svelte';
+  let { dex }: { dex: Dex } = $props();
+  const fmt = (n: number) => n.toLocaleString('en-US');
+  const c = $derived(dex.counts(dex.list));
+  const pct = $derived(c.total ? Math.round((c.caught / c.total) * 1000) / 10 : 0);
+  const home = $derived(dex.scope === 'home');
+  const byGame = $derived(dex.rtab === 'game' && home);
+  const label = $derived(VIEWS.find((v) => v.id === dex.view)!.label.replace(dex.kind === 'reg' ? /^Shiny / : /^$/, ''));
+  const tiles = $derived.by(() => {
+    if (byGame) return GAMES.map((g) => ({ id: g.id, name: g.short, sub: `${fmt(dex.counts(dex.list.filter((e) => dex.availIn(e, g.id))).miss)} to go`, title: g.label, c: dex.counts(dex.list.filter((e) => dex.availIn(e, g.id))) }));
+    const by = new Map<string, typeof dex.list>();
+    for (const r of REGIONS) by.set(r.id, []);
+    for (const e of dex.list) { if (home && dex.f.game && !dex.availIn(e, dex.f.game)) continue; if (e.region) by.get(e.region)!.push(e); }
+    return REGIONS.filter((r) => by.get(r.id)!.length).map((r) => ({ id: r.id, name: r.name, sub: `Gen ${r.gen}`, title: r.name, c: dex.counts(by.get(r.id)!) }));
+  });
+  const bar = (k: { have: number; game: number; evo: number; total: number }) => { const t = k.total || 1; return [[k.have / t, 'var(--gold)'], [k.game / t, 'var(--teal)'], [k.evo / t, 'var(--evo)']] as const; };
+  function pick(id: string) { if (byGame) dex.f.game = dex.f.game === id ? '' : id; else dex.f.region = dex.f.region === id ? '' : id; }
+  const sel = (id: string) => (byGame ? dex.f.game === id : dex.f.region === id);
+</script>
+
+<section class="sum" aria-live="polite">
+  <div><div class="big">{fmt(c.caught)}<small>of {fmt(c.total)}</small></div><div class="pct">{pct}% collected in {label}</div></div>
+  <div>
+    <div class="bar">{#each bar(c) as [w, col]}<i style="width:{w * 100}%;background:{col}"></i>{/each}</div>
+    <div class="counts">
+      <span><i class="dot" style="background:var(--gold)"></i><b>{fmt(c.have)}</b> {home ? 'complete in Home' : 'in your collection'}</span>
+      <span><i class="dot" style="background:var(--teal)"></i><b>{fmt(c.game)}</b> {home ? 'kept in a game' : 'caught'}</span>
+      {#if c.evo || dex.hasEvo}<span><i class="dot" style="background:var(--evo)"></i><b>{fmt(c.evo)}</b> need evolving</span>{/if}
+      <span><i class="dot miss"></i><b>{fmt(c.miss)}</b> missing</span>
+    </div>
+  </div>
+</section>
+
+<section class="reg">
+  <div class="rh">
+    <div class="seg" role="group" aria-label="Completion by">
+      <button type="button" class:on={!byGame} onclick={() => (dex.rtab = 'region')}>By region</button>
+      {#if home}<button type="button" class:on={byGame} onclick={() => (dex.rtab = 'game')}>By game</button>{/if}
+    </div>
+    <span>{byGame ? "Share of each game's Pokédex you have. Tap one to show only those Pokémon" : 'Tap one to show only its Pokémon'}</span>
+  </div>
+  <div class="rg">
+    {#each tiles as t (t.id)}
+      {@const pc = t.c.total ? Math.round((t.c.caught / t.c.total) * 100) : 0}
+      <button type="button" class="rt" aria-pressed={sel(t.id)} onclick={() => pick(t.id)} title="{t.title}: {t.c.have} complete, {t.c.game + t.c.evo} caught elsewhere, {t.c.miss} missing">
+        <div class="rn">{t.name}<small>{t.sub}</small></div>
+        <div class="rp">{pc}<small>%</small></div>
+        <div class="m">{#each bar(t.c) as [w, col]}<i style="width:{w * 100}%;background:{col}"></i>{/each}</div>
+        <div class="rc">{fmt(t.c.caught)} / {fmt(t.c.total)}</div>
+      </button>
+    {/each}
+  </div>
+</section>
+
+<style>
+  .sum { display: grid; grid-template-columns: auto 1fr; gap: 6px 24px; align-items: center; margin: 12px 0; padding: 16px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+  .big { font-size: clamp(36px, 6vw, 52px); font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .big small { font-size: 0.38em; color: var(--mut); font-weight: 500; letter-spacing: 0; margin-left: 6px; }
+  .pct { color: var(--mut); font-size: 14px; margin-top: 4px; }
+  .bar { height: 12px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); overflow: hidden; display: flex; }
+  .bar i, .m i { display: block; height: 100%; }
+  .counts { display: flex; gap: 6px 18px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--mut); font-variant-numeric: tabular-nums; }
+  .counts b { color: var(--txt); font-weight: 600; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+  .dot.miss { background: var(--line); box-shadow: inset 0 0 0 1px var(--mut); }
+  .reg { margin: 0 0 12px; }
+  .rh { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 2px 8px; font-size: 12px; color: var(--mut); }
+  .rg { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+  .rt { text-align: left; font: inherit; color: var(--txt); cursor: pointer; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .rt:hover { border-color: var(--gold); }
+  .rt[aria-pressed='true'] { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset; }
+  .rn { font-size: 13px; font-weight: 600; }
+  .rn small { display: block; font-weight: 400; font-size: 11px; opacity: 0.65; }
+  .rp { font-size: 24px; font-weight: 700; margin: 4px 0 2px; }
+  .rp small { font-size: 13px; font-weight: 500; opacity: 0.7; }
+  .m { height: 5px; border-radius: 9px; background: var(--panel2); overflow: hidden; display: flex; }
+  .rc { font-size: 11px; opacity: 0.7; margin-top: 5px; }
+  @media (max-width: 640px) { .sum { grid-template-columns: 1fr; } }
+</style>

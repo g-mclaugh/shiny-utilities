@@ -1,34 +1,63 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { resolve } from '$app/paths';
-  import { saveMon, shinyDefault, trainerName, newMon } from '#lib/collection/store';
-  import type { Mon } from '#lib/collection/types';
+  import { Dex } from '#lib/dex/dex.svelte';
+  import { gameLabel, type Entry } from '#lib/dex/model';
+  import DexSetBar from '#lib/dex/DexSetBar.svelte';
+  import DexSummary from '#lib/dex/DexSummary.svelte';
+  import DexViews from '#lib/dex/DexViews.svelte';
+  import DexTools from '#lib/dex/DexTools.svelte';
+  import DexStage from '#lib/dex/DexStage.svelte';
+  import DexPanel from '#lib/dex/DexPanel.svelte';
+  import DexRules from '#lib/dex/DexRules.svelte';
+  import DexBackup from '#lib/dex/DexBackup.svelte';
   import MonEditor from '#lib/collection/MonEditor.svelte';
-  // The dex tracker ships with this site (static/dex-tracker) and shares this origin, so its saved progress is shared with these tools.
-  const SRC = resolve('/dex-tracker/' as any, {}) + '?v=9';
-  let adding = $state<Mon | null>(null);
-  let frame: HTMLIFrameElement;
+  import { saveMon, newMonRemembered } from '#lib/collection/store';
+  import type { Mon } from '#lib/collection/types';
+  import { toast } from '#lib/toast';
 
-  // The tracker asks for the shared "add to collection" form for a Pokémon, so it looks the same here as on My collection.
-  $effect(() => {
-    const on = (e: MessageEvent) => {
-      if (e.origin !== location.origin || e.source !== frame?.contentWindow || e.data?.type !== 'sv-add') return;
-      const d = e.data;
-      adding = newMon({ dex: +d.dex || 0, species: String(d.species ?? ''), form: String(d.form ?? ''), gender: d.gender === 'F' || d.gender === 'M' ? d.gender : '', shiny: typeof d.shiny === 'boolean' ? d.shiny : $shinyDefault, ot: $trainerName, location: typeof d.location === 'string' ? d.location : '' });
-    };
-    window.addEventListener('message', on);
-    return () => window.removeEventListener('message', on);
-  });
-  function save(m: Mon) {
-    saveMon(m); adding = null;
-    frame?.contentWindow?.postMessage({ type: 'sv-saved' }, location.origin); // storage events do not reach the frame from this same document tree on every browser
+  const dex = new Dex();
+  onMount(() => dex.init());
+  // remember the settings whenever one changes
+  $effect(() => { dex.saveUi(); });
+  $effect(() => { document.title = title + ' · Shiny Utilities'; });
+
+  let adding = $state<Mon | null>(null);
+  let rules = $state(false);
+  let backup = $state(false);
+  const title = $derived((dex.kind === 'reg' ? '' : 'Shiny ') + 'Living Dex' + (dex.scope !== 'home' ? ' · ' + gameLabel(dex.scope) : ''));
+  function add(e: Entry) {
+    const d = dex.addDraft(e);
+    if (!d) { toast('This Pokémon is still loading. Try again in a moment.'); return; }
+    adding = newMonRemembered({ ...d, game: '', method: '', ball: '' });
   }
+  function save(m: Mon) { saveMon(m); adding = null; toast(`Saved ${m.nickname || m.species}`); }
 </script>
 
-<svelte:head><title>My dex · Shiny Utilities</title></svelte:head>
+<div class="page dexpage" class:open={!!dex.sel}>
+  <header>
+    <h1>{title}</h1>
+    <p class="note">{dex.kind === 'reg' ? 'Track every Pokémon, box by box.' : 'Track every shiny, box by box.'} It fills itself from <a href={resolve('/collection', {})}>My collection</a>; where each Pokémon is kept decides which dex counts it.</p>
+  </header>
+  <DexSetBar {dex} onrules={() => (rules = true)} onbackup={() => (backup = true)} />
+  <DexSummary {dex} />
+  <DexViews {dex} />
+  <DexTools {dex} />
+  <DexStage {dex} onpick={add} />
+  <p class="foot">Based on the original Shiny Living Formdex spreadsheet created by AustinJohnPlays on YouTube. Unofficial fan tool. Pokémon and its artwork belong to Nintendo, Game Freak and The Pokémon Company; sprites come from pokejungle.net.</p>
+</div>
 
-<iframe bind:this={frame} title="Shiny living dex" src={SRC}></iframe>
+<DexPanel {dex} onadd={add} />
+{#if rules}<DexRules {dex} onclose={() => (rules = false)} />{/if}
+{#if backup}<DexBackup {dex} onclose={() => (backup = false)} />{/if}
 {#if adding}<MonEditor bind:mon={adding} onsave={save} onclose={() => (adding = null)} />{/if}
 
 <style>
-  iframe { display: block; width: 100%; height: calc(100vh - 53px); border: 0; background: #0b1020; }
+  .dexpage { --teal: #3fd8c3; --evo: #b794ff; max-width: 1400px; margin: 0 auto; padding: 16px; }
+  header h1 { font-size: 22px; margin: 0 0 4px; text-transform: none; letter-spacing: 0; color: var(--txt); }
+  /* on a wide screen the details panel sits beside the boxes instead of covering them */
+  @media (min-width: 1100px) { .dexpage.open { padding-right: 412px; } }
+  .dexpage :global(a) { color: #9bb5ff; }
+  .dexpage :global(.seg button.on) { box-shadow: none; }
+  .foot { margin: 32px 0 0; color: var(--mut); font-size: 12px; max-width: 760px; }
 </style>

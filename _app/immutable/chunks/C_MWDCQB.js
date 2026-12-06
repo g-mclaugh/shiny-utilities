@@ -1,1 +1,0 @@
-import{c as e}from"./CZ4X23jO.js";import"./BsENpe0i.js";var t=e([]),n=0;function r(e){t.update(t=>t.filter(t=>t.id!==e))}function i(e,i,a=i?8e3:3500){let o=++n;return t.update(t=>[...t,{id:o,msg:e,action:i}].slice(-3)),typeof setTimeout<`u`&&setTimeout(()=>r(o),a),o}export{i as n,t as r,r as t};
