@@ -1,0 +1,29 @@
+/* Dynamax Adventures advisor; every class is prefixed dm- so nothing leaks into other pages */
+.dm-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.dm-card h3{margin:0 0 8px;font-size:15px}
+.dm-sub{color:var(--mut);font-size:13px;margin:0 0 10px}
+.dm-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dm-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.dm-btn{border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:10px;padding:8px 12px;cursor:pointer;font:inherit;font-size:14px;font-weight:600}
+.dm-btn:hover{border-color:#44537e}
+.dm-btn.pri{background:var(--acc);color:#0b1020;border-color:transparent}
+.dm-btn.on{background:var(--acc);color:#0b1020;border-color:transparent;box-shadow:none}
+.dm-btn.sm{padding:5px 9px;font-size:13px}
+.dm-btn:disabled{opacity:.45;cursor:default}
+.dm-tabs{display:flex;gap:6px;margin:12px 0 0;flex-wrap:wrap}
+.dm-tabs .dm-btn{flex:1;min-width:0;text-align:center}
+.dm-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#26324f;color:var(--txt)}
+.dm-pill.good{background:#14532d;color:#bbf7d0}.dm-pill.warn{background:#713f12;color:#fde68a}.dm-pill.bad{background:#7f1d1d;color:#fecaca}
+.dm-note{font-size:12px;color:var(--mut)}
+.dm-bar{height:8px;background:#10192e;border-radius:6px;overflow:hidden}.dm-bar>i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.dm-why{margin:6px 0 0;padding-left:18px;color:var(--txt);font-size:13px}.dm-why li{margin:2px 0}
+.dm-hp{display:flex;gap:4px;flex-wrap:wrap}
+.dm-hp button{border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:8px;padding:4px 8px;font:inherit;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.dm-hp button.on{border-color:var(--acc);background:#27355f}
+.dm-hp i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.dm-mon{display:flex;gap:10px;align-items:center;min-width:0}
+.dm-mon .nm{font-weight:700}.dm-mon .tp{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.dm-banner{border-radius:12px;padding:12px 14px;margin:10px 0;border:1px solid var(--line);background:#1b2540}
+.dm-banner.go{border-color:#2f7d4f;background:#12301f}.dm-banner.no{border-color:#7a5a1d;background:#2b2210}
+.dm-banner b.big{display:block;font-size:17px;margin-bottom:2px}
+@media(max-width:560px){.dm-card{padding:12px}.dm-tabs .dm-btn{padding:8px 6px;font-size:13px}}

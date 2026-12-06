@@ -22,6 +22,7 @@
     ['/breeding', 'Breeding'],
     ['/radar', 'Poké Radar'],
     ['/combo', 'Catch combo'],
+    ['/dynamax', 'Dynamax Adventures'],
     ['/sandwich', 'Sandwiches'], ['/locator', 'Locator'],
     ['/dex', 'My dex'],
     ['/collection', 'My collection'],
