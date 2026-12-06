@@ -1029,7 +1029,6 @@ document.addEventListener('submit',function(ev){
 });
 document.addEventListener('input',function(ev){if(ev.target.id==='q'){S.f.q=ev.target.value.trim();renderStage();$('clear').hidden=!anyFilter()}});
 document.addEventListener('change',function(ev){
-  if(ev.target.id==='where'){S.f.where=ev.target.value;renderAll()}
   if(ev.target.id==='scope'){setSet(S.kind,ev.target.value);return}
   if(ev.target.id==='where'){S.dx[S.scope]=Object.assign({},dxOf(S.scope),{where:ev.target.value});ASSIGN=null;saveUi();renderAll();return}
   if(ev.target.id==='game'){S.f.game=ev.target.value;renderAll()}

@@ -25,6 +25,20 @@ export function readCollectionCsv(text: string): { list: Mon[] } | { error: stri
   return list.length ? { list } : { error: 'No Pokémon found in that file.' };
 }
 
+/** Entries from a backup that are not already in the collection.
+ *  Identical entries are matched by counting, so if you already have 1 of 3 identical catches, the other 2 are added (not skipped). */
+export function mergeImport(existing: Mon[], incoming: Mon[]): { fresh: Mon[]; skipped: number } {
+  const key = (m: Mon) => [m.dex, m.form, m.nickname, m.date, m.game, m.location, m.shiny !== false ? 1 : 0, m.ot ?? ''].join('|');
+  const have = new Map<string, number>();
+  for (const m of existing) have.set(key(m), (have.get(key(m)) ?? 0) + 1);
+  const fresh: Mon[] = [];
+  for (const m of incoming) {
+    const k = key(m), n = have.get(k) ?? 0;
+    if (n > 0) have.set(k, n - 1); else fresh.push(m);
+  }
+  return { fresh, skipped: incoming.length - fresh.length };
+}
+
 /** What the gender picker should offer for a species: genderless gets none, single-gender species are fixed. */
 export function genderRule(dex: number, table: Record<string, string>): 'N' | 'F' | 'M' | 'pick' {
   const g = table[String(dex)];

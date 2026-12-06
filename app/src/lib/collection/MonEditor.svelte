@@ -3,14 +3,16 @@
   import { loadJSON } from '#lib/data';
   import { loadRoster } from '#lib/dex/roster';
   import type { RosterRow } from '#lib/dex/csv';
-  import { removeMon, shinyDefault, trainerName } from '#lib/collection/store';
+  import { collection, removeMon, shinyDefault, trainerName } from '#lib/collection/store';
+  import Dialog from '#lib/components/Dialog.svelte';
+  import { toast } from '#lib/toast';
   import { GAMES, METHODS, BALLS, HOME, LOCATION_GROUPS, OTHER_LOCATIONS, type Mon } from '#lib/collection/types';
   import { genderRule } from '#lib/collection/io';
   import { MARK_GROUPS, RIBBON_GROUPS } from '#lib/collection/awards';
   import { norm } from '#lib/types';
 
   /** The one add / edit form for a collection entry, used by My collection and by My dex. */
-  let { mon = $bindable(), onsave, onclose }: { mon: Mon; onsave: (m: Mon) => void; onclose: () => void } = $props();
+  let { mon = $bindable(), onsave, onsaveadd, onclose }: { mon: Mon; onsave: (m: Mon) => void; onsaveadd?: (m: Mon) => void; onclose: () => void } = $props();
 
   let roster = $state<RosterRow[]>([]);
   let gtable = $state<Record<string, string>>({});
@@ -20,12 +22,8 @@
     loadJSON<Record<string, string>>('data/dex_gender.json').then((g) => (gtable = g)).catch(() => {});
   });
   const autofocus = (n: HTMLElement) => { n.focus(); };
-  // keep the page behind the dialog from scrolling while it is open
-  $effect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
-  });
+  /** how many of this species (and form) you already have, so adding a duplicate is a choice rather than an accident */
+  const already = $derived(!mon.id && mon.dex ? $collection.filter((m) => m.dex === mon.dex && (m.form ?? '') === (mon.form ?? '')).length : 0);
 
   const species = $derived.by(() => {
     const v = norm(sq);
@@ -39,16 +37,21 @@
     mon.gender = g === 'pick' ? '' : g;
     sq = '';
   }
-  function del() { if (mon.id && confirm(`Remove ${mon.nickname || mon.species} from your collection?`)) { removeMon(mon.id); onclose(); } }
+  function del() {
+    if (!mon.id) return;
+    const gone = $collection.find((x) => x.id === mon.id) ?? { ...mon };
+    removeMon(gone.id);
+    onclose();
+    toast(`Removed ${gone.nickname || gone.species}`, { label: 'Undo', fn: () => collection.update((l) => [gone, ...l]) });
+  }
 </script>
-<div class="back" role="presentation" onclick={(e) => e.target === e.currentTarget && onclose()}>
-    <div class="dlg" role="dialog" aria-modal="true" aria-label="Edit Pokémon">
+<Dialog title={mon.id ? 'Edit Pokémon' : 'Add a Pokémon'} {onclose}>
       <h2 style="margin-top:0">{mon.id ? 'Edit Pokémon' : 'Add a Pokémon'}</h2>
       {#if !mon.dex}
         <input type="text" placeholder="Search a Pokémon by name or dex number…" bind:value={sq} use:autofocus />
         <div class="sl">{#each species as r (r.k)}<button class="sug" onclick={() => pick(r)}><Sprite file="{r.d}.png" shiny={$shinyDefault} size={36} />{r.n}{r.f && r.f !== 'f' ? ` (form ${r.f})` : ''} <small>#{r.d}</small></button>{/each}</div>
       {:else}
-        <div class="who"><Sprite file="{mon.dex}.png" shiny={mon.shiny} size={64} /><div><b>{mon.species}</b> <small>#{mon.dex}</small>{#if !mon.id}<br /><button class="lnk" onclick={() => { mon.dex = 0; mon.species = ''; }}>change</button>{/if}</div></div>
+        <div class="who"><Sprite file="{mon.dex}.png" shiny={mon.shiny} size={64} /><div><b>{mon.species}</b> <small>#{mon.dex}</small>{#if already}<br /><small class="dup">You already have {already} of this one. Fine for a duplicate; check you are not adding it twice.</small>{/if}{#if !mon.id}<br /><button class="lnk" onclick={() => { mon.dex = 0; mon.species = ''; }}>change</button>{/if}</div></div>
         <label class="ck"><input type="checkbox" bind:checked={mon.shiny} /> ✨ Shiny</label>
         <label class="fld">Nickname<input type="text" bind:value={mon.nickname} placeholder="Optional" maxlength="30" /></label>
         <div class="fld">Gender
@@ -86,10 +89,10 @@
         {#if mon.id}<button class="chip danger" onclick={del}>Delete</button>{/if}
         <span style="flex:1"></span>
         <button class="chip" onclick={() => onclose()}>Cancel</button>
+        {#if !mon.id && onsaveadd}<button class="chip" disabled={!mon.dex} onclick={() => mon.dex && onsaveadd(mon)} title="Save this one, then start another with the same game, place and ball">Save + add another</button>{/if}
         <button class="chip prim" disabled={!mon.dex} onclick={() => mon.dex && onsave(mon)}>Save</button>
       </div>
-    </div>
-  </div>
+</Dialog>
 
 <style>
   .rbx summary { cursor: pointer; color: var(--txt); font-size: 13px; }
@@ -97,9 +100,6 @@
   .rl { display: flex; flex-wrap: wrap; gap: 4px; }
   .rbt { padding: 3px 8px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel2); color: var(--txt); font-size: 11px; cursor: pointer; }
   .rbt.on { background: var(--gold); border-color: var(--gold); color: #1a1a1a; font-weight: 700; }
-  .dlg { overscroll-behavior: contain; }
-  .back { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: grid; place-items: center; z-index: 3000; padding: 12px; }
-  .dlg { width: min(520px, 100%); max-height: 92vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
   .fld { display: block; margin: 10px 0; font-size: 12px; color: var(--mut); }
   .fld input, .fld select { display: block; width: 100%; margin-top: 4px; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--txt); font: inherit; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
@@ -109,5 +109,8 @@
   .sl { margin-top: 8px; }
   .sug { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 8px; background: none; border: 0; color: var(--txt); cursor: pointer; text-align: left; font: inherit; }
   .sug:hover { background: #2a3555; }
-  .act { display: flex; gap: 8px; margin-top: 14px; }
+  .act { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .dup { color: #fbbf24; }
+  .prim { background: #3b4a7a; border-color: #5b6cff; }
+  .danger { color: #f87171; }
 </style>

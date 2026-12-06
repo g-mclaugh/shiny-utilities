@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { buildCollectionCsv, genderRule, readCollectionCsv } from './io';
+import { buildCollectionCsv, genderRule, mergeImport, readCollectionCsv } from './io';
 import { blank, locationGame, LOCATION_GROUPS } from './types';
 const table = JSON.parse(readFileSync(new URL('../../../../data/dex_gender.json', import.meta.url), 'utf8'));
 describe('collection', () => {
@@ -32,5 +32,13 @@ describe('collection', () => {
     expect(genderRule(113, table)).toBe('F'); // Chansey
     expect(genderRule(128, table)).toBe('M'); // Tauros
     expect(genderRule(25, table)).toBe('pick');
+  });
+  it('import keeps identical duplicates instead of skipping them', () => {
+    const mk = (id: string) => ({ ...blank(), id, dex: 25, species: 'Pikachu', game: 'Scarlet/Violet', date: '2026-01-01' });
+    const three = [mk('a'), mk('b'), mk('c')];
+    expect(mergeImport([mk('x')], three)).toMatchObject({ skipped: 1 });
+    expect(mergeImport([mk('x')], three).fresh.length).toBe(2);
+    expect(mergeImport(three, three).fresh.length).toBe(0);
+    expect(mergeImport([], three).fresh.length).toBe(3);
   });
 });
