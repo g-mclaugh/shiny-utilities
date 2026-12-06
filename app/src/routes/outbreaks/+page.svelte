@@ -92,7 +92,7 @@
 </div>
 
 <style>
-  .grid { display: grid; grid-template-columns: 320px 1fr 380px; height: calc(100vh - 53px); }
+  .grid { display: grid; grid-template-columns: 320px 1fr 380px; height: calc(100vh - 53px); height: calc(100dvh - 53px); }
   aside { background: var(--panel); overflow: auto; padding: 14px; border-right: 1px solid var(--line); }
   .detail { border-left: 1px solid var(--line); border-right: 0; }
   main { position: relative; min-width: 0; }

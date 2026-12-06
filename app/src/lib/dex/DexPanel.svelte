@@ -77,7 +77,7 @@
   .panel { position: fixed; z-index: 40; right: 16px; top: calc(var(--topbar-h, 52px) + 12px); bottom: 16px; width: min(380px, calc(100vw - 32px)); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); display: flex; flex-direction: column; overflow: hidden; }
   .ph { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 0; gap: 8px; }
   .ph > div { display: flex; gap: 6px; }
-  .pb { padding: 6px 18px 18px; overflow: auto; flex: 1; }
+  .pb { padding: 6px 18px 18px; overflow: auto; flex: 1; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .ib { border: 1px solid var(--line); background: var(--panel2); color: var(--txt); border-radius: 10px; width: 36px; height: 36px; display: grid; place-items: center; font-size: 16px; cursor: pointer; }
   .ib:disabled { opacity: 0.35; cursor: default; }
   .hero { display: grid; place-items: center; margin: 2px 0 6px; border-radius: 16px; padding: 8px; background: var(--panel2); }
@@ -101,5 +101,5 @@
   .add { margin: 8px 0; }
   .addb { background: #3b4a7a; border-color: #5b6cff; }
   .note { font-size: 12px; color: var(--mut); margin: 6px 0; }
-  @media (max-width: 640px) { .panel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 78vh; } .hero :global(.spr) { --s: 104px !important; } }
+  @media (max-width: 640px) { .panel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 78vh; max-height: 78dvh; padding-bottom: env(safe-area-inset-bottom); } .hero :global(.spr) { --s: 104px !important; } }
 </style>

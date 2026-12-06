@@ -1,5 +1,6 @@
 <script lang="ts">
   import { loadJSON } from '#lib/data';
+  import { lockScroll } from '#lib/scrolllock';
   import { HERBS, normalizeSolved, planSandwiches, type Solved, type Herb, type Plan } from '#lib/herba';
   import { herbaStock, plannerOpen, plannerWants, plannerMode, players } from '#lib/stores';
   import { TYPE_LIST } from '#lib/types';
@@ -28,6 +29,13 @@
   const bump = (t: string, d: number) => plannerWants.update((w) => ({ ...w, [t]: Math.max(0, (w[t] ?? 0) + d) }));
   const MODES = [['balance', 'Balance my stock'], ['simple', 'Simplest recipes'], ['salt', 'Save my Salty']] as const;
   const close = () => plannerOpen.set(false);
+  $effect(() => { if ($plannerOpen) return lockScroll(); });
+  $effect(() => {
+    if (!$plannerOpen) return;
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  });
 </script>
 
 {#if $plannerOpen}
