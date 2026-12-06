@@ -1,6 +1,6 @@
 import { canSleep, displayName, hit, isSpread, maxMoveFor, statsAt, DYNAMAX_HP, multLabel } from './calc';
 import { withItem, ITEM_BY_NAME } from './items';
-import { HP_FRAC, type DexData, type HpState, type Member, type Mon, type Move, type NextInfo, type TypeName } from './types';
+import { HP_FRAC, isFilled, type RouteEvent, type RouteOption, type RouteStage, type DexData, type HpState, type Member, type Mon, type Move, type NextInfo, type TypeName } from './types';
 
 /** What the rest of the run looks like from where you stand. */
 export interface Plan {
@@ -369,33 +369,83 @@ export class Advisor {
     return { current: held ?? null, rows, best: rows[0] && rows[0].gain >= 1 ? rows[0] : null };
   }
 
-  // ---------------------------------------------------------------- route choices: type paths and encounters
-  /** Rank the encounters and path types on offer by how much each helps right now, in rough points of advantage. */
-  adviseRoute(i: { types: TypeName[]; events: ('berries' | 'scientist' | 'backpacker')[]; team: Member[]; plan: Plan }) {
-    const present = i.team.filter((m) => m.mon);
-    const lead = i.team[0];
-    const me = lead?.mon ? withItem(this.mon(lead.mon)!, lead.item) : null;
-    const hp = lead ? HP_FRAC[lead.hp] : 1;
+  // ---------------------------------------------------------------- the route map
+  /**
+   * Walk every way through the forks still ahead and score each one. A path is judged by how well the whole team
+   * copes with each fight in turn, with HP carried over, berries healing, a scientist improving the boss matchup and
+   * a backpacker item giving a small lift. `score` is relative (higher is better), not a real win chance.
+   */
+  adviseMap(i: { stages: RouteStage[]; battle: number; fightDone: boolean; team: Member[]; plan: Plan; foe?: string | null }) {
     const c = { allies: i.plan.allies, humans: i.plan.humans };
-    const out: { kind: 'type' | 'berries' | 'scientist' | 'backpacker'; key: string; points: number; why: string }[] = [];
-    if (me) {
-      for (const t of i.types) {
-        const sc = this.matchVsType(me, t, c) * (0.4 + 0.6 * Math.max(hp, 0.1));
-        out.push({ kind: 'type', key: t, points: (sc - 50) * 0.5, why: `${me.name} matches up at about ${Math.round(sc)} of 100 against ${t}-type opponents` });
+    const boss = i.plan.boss;
+    const people = i.team.filter((m) => m.mon);
+    if (!people.length) return null;
+    const top = this.pool.map((m) => this.matchup(m, boss, c)).sort((a, b) => b - a).slice(0, 8);
+    const likely = mean(top);
+    const base = people.map((m) => {
+      const mon = withItem(this.mon(m.mon!)!, m.item);
+      return { m, mon, w: m.kind === 'cpu' ? 0.6 : 1, hp: HP_FRAC[m.hp], boost: 1, trade: 0, boss: this.matchup(mon, boss, c) };
+    });
+    const vs = (mon: Mon, o: RouteOption | null) => {
+      const sp = o?.mon ? this.mon(o.mon) : undefined;
+      if (sp) return this.matchup(mon, sp, c);
+      if (o?.type) return this.matchVsType(mon, o.type, c);
+      return this.generic(mon, c);
+    };
+    const label = (o: RouteOption | null) => (o?.mon ? displayName(this.mon(o.mon)!) : o?.type ? `${o.type}-type` : 'an unknown Pokémon');
+    const from = Math.max(0, i.battle - 1);
+    type Step = { title: string; foe: string; event: RouteEvent | null; strength: number; p: number };
+
+    const run = (picks: (RouteOption | null)[]): { score: number; steps: Step[] } => {
+      const st = base.map((b) => ({ ...b }));
+      const steps: Step[] = [];
+      const round = (title: string, foe: string, ev: RouteEvent | null, o: RouteOption | null, isBoss: boolean) => {
+        if (ev === 'berries') for (const s of st) if (s.hp > 0) s.hp = Math.min(1, s.hp + 0.5);
+        if (ev === 'scientist') for (const s of st) if (s.w === 1) { s.boss += 0.6 * Math.max(0, likely - s.boss); s.trade = 3; s.hp = 1; }
+        if (ev === 'backpacker') for (const s of st) s.boost *= 1.05;
+        let num = 0, den = 0; const raws: number[] = [];
+        for (const s of st) {
+          const raw = isBoss ? s.boss : vs(s.mon, o) + s.trade;
+          const eff = Math.min(100, raw * (s.hp <= 0 ? 0.1 : 0.4 + 0.6 * s.hp) * s.boost);
+          num += s.w * eff; den += s.w; raws.push(raw);
+        }
+        const strength = num / den;
+        steps.push({ title, foe, event: ev, strength, p: 1 / (1 + Math.exp(-(strength - 38) / 9)) });
+        st.forEach((s, k) => { if (s.hp > 0) s.hp = Math.max(0.05, s.hp - Math.min(0.6, Math.max(0.05, 0.12 + 0.45 * (1 - raws[k] / 100)))); });
+      };
+      if (i.battle >= 4) {
+        if (!i.fightDone) round('Final boss', boss.name, null, null, true);
+      } else {
+        if (!i.fightDone) round(`Fight ${i.battle}`, i.foe && this.mon(i.foe) ? displayName(this.mon(i.foe)!) : 'this Pokémon', null, i.foe ? { mon: i.foe } : null, false);
+        for (let f = from; f < 3; f++) {
+          const o = picks[f] ?? null;
+          round(f === 2 ? 'Final boss' : `Fight ${f + 2}`, f === 2 ? boss.name : label(o), o?.event ?? null, o, f === 2);
+        }
       }
+      const score = 100 * Math.exp(mean(steps.map((s) => Math.log(Math.max(0.01, s.p)))));
+      return { score, steps };
+    };
+
+    // every combination of the options still open
+    const open = [0, 1, 2].map((f) => {
+      if (f < from) return [-1];
+      const s = i.stages[f];
+      if (s.chosen != null && s.options[s.chosen]) return [s.chosen];
+      const ids = s.options.map((o, k) => (isFilled(o) ? k : -1)).filter((k) => k >= 0);
+      return ids.length ? ids : [-1];
+    });
+    const combos: { pick: number[]; score: number; steps: Step[] }[] = [];
+    for (const a of open[0]) for (const b of open[1]) for (const c2 of open[2]) {
+      const pick = [a, b, c2];
+      const r = run(pick.map((k, f) => (k >= 0 ? i.stages[f].options[k] : null)));
+      combos.push({ pick, ...r });
     }
-    if (i.events.includes('berries') && present.length) {
-      const need = mean(present.map((m) => (m.hp === 'fainted' ? 0.5 : Math.min(0.5, 1 - HP_FRAC[m.hp]))));
-      out.push({ kind: 'berries', key: 'berries', points: need * 160, why: need >= 0.25 ? 'the team is hurt, and berries heal 50% of max HP and cure status' : need > 0.05 ? 'a bit of healing and a status cure' : 'everyone is healthy, so berries would be wasted' });
-    }
-    if (i.events.includes('scientist') && me) {
-      const boss = i.plan.boss;
-      const top = this.pool.map((m) => this.matchup(m, boss, c)).sort((a, b) => b - a).slice(0, 8);
-      const cur = this.matchup(me, boss, c);
-      const likely = mean(top);
-      out.push({ kind: 'scientist', key: 'scientist', points: Math.max(0, likely - cur) * 0.6, why: likely - cur > 10 ? `a good trade is likely to beat your ${me.name} against ${boss.name}` : `your ${me.name} already does well against ${boss.name}, so a trade is a gamble` });
-    }
-    if (i.events.includes('backpacker')) out.push({ kind: 'backpacker', key: 'backpacker', points: 8, why: 'a held item for your Pokémon (Life Orb or Leftovers are usually safe picks)' });
-    return out.sort((a, b) => b.points - a.points);
+    combos.sort((x, y) => y.score - x.score);
+    const best = combos[0];
+    // best score reachable from each option at the first fork that is still open
+    const f0 = open.findIndex((o, f) => f >= from && o.length > 1);
+    const byOption = new Map<number, number>();
+    if (f0 >= 0) for (const k of combos) byOption.set(k.pick[f0], Math.max(byOption.get(k.pick[f0]) ?? 0, k.score));
+    return { best, combos, fork: f0, byOption, from };
   }
 }

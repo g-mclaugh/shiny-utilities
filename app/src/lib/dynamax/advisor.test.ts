@@ -156,22 +156,44 @@ describe('held items', () => {
   });
 });
 
-describe('route encounters', () => {
-  const team = (hp: Member['hp']): Member[] => [{ id: 'a', kind: 'me', mon: find('Jolteon').id, hp }];
-  it('puts berries first when the team is hurt', () => {
-    const r = A.adviseRoute({ types: ['water'], events: ['berries', 'backpacker'], team: team('red'), plan: plan('Kyogre') });
-    expect(r[0].kind).toBe('berries');
+describe('route map', () => {
+  const team = (hp: Member['hp'], mon = 'Jolteon'): Member[] => [{ id: 'a', kind: 'me', mon: find(mon).id, hp }];
+  const stages = (...forks: { type?: any; event?: any }[][]) => [0, 1, 2].map((f) => ({ options: forks[f] ?? [], chosen: null as number | null }));
+  const q = (t: Parameters<typeof A.adviseMap>[0]['team'], st: ReturnType<typeof stages>, extra = {}) =>
+    A.adviseMap({ stages: st, battle: 1, fightDone: true, team: t, plan: plan('Kyogre'), ...extra })!;
+
+  it('takes the easier type when everything else is equal', () => {
+    const r = q(team('full'), stages([{ type: 'water' }, { type: 'ground' }]));
+    expect(r.best.pick[0]).toBe(0);
+    expect(r.byOption.get(0)!).toBeGreaterThan(r.byOption.get(1)!);
   });
-  it('does not chase berries when everyone is healthy', () => {
-    const r = A.adviseRoute({ types: ['water'], events: ['berries', 'backpacker'], team: team('full'), plan: plan('Kyogre') });
-    expect(r[0].kind).not.toBe('berries');
-    expect(r.find((x) => x.kind === 'berries')!.points).toBeLessThan(2);
+  it('prefers berries when the team is hurt, and not when it is healthy', () => {
+    const o = [{ type: 'water', event: 'berries' }, { type: 'water' }];
+    expect(q(team('red'), stages(o)).best.pick[0]).toBe(0);
+    const r = q(team('full'), stages(o));
+    expect(Math.abs(r.byOption.get(0)! - r.byOption.get(1)!)).toBeLessThan(6);
   });
-  it('rates a scientist higher when your Pokémon is a poor match for the boss', () => {
-    const poor: Member[] = [{ id: 'a', kind: 'me', mon: find('Vaporeon').id, hp: 'full' }];
-    const good: Member[] = [{ id: 'a', kind: 'me', mon: find('Jolteon').id, hp: 'full' }];
-    const a = A.adviseRoute({ types: [], events: ['scientist'], team: poor, plan: plan('Kyogre') })[0].points;
-    const b = A.adviseRoute({ types: [], events: ['scientist'], team: good, plan: plan('Kyogre') })[0].points;
-    expect(a).toBeGreaterThan(b);
+  it('a scientist helps more when the lead is a poor match for the boss', () => {
+    const gain = (mon: string) => {
+      const r = q(team('full', mon), stages([{ event: 'scientist' }, { event: null, type: 'water' }]));
+      return r.byOption.get(0)! - r.byOption.get(1)!;
+    };
+    expect(gain('Vaporeon')).toBeGreaterThan(gain('Jolteon'));
+  });
+  it('looks ahead: a harmless-looking path can lead to a bad fork', () => {
+    const r = q(team('full'), stages([{ type: 'water' }, { type: 'ground' }], [{ type: 'ground' }]));
+    expect(r.best.steps.length).toBe(3);
+    expect(r.combos.length).toBe(2);
+  });
+  it('respects a path already taken and skips fights already over', () => {
+    const st = stages([{ type: 'ground' }, { type: 'water' }]);
+    st[0].chosen = 0;
+    const r = q(team('full'), st, { battle: 2 });
+    expect(r.combos.length).toBe(1);
+    expect(r.best.steps.length).toBe(2);
+  });
+  it('works with nothing entered and with no team', () => {
+    expect(q(team('full'), stages()).combos.length).toBe(1);
+    expect(A.adviseMap({ stages: stages(), battle: 1, fightDone: true, team: [{ id: 'a', kind: 'me', mon: null, hp: 'full' }], plan: plan('Kyogre') })).toBeNull();
   });
 });

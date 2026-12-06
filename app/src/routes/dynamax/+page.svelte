@@ -7,12 +7,13 @@
   import StartPick from '#lib/dynamax/StartPick.svelte';
   import Fight from '#lib/dynamax/Fight.svelte';
   import After from '#lib/dynamax/After.svelte';
+  import RouteMap from '#lib/dynamax/RouteMap.svelte';
 
   const run = new Run();
   onMount(() => { run.init(); });
   $effect(() => { run.save(); });
   let confirmReset = $state(false);
-  const tabs = [['start', '1 · Pick'], ['fight', '2 · Fight'], ['after', '3 · After']] as const;
+  const tabs = [['start', '1 · Pick'], ['fight', '2 · Fight'], ['after', '3 · After'], ['route', 'Route map']] as const;
   function reset() {
     if (!confirmReset) { confirmReset = true; setTimeout(() => (confirmReset = false), 4000); return; }
     confirmReset = false; run.reset();
@@ -50,7 +51,7 @@
       <div class="dm-tabs" role="tablist" aria-label="Run step">
         {#each tabs as [k, l]}<button type="button" role="tab" aria-selected={run.tab === k} class="dm-btn" class:on={run.tab === k} onclick={() => (run.tab = k)}>{l}</button>{/each}
       </div>
-      {#if run.tab === 'start'}<StartPick {run} />{:else if run.tab === 'fight'}<Fight {run} />{:else}<After {run} />{/if}
+      {#if run.tab === 'start'}<StartPick {run} />{:else if run.tab === 'fight'}<Fight {run} />{:else if run.tab === 'after'}<After {run} />{:else}<RouteMap {run} />{/if}
       {#if run.tab !== 'after'}<TeamCard {run} />{/if}
 
       <section class="dm-card">

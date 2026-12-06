@@ -3,8 +3,7 @@
   import MonBadge from './MonBadge.svelte';
   import NextBox from './NextBox.svelte';
   import ItemPicker from './ItemPicker.svelte';
-  import TypeChip from '#lib/components/TypeChip.svelte';
-  import { TYPE_LIST, cap } from '#lib/types';
+  import Fork from './Fork.svelte';
   import { HP_FRAC } from './types';
   import { displayName } from './calc';
   import type { Run } from './run.svelte';
@@ -15,22 +14,19 @@
   const claim = $derived(plan && foe ? adv.adviseSwap(foe.id, run.members, plan, 'claim') : null);
   const sci = $derived(plan && run.scientist ? adv.adviseSwap(run.scientist, run.members, plan, 'scientist') : null);
   const me = $derived(adv.mon(run.me.mon));
-  const route = $derived(plan && (run.paths.length || run.events.length) ? adv.adviseRoute({ types: run.paths, events: run.events, team: run.members, plan }) : []);
+  const map = $derived(plan ? adv.adviseMap({ stages: run.route, battle: run.battle, fightDone: run.fightDone, team: run.members, plan, foe: run.foe }) : null);
+  const fork = $derived(Math.min(2, run.battle - 1));
   const itemAdvice = $derived(plan && run.offeredItems.length
     ? run.members.map((m, i) => ({ m, i, adv: m.mon && m.kind !== 'cpu' ? adv.adviseItems(m.mon, HP_FRAC[m.hp], run.offeredItems, plan, m.item) : null })).filter((x) => x.adv)
     : []);
-  const EVENTS = [['berries', '🍓 Berries'], ['scientist', '🧪 Scientist'], ['backpacker', '🎒 Backpacker']] as const;
-  const eventName: Record<string, string> = { berries: 'Berries', scientist: 'Scientist', backpacker: 'Backpacker' };
-  function toggleEvent(e: 'berries' | 'scientist' | 'backpacker') { run.events = run.events.includes(e) ? run.events.filter((x) => x !== e) : [...run.events, e]; }
   const name = (i: number) => (i === 0 ? 'You' : run.members[i].kind === 'human' ? `Player ${i + 1}` : `CPU ${i + 1}`);
   const idx = (id: string) => run.members.findIndex((m) => m.id === id);
   const nextLabel = $derived(run.battle >= 3 ? 'The final boss is next' : 'The next regular Pokémon');
-  function togglePath(t: string) { run.paths = run.paths.includes(t) ? run.paths.filter((x) => x !== t) : [...run.paths, t].slice(0, 5); }
 </script>
 
 <section class="dm-card">
   <h3>3 · After the fight</h3>
-  <p class="dm-sub">Heal up, decide whether anyone should take what you just beat, deal with a scientist or backpacker if you meet one, and choose your next path.</p>
+  <p class="dm-sub">Heal up, decide whether anyone should take what you just beat, choose your next path, then deal with a scientist or backpacker if you meet one.</p>
   <button type="button" class="dm-btn" onclick={() => run.berry()}>🍓 We found berries (+50% max HP, cures status)</button>
 </section>
 
@@ -61,6 +57,13 @@
     <p class="dm-note">Only one person can claim it. The caught Pokémon arrives with full HP, which counts for a lot when yours is hurt.</p>
   </section>
 {/if}
+
+<section class="dm-card">
+  <h3>Choose the next path</h3>
+  <p class="dm-sub">Enter the paths on offer (up to 3). The best one for your team is marked, and it looks ahead through any later forks already filled in on the Route tab. Whatever is waiting on the path you take, handle it in the cards below.</p>
+  <Fork {run} f={fork} {map} canTake={true} />
+  <div style="margin-top:12px"><NextBox advisor={adv} next={run.next} onchange={(n) => (run.next = n)} label={nextLabel} /></div>
+</section>
 
 <section class="dm-card" aria-live="polite">
   <h3>Met a scientist?</h3>
@@ -110,33 +113,9 @@
 </section>
 
 <section class="dm-card">
-  <h3>Choose the next path</h3>
-  <p class="dm-sub">Tap what the paths on offer lead to: a type of Pokémon, or an encounter. The best choice for your team comes first.</p>
-  <div class="dm-row">
-    {#each TYPE_LIST as t}
-      <button type="button" class="tb" class:on={run.paths.includes(t)} aria-pressed={run.paths.includes(t)} title={cap(t)} onclick={() => togglePath(t)}><TypeChip {t} /></button>
-    {/each}
-  </div>
-  <div class="dm-row" style="margin-top:8px">
-    {#each EVENTS as [k, l]}
-      <button type="button" class="dm-btn sm" class:on={run.events.includes(k)} aria-pressed={run.events.includes(k)} onclick={() => toggleEvent(k)}>{l}</button>
-    {/each}
-  </div>
-  {#each route as p, i (p.kind + p.key)}
-    <div class="rw">
-      <div class="dm-row" style="justify-content:space-between;flex-wrap:nowrap">
-        <span class="dm-row" style="gap:6px">{#if p.kind === 'type'}<TypeChip t={p.key} />{:else}<b>{eventName[p.kind]}</b>{/if}{#if i === 0}<span class="dm-pill good">Best path</span>{/if}</span>
-        <span class="dm-note">{p.points >= 0 ? '+' : ''}{Math.round(p.points)}</span>
-      </div>
-      <div class="dm-note">{p.why}</div>
-    </div>
-  {/each}
-  <div style="margin-top:12px"><NextBox advisor={adv} next={run.next} onchange={(n) => (run.next = n)} label={nextLabel} /></div>
-  <div style="margin-top:14px"><button type="button" class="dm-btn pri" onclick={() => run.nextBattle()}>{run.battle >= 3 ? 'On to the final boss →' : 'Start the next fight →'}</button></div>
+  <button type="button" class="dm-btn pri" onclick={() => run.nextBattle()}>{run.battle >= 3 ? 'On to the final boss →' : 'Start the next fight →'}</button>
 </section>
 
 <style>
   .rw { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; margin: 6px 0; background: #121a2c; }
-  .tb { all: unset; cursor: pointer; border-radius: 8px; padding: 2px; opacity: 0.55; }
-  .tb.on { opacity: 1; outline: 2px solid var(--acc); }
 </style>

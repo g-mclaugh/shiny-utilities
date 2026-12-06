@@ -75,3 +75,12 @@ export interface Member {
 
 /** What the next regular opponent is known to be: nothing, just its type, or the exact species. */
 export interface NextInfo { mon?: string | null; type?: TypeName | null }
+
+/** What can be waiting on a path between two fights. */
+export type RouteEvent = 'berries' | 'scientist' | 'backpacker';
+/** One path on offer at a fork: what the next Pokémon is (type or species, if shown) and the encounter on the way, if any. */
+export interface RouteOption extends NextInfo { event?: RouteEvent | null }
+/** A fork in the route. `chosen` is the index you actually took. */
+export interface RouteStage { options: RouteOption[]; chosen: number | null }
+export const emptyRoute = (): RouteStage[] => [0, 1, 2].map(() => ({ options: [], chosen: null }));
+export const isFilled = (o: RouteOption) => !!(o.mon || o.type || o.event);
