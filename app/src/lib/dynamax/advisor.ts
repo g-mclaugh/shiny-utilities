@@ -1,4 +1,5 @@
 import { canSleep, displayName, hit, isSpread, maxMoveFor, statsAt, DYNAMAX_HP, multLabel } from './calc';
+import { withItem, ITEM_BY_NAME } from './items';
 import { HP_FRAC, type DexData, type HpState, type Member, type Mon, type Move, type NextInfo, type TypeName } from './types';
 
 /** What the rest of the run looks like from where you stand. */
@@ -56,6 +57,7 @@ export class Advisor {
   // ---------------------------------------------------------------- support moves
   supportOptions(me: Mon, foe: Mon | null, c: { allies: number; humans: number; turn?: number; myHp?: number; lowestAllyHp?: number }): SupportOption[] {
     const out: SupportOption[] = [];
+    if (me.noStatus) return out; // Assault Vest
     const turn = c.turn ?? 1, myHp = c.myHp ?? 1, ally = c.lowestAllyHp ?? 1;
     const spread = foe ? this.foeSpread(foe).length > 0 : false;
     const physFoe = foe ? this.damaging(foe).filter((m) => m.cat === 'physical').length : 0;
@@ -117,7 +119,7 @@ export class Advisor {
   /** How well `me` does against `foe` over a fight, 0 to 100 (50 is even). Offense is a mix of normal and Max Moves; danger is the foe's Max Moves landing on you. */
   matchup(me: Mon, foe: Mon, c = { allies: 0, humans: 0 }): number {
     me = this.tf(me, foe);
-    const key = `${me.id}|${foe.id}|${c.allies}|${c.humans}`;
+    const key = `${me.id}|${me.item ?? ''}|${foe.id}|${c.allies}|${c.humans}`;
     const got = this.mc.get(key);
     if (got !== undefined) return got;
     let bn = 0, bm = 0;
@@ -125,9 +127,10 @@ export class Advisor {
       bn = Math.max(bn, this.attackValue(me, mv, foe).v);
       bm = Math.max(bm, this.attackValue(me, mv, foe, true).v);
     }
-    const off = 0.65 * bn + 0.35 * bm;
+    const off = (0.65 * bn + 0.35 * bm) * (me.lock ? 0.88 : 1);
     const dm = this.damaging(foe).map((mv) => hit(this.d, foe, mv, me, { asMax: true }).frac);
-    const danger = dm.length ? 0.5 * mean(dm) + 0.5 * Math.max(...dm) : 0.3;
+    let danger = dm.length ? 0.5 * mean(dm) + 0.5 * Math.max(...dm) : 0.3;
+    if (me.sash && dm.length && Math.max(...dm) >= 1) danger *= 0.75;
     const sup = this.supportOptions(me, foe, c);
     const bonus = 0.4 * (sup[0]?.k ?? 0) + 0.15 * (sup[1]?.k ?? 0);
     const faster = statsAt(me)[5] > statsAt(foe)[5] ? 0.1 : 0;
@@ -142,7 +145,7 @@ export class Advisor {
   }
   /** The average over everything it might meet in the three regular fights. */
   generic(me: Mon, c = { allies: 0, humans: 0 }): number {
-    const key = `${me.id}|${c.allies}|${c.humans}`;
+    const key = `${me.id}|${me.item ?? ''}|${c.allies}|${c.humans}`;
     const got = this.gc.get(key);
     if (got !== undefined) return got;
     const v = mean(this.pool.filter((f) => f.id !== me.id).map((f) => this.matchup(me, f, c)));
@@ -225,7 +228,7 @@ export class Advisor {
     const cand = this.mon(candId)!;
     const vc = this.value(cand, 1, plan);
     const rows = team.filter((m) => m.mon).map((m) => {
-      const cur = this.mon(m.mon)!;
+      const cur = withItem(this.mon(m.mon)!, m.item);
       const cv = this.value(cur, HP_FRAC[m.hp], plan);
       return { member: m, cur, curValue: cv, newValue: vc, gain: vc - cv, why: this.swapWhy(cur, m.hp, cand, plan) };
     });
@@ -343,6 +346,7 @@ export class Advisor {
       : top ? (top.cat === 'status' ? `Use ${top.move} (${top.label.toLowerCase()})` : `Use ${top.move}`) : 'No move available';
     return {
       headline, rows, threats, dyn, support: sup.filter((s) => s.k >= 0.3).slice(0, 3),
+      notes: [me.lock ? 'You hold a Choice item: you stay locked into the first move you use, so open with your best one. Dynamax unlocks you.' : '', me.noStatus ? 'Assault Vest: you cannot use status moves.' : ''].filter(Boolean),
       turnWarning: i.turn >= 10 ? 'This is the last turn. The run ends if the foe is still up after turn 10.' : i.turn >= 8 ? `Turn ${i.turn} of 10: the run ends at turn 10, so go for damage.` : '',
       worst, spread: this.foeSpread(foe).map((m) => m.name)
     };
@@ -352,5 +356,46 @@ export class Advisor {
   /** Rank the path types on offer by how you fare against that type's usual opponents. */
   rankPaths(me: Mon, hp: number, types: TypeName[], c: { allies: number; humans: number }) {
     return types.map((t) => ({ type: t, score: this.matchVsType(me, t, c) * (0.4 + 0.6 * hp), count: this.typePool(t).length })).sort((a, b) => b.score - a.score);
+  }
+  // ---------------------------------------------------------------- held items from the Backpacker
+  /** Rank offered held items for one Pokémon by how much each raises its worth for what is still to come. */
+  adviseItems(monId: string, hp: number, offered: string[], plan: Plan, held?: string | null) {
+    const base = this.mon(monId)!;
+    const now = this.value(withItem(base, held), hp, plan);
+    const rows = offered.filter((n) => ITEM_BY_NAME.has(n)).map((name) => {
+      const m = withItem(base, name);
+      return { item: name, text: ITEM_BY_NAME.get(name)!.text, gain: this.value(m, hp, plan) - now, mon: m };
+    }).sort((a, b) => b.gain - a.gain);
+    return { current: held ?? null, rows, best: rows[0] && rows[0].gain >= 1 ? rows[0] : null };
+  }
+
+  // ---------------------------------------------------------------- route choices: type paths and encounters
+  /** Rank the encounters and path types on offer by how much each helps right now, in rough points of advantage. */
+  adviseRoute(i: { types: TypeName[]; events: ('berries' | 'scientist' | 'backpacker')[]; team: Member[]; plan: Plan }) {
+    const present = i.team.filter((m) => m.mon);
+    const lead = i.team[0];
+    const me = lead?.mon ? withItem(this.mon(lead.mon)!, lead.item) : null;
+    const hp = lead ? HP_FRAC[lead.hp] : 1;
+    const c = { allies: i.plan.allies, humans: i.plan.humans };
+    const out: { kind: 'type' | 'berries' | 'scientist' | 'backpacker'; key: string; points: number; why: string }[] = [];
+    if (me) {
+      for (const t of i.types) {
+        const sc = this.matchVsType(me, t, c) * (0.4 + 0.6 * Math.max(hp, 0.1));
+        out.push({ kind: 'type', key: t, points: (sc - 50) * 0.5, why: `${me.name} matches up at about ${Math.round(sc)} of 100 against ${t}-type opponents` });
+      }
+    }
+    if (i.events.includes('berries') && present.length) {
+      const need = mean(present.map((m) => (m.hp === 'fainted' ? 0.5 : Math.min(0.5, 1 - HP_FRAC[m.hp]))));
+      out.push({ kind: 'berries', key: 'berries', points: need * 160, why: need >= 0.25 ? 'the team is hurt, and berries heal 50% of max HP and cure status' : need > 0.05 ? 'a bit of healing and a status cure' : 'everyone is healthy, so berries would be wasted' });
+    }
+    if (i.events.includes('scientist') && me) {
+      const boss = i.plan.boss;
+      const top = this.pool.map((m) => this.matchup(m, boss, c)).sort((a, b) => b - a).slice(0, 8);
+      const cur = this.matchup(me, boss, c);
+      const likely = mean(top);
+      out.push({ kind: 'scientist', key: 'scientist', points: Math.max(0, likely - cur) * 0.6, why: likely - cur > 10 ? `a good trade is likely to beat your ${me.name} against ${boss.name}` : `your ${me.name} already does well against ${boss.name}, so a trade is a gamble` });
+    }
+    if (i.events.includes('backpacker')) out.push({ kind: 'backpacker', key: 'backpacker', points: 8, why: 'a held item for your Pokémon (Life Orb or Leftovers are usually safe picks)' });
+    return out.sort((a, b) => b.points - a.points);
   }
 }

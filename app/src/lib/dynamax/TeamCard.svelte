@@ -22,7 +22,10 @@
           {/if}
         </div>
         <MonPicker advisor={run.advisor!} value={m.mon} onpick={(id) => { m.mon = id; if (id) m.hp = 'full'; }} placeholder={i === 0 ? 'Your Pokémon…' : 'Their Pokémon…'} />
-        {#if m.mon}<div style="margin-top:8px"><HpChips value={m.hp} onchange={(h) => run.setHp(i, h)} /></div>{/if}
+        {#if m.mon}
+          <div style="margin-top:8px"><HpChips value={m.hp} onchange={(h) => run.setHp(i, h)} /></div>
+          {#if m.item}<div class="dm-note" style="margin-top:6px">Holding <b>{m.item}</b> <button type="button" class="dm-btn sm" onclick={() => (m.item = null)}>Remove</button></div>{/if}
+        {/if}
       </div>
     {/each}
   </div>

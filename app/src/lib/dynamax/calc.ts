@@ -9,7 +9,12 @@ export const statAt = (base: number, level: number, hp = false) => {
   const core = Math.floor(((2 * base + AVG_IV) * level) / 100);
   return hp ? core + level + 10 : core + 5;
 };
-export const statsAt = (m: Mon): Stats => m.stats.map((b, i) => statAt(b, m.level, i === 0)) as Stats;
+const MOD_KEYS = [null, 'atk', 'def', 'spa', 'spd', 'spe'] as const;
+export const statsAt = (m: Mon): Stats => m.stats.map((b, i) => {
+  const v = statAt(b, m.level, i === 0);
+  const k = MOD_KEYS[i];
+  return k && m.mods?.[k] ? Math.floor(v * m.mods[k]!) : v;
+}) as Stats;
 
 export const displayName = (m: Mon) => `${m.form ? m.form + ' ' : ''}${m.name}${m.gmax ? ' (G-Max)' : ''}`;
 
@@ -108,7 +113,14 @@ export function hit(d: DexData, att: Mon, mv: Move, def: Mon, o: { asMax?: boole
   if (HALVED[def.ability]?.includes(type)) mult *= 0.5;
   if (mult > 1 && (def.ability === 'Filter' || def.ability === 'Prism Armor')) mult *= 0.75;
   const stab = att.types.includes(type);
+  if (def.noGround && type === 'ground') { immune = 'Air Balloon'; mult = 0; }
   let mod = mult * (stab ? (att.ability === 'Adaptability' ? 2 : 1.5) : 1) * 0.925;
+  // held items
+  if (att.outMult && !o.asMax) mod *= att.outMult;
+  if (att.seMult && mult >= 2) mod *= att.seMult;
+  if (att.boostType === type) mod *= 1.2;
+  if (def.takenMult) mod *= def.takenMult;
+  if (def.resistType === type && mult >= 2) mod *= 0.75; // a resist berry halves one super effective hit
   if (physical && def.ability === 'Fur Coat') mod *= 0.5;
   if (!physical && def.ability === 'Ice Scales') mod *= 0.5;
   if (def.ability === 'Shadow Shield') { mod *= 0.5; note.push('Shadow Shield halves the first hit'); }

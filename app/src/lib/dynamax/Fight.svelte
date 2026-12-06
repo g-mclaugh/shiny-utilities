@@ -3,11 +3,12 @@
   import MonBadge from './MonBadge.svelte';
   import HpChips from './HpChips.svelte';
   import TypeChip from '#lib/components/TypeChip.svelte';
-  import { HP_FRAC } from './types';
+  import { withItem } from './items';
   import type { Run } from './run.svelte';
   let { run }: { run: Run } = $props();
   const adv = $derived(run.advisor!);
-  const me = $derived(adv.mon(run.me.mon));
+  const base = $derived(adv.mon(run.me.mon));
+  const me = $derived(base ? withItem(base, run.me.item) : undefined);
   const foe = $derived(adv.mon(run.foe));
   const final = $derived(run.battle >= 4);
   $effect(() => { if (final && run.target && run.foe !== run.target) run.foe = run.target; });
@@ -33,7 +34,7 @@
   {:else}
     <div class="you">
       <div class="dm-note" style="margin-bottom:4px">Your Pokémon</div>
-      <MonBadge mon={me} />
+      <MonBadge mon={me} sub={run.me.item ? `Holding ${run.me.item}` : ''} />
       <div style="margin-top:8px"><HpChips value={run.me.hp} onchange={(h) => run.setHp(0, h)} /></div>
     </div>
 
@@ -55,6 +56,7 @@
 {#if advice && me && foe}
   <section class="dm-card" aria-live="polite">
     <div class="dm-banner go"><b class="big">{advice.headline}</b><span class="dm-note">vs {foe.name} · turn {run.turn}</span></div>
+    {#each advice.notes as n}<div class="dm-banner no">{n}</div>{/each}
     {#if advice.turnWarning}<div class="dm-banner no">{advice.turnWarning}</div>{/if}
 
     <div class="dm-banner" class:go={call === 'now' || call === 'first'} class:no={call === 'na'}>

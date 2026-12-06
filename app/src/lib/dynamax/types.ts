@@ -15,6 +15,20 @@ export interface Mon {
   stats: Stats;      // base stats
   weight: number;
   boss: boolean;
+  /** can still evolve (so Eviolite works) */
+  nfe?: boolean;
+  /** set by withItem(): the held item and the changes it makes */
+  item?: string;
+  mods?: Partial<Record<'atk' | 'def' | 'spa' | 'spd' | 'spe', number>>;
+  outMult?: number;
+  seMult?: number;
+  boostType?: TypeName;
+  takenMult?: number;
+  resistType?: TypeName;
+  noGround?: boolean;
+  sash?: boolean;
+  lock?: boolean;
+  noStatus?: boolean;
 }
 
 export interface Move {
@@ -56,6 +70,7 @@ export interface Member {
   kind: 'me' | 'human' | 'cpu';
   mon: string | null; // Mon.id
   hp: HpState;
+  item?: string | null;
 }
 
 /** What the next regular opponent is known to be: nothing, just its type, or the exact species. */

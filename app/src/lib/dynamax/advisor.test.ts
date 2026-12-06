@@ -130,3 +130,48 @@ describe('Ditto', () => {
     expect(m).toBeLessThan(80);
   });
 });
+
+describe('held items', () => {
+  it('Eviolite only helps Pokémon that can still evolve', () => {
+    const p = plan('Kyogre', { allies: 0, humans: 0 });
+    const nfe = A.adviseItems(find('Ivysaur').id, 1, ['Eviolite'], p);
+    expect(nfe.rows[0].gain).toBeGreaterThan(0.5);
+    const full = A.adviseItems(find('Vikavolt').id, 1, ['Eviolite'], p);
+    expect(full.rows[0].gain).toBeCloseTo(0, 5);
+  });
+  it('a type-boosting item only helps if the Pokémon uses that type', () => {
+    const p = plan('Zygarde');
+    const r = A.adviseItems(find('Flareon').id, 1, ['Charcoal', 'Mystic Water'], p);
+    expect(r.rows[0].item).toBe('Charcoal');
+    expect(r.rows[0].gain).toBeGreaterThan(r.rows[1].gain);
+  });
+  it('Assault Vest costs a support-heavy Pokémon', () => {
+    const r = A.adviseItems(find('Jynx').id, 1, ['Assault Vest', 'Leftovers'], plan('Kyogre', { allies: 3, humans: 3 }));
+    const v = r.rows.find((x) => x.item === 'Assault Vest')!, l = r.rows.find((x) => x.item === 'Leftovers')!;
+    expect(l.gain).toBeGreaterThan(v.gain);
+  });
+  it('knows a Choice item locks the holder', () => {
+    const adv = A.adviseBattle({ me: (A as any).d && Object.assign({}, find('Jolteon'), { lock: true }), hp: 'full', foe: find('Kyogre'), turn: 1, dyn: 'unavailable', allies: 0, humans: 0 });
+    expect(adv.notes.join(' ')).toMatch(/Choice/);
+  });
+});
+
+describe('route encounters', () => {
+  const team = (hp: Member['hp']): Member[] => [{ id: 'a', kind: 'me', mon: find('Jolteon').id, hp }];
+  it('puts berries first when the team is hurt', () => {
+    const r = A.adviseRoute({ types: ['water'], events: ['berries', 'backpacker'], team: team('red'), plan: plan('Kyogre') });
+    expect(r[0].kind).toBe('berries');
+  });
+  it('does not chase berries when everyone is healthy', () => {
+    const r = A.adviseRoute({ types: ['water'], events: ['berries', 'backpacker'], team: team('full'), plan: plan('Kyogre') });
+    expect(r[0].kind).not.toBe('berries');
+    expect(r.find((x) => x.kind === 'berries')!.points).toBeLessThan(2);
+  });
+  it('rates a scientist higher when your Pokémon is a poor match for the boss', () => {
+    const poor: Member[] = [{ id: 'a', kind: 'me', mon: find('Vaporeon').id, hp: 'full' }];
+    const good: Member[] = [{ id: 'a', kind: 'me', mon: find('Jolteon').id, hp: 'full' }];
+    const a = A.adviseRoute({ types: [], events: ['scientist'], team: poor, plan: plan('Kyogre') })[0].points;
+    const b = A.adviseRoute({ types: [], events: ['scientist'], team: good, plan: plan('Kyogre') })[0].points;
+    expect(a).toBeGreaterThan(b);
+  });
+});

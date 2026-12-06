@@ -84,6 +84,19 @@ def api_name(e):
 need = sorted({api_name(e) for e in rentals + bosses})
 
 
+def can_evolve(species_name):
+    """True when the species still has an evolution (Eviolite works on it)."""
+    sp = api('pokemon-species/' + species_name)
+    chain = api('evolution-chain/' + sp['evolution_chain']['url'].rstrip('/').split('/')[-1])['chain']
+    stack = [chain]
+    while stack:
+        n = stack.pop()
+        if n['species']['name'] == sp['name']:
+            return bool(n['evolves_to'])
+        stack.extend(n['evolves_to'])
+    return False
+
+
 def stats(n):
     try:
         d = api('pokemon/' + n)
@@ -92,11 +105,12 @@ def stats(n):
         sp = api('pokemon-species/' + n)
         d = api('pokemon/' + next(v['pokemon']['name'] for v in sp['varieties'] if v['is_default']))
     s = {x['stat']['name']: x['base_stat'] for x in d['stats']}
-    return n, [s['hp'], s['attack'], s['defense'], s['special-attack'], s['special-defense'], s['speed']], d['id'], d['weight']
+    species = d['species']['name']
+    return n, [s['hp'], s['attack'], s['defense'], s['special-attack'], s['special-defense'], s['speed']], d['id'], d['weight'], can_evolve(species)
 
 
 with ThreadPoolExecutor(12) as ex:
-    base = {n: (st, pid, w) for n, st, pid, w in ex.map(stats, need)}
+    base = {n: (st, pid, w, nfe) for n, st, pid, w, nfe in ex.map(stats, need)}
 
 # ---------------------------------------------------------------- moves
 ALL = {norm(m['name']): m['url'].split('/')[-2] for m in api('move?limit=2000')['results']}
@@ -153,12 +167,12 @@ for t in TYPES:
 
 def entry(e, boss):
     n = api_name(e)
-    st, pid, w = base[n]
+    st, pid, w, nfe = base[n]
     suffix = e['img'].split('-')[1] if '-' in e['img'] else ''
     form = {'a': 'Alolan', 'g': 'Galarian', 'm': 'Midnight', 'b': 'Blue-Striped', 'e': 'East Sea', 'gi': ''}.get(suffix, '')
     return dict(
         id=e['img'], slug=e['slug'], dex=int(e['img'].split('-')[0]), name=e['name'], form=form, gmax=suffix == 'gi',
-        types=e['types'], ability=e['ability'], level=e['level'], moves=e['moves'], stats=st, weight=w, boss=boss)
+        types=e['types'], ability=e['ability'], level=e['level'], moves=e['moves'], stats=st, weight=w, nfe=nfe, boss=boss)
 
 
 data = dict(

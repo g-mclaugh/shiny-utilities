@@ -25,6 +25,8 @@ export class Run {
   lastFoe = $state<string | null>(null);
   scientist = $state<string | null>(null);
   paths = $state<string[]>([]);
+  events = $state<('berries' | 'scientist' | 'backpacker')[]>([]);
+  offeredItems = $state<string[]>([]);
 
   me = $derived(this.members[0]);
   allies = $derived(this.members.length - 1);
@@ -66,13 +68,15 @@ export class Run {
       this.lastFoe = s.lastFoe && a.mon(s.lastFoe) ? s.lastFoe : null;
       this.scientist = s.scientist && a.mon(s.scientist) ? s.scientist : null;
       this.paths = s.paths ?? [];
+      this.events = s.events ?? [];
+      this.offeredItems = s.offeredItems ?? [];
     } catch { /* a damaged save is ignored */ }
   }
   save() {
     if (!this.advisor) return;
     const s = {
       v: 1, target: this.target, members: this.members, tab: this.tab, battle: this.battle, startOptions: this.startOptions,
-      next: this.next, foe: this.foe, turn: this.turn, dyn: this.dyn, dynTurn: this.dynTurn, lastFoe: this.lastFoe, scientist: this.scientist, paths: this.paths
+      next: this.next, foe: this.foe, turn: this.turn, dyn: this.dyn, dynTurn: this.dynTurn, lastFoe: this.lastFoe, scientist: this.scientist, paths: this.paths, events: this.events, offeredItems: this.offeredItems
     };
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage full or blocked */ }
   }
@@ -85,8 +89,8 @@ export class Run {
   }
   setHp(i: number, hp: HpState) { this.members[i].hp = hp; }
   /** A teammate takes `monId` (the caught Pokémon arrives with full HP). */
-  swapIn(i: number, monId: string) { this.members[i].mon = monId; this.members[i].hp = 'full'; }
-  /** Berries heal half of everyone's HP: step each bar up. */
+  swapIn(i: number, monId: string) { this.members[i].mon = monId; this.members[i].hp = 'full'; this.members[i].item = null; }
+  /** Berries restore 50% of max HP (and cure status): step each bar up. */
   berry() {
     const up: Record<HpState, HpState> = { fainted: 'fainted', red: 'yellow', yellow: 'green', green: 'full', full: 'full' };
     for (const m of this.members) m.hp = up[m.hp];
@@ -99,19 +103,19 @@ export class Run {
     this.lastFoe = this.foe;
     this.tab = 'after';
     this.dyn = 'available'; this.dynTurn = 1; this.turn = 1;
-    this.scientist = null;
+    this.scientist = null; this.offeredItems = [];
   }
   nextBattle() {
     this.battle = Math.min(4, this.battle + 1);
     this.foe = this.battle >= 4 ? this.target : null;
     this.next = {};
-    this.paths = [];
+    this.paths = []; this.events = [];
     this.turn = 1; this.dyn = 'available'; this.dynTurn = 1;
     this.tab = 'fight';
   }
   reset() {
-    this.members = this.members.map((m, i) => ({ ...blank(i), kind: m.kind, id: m.id }));
+    this.members = this.members.map((m, i) => ({ ...blank(i), kind: m.kind, id: m.id, item: null }));
     this.battle = 1; this.tab = 'start'; this.startOptions = [null, null, null]; this.next = {}; this.foe = null;
-    this.turn = 1; this.dyn = 'available'; this.dynTurn = 1; this.lastFoe = null; this.scientist = null; this.paths = [];
+    this.turn = 1; this.dyn = 'available'; this.dynTurn = 1; this.lastFoe = null; this.scientist = null; this.paths = []; this.events = []; this.offeredItems = [];
   }
 }
