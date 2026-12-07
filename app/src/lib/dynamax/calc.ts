@@ -1,4 +1,4 @@
-import type { DexData, Mon, Move, Stats, TypeName } from './types';
+import type { DexData, Mon, Move, Stages, StageKey, Stats, TypeName } from './types';
 
 /** Rentals have random IVs and natures, so every stat is worked out with an average IV and a neutral nature. */
 export const AVG_IV = 15;
@@ -15,6 +15,25 @@ export const statsAt = (m: Mon): Stats => m.stats.map((b, i) => {
   const k = MOD_KEYS[i];
   return k && m.mods?.[k] ? Math.floor(v * m.mods[k]!) : v;
 }) as Stats;
+
+/** Multiplier of a stat stage (-6 to +6). */
+export const stageMult = (s: number) => (s >= 0 ? (2 + s) / 2 : 2 / (2 - s));
+/** The Pokémon with stat stages applied on top of any held-item changes. */
+export function withStages(m: Mon, st: Stages | null | undefined): Mon {
+  if (!st) return m;
+  const mods = { ...m.mods };
+  let any = false;
+  for (const k of Object.keys(st) as StageKey[]) {
+    const v = st[k] ?? 0;
+    if (!v) continue;
+    mods[k] = (mods[k] ?? 1) * stageMult(Math.max(-6, Math.min(6, v)));
+    any = true;
+  }
+  return any ? { ...m, mods } : m;
+}
+
+/** The moves' own PP (rentals use base PP; Max Moves use up the PP of the move they come from). */
+export const basePP = (m: Mon, moves: Record<string, Move>) => m.moves.map((n) => moves[n]?.pp ?? 10);
 
 export const displayName = (m: Mon) => `${m.form ? m.form + ' ' : ''}${m.name}${m.gmax ? ' (G-Max)' : ''}`;
 
@@ -82,6 +101,8 @@ const IMMUNE: Record<string, TypeName[]> = {
   'Water Absorb': ['water'], 'Storm Drain': ['water'], 'Dry Skin': ['water'], 'Flash Fire': ['fire'], 'Sap Sipper': ['grass']
 };
 const HALVED: Record<string, TypeName[]> = { 'Thick Fat': ['fire', 'ice'], 'Heatproof': ['fire'] };
+/** Share of a boss fight an ability is expected to stay on before the shockwave suppresses it (estimate). */
+export const ABILITY_HOLD = 0.65;
 const SLEEP_IMMUNE = new Set(['Insomnia', 'Vital Spirit', 'Sweet Veil', 'Comatose']);
 
 export interface Hit { frac: number; mult: number; stab: boolean; immune: string | null; note: string[] }
@@ -109,8 +130,12 @@ export function hit(d: DexData, att: Mon, mv: Move, def: Mon, o: { asMax?: boole
   const defStat = physical ? D[2] : D[4];
   let mult = typeMult(d, type, def.types);
   let immune: string | null = null;
-  if (IMMUNE[def.ability]?.includes(type)) { immune = def.ability; mult = 0; }
-  if (HALVED[def.ability]?.includes(type)) mult *= 0.5;
+  // A boss's shockwave can switch off abilities like these partway through a fight, so against a boss they only count part of the time.
+  const shaky = !!att.boss;
+  if (IMMUNE[def.ability]?.includes(type)) {
+    if (shaky) { mult *= 1 - ABILITY_HOLD; note.push(`the boss’s shockwave can switch off ${def.ability}`); } else { immune = def.ability; mult = 0; }
+  }
+  if (HALVED[def.ability]?.includes(type)) mult *= shaky ? 1 - 0.5 * ABILITY_HOLD : 0.5;
   if (mult > 1 && (def.ability === 'Filter' || def.ability === 'Prism Armor')) mult *= 0.75;
   const stab = att.types.includes(type);
   if (def.noGround && type === 'ground') { immune = 'Air Balloon'; mult = 0; }
@@ -119,6 +144,7 @@ export function hit(d: DexData, att: Mon, mv: Move, def: Mon, o: { asMax?: boole
   if (att.outMult && !o.asMax) mod *= att.outMult;
   if (att.seMult && mult >= 2) mod *= att.seMult;
   if (att.boostType === type) mod *= 1.2;
+  if (att.gemType === type) mod *= 1.1; // a Gem is used up after one hit, so it only adds a little over a fight
   if (def.takenMult) mod *= def.takenMult;
   if (def.resistType === type && mult >= 2) mod *= 0.75; // a resist berry halves one super effective hit
   if (physical && def.ability === 'Fur Coat') mod *= 0.5;

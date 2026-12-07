@@ -1,0 +1,119 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { Advisor } from './advisor';
+import { Run } from './run.svelte';
+import type { DexData } from './types';
+
+const d = JSON.parse(readFileSync(new URL('../../../../data/dynamax_adventures.json', import.meta.url), 'utf8')) as DexData;
+const A = new Advisor(d);
+const find = (name: string) => d.rentals.find((m) => m.name === name && !m.form)!;
+
+function solo(mon = 'Jolteon') {
+  const r = new Run();
+  r.advisor = A;
+  r.target = d.bosses.find((m) => m.name === 'Kyogre')!.id;
+  r.members[0].mon = find(mon).id;
+  r.tab = 'fight';
+  return r;
+}
+
+describe('one tap per turn', () => {
+  it('spends PP and moves the turn on', () => {
+    const r = solo();
+    const full = A.ppOf(find('Jolteon'));
+    r.useMove(0);
+    expect(r.turn).toBe(2);
+    expect(r.me.pp![0]).toBe(full[0] - 1);
+    expect(r.me.pp!.slice(1)).toEqual(full.slice(1));
+  });
+  it('PP carries over to the next fight', () => {
+    const r = solo();
+    r.useMove(0); r.useMove(0);
+    r.defeated(); r.nextBattle();
+    expect(r.me.pp![0]).toBe(A.ppOf(find('Jolteon'))[0] - 2);
+  });
+  it('undo puts the last turn back', () => {
+    const r = solo();
+    r.useMove(0);
+    r.undo();
+    expect(r.turn).toBe(1);
+    expect(r.me.pp).toBeNull();
+  });
+});
+
+describe('Dynamax meter', () => {
+  it('lasts three turns, then recharges a third per turn', () => {
+    const r = solo();
+    expect(r.dyn).toBe('available');
+    r.useMove(0, true);
+    expect(r.dyn).toBe('active');
+    r.useMove(0); r.useMove(0);
+    expect(r.dyn).toBe('unavailable');
+    expect(r.dmx.meter).toBe(0);
+    r.useMove(0);
+    expect(r.dmx.meter).toBe(1);
+  });
+  it('carries over: a Dynamax that just ended starts the next fight a third charged', () => {
+    const r = solo();
+    r.useMove(0, true); r.useMove(0); r.useMove(0);
+    r.defeated(); r.nextBattle();
+    expect(r.dmx.active).toBe(false);
+    expect(r.dmx.meter).toBe(1);
+    expect(r.dmaxIn).toBe(2);
+  });
+  it('a Dynamax still going when the foe falls ends with the fight', () => {
+    const r = solo();
+    r.useMove(0, true);
+    r.defeated(); r.nextBattle();
+    expect(r.dmx.active).toBe(false);
+    expect(r.dmx.meter).toBe(1);
+  });
+  it('CPUs never Dynamax, so the energy passes them by', () => {
+    const r = solo();
+    r.setSize(2);
+    r.members[1].mon = find('Flareon').id;
+    r.useMove(0, true); r.useMove(0); r.useMove(0); // you: Dynamax over, CPU holds the energy at 0/3
+    expect(r.dmx.holder).toBe(1);
+    r.useMove(0); r.useMove(0); r.useMove(0); // meter full, the CPU's turn
+    expect(r.dmx.meter).toBe(3);
+    r.useMove(0); // the CPU doesn't use it, so it comes back to you
+    expect(r.dmx.holder).toBe(0);
+    expect(r.dyn).toBe('available');
+  });
+});
+
+describe('hearts', () => {
+  it('a faint costs a heart and the Pokémon is back at full HP next turn', () => {
+    const r = solo();
+    r.setHp(0, 'fainted');
+    expect(r.hearts).toBe(3);
+    r.skipTurn();
+    expect(r.me.hp).toBe('full');
+    expect(r.hearts).toBe(3);
+  });
+  it('un-marking a faint gives the heart back', () => {
+    const r = solo();
+    r.setHp(0, 'fainted'); r.setHp(0, 'red');
+    expect(r.hearts).toBe(4);
+  });
+});
+
+describe('route', () => {
+  it('has a fork before fight 1, and taking it sets the first foe', () => {
+    const r = solo();
+    expect(r.route.length).toBe(4);
+    r.setOption(0, 0, { type: 'water', mon: find('Vaporeon').id });
+    r.setOption(0, 1, { type: 'fire' });
+    r.take(0, 0);
+    r.startFight();
+    expect(r.foe).toBe(find('Vaporeon').id);
+  });
+  it('berries on the path taken heal at once', () => {
+    const r = solo();
+    r.members[0].hp = 'red';
+    r.fightDone = true;
+    r.setOption(1, 0, { type: 'water', event: 'berries' });
+    r.take(1, 0);
+    expect(r.me.hp).toBe('yellow');
+  });
+});

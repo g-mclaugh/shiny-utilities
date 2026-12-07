@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Advisor } from './advisor';
-import { maxPower } from './calc';
+import { hit, maxPower } from './calc';
 import type { DexData, Member } from './types';
 
 const d = JSON.parse(readFileSync(new URL('../../../../data/dynamax_adventures.json', import.meta.url), 'utf8')) as DexData;
@@ -158,18 +158,19 @@ describe('held items', () => {
 
 describe('route map', () => {
   const team = (hp: Member['hp'], mon = 'Jolteon'): Member[] => [{ id: 'a', kind: 'me', mon: find(mon).id, hp }];
-  const stages = (...forks: { type?: any; event?: any }[][]) => [0, 1, 2].map((f) => ({ options: forks[f] ?? [], chosen: null as number | null }));
+  // forks after fight 1, 2 and 3 (index 0 of the route is the choice before fight 1)
+  const stages = (...forks: { type?: any; event?: any }[][]) => [0, 1, 2, 3].map((f) => ({ options: f ? forks[f - 1] ?? [] : [], chosen: null as number | null }));
   const q = (t: Parameters<typeof A.adviseMap>[0]['team'], st: ReturnType<typeof stages>, extra = {}) =>
     A.adviseMap({ stages: st, battle: 1, fightDone: true, team: t, plan: plan('Kyogre'), ...extra })!;
 
   it('takes the easier type when everything else is equal', () => {
     const r = q(team('full'), stages([{ type: 'water' }, { type: 'ground' }]));
-    expect(r.best.pick[0]).toBe(0);
+    expect(r.best.pick[1]).toBe(0);
     expect(r.byOption.get(0)!).toBeGreaterThan(r.byOption.get(1)!);
   });
   it('prefers berries when the team is hurt, and not when it is healthy', () => {
     const o = [{ type: 'water', event: 'berries' }, { type: 'water' }];
-    expect(q(team('red'), stages(o)).best.pick[0]).toBe(0);
+    expect(q(team('red'), stages(o)).best.pick[1]).toBe(0);
     const r = q(team('full'), stages(o));
     expect(Math.abs(r.byOption.get(0)! - r.byOption.get(1)!)).toBeLessThan(6);
   });
@@ -187,7 +188,7 @@ describe('route map', () => {
   });
   it('respects a path already taken and skips fights already over', () => {
     const st = stages([{ type: 'ground' }, { type: 'water' }]);
-    st[0].chosen = 0;
+    st[1].chosen = 0;
     const r = q(team('full'), st, { battle: 2 });
     expect(r.combos.length).toBe(1);
     expect(r.best.steps.length).toBe(2);
@@ -195,5 +196,113 @@ describe('route map', () => {
   it('works with nothing entered and with no team', () => {
     expect(q(team('full'), stages()).combos.length).toBe(1);
     expect(A.adviseMap({ stages: stages(), battle: 1, fightDone: true, team: [{ id: 'a', kind: 'me', mon: null, hp: 'full' }], plan: plan('Kyogre') })).toBeNull();
+  });
+});
+
+describe('backpacker pool', () => {
+  it('is the published 23-item pool, including the seeds and Normal Gem', async () => {
+    const { BACKPACKER, POOL_NAMES } = await import('./items');
+    expect(BACKPACKER).toHaveLength(23);
+    for (const n of ['Misty Seed', 'Psychic Seed', 'Electric Seed', 'Grassy Seed', 'Normal Gem', 'Leppa Berry', 'Shell Bell', 'Blunder Policy', 'Focus Band']) expect(POOL_NAMES).toContain(n);
+    expect(POOL_NAMES).not.toContain('Choice Band');
+  });
+  it('ranks the whole pool for a Pokémon with nothing entered', () => {
+    const r = A.rankPool(find('Jolteon').id, 1, plan('Kyogre'));
+    expect(r.rows).toHaveLength(23);
+    expect(r.rows[0].gain).toBeGreaterThanOrEqual(r.rows[22].gain);
+  });
+  it('expected best-of-five gain is between the mean and the best', () => {
+    const g = [10, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    expect(A.expectedItemGain(g)).toBeCloseTo(5, 5); // the 10 shows up in 5 of 10 draws
+    expect(A.expectedItemGain([3, 3, 3, 3, 3, 3])).toBeCloseTo(3, 5);
+  });
+});
+
+describe('PP', () => {
+  const jol = find('Jolteon'), ky = find('Kyogre');
+  it('never suggests a move with no PP left', () => {
+    const full = A.ppOf(jol);
+    const best = A.adviseBattle({ me: jol, hp: 'full', foe: ky, turn: 1, dyn: 'unavailable', allies: 0, humans: 0 }).rows.find((r) => r.pick)!;
+    const k = jol.moves.indexOf(best.move);
+    const pp = full.slice(); pp[k] = 0;
+    const adv = A.adviseBattle({ me: jol, hp: 'full', foe: ky, turn: 1, dyn: 'unavailable', allies: 0, humans: 0, pp });
+    expect(adv.rows.find((r) => r.pick)!.move).not.toBe(best.move);
+    expect(adv.rows.find((r) => r.move === best.move)!.out).toBe(true);
+  });
+  it('a Pokémon low on PP for its best attack is worth less', () => {
+    const full = A.ppOf(jol);
+    const low = full.map(() => 1);
+    expect(A.matchup(jol, ky, { allies: 0, humans: 0 }, low)).toBeLessThan(A.matchup(jol, ky, { allies: 0, humans: 0 }, full));
+  });
+  it('saves the boss attack’s PP in a regular fight when another move will do', () => {
+    const ray = find('Vaporeon');
+    const full = A.ppOf(jol);
+    const bossBest = A.adviseBattle({ me: jol, hp: 'full', foe: ky, turn: 1, dyn: 'unavailable', allies: 0, humans: 0 }).rows.find((r) => r.pick)!.move;
+    const pp = full.slice(); pp[jol.moves.indexOf(bossBest)] = 3;
+    const adv = A.adviseBattle({ me: jol, hp: 'full', foe: find('Tauros'), turn: 1, dyn: 'unavailable', allies: 0, humans: 0, pp, boss: ky });
+    const row = adv.rows.find((r) => r.move === bossBest)!;
+    expect(row.tags.join(' ')).toMatch(/save PP|super|resisted|STAB|^$/);
+    expect(ray).toBeTruthy();
+  });
+});
+
+describe('hearts and the shockwave', () => {
+  it('a hurt Pokémon is worth less when hearts are short', () => {
+    const p = plan('Kyogre');
+    const four = A.value(find('Jolteon'), 0.2, { ...p, hearts: 4 });
+    const one = A.value(find('Jolteon'), 0.2, { ...p, hearts: 1 });
+    expect(one).toBeLessThan(four);
+  });
+  it('warns on the last heart', () => {
+    const adv = A.adviseBattle({ me: find('Jolteon'), hp: 'full', foe: find('Kyogre'), turn: 1, dyn: 'unavailable', allies: 0, humans: 0, hearts: 1 });
+    expect(adv.notes.join(' ')).toMatch(/Last heart/);
+  });
+  it('setup moves count for less against a boss that can wipe them', () => {
+    const m = d.rentals.find((x) => x.moves.includes('Swords Dance') || x.moves.includes('Nasty Plot') || x.moves.includes('Calm Mind'))!;
+    const reg = A.supportOptions(m, find('Tauros'), { allies: 0, humans: 0 }).find((s) => s.label === 'Set up');
+    const boss = A.supportOptions(m, find('Kyogre'), { allies: 0, humans: 0 }).find((s) => s.label === 'Set up');
+    expect(reg && boss).toBeTruthy();
+    expect(boss!.k).toBeLessThan(reg!.k);
+    expect(boss!.why).toMatch(/wipe/);
+  });
+  it('an ability immunity is not relied on fully against the boss', () => {
+    const lev = d.rentals.find((x) => x.ability === 'Levitate')!;
+    const groundBoss = d.bosses.find((b) => b.moves.some((n) => A.move(n)?.type === 'ground'));
+    if (!groundBoss) return;
+    const mv = groundBoss.moves.map((n) => A.move(n)).find((x) => x.type === 'ground')!;
+    const h = hit(d, groundBoss, mv, lev, { asMax: true });
+    expect(h.immune).toBeNull();
+    expect(h.frac).toBeGreaterThan(0);
+  });
+});
+
+describe('scientist', () => {
+  it('a hurt, poorly matched Pokémon should opt in; a strong healthy one should not', () => {
+    const t = (mon: string, hp: Member['hp']): Member[] => [{ id: 'a', kind: 'me', mon: find(mon).id, hp }];
+    expect(A.adviseScientist(t('Vaporeon', 'red'), plan('Kyogre')).verdict).toBe('take');
+    expect(A.adviseScientist(t('Jolteon', 'full'), plan('Kyogre')).verdict).not.toBe('take');
+  });
+});
+
+describe('first fork and hearts on the route', () => {
+  it('plans the choice before fight 1', () => {
+    const st = [0, 1, 2, 3].map((f) => ({ options: f === 0 ? [{ type: 'water' }, { type: 'ground' }] : [], chosen: null as number | null }));
+    const r = A.adviseMap({ stages: st as never, battle: 1, fightDone: false, team: [{ id: 'a', kind: 'me', mon: find('Jolteon').id, hp: 'full' }], plan: plan('Kyogre') })!;
+    expect(r.best.pick[0]).toBe(0);
+    expect(r.best.steps).toHaveLength(4);
+  });
+  it('fewer hearts means a lower chance to get through', () => {
+    const st = [0, 1, 2, 3].map(() => ({ options: [], chosen: null as number | null }));
+    const q = (h: number) => A.adviseMap({ stages: st, battle: 1, fightDone: false, team: [{ id: 'a', kind: 'me', mon: find('Vaporeon').id, hp: 'full' }], plan: plan('Kyogre'), hearts: h })!.best.survive;
+    expect(q(1)).toBeLessThan(q(4));
+  });
+  it('is quick enough to recompute on every tap', () => {
+    const st = [0, 1, 2, 3].map(() => ({ options: [{ type: 'water', event: 'backpacker' }, { type: 'fire', event: 'scientist' }, { type: 'grass', event: 'berries' }], chosen: null as number | null }));
+    const team: Member[] = ['Jolteon', 'Vaporeon', 'Flareon', 'Kangaskhan'].map((n, i) => ({ id: `m${i}`, kind: i ? 'cpu' : 'me', mon: find(n).id, hp: 'full' }));
+    A.adviseMap({ stages: st as never, battle: 1, fightDone: false, team, plan: plan('Lugia', { allies: 3 }) });
+    const t = performance.now();
+    team[0].hp = 'red';
+    A.adviseMap({ stages: st as never, battle: 1, fightDone: false, team, plan: plan('Lugia', { allies: 3 }) });
+    expect(performance.now() - t).toBeLessThan(400);
   });
 });

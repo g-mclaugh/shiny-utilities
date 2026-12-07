@@ -3,12 +3,19 @@
   import HpChips from './HpChips.svelte';
   import type { Run } from './run.svelte';
   let { run }: { run: Run } = $props();
-  const name = (i: number) => (i === 0 ? 'You' : run.members[i].kind === 'human' ? `Player ${i + 1}` : `CPU ${i + 1}`);
+  const name = (i: number) => run.name(i);
+  const ppLine = (i: number) => {
+    const m = run.members[i];
+    const mon = run.advisor?.mon(m.mon);
+    if (!mon || !run.advisor) return '';
+    const pp = run.advisor.memberPP(m);
+    return mon.moves.map((n, k) => `${n} ${pp[k]}`).join(' · ') + (i > 0 && !m.pp ? ' (guessed)' : '');
+  };
 </script>
 
 <section class="dm-card" aria-label="Your team">
   <h3>Your team</h3>
-  <p class="dm-sub">Each person’s current Pokémon and how its HP bar looks. The advisor uses this for Dynamax, claiming and swap advice.</p>
+  <p class="dm-sub">Each person’s Pokémon, HP bar and PP. Order matters: the Dynamax energy goes round the team in this order. PP never comes back between fights; yours is counted from the moves you tap, teammates’ is guessed from turns fought.</p>
   <div class="dm-grid">
     {#each run.members as m, i (m.id)}
       <div class="mem">
@@ -21,9 +28,10 @@
             </span>
           {/if}
         </div>
-        <MonPicker advisor={run.advisor!} value={m.mon} onpick={(id) => { m.mon = id; if (id) m.hp = 'full'; }} placeholder={i === 0 ? 'Your Pokémon…' : 'Their Pokémon…'} />
+        <MonPicker advisor={run.advisor!} value={m.mon} onpick={(id) => { m.mon = id; m.pp = null; m.turns = 0; if (id) m.hp = 'full'; }} placeholder={i === 0 ? 'Your Pokémon…' : 'Their Pokémon…'} />
         {#if m.mon}
           <div style="margin-top:8px"><HpChips value={m.hp} onchange={(h) => run.setHp(i, h)} /></div>
+          <div class="dm-note" style="margin-top:6px">PP: {ppLine(i)}</div>
           {#if m.item}<div class="dm-note" style="margin-top:6px">Holding <b>{m.item}</b> <button type="button" class="dm-btn sm" onclick={() => (m.item = null)}>Remove</button></div>{/if}
         {/if}
       </div>

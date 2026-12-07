@@ -1,12 +1,23 @@
 import { loadJSON } from '#lib/data';
 import { Advisor, type Plan } from './advisor';
-import { HP_FRAC, emptyRoute, type DexData, type HpState, type Member, type NextInfo, type RouteOption, type RouteStage } from './types';
+import { basePP } from './calc';
+import {
+  FORKS, HP_FRAC, LIVES, emptyRoute, freshMeter,
+  type DexData, type DynamaxMeter, type HpState, type Member, type NextInfo, type RouteOption, type RouteStage, type Stages
+} from './types';
 
-const KEY = 'dmax.run.v1';
+const KEY = 'dmax.run.v2';
+const OLD_KEY = 'dmax.run.v1';
 type Tab = 'start' | 'fight' | 'after' | 'route';
 export type DynState = 'available' | 'active' | 'unavailable';
 
-const blank = (i: number): Member => ({ id: `m${i}`, kind: i === 0 ? 'me' : 'cpu', mon: null, hp: 'full' });
+const blank = (i: number): Member => ({ id: `m${i}`, kind: i === 0 ? 'me' : 'cpu', mon: null, hp: 'full', pp: null, turns: 0 });
+const clampStage = (v: number) => Math.max(-6, Math.min(6, v));
+function addStages(a: Stages, b: Stages): Stages {
+  const o: Stages = { ...a };
+  for (const k of Object.keys(b) as (keyof Stages)[]) o[k] = clampStage((o[k] ?? 0) + (b[k] ?? 0));
+  return o;
+}
 
 /** Everything about the run in progress. It is kept in this browser so a refresh does not lose it. */
 export class Run {
@@ -20,15 +31,28 @@ export class Run {
   next = $state<NextInfo>({});
   foe = $state<string | null>(null);
   turn = $state(1);
-  dyn = $state<DynState>('available');
-  dynTurn = $state(1);
+  /** the team's Dynamax energy: who holds it, how full the meter is, and whether someone is Dynamaxed. Carries over between fights. */
+  dmx = $state<DynamaxMeter>(freshMeter());
+  /** hearts left for the whole run: every faint costs one, and they never come back */
+  hearts = $state(LIVES);
+  /** your stat stages, and the foe's drops, in the current fight (the boss's shockwave wipes them) */
+  stages = $state<Stages>({});
+  foeStages = $state<Stages>({});
+  /** the shockwave also switches off most abilities for the rest of the fight */
+  abilitiesOff = $state(false);
   lastFoe = $state<string | null>(null);
   scientist = $state<string | null>(null);
-  /** the three forks of the map: after fight 1, after fight 2, after fight 3 (which leads to the boss) */
+  /** the four forks of the map: before fight 1, after fight 1, after fight 2, after fight 3 (which leads to the boss) */
   route = $state<RouteStage[]>(emptyRoute());
   /** true once the current fight is won, until the next one starts */
   fightDone = $state(false);
   offeredItems = $state<string[]>([]);
+  /** what happened at the last path's encounter: 'done' hides the card once you've dealt with it */
+  eventDone = $state(false);
+  /** whether someone took the Pokémon just beaten (null = not decided yet) */
+  claimed = $state<string | null>(null);
+  private history: string[] = [];
+  canUndo = $state(false);
 
   me = $derived(this.members[0]);
   allies = $derived(this.members.length - 1);
@@ -37,12 +61,35 @@ export class Run {
   /** the lowest HP among teammates, 0 to 1 */
   lowestAlly = $derived(this.members.slice(1).filter((m) => m.mon).reduce((a, m) => Math.min(a, HP_FRAC[m.hp]), 1));
   ctx = $derived({ allies: this.allies, humans: this.humans });
+  /** your Dynamax state, as the battle advice wants it */
+  dyn = $derived<DynState>(this.dmx.active && this.dmx.holder === 0 ? 'active' : !this.dmx.active && this.dmx.holder === 0 && this.dmx.meter >= 3 ? 'available' : 'unavailable');
+  dynTurn = $derived(this.dmx.active ? 4 - this.dmx.left : 1);
+  /** turns until the energy reaches you (0 = now), assuming CPUs pass it on and people use it */
+  dmaxIn = $derived(this.turnsUntilMine());
+  /** the fork that leads into the next fight */
+  nextFork = $derived(this.fightDone ? Math.min(FORKS - 1, this.battle) : this.battle - 1);
+
+  name(i: number) { return i === 0 ? 'You' : this.members[i]?.kind === 'human' ? `Player ${i + 1}` : `CPU ${i + 1}`; }
+
+  private turnsUntilMine(): number | null {
+    const n = this.members.length;
+    if (n === 1) return this.dmx.active ? this.dmx.left : this.dmx.meter >= 3 ? 0 : 3 - this.dmx.meter;
+    let { holder, meter, active, left } = this.dmx;
+    for (let t = 0; t <= 12; t++) {
+      if (!active && holder === 0 && meter >= 3) return t;
+      // simulate one turn
+      if (active) { left -= 1; if (left <= 0) { active = false; meter = 0; holder = (holder + 1) % n; } }
+      else if (meter >= 3) { if (this.members[holder]?.kind === 'human') { active = true; left = 2; } else holder = (holder + 1) % n; }
+      else meter += 1;
+    }
+    return null;
+  }
 
   /** The outlook from the point of view of `tab`: before a fight we look at the next regular opponent, after a fight at whatever follows it. */
   plan(): Plan | null {
     if (!this.boss) return null;
     const legendNext = this.tab === 'after' ? this.battle >= 3 : this.battle >= 4;
-    return { boss: this.boss, next: this.next, legendNext, allies: this.allies, humans: this.humans };
+    return { boss: this.boss, next: this.next, legendNext, allies: this.allies, humans: this.humans, hearts: this.hearts };
   }
 
   async init() {
@@ -50,14 +97,25 @@ export class Run {
       const d = await loadJSON<DexData>('data/dynamax_adventures.json');
       this.advisor = new Advisor(d);
       this.load();
-    } catch (e) {
+    } catch {
       this.error = 'The Pokémon data could not be loaded. Check your connection and refresh.';
     }
   }
   private load() {
     try {
-      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (!s || s.v !== 1) return;
+      let s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!s) {
+        // keep the team and target from the previous version; the route had three forks then (after fights 1-3)
+        const o = JSON.parse(localStorage.getItem(OLD_KEY) || 'null');
+        if (o && o.v === 1) s = { ...o, v: 2, route: Array.isArray(o.route) ? [{ options: [], chosen: null }, ...o.route] : undefined };
+      }
+      this.apply(s);
+    } catch { /* storage blocked */ }
+  }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private apply(s: any) {
+    try {
+      if (!s || s.v !== 2) return;
       const a = this.advisor!;
       if (s.target && a.mon(s.target)) this.target = s.target;
       if (Array.isArray(s.members) && s.members.length) this.members = s.members.slice(0, 4).map((m: Member, i: number) => ({ ...blank(i), ...m, mon: m.mon && a.mon(m.mon) ? m.mon : null }));
@@ -66,39 +124,133 @@ export class Run {
       this.startOptions = (s.startOptions ?? [null, null, null]).map((x: string | null) => (x && a.mon(x) ? x : null));
       this.next = s.next ?? {};
       this.foe = s.foe && a.mon(s.foe) ? s.foe : null;
-      this.turn = s.turn ?? 1; this.dyn = s.dyn ?? 'available'; this.dynTurn = s.dynTurn ?? 1;
+      this.turn = s.turn ?? 1;
+      if (s.dmx && typeof s.dmx.holder === 'number') this.dmx = { ...freshMeter(), ...s.dmx, holder: Math.min(s.dmx.holder, this.members.length - 1) };
+      this.hearts = typeof s.hearts === 'number' ? Math.max(0, Math.min(LIVES, s.hearts)) : LIVES;
+      this.stages = s.stages ?? {}; this.foeStages = s.foeStages ?? {}; this.abilitiesOff = !!s.abilitiesOff;
       this.lastFoe = s.lastFoe && a.mon(s.lastFoe) ? s.lastFoe : null;
       this.scientist = s.scientist && a.mon(s.scientist) ? s.scientist : null;
       this.fightDone = !!s.fightDone;
-      if (Array.isArray(s.route) && s.route.length === 3) {
+      this.eventDone = !!s.eventDone;
+      this.claimed = s.claimed ?? null;
+      if (Array.isArray(s.route) && s.route.length === FORKS) {
         this.route = s.route.map((st: RouteStage) => ({ options: (st.options ?? []).slice(0, 3).map((o) => ({ mon: o.mon && a.mon(o.mon) ? o.mon : null, type: o.type ?? null, event: o.event ?? null })), chosen: typeof st.chosen === 'number' && st.options?.[st.chosen] ? st.chosen : null }));
       }
       this.offeredItems = s.offeredItems ?? [];
     } catch { /* a damaged save is ignored */ }
   }
+  private snapshot() {
+    return JSON.stringify({
+      v: 2, target: this.target, members: this.members, tab: this.tab, battle: this.battle, startOptions: this.startOptions,
+      next: this.next, foe: this.foe, turn: this.turn, dmx: this.dmx, hearts: this.hearts, stages: this.stages, foeStages: this.foeStages, abilitiesOff: this.abilitiesOff,
+      lastFoe: this.lastFoe, scientist: this.scientist, route: this.route, fightDone: this.fightDone, offeredItems: this.offeredItems, eventDone: this.eventDone, claimed: this.claimed
+    });
+  }
   save() {
     if (!this.advisor) return;
-    const s = {
-      v: 1, target: this.target, members: this.members, tab: this.tab, battle: this.battle, startOptions: this.startOptions,
-      next: this.next, foe: this.foe, turn: this.turn, dyn: this.dyn, dynTurn: this.dynTurn, lastFoe: this.lastFoe, scientist: this.scientist, route: this.route, fightDone: this.fightDone, offeredItems: this.offeredItems
-    };
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage full or blocked */ }
+    try { localStorage.setItem(KEY, this.snapshot()); } catch { /* storage full or blocked */ }
+  }
+  /** Remember the state before an action, so one tap on Undo puts it back. */
+  private mark() {
+    this.history.push(this.snapshot());
+    if (this.history.length > 40) this.history.shift();
+    this.canUndo = true;
+  }
+  undo() {
+    const s = this.history.pop();
+    this.canUndo = this.history.length > 0;
+    if (!s) return;
+    this.apply(JSON.parse(s));
   }
 
   setSize(n: number) {
     const m = this.members.slice(0, n);
     while (m.length < n) m.push(blank(m.length));
     this.members = m;
-    if (n === 1) this.dyn = 'available';
+    if (this.dmx.holder >= n) this.dmx = { ...this.dmx, holder: 0 };
   }
-  setHp(i: number, hp: HpState) { this.members[i].hp = hp; }
-  /** A teammate takes `monId` (the caught Pokémon arrives with full HP). */
-  swapIn(i: number, monId: string) { this.members[i].mon = monId; this.members[i].hp = 'full'; this.members[i].item = null; }
+  /** Change an HP bar. Marking a faint costs a heart (and un-marking it gives the heart back). */
+  setHp(i: number, hp: HpState) {
+    const m = this.members[i];
+    if (m.hp === hp) return;
+    this.mark();
+    if (hp === 'fainted' && m.hp !== 'fainted') this.hearts = Math.max(0, this.hearts - 1);
+    else if (m.hp === 'fainted' && hp !== 'fainted') this.hearts = Math.min(LIVES, this.hearts + 1);
+    m.hp = hp;
+  }
+  setHearts(n: number) { this.mark(); this.hearts = Math.max(0, Math.min(LIVES, n)); }
+  /** A teammate takes `monId`: it arrives with full HP and full PP, without the old held item. */
+  swapIn(i: number, monId: string) {
+    this.mark();
+    const m = this.members[i];
+    m.mon = monId; m.hp = 'full'; m.item = null; m.pp = null; m.turns = 0;
+    if (i === 0) { this.stages = {}; }
+  }
   /** Berries restore 50% of max HP (and cure status): step each bar up. */
   berry() {
-    const up: Record<HpState, HpState> = { fainted: 'fainted', red: 'yellow', yellow: 'green', green: 'full', full: 'full' };
+    const up: Record<HpState, HpState> = { fainted: 'full', red: 'yellow', yellow: 'green', green: 'full', full: 'full' };
     for (const m of this.members) m.hp = up[m.hp];
   }
+  giveItem(i: number, item: string | null) { this.mark(); this.members[i].item = item; }
+
+  // ---- one tap per turn
+  /**
+   * You used move `k` this turn (as a Max Move if Dynamaxed, or if `dynamax` is set and the energy is yours).
+   * Spends its PP, applies stat changes, and moves the turn and the Dynamax meter on.
+   */
+  useMove(k: number, dynamax = false) {
+    const a = this.advisor, me = this.members[0];
+    const mon = a?.mon(me.mon);
+    if (!a || !mon) return;
+    this.mark();
+    if (dynamax && this.dyn === 'available') this.dmx = { ...this.dmx, active: true, left: 3 };
+    const asMax = this.dmx.active && this.dmx.holder === 0;
+    const pp = me.pp ?? basePP(mon, a.d.moves);
+    const left = pp.slice();
+    const n = mon.moves[k];
+    if (left[k] > 0) left[k] -= 1;
+    // a Leppa Berry gives 10 PP back to the first move that runs out, then it is gone
+    if (left[k] === 0 && me.item === 'Leppa Berry') { left[k] = 10; me.item = null; }
+    me.pp = left;
+    if (n) {
+      const fx = a.stageEffects(mon, n, asMax);
+      this.stages = addStages(this.stages, fx.mine);
+      this.foeStages = addStages(this.foeStages, fx.foe);
+    }
+    this.tick();
+  }
+  /** Just move to the next turn (you fainted, cheered, or did something the app doesn't track). */
+  skipTurn() { this.mark(); this.tick(); }
+  private tick() {
+    this.turn += 1;
+    for (const m of this.members) {
+      if (m.mon) m.turns = (m.turns ?? 0) + 1;
+      if (m.hp === 'fainted') m.hp = 'full'; // a fainted Pokémon is back at full HP the turn after the cheer
+    }
+    const d = { ...this.dmx };
+    const n = this.members.length;
+    if (d.active) {
+      d.left -= 1;
+      if (d.left <= 0) { d.active = false; d.left = 0; d.meter = 0; d.holder = (d.holder + 1) % n; }
+    } else if (d.meter >= 3) {
+      // the holder could Dynamax this turn: you tell the app when you do; people are assumed to; CPUs never do, so it passes on
+      if (d.holder !== 0 && this.members[d.holder]?.kind === 'human') { d.active = true; d.left = 2; }
+      else d.holder = (d.holder + 1) % n;
+    } else d.meter += 1;
+    this.dmx = d;
+  }
+  /** Correct the meter by hand: tap a holder or a fill level. */
+  setMeter(p: Partial<DynamaxMeter>) { this.mark(); this.dmx = { ...this.dmx, ...p }; }
+  /** The foe's shockwave: your stat changes and its drops are gone, and most abilities are switched off. */
+  shockwave() {
+    this.mark();
+    this.stages = {};
+    const f: Stages = {};
+    for (const k of Object.keys(this.foeStages) as (keyof Stages)[]) if ((this.foeStages[k] ?? 0) > 0) f[k] = this.foeStages[k];
+    this.foeStages = f;
+    this.abilitiesOff = true;
+  }
+  setFoe(id: string | null) { this.foe = id; }
 
   // ---- the route map
   addOption(f: number) { const st = this.route[f]; if (st.options.length < 3) st.options.push({ mon: null, type: null, event: null }); }
@@ -107,36 +259,73 @@ export class Run {
     st.options.splice(k, 1);
     if (st.chosen === k) st.chosen = null; else if (st.chosen != null && st.chosen > k) st.chosen -= 1;
   }
-  setOption(f: number, k: number, patch: Partial<RouteOption>) { Object.assign(this.route[f].options[k], patch); }
-  /** Commit to a path: remember it, and carry what it says about the next fight into the plan. */
+  setOption(f: number, k: number, patch: Partial<RouteOption>) {
+    const st = this.route[f];
+    while (st.options.length <= k) st.options.push({ mon: null, type: null, event: null });
+    Object.assign(st.options[k], patch);
+  }
+  /** Commit to a path: remember it, carry what it says into the next fight, and handle berries at once (they are automatic). */
   take(f: number, k: number) {
+    this.mark();
     const st = this.route[f];
     st.chosen = k;
     const o = st.options[k];
-    this.next = f < 2 ? { mon: o.mon ?? null, type: o.mon ? null : o.type ?? null } : {};
+    this.next = f < FORKS - 1 ? { mon: o.mon ?? null, type: o.mon ? null : o.type ?? null } : {};
+    this.eventDone = false;
+    this.scientist = null; this.offeredItems = [];
+    if (o.event === 'berries') { this.berry(); this.eventDone = true; }
   }
-  untake(f: number) { this.route[f].chosen = null; }
+  untake(f: number) {
+    this.mark();
+    this.route[f].chosen = null;
+    this.eventDone = false;
+  }
+  /** The encounter on the path just taken. */
+  pathEvent(): RouteOption['event'] {
+    const f = this.nextFork;
+    const st = this.route[f];
+    return st?.chosen != null ? st.options[st.chosen]?.event ?? null : null;
+  }
 
-  nextTurn() { this.turn += 1; if (this.dyn === 'active') this.dynTurn += 1; if (this.dyn === 'active' && this.dynTurn > 3) { this.dyn = 'unavailable'; this.dynTurn = 1; } }
-  startDynamax() { this.dyn = 'active'; this.dynTurn = 1; }
-  /** The foe is down: move to the after-fight step. */
+  /** The foe is down: move to the after-fight step. A Dynamax still going ends with the fight. */
   defeated() {
+    this.mark();
     this.lastFoe = this.foe;
     this.tab = 'after'; this.fightDone = true;
-    this.dyn = 'available'; this.dynTurn = 1; this.turn = 1;
-    this.scientist = null; this.offeredItems = [];
+    if (this.dmx.active) this.dmx = { ...this.dmx, active: false, left: 0, meter: 0, holder: (this.dmx.holder + 1) % this.members.length };
+    this.turn = 1;
+    this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
+    this.scientist = null; this.offeredItems = []; this.claimed = null; this.eventDone = false;
+    for (const m of this.members) if (m.hp === 'fainted') m.hp = 'full';
   }
+  /** On to the next fight. The Dynamax meter carries over and charges a third on the way. */
   nextBattle() {
+    this.mark();
     this.battle = Math.min(4, this.battle + 1);
-    this.foe = this.battle >= 4 ? this.target : null;
-    this.next = {};
+    const st = this.route[this.battle - 1];
+    const o = st?.chosen != null ? st.options[st.chosen] : null;
+    this.foe = this.battle >= 4 ? this.target : o?.mon ?? null;
+    this.next = this.battle >= 4 ? {} : { mon: o?.mon ?? null, type: o?.mon ? null : o?.type ?? null };
     this.fightDone = false;
-    this.turn = 1; this.dyn = 'available'; this.dynTurn = 1;
+    this.turn = 1;
+    if (!this.dmx.active && this.dmx.meter < 3) this.dmx = { ...this.dmx, meter: this.dmx.meter + 1 };
+    this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
+    this.tab = 'fight';
+  }
+  /** After the start pick and the first path: go to fight 1. */
+  startFight() {
+    this.mark();
+    const st = this.route[0];
+    const o = st.chosen != null ? st.options[st.chosen] : null;
+    if (o?.mon) this.foe = o.mon;
     this.tab = 'fight';
   }
   reset() {
     this.members = this.members.map((m, i) => ({ ...blank(i), kind: m.kind, id: m.id, item: null }));
     this.battle = 1; this.tab = 'start'; this.startOptions = [null, null, null]; this.next = {}; this.foe = null;
-    this.turn = 1; this.dyn = 'available'; this.dynTurn = 1; this.lastFoe = null; this.scientist = null; this.route = emptyRoute(); this.fightDone = false; this.offeredItems = [];
+    this.turn = 1; this.dmx = freshMeter(); this.hearts = LIVES; this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
+    this.lastFoe = null; this.scientist = null; this.route = emptyRoute(); this.fightDone = false; this.offeredItems = [];
+    this.eventDone = false; this.claimed = null;
+    this.history = []; this.canUndo = false;
   }
 }

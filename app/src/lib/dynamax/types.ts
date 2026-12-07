@@ -29,6 +29,12 @@ export interface Mon {
   sash?: boolean;
   lock?: boolean;
   noStatus?: boolean;
+  /** Wide Lens: accuracy multiplier */
+  accMult?: number;
+  /** a one-use Gem: the first move of this type hits harder */
+  gemType?: TypeName;
+  /** Leppa Berry: 10 PP come back the first time a move runs out */
+  leppa?: boolean;
 }
 
 export interface Move {
@@ -71,7 +77,24 @@ export interface Member {
   mon: string | null; // Mon.id
   hp: HpState;
   item?: string | null;
+  /** PP left for each of the Pokémon's moves, in move order. Missing means full. PP never comes back between fights. */
+  pp?: number[] | null;
+  /** turns fought with the current Pokémon, used to guess how much PP a teammate has spent */
+  turns?: number;
 }
+
+/** Stat stages (-6 to +6) from setup moves and Max Moves. The boss's shockwave can wipe them. */
+export type StageKey = 'atk' | 'def' | 'spa' | 'spd' | 'spe';
+export type Stages = Partial<Record<StageKey, number>>;
+
+/**
+ * The team's Dynamax meter. One player at a time holds the Dynamax energy, in team order.
+ * The meter fills a third per turn; when full, the holder may Dynamax (CPU teammates never do, so it passes on).
+ * A Dynamax lasts 3 turns, then the meter empties and the next player starts charging. It carries over between fights.
+ */
+export interface DynamaxMeter { holder: number; meter: number; active: boolean; left: number }
+export const freshMeter = (): DynamaxMeter => ({ holder: 0, meter: 3, active: false, left: 0 });
+export const LIVES = 4;
 
 /** What the next regular opponent is known to be: nothing, just its type, or the exact species. */
 export interface NextInfo { mon?: string | null; type?: TypeName | null }
@@ -82,5 +105,12 @@ export type RouteEvent = 'berries' | 'scientist' | 'backpacker';
 export interface RouteOption extends NextInfo { event?: RouteEvent | null }
 /** A fork in the route. `chosen` is the index you actually took. */
 export interface RouteStage { options: RouteOption[]; chosen: number | null }
-export const emptyRoute = (): RouteStage[] => [0, 1, 2].map(() => ({ options: [], chosen: null }));
+/**
+ * The four forks of a run: before fight 1 (usually a choice of two types), after fight 1, after fight 2,
+ * and after fight 3 (which leads to the boss, so only the encounter on the way matters).
+ */
+export const FORKS = 4;
+export const emptyRoute = (): RouteStage[] => Array.from({ length: FORKS }, () => ({ options: [], chosen: null }));
+/** The fork that leads into fight `battle` (1-4). */
+export const forkBefore = (battle: number) => battle - 1;
 export const isFilled = (o: RouteOption) => !!(o.mon || o.type || o.event);
