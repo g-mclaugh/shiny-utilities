@@ -1,13 +1,14 @@
 import type { SchematicSpec, SchemPlace } from './schematic';
 
-const town = (id: string, name: string, x: number, y: number, lab: SchemPlace['lab'] = 's'): SchemPlace => ({ id, name, kind: 'town', at: [x, y], lab });
-const place = (id: string, name: string, x: number, y: number, lab: SchemPlace['lab'] = 's'): SchemPlace => ({ id, name, kind: 'place', at: [x, y], lab });
-const route = (n: number, ...line: [number, number][]): SchemPlace => ({ id: `route${n}`, name: `Route ${n}`, kind: 'route', line });
+const DX = 18, DY = 5; // margin so labels never hit the map border
+const town = (id: string, name: string, x: number, y: number, lab: SchemPlace['lab'] = 's'): SchemPlace => ({ id, name, kind: 'town', at: [x + DX, y + DY], lab });
+const place = (id: string, name: string, x: number, y: number, lab: SchemPlace['lab'] = 's'): SchemPlace => ({ id, name, kind: 'place', at: [x + DX, y + DY], lab });
+const route = (n: number, ...line: [number, number][]): SchemPlace => ({ id: `route${n}`, name: `Route ${n}`, kind: 'route', line: line.map(([x, y]) => [x + DX, y + DY] as [number, number]) });
 
 /** Kalos as in X / Y, laid out after the in-game town map, not to scale. Ids are PokeAPI location names without punctuation. */
 export const KALOS: SchematicSpec = {
   name: 'Kalos region map',
-  w: 160, h: 105,
+  w: 186, h: 108,
   places: [
     route(1, [106, 90], [106, 78]),
     route(2, [106, 78], [106, 67.5]),
@@ -35,20 +36,20 @@ export const KALOS: SchematicSpec = {
     town('vanivilletown', 'Vaniville Town', 106, 90, 'w'),
     town('aquacordetown', 'Aquacorde Town', 106, 78, 'w'),
     town('santalunecity', 'Santalune City', 99, 59, 'w'),
-    town('lumiosecity', 'Lumiose City', 83, 39, 's'),
+    town('lumiosecity', 'Lumiose City', 83, 39, 'e'),
     town('camphriertown', 'Camphrier Town', 65.5, 60.5, 's'),
-    town('cyllagecity', 'Cyllage City', 28, 60, 'n'),
+    town('cyllagecity', 'Cyllage City', 28, 60, 'w'),
     town('ambrettetown', 'Ambrette Town', 36, 79.5, 's'),
     town('geosengetown', 'Geosenge Town', 14.5, 50, 'e'),
-    town('shalourcity', 'Shalour City', 24, 37.5, 'n'),
+    town('shalourcity', 'Shalour City', 24, 37.5, 'w'),
     town('coumarinecity', 'Coumarine City', 55, 31, 'n'),
     town('laverrecity', 'Laverre City', 82.5, 12, 'e'),
-    town('dendemilletown', 'Dendemille Town', 109, 31, 'n'),
+    town('dendemilletown', 'Dendemille Town', 109, 31, 's'),
     town('anistarcity', 'Anistar City', 140.5, 40, 'n'),
-    town('couriwaytown', 'Couriway Town', 149, 48, 's'),
+    town('couriwaytown', 'Couriway Town', 149, 48, 'e'),
     town('snowbellecity', 'Snowbelle City', 135.5, 58, 'e'),
     town('kiloudecity', 'Kiloude City', 120, 97, 'n'),
-    town('pokemonleague', 'Pokémon League', 117, 46, 'w'),
+    town('pokemonleague', 'Pokémon League', 117, 46, 'e'),
 
     place('santaluneforest', 'Santalune Forest', 106, 67.5, 'e'),
     place('parfumpalace', 'Parfum Palace', 47, 47, 's'),
@@ -65,6 +66,8 @@ export const KALOS: SchematicSpec = {
     place('terminuscave', 'Terminus Cave', 154, 39, 'n'),
     place('pokemonvillage', 'Pokémon Village', 129, 79, 'e'),
     place('victoryroad', 'Victory Road', 117, 57.5, 'e'),
+    place('pokeballfactory', 'Poké Ball Factory', 82.5, 5, 'e'),
+    place('chamberofemptiness', 'Chamber of Emptiness', 111, 64, 'e'),
     place('friendsafari', 'Friend Safari', 128, 97, 'e')
   ]
 };
