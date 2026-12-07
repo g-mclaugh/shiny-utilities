@@ -10,7 +10,7 @@
   import { dexMon } from '#lib/peek';
   import { loadJSON } from '#lib/data';
   import {
-    SV_REGIONS, speciesIndex, findDex, litCells, areasWith, areasOf, buildMap, cellKey, cellRows, summarise, biomeList, rowHasBiome, rowOn, dexOf,
+    SV_REGIONS, speciesIndex, findDex, litCells, areasWith, areasOf, buildMap, cellKey, cellRows, areaRows, summarise, biomeList, rowHasBiome, rowOn, dexOf,
     whereText, timesText, levelText, type SvData, type SvRegion, type SvVer, type Cell
   } from '#lib/sv/logic';
 
@@ -51,8 +51,8 @@
   const byCell = $derived(!!cell && scope === 'cell');
   /** the listings shown: one cell's, or every cell of the area summed up */
   const cellList = $derived(cell && byCell ? cellRows(cell, ver) : []);
-  const summary = $derived(area && !byCell ? summarise(areas.get(area) ?? [], ver) : null);
-  const biomes = $derived(biomeList(byCell ? cellList : (areas.get(area ?? '') ?? []).flatMap((c) => cellRows(c, ver))));
+  const summary = $derived(area && !byCell ? summarise(areas.get(area) ?? [], ver, area) : null);
+  const biomes = $derived(biomeList(byCell ? cellList : (areas.get(area ?? '') ?? []).flatMap((c) => areaRows(c, ver, area ?? ''))));
   const biomeNow = $derived(biome !== null && biomes.includes(biome) ? biome : null);
   const shownCell = $derived(biomeNow ? cellList.filter((r) => rowHasBiome(r, biomeNow)) : cellList);
   const shownArea = $derived(summary ? (biomeNow ? summary.mons.filter((m) => m.biomes.includes(biomeNow)) : summary.mons) : []);
@@ -156,7 +156,7 @@
             {#each shownCell as r, i (i)}
               <tr class:hl={isHit(dexOf(r))}>
                 <td><MonPeek mon={{ ...dexMon(dexOf(r), r[1]), file: file(r[0]) }}><Sprite file={file(r[0])} size={32} shiny={false} /></MonPeek></td>
-                <td>{r[1]}{#if verTag(r[7])}<VersionTag v={VK[r[7]] as 'scarlet' | 'violet'} only />{/if}{#if r[3]}<div class="mut sm">{r[3]}</div>{/if}{#if r[6]}<div class="mut sm" title="Serebii's Surrounding Spawns column: the chance that other Pokémon spawn around this one ({r[6]})">{near(r[6])}</div>{/if}</td>
+                <td>{r[1]}{#if verTag(r[7])}<VersionTag v={VK[r[7]] as 'scarlet' | 'violet'} only />{/if}{#if r[8]}<div class="mut sm">In {r[8]}, the cave under this spot</div>{/if}{#if r[3]}<div class="mut sm">{r[3]}</div>{/if}{#if r[6]}<div class="mut sm" title="Serebii's Surrounding Spawns column: the chance that other Pokémon spawn around this one ({r[6]})">{near(r[6])}</div>{/if}</td>
                 <td class="r">{levelText(r)}</td>
                 <td>{whereText(r[4])}</td>
                 <td>{timesText(r[5])}</td>

@@ -98,7 +98,7 @@ export function searchAll(src: AllSources, query: string): SpeciesResult[] {
     for (const r of SV_REGIONS) {
       const areas = areasOf(src.sv, r.id), want = new Set([d]);
       for (const area of areasWith(src.sv, r.id, want, 'both')) {
-        const mons = summarise(areas.get(area) ?? [], 'both').mons.filter((m) => m.dex === d);
+        const mons = summarise(areas.get(area) ?? [], 'both', area).mons.filter((m) => m.dex === d);
         const lo = Math.min(...mons.map((m) => m.lo)), hi = Math.max(...mons.map((m) => m.hi));
         const v = mons.every((m) => m.ver === 1) ? 'scarlet' : mons.every((m) => m.ver === 2) ? 'violet' : undefined;
         lines.push({ name: area, detail: `${r.name} · Lv ${lo === hi ? lo : `${lo}–${hi}`}`, tag: v });

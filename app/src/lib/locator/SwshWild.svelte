@@ -45,10 +45,10 @@
     <div class="seg">
       {#each GAMES as [v, t] (v)}<button class:on={$swGame === v} onclick={() => swGame.set(v)}>{t}</button>{/each}
     </div>
-    <div class="seg wx" aria-label="Weather">
-      <button class:on={$swWeather === null} onclick={() => swWeather.set(null)}>Any weather</button>
-      {#each data!.weathers.slice(1) as _, i (i)}<button class:on={$swWeather === i + 1} onclick={() => swWeather.set(i + 1)}>{weatherName(data!, i + 1)}</button>{/each}
-    </div>
+    <select class="wxsel" aria-label="Weather" value={$swWeather ?? ''} onchange={(e) => swWeather.set(e.currentTarget.value === '' ? null : +e.currentTarget.value)}>
+      <option value="">Any weather</option>
+      {#each data!.weathers.slice(1) as _, i (i)}<option value={i + 1}>{weatherName(data!, i + 1)}</option>{/each}
+    </select>
   {/snippet}
 
   {#snippet results()}
@@ -131,6 +131,7 @@
 
 <style>
   .wx { flex-wrap: wrap; }
+  .wxsel { font: inherit; font-weight: 700; color: var(--txt); background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; cursor: pointer; }
   .wl { font-weight: 600; color: var(--txt); background: var(--panel2); border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
   .mk tr.found td { background: rgba(255, 213, 74, 0.18); }
   .nm { display: inline-flex; align-items: center; gap: 6px; }

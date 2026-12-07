@@ -11,9 +11,10 @@ export const MAP_PX = 1280;
 
 /**
  * One spawn listing of a map cell, as Serebii publishes it per cell:
- * [sprite key (dex number, plus a form letter like "194-p"), name, level range, biomes, where (l/w/f = land/water/flying), times (m/d/e/n), nearby-spawn note, version (0 both, 1 Scarlet, 2 Violet)].
+ * [sprite key (dex number, plus a form letter like "194-p"), name, level range, biomes, where (l/w/f = land/water/flying), times (m/d/e/n), nearby-spawn note, version (0 both, 1 Scarlet, 2 Violet),
+ * and, for a Blueberry listing that spawns in the cave under the cell, that cave's area (scripts/fix_terarium_biomes.py)].
  */
-export type CellRow = [string, string, string, string, string, string, string, number];
+export type CellRow = [string, string, string, string, string, string, string, number, string?];
 /** A map cell: its centre on the 5000- or 2000-unit map, the area it is in, and every listing of the tables stacked on it. */
 export type Cell = [number, number, string, CellRow[]];
 export interface SvData { [region: string]: { d: number; cells: Cell[] } }
@@ -23,6 +24,10 @@ export const dexOf = (r: CellRow) => parseInt(r[0], 10);
 export const rowOn = (r: CellRow, ver: SvVer) => ver === 'both' || r[7] === 0 || (ver === 'scarlet' ? r[7] === 1 : r[7] === 2);
 export const cellKey = (c: Cell) => `c${c[0]}_${c[1]}`;
 export const cellRows = (c: Cell, ver: SvVer) => c[3].filter((r) => rowOn(r, ver));
+/** The area a listing belongs to: its cell's, or the cave's under it. */
+export const rowArea = (c: Cell, r: CellRow) => r[8] || c[2];
+/** A cell's listings that belong to one area. */
+export const areaRows = (c: Cell, ver: SvVer, area: string) => cellRows(c, ver).filter((r) => rowArea(c, r) === area);
 
 /** Species (dex number -> name) that appear anywhere, for searching. */
 export function speciesIndex(data: SvData): Map<number, string> {
@@ -47,13 +52,13 @@ export function litCells(data: SvData, region: SvRegion, dex: Set<number>, ver: 
 /** Areas of a region that have a cell with the species. */
 export function areasWith(data: SvData, region: SvRegion, dex: Set<number>, ver: SvVer): string[] {
   const s = new Set<string>();
-  if (dex.size) for (const c of data[region].cells) if (cellHas(c, dex, ver)) s.add(c[2]);
+  if (dex.size) for (const c of data[region].cells) for (const r of c[3]) if (dex.has(dexOf(r)) && rowOn(r, ver)) s.add(rowArea(c, r));
   return [...s].sort();
 }
 /** Areas of a region with their cells, in name order. */
 export function areasOf(data: SvData, region: SvRegion): Map<string, Cell[]> {
   const m = new Map<string, Cell[]>();
-  for (const c of data[region].cells) m.set(c[2], [...(m.get(c[2]) ?? []), c]);
+  for (const c of data[region].cells) for (const a of new Set([c[2], ...c[3].map((r) => rowArea(c, r))])) m.set(a, [...(m.get(a) ?? []), c]);
   return new Map([...m].sort((a, b) => a[0].localeCompare(b[0])));
 }
 
@@ -68,11 +73,11 @@ export function buildMap(data: SvData, region: SvRegion, ver: SvVer): MapSpec {
 
 /** One species across the cells of an area: its level span, where, and in how many cells it can appear. */
 export interface AreaMon { dex: number; key: string; name: string; lo: number; hi: number; biomes: string[]; where: string; times: string; cells: number; ver: number }
-export function summarise(cells: Cell[], ver: SvVer): { mons: AreaMon[]; total: number } {
+export function summarise(cells: Cell[], ver: SvVer, area?: string): { mons: AreaMon[]; total: number } {
   const by = new Map<string, AreaMon>();
   for (const c of cells) {
     const seen = new Set<string>();
-    for (const r of cellRows(c, ver)) {
+    for (const r of area ? areaRows(c, ver, area) : cellRows(c, ver)) {
       const [lo, hi] = r[2].split('-').map(Number);
       const e = by.get(r[0]) ?? { dex: dexOf(r), key: r[0], name: r[1], lo, hi: hi ?? lo, biomes: [], where: '', times: '', cells: 0, ver: r[7] };
       by.set(r[0], e);

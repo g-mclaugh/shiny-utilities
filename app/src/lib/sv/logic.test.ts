@@ -56,4 +56,13 @@ describe('SV locator (per-cell data)', () => {
     }
   });
   it('terarium and kitakami cell exist at known coordinates', () => { expect(cellAt('kitakami', 850, 1550)).toBeTruthy(); expect(cellAt('terarium', 1050, 1050)).toBeTruthy(); });
+  it('Blueberry biomes only list their own Pokémon; cave Pokémon belong to the cave', () => {
+    const bulba = new Set([1]), squirtle = new Set([7]), mudkip = new Set([258]);
+    expect(areasWith(data, 'terarium', bulba, 'both')).toEqual(['Coastal Biome']);
+    expect(areasWith(data, 'terarium', squirtle, 'both')).toEqual(['Canyon Biome']);
+    expect(areasWith(data, 'terarium', mudkip, 'both')).toEqual(['Torchlit Labyrinth']);
+    const sav = areasOf(data, 'terarium').get('Savanna Biome')!;
+    const names = summarise(sav, 'both', 'Savanna Biome').mons.map((m) => m.name);
+    expect(names).not.toContain('Bulbasaur'); expect(names).not.toContain('Squirtle'); expect(names).toContain('Charmander');
+  });
 });

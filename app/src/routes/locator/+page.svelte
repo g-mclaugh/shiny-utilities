@@ -2,7 +2,7 @@
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import { LOCATOR_GAMES, locatorChoice, validChoice, handOffQuery } from '#lib/locator/games';
+  import { LOCATOR_GAMES, LOCATOR_ERAS, locatorChoice, validChoice, handOffQuery } from '#lib/locator/games';
   import SwshWild from '#lib/locator/SwshWild.svelte';
   import SwshDens from '#lib/locator/SwshDens.svelte';
   import LgpeView from '#lib/locator/LgpeView.svelte';
@@ -32,18 +32,16 @@
 
 <div class="page" class:wide={choice.game === 'sv'}>
   <h1 style="font-size:20px">Locator <span class="tag">where each Pokémon can be found, on the map</span></h1>
-  <label class="pickgame">Game
-    <select value={choice.game} onchange={(e) => go(e.currentTarget.value, null)}>
-      {#each LOCATOR_GAMES as g (g.id)}<option value={g.id}>{g.name}</option>{/each}
-    </select>
-  </label>
-  <div class="lt games" role="tablist" aria-label="Game">
-    {#each LOCATOR_GAMES as g (g.id)}<button role="tab" aria-selected={choice.game === g.id} class:on={choice.game === g.id} onclick={() => go(g.id, null)}>{g.name}</button>{/each}
+  <div class="pick">
+    <label class="pickgame"><span>Game</span>
+      <select value={choice.game} onchange={(e) => go(e.currentTarget.value, null)}>
+        {#each LOCATOR_ERAS as e (e.era)}<optgroup label={e.era}>{#each e.games as g (g.id)}<option value={g.id}>{g.name}</option>{/each}</optgroup>{/each}
+      </select>
+    </label>
+    {#if game.modes.length > 1}<div class="modes" role="tablist" aria-label="View">
+      {#each game.modes as m (m.id)}<button role="tab" aria-selected={choice.mode === m.id} class:on={choice.mode === m.id} onclick={() => go(game.id, m.id)}>{m.name}</button>{/each}
+    </div>{/if}
   </div>
-
-  {#if game.modes.length > 1}<div class="lt modes" role="tablist" aria-label="View">
-    {#each game.modes as m (m.id)}<button role="tab" aria-selected={choice.mode === m.id} class:on={choice.mode === m.id} onclick={() => go(game.id, m.id)}>{m.name}</button>{/each}
-  </div>{/if}
 
   {#if choice.game === 'all'}<AllGamesView onopen={(g, m, q) => { handOffQuery(q); go(g, m); }} />
   {:else if choice.game === 'swsh'}
@@ -63,18 +61,15 @@
   .page { padding: 18px; max-width: 1440px; margin: 0 auto; }
   .page.wide { max-width: 1860px; }
   .tag { font-size: 12px; font-weight: 600; color: var(--mut); margin-left: 6px; }
-  .games { margin-top: 12px; }
-  .modes { margin-top: 10px; }
-  .lt { display: flex; gap: 4px; flex-wrap: wrap; }
-  .lt button { border: 1px solid var(--line); background: var(--panel2); color: var(--mut); border-radius: 8px; padding: 6px 12px; font: inherit; font-weight: 600; cursor: pointer; }
-  .lt button:hover { color: var(--txt); border-color: #44537e; }
-  .lt button.on { background: var(--acc); color: #0b1020; border-color: transparent; }
-  .modes button { font-size: 13px; padding: 5px 11px; }
-  /* phones: one drop-down instead of a wall of game tabs */
-  .pickgame { display: none; }
+  .pick { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-top: 12px; }
+  .pickgame { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--mut); }
+  .pickgame select { font: inherit; font-size: 15px; font-weight: 700; color: var(--txt); background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 300px; cursor: pointer; }
+  .modes { display: inline-flex; gap: 2px; padding: 3px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; }
+  .modes button { border: 0; background: transparent; color: var(--mut); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .modes button:hover { color: var(--txt); }
+  .modes button.on { background: var(--acc); color: #0b1020; }
   @media (max-width: 700px) {
-    .games { display: none; }
-    .pickgame { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; font-size: 12px; font-weight: 600; color: var(--mut); }
-    .pickgame select { font: inherit; font-size: 16px; font-weight: 600; color: var(--txt); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; }
+    .pickgame { flex: 1 1 100%; }
+    .pickgame select { min-width: 0; width: 100%; font-size: 16px; padding: 9px 10px; }
   }
 </style>
