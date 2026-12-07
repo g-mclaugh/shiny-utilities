@@ -18,7 +18,7 @@
    * The Locator view for a game whose map is a region of routes, towns and dungeons, drawn by the site (SchematicMap)
    * from the shared regional format (lib/regional/wild.ts). One instance per game.
    */
-  let { game, file, spec, title, tag, blurb, start, more, missing = 'It may be a gift, trade, evolution or fixed encounter.', mapNote = '', legend = 'Orange roads are routes (light blue lanes are sea routes), red squares are towns, green squares caves and other places.' }: {
+  let { game, file, spec, title, tag, blurb, start, more, missing = 'It may be a gift, trade, evolution or fixed encounter.', mapNote = '', mapView, mapCredit = 'The map is drawn by this site.', legend = 'Orange roads are routes (light blue lanes are sea routes), red squares are towns, green squares caves and other places.' }: {
     game: string; file: string; spec: SchematicSpec; title: string; tag: string; blurb: string;
     /** the place opened first */
     start: string; more?: Snippet;
@@ -28,6 +28,10 @@
     mapNote?: string;
     /** what the map's shapes mean */
     legend?: string;
+    /** replaces the site-drawn map (e.g. a map from the game's own art) */
+    mapView?: Snippet<[{ selected: string; lit: Set<string>; active: Set<string>; names: Record<string, string>; open: (id: string) => void }]>;
+    /** credit sentence for that map */
+    mapCredit?: string;
   } = $props();
 
   let data = $state<RegionalData | null>(null);
@@ -97,8 +101,13 @@
   {/snippet}
 
   {#snippet map()}
-    <SchematicMap {spec} {selected} {lit} {active} onpick={open} />
-    <div class="mut" style="margin-top:6px">{legend} Gold has your search; faded ones have no wild Pokémon. Drawn by this site in the style of the in-game town map, not to scale.{mapNote ? ` ${mapNote}` : ''}</div>
+    {#if mapView}
+      {@render mapView({ selected, lit, active, names: Object.fromEntries((data?.locs ?? []).map((l) => [l.id, l.name])), open })}
+      <div class="mut" style="margin-top:6px">{legend} Gold has your search; greyed ones have no wild Pokémon.{mapNote ? ` ${mapNote}` : ''}</div>
+    {:else}
+      <SchematicMap {spec} {selected} {lit} {active} onpick={open} />
+      <div class="mut" style="margin-top:6px">{legend} Gold has your search; faded ones have no wild Pokémon. Drawn by this site in the style of the in-game town map, not to scale.{mapNote ? ` ${mapNote}` : ''}</div>
+    {/if}
   {/snippet}
 
   {#snippet picker()}
@@ -138,7 +147,7 @@
   {#snippet more()}{#if more}{@render more()}{/if}{/snippet}
 
   {#snippet credits()}
-    {#if data}Spawn tables: <a href={data.source.url} target="_blank" rel="noopener">{data.source.name}</a>. They come from that one source and are not yet cross-checked against a second. The map is drawn by this site.{/if}
+    {#if data}Spawn tables: <a href={data.source.url} target="_blank" rel="noopener">{data.source.name}</a>. They come from that one source and are not yet cross-checked against a second. {mapCredit}{/if}
   {/snippet}
 </LocatorLayout>
 

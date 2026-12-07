@@ -1,1 +1,0 @@
-import{pt as e}from"./CKtmm8-D.js";e();
