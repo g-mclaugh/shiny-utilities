@@ -96,7 +96,7 @@
     <div class="moves" role="group" aria-label="The move you use">
       {#each rows as r, k (r.move)}
         <button type="button" class="mv" class:pick={r.pick} class:sel={move === k} class:out={r.out} aria-pressed={move === k} onclick={() => (movePick = k)}>
-          <span class="top"><TypeChip t={r.type} />{#if r.pick}<span class="best">BEST</span>{/if}</span>
+          <span class="top"><TypeChip t={r.type} icon />{#if r.pick}<span class="best">BEST</span>{/if}</span>
           <span class="nm">{iMax ? (r.cat === 'status' ? 'Max Guard' : r.maxName ?? r.move) : r.move}</span>
           <span class="sub"><span class:low={r.pp <= 2}>{r.pp}/{r.ppMax} PP</span>{#if short(r.tags)} · {short(r.tags)}{/if}</span>
         </button>
@@ -149,7 +149,7 @@
       <h3 style="margin-top:10px">{foe.name}’s attacks on you</h3>
       {#each advice.threats as t (t.move)}
         <div class="dm-row th">
-          <TypeChip t={t.type} /><b>{t.move}</b>
+          <TypeChip t={t.type} icon /><b>{t.move}</b>
           <span class="dm-pill" class:bad={t.ofCurrent >= 1} class:warn={t.ofCurrent >= 0.6 && t.ofCurrent < 1}>{t.immune ? 'blocked' : pct(t.ofCurrent)}</span>
           {#if t.spread}<span class="dm-pill warn">whole team</span>{/if}
           {#if t.note?.length}<span class="dm-note">{t.note.join('; ')}</span>{/if}

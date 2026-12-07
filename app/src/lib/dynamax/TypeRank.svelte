@@ -12,7 +12,7 @@
     <div class="dm-note" style="margin-bottom:4px"><b>Easiest types for your team</b> (left is best). Pick the highest one you see on the map.</div>
     <div class="row">
       {#each rank as r, i (r.type)}
-        <span class="c" class:good={top - r.score < 4} class:bad={r.score < top - 15} title={`${Math.round(r.score)}`}><TypeChip t={r.type} />{#if i < 6}<small>{Math.round(r.score)}</small>{/if}</span>
+        <span class="c" class:good={top - r.score < 4} class:bad={r.score < top - 15} title={`${Math.round(r.score)}`}><TypeChip t={r.type} icon />{#if i < 6}<small>{Math.round(r.score)}</small>{/if}</span>
       {/each}
     </div>
   </div>
