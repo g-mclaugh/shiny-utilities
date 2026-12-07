@@ -59,6 +59,8 @@ export class Run {
   twice = $state(false);
   /** every Pokémon beaten this run, in order (the boss last), for the shiny check at the end */
   battled = $state<string[]>([]);
+  /** the run ended early: all hearts gone, or blown out of the den */
+  lost = $state(false);
   private history: string[] = [];
   canUndo = $state(false);
 
@@ -149,6 +151,7 @@ export class Run {
       this.claimed = s.claimed ?? null;
       this.foeStatus = s.foeStatus ?? null; this.twice = !!s.twice;
       this.battled = Array.isArray(s.battled) ? s.battled.filter((x: string) => a.mon(x)) : [];
+      this.lost = !!s.lost;
       if (Array.isArray(s.route) && s.route.length === FORKS) {
         this.route = s.route.map((st: RouteStage) => ({ options: (st.options ?? []).slice(0, 3).map((o) => ({ mon: o.mon && a.mon(o.mon) ? o.mon : null, type: o.type ?? null, event: o.event ?? null })), chosen: typeof st.chosen === 'number' && st.options?.[st.chosen] ? st.chosen : null }));
       }
@@ -160,7 +163,7 @@ export class Run {
       v: 2, target: this.target, members: this.members, tab: this.tab, battle: this.battle, startOptions: this.startOptions,
       next: this.next, foe: this.foe, turn: this.turn, dmx: this.dmx, hearts: this.hearts, stages: this.stages, foeStages: this.foeStages, abilitiesOff: this.abilitiesOff,
       lastFoe: this.lastFoe, scientist: this.scientist, route: this.route, fightDone: this.fightDone, offeredItems: this.offeredItems, eventDone: this.eventDone, claimed: this.claimed,
-      foeStatus: this.foeStatus, twice: this.twice, battled: this.battled
+      foeStatus: this.foeStatus, twice: this.twice, battled: this.battled, lost: this.lost
     });
   }
   save() {
@@ -353,6 +356,18 @@ export class Run {
     return st?.chosen != null ? st.options[st.chosen]?.event ?? null : null;
   }
 
+  /**
+   * The run is over without beating this foe: all hearts gone, or blown out of the den. The foe you lost to is not
+   * caught, but everything beaten before it was, and you can still keep one of those.
+   */
+  loseRun() {
+    this.mark();
+    this.lost = true;
+    this.foeStatus = null; this.twice = false;
+    if (this.dmx.active) this.dmx = { ...this.dmx, active: false, left: 0 };
+    this.tab = 'after'; this.fightDone = true;
+  }
+
   /** The Pokémon actually fought this run, in order (the boss last), each once. Your team's rentals are not included. */
   fought(): string[] { return [...new Set(this.battled)]; }
 
@@ -399,7 +414,7 @@ export class Run {
     this.battle = 1; this.tab = 'start'; this.startOptions = [null, null, null]; this.next = {}; this.foe = null;
     this.turn = 1; this.dmx = freshMeter(); this.hearts = LIVES; this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
     this.lastFoe = null; this.scientist = null; this.route = emptyRoute(); this.fightDone = false; this.offeredItems = [];
-    this.eventDone = false; this.claimed = null; this.foeStatus = null; this.twice = false; this.battled = [];
+    this.eventDone = false; this.claimed = null; this.foeStatus = null; this.twice = false; this.battled = []; this.lost = false;
     this.history = []; this.canUndo = false;
   }
 }

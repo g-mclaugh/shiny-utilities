@@ -227,3 +227,20 @@ describe('opening draft', () => {
     expect(r.startOptions).toContain(c);
   });
 });
+
+describe('losing the run', () => {
+  it('ends on the shiny check with only the Pokémon beaten before, not the one you lost to', () => {
+    const r = solo();
+    r.setFoe(find('Vaporeon').id);
+    r.defeated();
+    r.nextBattle?.();
+    r.setFoe(find('Ivysaur').id);
+    r.tab = 'fight';
+    r.loseRun();
+    expect(r.lost).toBe(true);
+    expect(r.tab).toBe('after');
+    expect(r.fought()).toEqual([find('Vaporeon').id]);
+    r.undo();
+    expect(r.lost).toBe(false);
+  });
+});

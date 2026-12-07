@@ -52,6 +52,11 @@
     return tags.find((x) => x.startsWith('don’t start')) ?? tags.find((x) => x.startsWith('save PP')) ?? tags.find((x) => x.startsWith('super') || x.startsWith('resisted') || x.startsWith('immune') || x === 'no effect' || x === 'no PP left') ?? tags.find((x) => x.startsWith('you get Dynamax')) ?? '';
   }
   function take() { run.takeTurn(move, who); }
+  let confirmLose = $state(false);
+  function lose() {
+    if (!confirmLose) { confirmLose = true; setTimeout(() => (confirmLose = false), 4000); return; }
+    confirmLose = false; run.loseRun();
+  }
   function won() { run.takeTurn(move, who); run.defeated(); }
 </script>
 
@@ -134,6 +139,8 @@
       <button type="button" class="dm-btn won" onclick={won}>{final ? 'Boss defeated ✓' : 'Foe defeated ✓'}</button>
       <button type="button" class="dm-btn sm" onclick={() => run.shockwave()} title="The foe sent out a shockwave that nullified stat changes and abilities">Shockwave hit</button>
     </div>
+    <!-- ends the run: needs a second tap so a mis-tap can't end it, and Undo brings it back -->
+    <button type="button" class="dm-btn sm lose" class:arm={confirmLose} onclick={lose}>{confirmLose ? 'Tap again: the run is over' : run.hearts <= 0 ? 'Out of hearts: end the run' : 'Lost all hearts / blown out of the den'}</button>
     {#if stageText || run.abilitiesOff}<div class="dm-note">{stageText ? `You: ${stageText}` : ''}{run.abilitiesOff ? ' · abilities off' : ''}</div>{/if}
 
     {#if claim && claim.verdict !== 'none'}
@@ -191,6 +198,8 @@
   .recap { font-size: 12px; font-weight: 600; opacity: 0.8; }
   .acts { margin-top: 10px; }
   .won { flex: 1; }
+  .lose { width: 100%; margin-top: 8px; color: #fca5a5; border-color: #7f1d1d; }
+  .lose.arm { background: #7f1d1d; color: #fff; }
   .claim { margin-top: 10px; }
   .more { margin-top: 12px; }
   .more summary { cursor: pointer; color: var(--mut); font-size: 13px; }
