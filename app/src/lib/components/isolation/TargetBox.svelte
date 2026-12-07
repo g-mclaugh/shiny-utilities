@@ -33,7 +33,7 @@
   </div>
 {:else if T}
   <div class="target">
-    <MonPeek mon={svMon(T)}><Sprite file={T.shiny} size={64} /></MonPeek>
+    <MonPeek mark={false} mon={svMon(T)}><Sprite file={T.shiny} size={64} /></MonPeek>
     <div><b>{cap(T.name)}</b> <small>#{T.dex}</small><br />
       {#each types as t (t)}<button class="chip tsel" class:cur={t === ctl.type} onclick={() => ctl.setType(t)}><TypeChip {t} /></button>{' '}{/each}
       <div class="note">Choose the type to force with Encounter Power</div>

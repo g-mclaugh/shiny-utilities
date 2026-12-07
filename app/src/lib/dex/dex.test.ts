@@ -20,3 +20,21 @@ describe('dex csv', () => {
   });
   it('owner index', () => { const i = buildOwnerIndex(roster); expect(i.get('25:0')).toBe('pikachu'); });
 });
+
+describe('keysForMon', () => {
+  it('matches a form by its name, and falls back to the regular form', async () => {
+    const { keysForMon, rosterByDex } = await import('./roster');
+    const by = rosterByDex([
+      { k: 'meowth', n: 'Meowth', d: 52, f: '' }, { k: 'meowth-1', n: 'Meowth', d: 52, f: '1', l: 'Alolan' }, { k: 'meowth-2', n: 'Meowth', d: 52, f: '2', l: 'Galarian' },
+      { k: 'tauros', n: 'Tauros', d: 128, f: '' }, { k: 'tauros-1', n: 'Tauros', d: 128, f: '1', l: 'Paldean Combat Breed' }, { k: 'tauros-2', n: 'Tauros', d: 128, f: '2', l: 'Paldean Blaze Breed' },
+      { k: 'wooper', n: 'Wooper', d: 194, f: '' }, { k: 'wooper-f', n: 'Wooper', d: 194, f: 'f' }
+    ]);
+    expect(keysForMon(by, 52)).toEqual(['meowth']);
+    expect(keysForMon(by, 52, 'Galarian')).toEqual(['meowth-2']);
+    expect(keysForMon(by, 52, 'G-Max')).toEqual(['meowth']);
+    expect(keysForMon(by, 128, 'Paldean')).toEqual(['tauros-1', 'tauros-2']);
+    expect(keysForMon(by, 194)).toEqual(['wooper', 'wooper-f']);
+    expect(keysForMon(by, 52, 'Unknown')).toEqual(['meowth']);
+    expect(keysForMon(by, 9999)).toEqual([]);
+  });
+});

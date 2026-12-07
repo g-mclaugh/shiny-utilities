@@ -133,6 +133,7 @@ a,button,select,summary,label,input[type=checkbox],input[type=radio]{touch-actio
 .topbar .drop nav{flex-direction:column;flex-wrap:nowrap}.topbar .drop nav a{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .topbar nav a small{font-weight:600;font-size:11px;opacity:.75}
 .topbar .drop .tools{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:8px}.topbar .drop .tools>*{justify-content:center}
+@media(hover:hover){.topbar nav a:not(.on):hover,.topbar .grpbtn:not(.on):hover,.topbar .backup:not(.on):hover,.topbar .dexsw:hover,.topbar .drop .chip:hover{background:#323f66;border-color:#5a6ea6;color:var(--txt)}.topbar .brand:hover{color:var(--acc)}}
 @media(max-width:760px){
   .topbar{padding:8px 12px;gap:8px;padding-top:calc(8px + env(safe-area-inset-top))}
   .topbar .brand{font-size:15px}
@@ -146,6 +147,7 @@ a,button,select,summary,label,input[type=checkbox],input[type=radio]{touch-actio
   .topbar .menu nav,.topbar .drop nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .topbar .menu nav a,.topbar .drop nav a{padding:11px 12px;text-align:center;font-size:14px;flex-direction:column;align-items:center;justify-content:center;gap:1px}
   .topbar .drop .tools{flex-direction:row;border:0;padding:0}.topbar .drop .tools>*{flex:1}
+  .topbar .menu>.dexsw{order:-1}
   .topbar .menu .sp{display:none}
   .topbar .menu .dexsw,.topbar .menu .chip{justify-content:center;min-height:42px}
   .shell>main{padding-left:max(0px,env(safe-area-inset-left));padding-right:max(0px,env(safe-area-inset-right))}
@@ -156,3 +158,6 @@ a,button,select,summary,label,input[type=checkbox],input[type=radio]{touch-actio
   input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}
   .chip,.seg button,button.chip{min-height:36px}
 }
+
+/* "Use my dex": a shiny you already have */
+.ownmk{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--gold,#facc15);color:#1a1300;font-size:11px;font-weight:800;line-height:1;vertical-align:middle;flex:none}

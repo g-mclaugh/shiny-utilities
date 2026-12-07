@@ -44,13 +44,13 @@
             {#if g.id === 'sv'}
               <div class="tools">
                 <button type="button" class="chip" onclick={() => { drop = null; menu = false; openPlanner(); }}>🧮 Herba planner</button>
-                <button type="button" class="dexsw" class:on={$useDex} role="switch" aria-checked={$useDex} onclick={() => useDex.update((v) => !v)} title="Mark Pokémon you already own (from My dex and My collection) in the isolation hunter and outbreak finder"><span class="sw"></span>📘 Use my dex</button>
               </div>
             {/if}
           </div>
         </div>
       {/each}
       <span class="sp"></span>
+      <button type="button" class="dexsw" class:on={$useDex} role="switch" aria-checked={$useDex} onclick={() => useDex.update((v) => !v)} title="Mark the shinies you already have (from My dex and My collection) everywhere on the site"><span class="sw"></span>📘 Use my dex</button>
       <a class="backup" href={resolve('/backup', {})} class:on={on('/backup')}>💾 Backup</a>
     </div>
   </header>

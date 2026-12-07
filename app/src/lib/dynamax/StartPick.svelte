@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ownsMon } from '#lib/dex/stores';
   import MonPicker from './MonPicker.svelte';
   import MonBadge from './MonBadge.svelte';
   import Fork from './Fork.svelte';
@@ -29,7 +30,7 @@
     {#if top.length}
       <div class="tops">
         {#each top as t, i (t.mon.id)}
-          <button type="button" class="tile" onclick={() => choose(t.mon.id)} title={displayName(t.mon)}><i class="n">{i + 1}</i><Sprite file={spriteFile(t.mon)} size={44} shiny={false} /><span class="nm">{t.mon.form ? `${t.mon.form} ` : ''}{t.mon.name}</span>{#if t.mon.gmax}<b class="gx">G-Max</b>{/if}</button>
+          <button type="button" class="tile" onclick={() => choose(t.mon.id)} title={displayName(t.mon)}><i class="n">{i + 1}</i><Sprite file={spriteFile(t.mon)} size={44} shiny={false} /><span class="nm">{t.mon.form ? `${t.mon.form} ` : ''}{t.mon.name}</span>{#if $ownsMon(t.mon.dex, t.mon.form)}<span class="ownmk" title="You have this shiny">✓</span>{/if}{#if t.mon.gmax}<b class="gx">G-Max</b>{/if}</button>
         {/each}
       </div>
     {/if}

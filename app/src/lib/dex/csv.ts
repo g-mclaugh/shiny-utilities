@@ -14,7 +14,8 @@ export const isLoc = (k: string) => /^(TBE|[A-Z]{2,6}(-E)?)$/.test(k) && k !== '
 
 const cell = (v: unknown) => { const s = String(v ?? ''); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 
-export interface RosterRow { k: string; n: string; d: number; f: string }
+/** `l` is the form's name ("Alolan", "East Sea") for a form that has one. */
+export interface RosterRow { k: string; n: string; d: number; f: string; l?: string }
 
 export function describe(s: Stat): string {
   if (s.k === 'have') return 'In Home, complete';

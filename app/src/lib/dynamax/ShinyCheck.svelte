@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ownsMon } from '#lib/dex/stores';
   import Sprite from '#lib/components/Sprite.svelte';
   import { displayName } from './calc';
   import { spriteFile } from './types';
@@ -21,7 +22,7 @@
     {#if list.length}<span class="h"></span><span class="h">Normal</span><span class="h">Shiny ✨</span>{/if}
     {#if !list.length}<span class="dm-note" style="grid-column:1/-1">{run.lost ? 'No Pokémon were beaten before the run ended, so there is nothing to keep.' : 'No fights were logged in this run.'}</span>{/if}
     {#each list as m (m.id)}
-      <span class="nm">{displayName(m).replace(' (G-Max)', '')}{#if m.boss}<br /><span class="dm-note">boss</span>{/if}</span>
+      <span class="nm">{displayName(m).replace(' (G-Max)', '')}{#if $ownsMon(m.dex, m.form)} <span class="ownmk" title="You have this shiny">✓ yours</span>{/if}{#if m.boss}<br /><span class="dm-note">boss</span>{/if}</span>
       <span class="im"><Sprite file={spriteFile(m)} size={72} shiny={false} /></span>
       <span class="im sh"><Sprite file={spriteFile(m)} size={72} shiny={true} /></span>
     {/each}

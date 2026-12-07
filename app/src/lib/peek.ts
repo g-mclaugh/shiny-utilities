@@ -6,7 +6,7 @@ import type { Hit as DenHit } from '#lib/swsh/logic';
 import { rateOf, type Hit as LgHit } from '#lib/lgpe/logic';
 
 /** What the Pokémon card needs to know about a Pokémon. `fl` is set for regional/special forms, which get no extra forms. */
-export interface PeekMon { d: number; n: string; file: string; fl?: string; noForms?: boolean }
+export interface PeekMon { d: number; n: string; file: string; fl?: string; noForms?: boolean; /** form number, when the page knows it (Scarlet/Violet data) */ form?: number }
 /** One row of the card's "where" list. A number `rate` draws a percentage and bar; otherwise `side` is shown in its place. */
 export interface PeekPlace { id: string; name: string; icon: string; sub?: string; rate?: number | null; side?: string; tag?: { text: string; cls: string } }
 
@@ -61,7 +61,7 @@ export function arceusPlaces(where: { area: string; kind: 'mo' | 'mmo' }[]): Pee
 
 /** A Scarlet/Violet species entry as a card Pokémon. Its sprite file is the shiny one; forms other than the default get no extra forms. */
 export function svMon(sp: { dex: number; form: number; name: string; shiny: string }): PeekMon {
-  return { d: sp.dex, n: cap(sp.name), file: sp.shiny, noForms: sp.form !== 0 };
+  return { d: sp.dex, n: cap(sp.name), file: sp.shiny, noForms: sp.form !== 0, form: sp.form };
 }
 
 /** A Pokémon known only by national dex number (collection, hunts). */
