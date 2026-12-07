@@ -10,6 +10,8 @@
   import BdspView from '#lib/locator/BdspView.svelte';
   import BdspWild from '#lib/locator/BdspWild.svelte';
   import ZaWild from '#lib/locator/ZaWild.svelte';
+  import HgssWild from '#lib/locator/HgssWild.svelte';
+  import DpptWild from '#lib/locator/DpptWild.svelte';
   import SvWild from '#lib/locator/SvWild.svelte';
   import PlaWild from '#lib/locator/PlaWild.svelte';
   import AllGamesView from '#lib/locator/AllGamesView.svelte';
@@ -44,6 +46,8 @@
   {:else if choice.game === 'sv'}<SvWild />
   {:else if choice.game === 'pla'}{#if choice.mode === 'outbreaks'}<PlaView />{:else}<PlaWild />{/if}
   {:else if choice.game === 'plza'}<ZaWild />
+  {:else if choice.game === 'hgss'}<HgssWild />
+  {:else if choice.game === 'dppt'}<DpptWild />
   {/if}
 </div>
 

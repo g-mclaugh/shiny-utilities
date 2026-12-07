@@ -12,6 +12,7 @@
   import type { WildData as PlaWildData } from '#lib/arceus/wild';
   import type { GuData } from '#lib/bdsp/logic';
   import type { RegionalData } from '#lib/regional/wild';
+  import { REGIONAL_GAMES } from '#lib/regional/games';
   import SearchBox from './SearchBox.svelte';
   import VersionTag from './VersionTag.svelte';
   import { searchAll, type AllSources } from './allgames';
@@ -27,8 +28,8 @@
     Promise.all([
       loadJSON<LgData>('data/lgpe_locations.json'), loadJSON<WildData>('data/swsh_wild.json'), loadJSON<DenData>('data/swsh_dens.json'),
       loadJSON<PlaData>('data/pla_outbreaks.json'), loadJSON<PlaWildData>('data/pla_wild.json'), loadJSON<GuData>('data/bdsp_gu.json'), loadJSON<SvData>('data/sv_cells.json'),
-      loadJSON<RegionalData>('data/bdsp_wild.json'), loadJSON<RegionalData>('data/za_wild.json')
-    ]).then(([lgpe, wild, dens, pla, plaWild, gu, sv, bdsp, za]) => (src = { lgpe, wild, dens, pla, plaWild, gu, sv, regional: [{ title: 'Brilliant Diamond / Shining Pearl', data: bdsp }, { title: 'Legends: Z-A', data: za }] }), () => (failed = true));
+      Promise.all(REGIONAL_GAMES.map((g) => loadJSON<RegionalData>(g.file).then((data) => ({ title: g.title, data }))))
+    ]).then(([lgpe, wild, dens, pla, plaWild, gu, sv, regional]) => (src = { lgpe, wild, dens, pla, plaWild, gu, sv, regional }), () => (failed = true));
   });
 
   const results = $derived(src ? searchAll(src, query) : []);
@@ -36,7 +37,7 @@
 
 <div class="view">
   <h2 class="mh">All games <span class="tag">every game where a Pokémon spawns</span></h2>
-  <div class="note">Search once to see where a Pokémon can be found in Let's Go, Sword / Shield, Brilliant Diamond / Shining Pearl and Legends: Arceus. Each result opens that game's own view, with its map or detail, on the same search. Scarlet and Violet are not here; they have the Isolation hunter instead.</div>
+  <div class="note">Search once to see where a Pokémon can be found in every game on the Locator. Each result opens that game's own view, with its map or detail, on the same search.</div>
 
   {#if failed}<div class="note" style="margin-top:12px">Could not load the spawn data. Reload the page to try again.</div>
   {:else if !src}<div class="note" style="margin-top:12px">Loading…</div>

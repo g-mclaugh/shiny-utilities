@@ -86,7 +86,7 @@ for slug, tables in raw['out'].items():
             rows.sort(key=lambda r: (-(r[1] or 0), r[2], mons[r[0]][1]))
             if rows: groups.append({'m': method(label), 'rows': rows})
         if groups: out_parts.append({'name': sub, 'groups': groups})
-    locs.append({'id': slug, 'name': name, 'kind': kind(slug, name), 'parts': out_parts})
+    locs.append({'id': re.sub(r'[^a-z0-9]', '', slug), 'name': name, 'kind': kind(slug, name), 'parts': out_parts})
 
 data = {
     'game': 'bdsp', 'versions': ['bd', 'sp'],

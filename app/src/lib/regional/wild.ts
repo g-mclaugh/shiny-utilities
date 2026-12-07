@@ -6,15 +6,15 @@ import type { VKey } from '#lib/locator/versions';
 
 /** [national dex, display name, sprite file, form label as in the dex roster ("Alolan", "East Sea") when not the base form] */
 export type MonRow = [number, string, string, string?];
-/** [mon index, rate % or null, min level, max level, version: 0 both, 1 first version only, 2 second version only] */
-export type SpawnRow = [number, number | null, number, number, 0 | 1 | 2];
+/** [mon index, rate % or null, min level, max level, versions: 0 every version, else a bitmask of `versions` indexes (1 = first, 2 = second, 4 = third)] */
+export type SpawnRow = [number, number | null, number, number, number];
 export interface Group { m: number; rows: SpawnRow[] }
 export interface Part { name: string; groups: Group[] }
 export type PlaceKind = 'route' | 'town' | 'place';
 export interface Place { id: string; name: string; kind: PlaceKind; parts: Part[] }
 export interface RegionalData {
   game: string;
-  /** two for paired games (the second index of a row's version flag), none for a single game */
+  /** the versions a row's bitmask refers to; none for a single game */
   versions: VKey[];
   source: { name: string; url: string };
   methods: string[];
@@ -25,8 +25,15 @@ export interface RegionalData {
 /** 'both' shows everything; a version key hides the other version's exclusives. */
 export type VerPick = 'both' | VKey;
 
-export const inVersion = (data: RegionalData, v: 0 | 1 | 2, pick: VerPick) => pick === 'both' || v === 0 || data.versions[v - 1] === pick;
-export const verOf = (data: RegionalData, v: 0 | 1 | 2): VKey | undefined => (v ? data.versions[v - 1] : undefined);
+export const inVersion = (data: RegionalData, v: number, pick: VerPick) => pick === 'both' || v === 0 || !!(v & (1 << data.versions.indexOf(pick)));
+/** The versions a row is limited to; empty when it is in every version. */
+export function versOf(data: RegionalData, v: number): VKey[] {
+  const all = (1 << data.versions.length) - 1;
+  if (!v || (v & all) === all) return [];
+  return data.versions.filter((_, i) => v & (1 << i));
+}
+/** The one version a row is limited to, when it is exactly one. */
+export const verOf = (data: RegionalData, v: number): VKey | undefined => { const vs = versOf(data, v); return vs.length === 1 ? vs[0] : undefined; };
 export const levelText = (lo: number, hi: number) => (lo === hi ? `${lo}` : `${lo}–${hi}`);
 export const rateText = (r: number | null) => (r === null ? '—' : `${Math.round(r * 10) / 10}%`);
 
@@ -41,7 +48,7 @@ export function matchMons(data: RegionalData, query: string): number[] {
   return n ? data.mons.flatMap((m, i) => (norm(m[1]).startsWith(n) ? [i] : [])) : [];
 }
 
-export interface Hit { place: Place; part: string; method: string; rate: number | null; lo: number; hi: number; v: 0 | 1 | 2 }
+export interface Hit { place: Place; part: string; method: string; rate: number | null; lo: number; hi: number; v: number }
 export interface Found { mon: number; d: number; name: string; file: string; fl?: string; hits: Hit[] }
 
 /** Every place that lists the matching Pokémon, in the game's place order; best rate first within a place. */
@@ -56,7 +63,7 @@ export function findSpecies(data: RegionalData, query: string, pick: VerPick): F
         for (const g of p.groups)
           for (const r of g.rows)
             if (r[0] === mi && inVersion(data, r[4], pick)) hits.push({ place, part: p.name, method: data.methods[g.m], rate: r[1], lo: r[2], hi: r[3], v: r[4] });
-    if (hits.length) out.push({ mon: mi, d, name, file, fl, hits });
+    if (hits.length) out.push({ mon: mi, d, name, file, fl, hits: collapseTimes(hits) });
   }
   return out.sort((a, b) => a.d - b.d || a.name.localeCompare(b.name));
 }
@@ -79,4 +86,28 @@ export function methodIcon(method: string): string {
   if (m.includes('alpha')) return '🔺';
   if (m.includes('fixed') || m.includes('static') || m.includes('gift')) return '⭐';
   return '🌿';
+}
+
+const TIMES = [['morning', 'day', 'night'], ['spring', 'summer', 'autumn', 'winter']];
+/**
+ * Merge hits that differ only by time of day (or season) into one line: "Grass · morning / night", or just "Grass"
+ * when it is the same at every time. Keeps the first hit's position.
+ */
+export function collapseTimes(hits: Hit[]): Hit[] {
+  const out: Hit[] = [], seen = new Map<string, { h: Hit; ts: string[] }>();
+  for (const h of hits) {
+    const m = /^(.*) · (morning|day|night|spring|summer|autumn|winter)$/.exec(h.method);
+    if (!m) { out.push(h); continue; }
+    const k = [h.place.id, h.part, m[1], h.rate, h.lo, h.hi, h.v].join('|');
+    const cur = seen.get(k);
+    if (cur) { cur.ts.push(m[2]); continue; }
+    const copy = { ...h, method: m[1] };
+    seen.set(k, { h: copy, ts: [m[2]] });
+    out.push(copy);
+  }
+  for (const { h, ts } of seen.values()) {
+    const fam = TIMES.find((f) => f.includes(ts[0]))!;
+    if (ts.length < fam.length) h.method = `${h.method} · ${fam.filter((t) => ts.includes(t)).join(' / ')}`;
+  }
+  return out;
 }

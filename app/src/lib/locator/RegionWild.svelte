@@ -12,7 +12,7 @@
   import { loadJSON } from '#lib/data';
   import { persisted } from '#lib/persist';
   import type { SchematicSpec } from '#lib/regional/schematic';
-  import { findSpecies, inVersion, levelText, methodIcon, placesOf, rateText, verOf, withSpawns, type Found, type RegionalData, type VerPick } from '#lib/regional/wild';
+  import { findSpecies, inVersion, levelText, methodIcon, placesOf, rateText, versOf, withSpawns, type Found, type RegionalData, type VerPick } from '#lib/regional/wild';
 
   /**
    * The Locator view for a game whose map is a region of routes, towns and dungeons, drawn by the site (SchematicMap)
@@ -55,9 +55,9 @@
     for (const h of [...f.hits].sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1))) {
       const p = out.find((x) => x.id === h.place.id);
       if (p) { p.n++; continue; }
-      const v = verOf(data!, h.v);
+      const vs = versOf(data!, h.v);
       out.push({ id: h.place.id, name: h.place.name + (h.part && h.part !== 'Main Area' ? ` (${h.part})` : ''), icon: methodIcon(h.method), rate: h.rate, side: h.method, n: 0,
-        sub: `${h.method} · Lv ${levelText(h.lo, h.hi)}`, tag: both && v ? { text: `${VERSION_NAME[v]} only`, cls: v } : undefined });
+        sub: `${h.method} · Lv ${levelText(h.lo, h.hi)}`, tag: both && vs.length ? { text: `${vs.map((x) => VERSION_NAME[x]).join(' / ')} only`, cls: vs[0] } : undefined });
     }
     return out.map(({ n, ...p }) => ({ ...p, sub: p.sub + (n ? ` · +${n} more here` : '') }));
   }
@@ -68,7 +68,7 @@
   {#snippet options()}
     {#if data && data.versions.length > 1}
       <div class="seg">
-        <button class:on={pick === 'both'} onclick={() => pickStore.set('both')}>Both games</button>
+        <button class:on={pick === 'both'} onclick={() => pickStore.set('both')}>{data.versions.length > 2 ? 'All games' : 'Both games'}</button>
         {#each data.versions as v (v)}<button class:on={pick === v} onclick={() => pickStore.set(v)}>{VERSION_NAME[v]}</button>{/each}
       </div>
     {/if}
@@ -84,10 +84,10 @@
           <span class="mut">{f.hits.length} spawn{f.hits.length === 1 ? '' : 's'}</span>
           <ul>
             {#each f.hits as h, i (i)}
-              {@const v = verOf(data!, h.v)}
+              {@const vs = versOf(data!, h.v)}
               <li>
                 <button class="lnk" onclick={() => open(h.place.id)}>{h.place.name}</button>{#if h.part && h.part !== 'Main Area'} <span class="mut">({h.part})</span>{/if}
-                · {h.method}{#if h.rate !== null} · <b>{rateText(h.rate)}</b>{/if} · Lv {levelText(h.lo, h.hi)}{#if both && v} <VersionTag {v} only />{/if}
+                · {h.method}{#if h.rate !== null} · <b>{rateText(h.rate)}</b>{/if} · Lv {levelText(h.lo, h.hi)}{#if both}{#each vs as v (v)} <VersionTag {v} only={vs.length === 1} />{/each}{/if}
               </li>
             {/each}
           </ul>
@@ -119,10 +119,10 @@
               <tbody>
                 {#each rows as r, ri (ri)}
                   {@const [d, n, f, fl] = data.mons[r[0]]}
-                  {@const v = verOf(data, r[4])}
+                  {@const vs = versOf(data, r[4])}
                   <tr class:hl={query.trim() && foundMons.has(r[0])}>
                     <td><MonPeek mon={{ d, n, file: f, fl, noForms: !!fl }} places={() => { const ff = foundFor(r[0]); return ff ? peekPlaces(ff) : []; }} note={both ? undefined : 'this game'} onplace={open}><Sprite file={f} size={32} shiny={false} /></MonPeek></td>
-                    <td>{n}{#if both && v} <VersionTag {v} />{/if}</td>
+                    <td>{n}{#if both}{#each vs as v (v)} <VersionTag {v} />{/each}{/if}</td>
                     <td class="r">{rateText(r[1])}</td>
                     <td class="r">Lv {levelText(r[2], r[3])}</td>
                   </tr>

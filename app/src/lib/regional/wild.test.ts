@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findSpecies, matchMons, placesOf, withSpawns, levelText, rateText, type RegionalData } from './wild';
+import { collapseTimes, findSpecies, matchMons, placesOf, withSpawns, levelText, rateText, type RegionalData } from './wild';
 
 const data: RegionalData = {
   game: 'bdsp', versions: ['bd', 'sp'], source: { name: 's', url: 'u' },
@@ -34,5 +34,15 @@ describe('regional wild', () => {
     expect(levelText(2, 5)).toBe('2–5');
     expect(rateText(null)).toBe('—');
     expect(rateText(12.5)).toBe('12.5%');
+  });
+});
+
+describe('collapseTimes', () => {
+  const place = data.locs[0];
+  const h = (method: string, rate: number) => ({ place, part: '', method, rate, lo: 2, hi: 3, v: 0 });
+  it('merges the same spawn across times', () => {
+    expect(collapseTimes([h('Grass · morning', 10), h('Grass · day', 10), h('Grass · night', 10)]).map((x) => x.method)).toEqual(['Grass']);
+    expect(collapseTimes([h('Grass · morning', 10), h('Grass · night', 10), h('Grass · day', 20)]).map((x) => x.method)).toEqual(['Grass · morning / night', 'Grass · day']);
+    expect(collapseTimes([h('Surfing', 5)]).map((x) => x.method)).toEqual(['Surfing']);
   });
 });

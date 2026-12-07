@@ -101,6 +101,21 @@ a.serebii{display:inline-block;margin-top:4px;font-size:12px;color:#7dd3fc}a.ser
 .vtag.sp{color:#f9a8d4;background:rgba(249,168,212,.14)}
 .vtag.scarlet{color:#ff7a59;background:rgba(255,122,89,.14)}
 .vtag.violet{color:#b18cff;background:rgba(177,140,255,.14)}
+.vtag.gold,.vtag.heartgold{color:#f2c14e;background:rgba(242,193,78,.13)}
+.vtag.silver,.vtag.soulsilver{color:#c7d0de;background:rgba(199,208,222,.12)}
+.vtag.crystal{color:#67e8f9;background:rgba(103,232,249,.12)}
+.vtag.ruby,.vtag.omegaruby,.vtag.firered{color:#ff6b6b;background:rgba(255,107,107,.13)}
+.vtag.sapphire,.vtag.alphasapphire{color:#60a5fa;background:rgba(96,165,250,.14)}
+.vtag.emerald,.vtag.leafgreen{color:#4ade80;background:rgba(74,222,128,.12)}
+.vtag.diamond{color:#93c5fd;background:rgba(147,197,253,.13)}
+.vtag.pearl{color:#f9a8d4;background:rgba(249,168,212,.13)}
+.vtag.platinum{color:#cbd5e1;background:rgba(203,213,225,.12)}
+.vtag.black,.vtag.black2{color:#a3a3a3;background:rgba(163,163,163,.14)}
+.vtag.white,.vtag.white2{color:#f5f5f5;background:rgba(245,245,245,.1)}
+.vtag.x{color:#60a5fa;background:rgba(96,165,250,.14)}
+.vtag.y{color:#f87171;background:rgba(248,113,113,.14)}
+.vtag.sun,.vtag.ultrasun{color:#fb923c;background:rgba(251,146,60,.14)}
+.vtag.moon,.vtag.ultramoon{color:#a78bfa;background:rgba(167,139,250,.14)}
 
 
 /* Locator views (shared by every game's view; lib/locator/*) */
