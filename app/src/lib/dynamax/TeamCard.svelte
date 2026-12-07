@@ -37,7 +37,7 @@
       </div>
     {/each}
   </div>
-  {#if run.allies > 0}<p class="dm-note" style="margin:10px 0 0">CPU teammates pick moves almost at random, so the advisor only ever suggests who should claim or trade among people.</p>{/if}
+  <p class="dm-note" style="margin:10px 0 0">The team is always four: CPUs fill any slot without a person. A CPU’s Pokémon is optional, but entering it helps the route planner. CPUs pick moves almost at random and never Dynamax, so the advisor only suggests claims and trades for people.</p>
 </section>
 
 <style>

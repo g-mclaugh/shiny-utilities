@@ -42,9 +42,9 @@
         <div class="dm-note" style="margin-bottom:6px">Final boss you are going for</div>
         <MonPicker advisor={run.advisor} value={run.target || null} onpick={(id) => (run.target = id ?? '')} placeholder="Legendary or Ultra Beast…" pool="bosses" />
         <div class="dm-row" style="margin-top:12px">
-          <span class="dm-note">Group size</span>
-          <span class="dm-row" style="gap:4px" role="group" aria-label="Group size">
-            {#each [1, 2, 3, 4] as n}<button type="button" class="dm-btn sm" class:on={run.members.length === n} aria-pressed={run.members.length === n} onclick={() => run.setSize(n)}>{n === 1 ? 'Solo' : n}</button>{/each}
+          <span class="dm-note">Other people with you</span>
+          <span class="dm-row" style="gap:4px" role="group" aria-label="Other people in the lobby">
+            {#each [0, 1, 2, 3] as n}<button type="button" class="dm-btn sm" class:on={run.humans === n} aria-pressed={run.humans === n} onclick={() => run.setPeople(n)}>{n === 0 ? 'None' : n}</button>{/each}
           </span>
           <button type="button" class="dm-btn sm" style="margin-left:auto" onclick={reset}>{confirmReset ? 'Tap again to clear this run' : 'New run'}</button>
         </div>
@@ -55,7 +55,7 @@
       </section>
     {:else}
       <div class="dm-row mini">
-        <span class="dm-note">vs <b>{run.boss?.name ?? '?'}</b> · {run.members.length === 1 ? 'solo' : `${run.members.length} players`}</span>
+        <span class="dm-note">vs <b>{run.boss?.name ?? '?'}</b> · {run.humans === 0 ? 'you + 3 CPUs' : `you + ${run.humans} ${run.humans === 1 ? 'person' : 'people'}${run.humans < 3 ? ` + ${3 - run.humans} CPU${run.humans === 2 ? '' : 's'}` : ''}`}</span>
         <button type="button" class="dm-btn sm" onclick={() => (setup = true)}>Setup</button>
         <button type="button" class="dm-btn sm" onclick={reset}>{confirmReset ? 'Tap again to clear' : 'New run'}</button>
       </div>
