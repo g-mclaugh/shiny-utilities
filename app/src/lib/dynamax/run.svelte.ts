@@ -2,7 +2,7 @@ import { loadJSON } from '#lib/data';
 import { Advisor, type Plan } from './advisor';
 import { basePP } from './calc';
 import {
-  FORKS, HP_FRAC, LIVES, emptyRoute, freshMeter,
+  FORKS, HP_FRAC, LIVES, emptyRoute, freshMeter, passEnergy,
   type DexData, type DynamaxMeter, type HpState, type Member, type Mon, type NextInfo, type RouteOption, type RouteStage, type Stages, type Status
 } from './types';
 
@@ -82,11 +82,13 @@ export class Run {
   private turnsUntilMine(): number | null {
     const n = this.members.length;
     let { holder, meter, active, left } = this.dmx;
+    const used = [...(this.dmx.used ?? [])];
+    if (used.includes(0) && !(active && holder === 0)) return null; // you have had your Dynamax this fight
     for (let t = 0; t <= 12; t++) {
       if (!active && holder === 0 && meter >= 3) return t;
       // simulate one turn
-      if (active) { left -= 1; if (left <= 0) { active = false; meter = 0; holder = (holder + 1) % n; } }
-      else if (meter >= 3) { if (this.members[holder]?.kind === 'human') { active = true; left = 2; } else holder = (holder + 1) % n; }
+      if (active) { left -= 1; if (left <= 0) { active = false; meter = 0; holder = passEnergy(holder, n, used); } }
+      else if (meter >= 3) { if (this.members[holder]?.kind === 'human') { active = true; left = 2; used.push(holder); } else holder = passEnergy(holder, n, used); }
       else meter += 1;
     }
     return null;
@@ -238,7 +240,7 @@ export class Run {
     const mon = a?.mon(me.mon);
     if (!a) return;
     this.mark();
-    if (who != null && !(this.dmx.active && this.dmx.holder === who)) this.dmx = { holder: who, meter: 3, active: true, left: 3 };
+    if (who != null && !(this.dmx.active && this.dmx.holder === who)) this.dmx = { holder: who, meter: 3, active: true, left: 3, used: [...new Set([...(this.dmx.used ?? []), who])] };
     if (!mon || k == null) { this.tick(); return; }
     const asMax = this.dmx.active && this.dmx.holder === 0;
     const pp = me.pp ?? basePP(mon, a.d.moves);
@@ -267,10 +269,10 @@ export class Run {
     const n = this.members.length;
     if (d.active) {
       d.left -= 1;
-      if (d.left <= 0) { d.active = false; d.left = 0; d.meter = 0; d.holder = (d.holder + 1) % n; }
+      if (d.left <= 0) { d.active = false; d.left = 0; d.meter = 0; d.holder = passEnergy(d.holder, n, d.used); }
     } else if (d.meter >= 3) {
       // the holder could have Dynamaxed this turn and didn't (that is set before the tick), so the energy passes on; CPUs never use it
-      d.holder = (d.holder + 1) % n;
+      d.holder = passEnergy(d.holder, n, d.used);
     } else d.meter += 1;
     this.dmx = d;
   }
@@ -361,7 +363,9 @@ export class Run {
     if (this.foe) this.battled = [...this.battled, this.foe];
     this.foeStatus = null; this.twice = false;
     this.tab = 'after'; this.fightDone = true;
+    // a new fight: everyone may Dynamax again, and the order carries on from where it stopped
     if (this.dmx.active) this.dmx = { ...this.dmx, active: false, left: 0, meter: 0, holder: (this.dmx.holder + 1) % this.members.length };
+    this.dmx = { ...this.dmx, used: [] };
     this.turn = 1;
     this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
     this.scientist = null; this.offeredItems = []; this.claimed = null; this.eventDone = false;

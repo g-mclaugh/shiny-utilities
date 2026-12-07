@@ -22,7 +22,7 @@
     pp: run.me.pp, hearts: run.hearts, stages: run.stages, foeStages: run.foeStages, boss: final ? null : run.boss,
     status: run.me.status, foeStatus: run.foeStatus, twice: run.twice
   });
-  const advice = $derived(me && foe ? adv.adviseBattle({ me, foe, dyn: run.dyn, dynTurn: run.dynTurn, dmaxIn: run.dmaxIn, holder: run.name(run.dmx.holder), ...common }) : null);
+  const advice = $derived(me && foe ? adv.adviseBattle({ me, foe, dyn: run.dyn, dynTurn: run.dynTurn, dmaxIn: run.dmaxIn, dmaxUsed: (run.dmx.used ?? []).includes(0) && run.dyn !== 'active', holder: run.name(run.dmx.holder), ...common }) : null);
   const call = $derived(advice?.dyn.call);
 
   // ---- this turn's draft: filled in with the advice, changed with a tap, committed with "Take turn"
@@ -49,7 +49,7 @@
   const foeStageText = $derived(Object.entries(run.foeStages).filter(([, v]) => v).map(([k, v]) => `${k} ${v! > 0 ? '+' : ''}${v}`).join(' · '));
   const moveName = (k: number | null) => (k == null ? 'nothing (couldn’t move)' : rows[k] ? (iMax ? (rows[k].cat === 'status' ? 'Max Guard' : rows[k].maxName ?? rows[k].move) : rows[k].move) : '');
   function short(tags: string[]) {
-    return tags.find((x) => x.startsWith('save PP')) ?? tags.find((x) => x.startsWith('super') || x.startsWith('resisted') || x.startsWith('immune') || x === 'no effect' || x === 'no PP left') ?? tags.find((x) => x.startsWith('you get Dynamax')) ?? '';
+    return tags.find((x) => x.startsWith('don’t start')) ?? tags.find((x) => x.startsWith('save PP')) ?? tags.find((x) => x.startsWith('super') || x.startsWith('resisted') || x.startsWith('immune') || x === 'no effect' || x === 'no PP left') ?? tags.find((x) => x.startsWith('you get Dynamax')) ?? '';
   }
   function take() { run.takeTurn(move, who); }
   function won() { run.takeTurn(move, who); run.defeated(); }
@@ -102,11 +102,11 @@
     {:else}
       <div class="dm-row who" role="group" aria-label="Who Dynamaxes this turn">
         {#each run.members as m, i (m.id)}
-          <button type="button" class="dm-btn sm" class:on={who === i} aria-pressed={who === i} onclick={() => (whoPick = i)}>{run.name(i)}{i === run.dmx.holder && run.dmx.meter >= 3 ? ' ⚡' : ''}</button>
+          {#if m.kind !== 'cpu'}<button type="button" class="dm-btn sm" class:on={who === i} aria-pressed={who === i} onclick={() => (whoPick = i)}>{run.name(i)}{i === run.dmx.holder && run.dmx.meter >= 3 ? ' ⚡' : ''}</button>{/if}
         {/each}
         <button type="button" class="dm-btn sm" class:on={who == null} aria-pressed={who == null} onclick={() => (whoPick = null)}>Nobody</button>
       </div>
-      <p class="dm-note" style="margin:2px 0 0">⚡ holds the energy. Pick someone else if the app lost track.</p>
+      <p class="dm-note" style="margin:2px 0 0">{run.members[run.dmx.holder]?.kind === 'cpu' ? `${run.name(run.dmx.holder)} holds the energy; CPUs never Dynamax.` : '⚡ holds the energy.'} Pick someone else if the app lost track.</p>
     {/if}
 
     <div class="step"><span class="n">3</span> Your move <span class="dm-note">(best is already picked)</span></div>
@@ -119,7 +119,7 @@
     <div class="moves" role="group" aria-label="The move you use">
       {#each rows as r, k (r.move)}
         <button type="button" class="mv" class:pick={r.pick} class:sel={move === k} class:out={r.out} aria-pressed={move === k} onclick={() => (movePick = k)}>
-          <span class="top"><TypeChip t={r.type} icon />{#if r.pick}<span class="best">BEST</span>{/if}</span>
+          <span class="top"><TypeChip t={r.type} icon />{#if !iMax && r.tags.some((x) => x.startsWith('two-turn'))}<span class="two">2-TURN</span>{/if}{#if r.pick}<span class="best">BEST</span>{/if}</span>
           <span class="nm">{iMax ? (r.cat === 'status' ? 'Max Guard' : r.maxName ?? r.move) : r.move}</span>
           <span class="sub"><span class:low={r.pp <= 2}>{r.pp}/{r.ppMax} PP</span>{#if short(r.tags)} · {short(r.tags)}{/if}</span>
         </button>
@@ -178,6 +178,7 @@
   .mv.sel { border-color: #34d399; background: #12301f; box-shadow: 0 0 0 2px #34d399 inset; }
   .mv.out { opacity: 0.45; }
   .mv .top { display: flex; gap: 6px; align-items: center; width: 100%; }
+  .mv .two { font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 5px; background: #4a3a12; color: #fde68a; }
   .mv .best { margin-left: auto; font-size: 11px; font-weight: 800; color: #bbf7d0; }
   .mv .nm { font-weight: 700; font-size: 15px; line-height: 1.2; }
   .mv .sub { font-size: 11px; color: var(--mut); }
