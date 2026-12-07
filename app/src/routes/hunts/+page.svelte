@@ -6,11 +6,12 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import OddsControls from '#lib/components/OddsControls.svelte';
+  import GamePicker from '#lib/components/GamePicker.svelte';
   import { hunts, addHunt, addCount, setCount, setNotes, finishHunt, reopenHunt, removeHunt } from '#lib/hunts/store';
-  import { newHunt, collectionPrefill, totals, applicable } from '#lib/hunts/logic';
+  import { newHunt, collectionPrefill, totals, applicable, isEgg } from '#lib/hunts/logic';
   import { GAME_ODDS, gameOdds, type Hunt } from '#lib/hunts/types';
   import { charm } from '#lib/stores';
-  import { oddsFor, rollsFor, fmtN, fmtPct, progress, type OddsInput } from '#lib/odds';
+  import { oddsFor, fmtN, fmtPct, progress, type OddsInput } from '#lib/odds';
   import { loadRoster } from '#lib/dex/roster';
   import type { RosterRow } from '#lib/dex/csv';
   import { norm } from '#lib/types';
@@ -36,7 +37,7 @@
     const g = u.get('game') ?? '';
     openForm();
     if (GAME_ODDS.some((x) => x.id === g)) game = g;
-    odds = { charm: u.get('charm') === '1' || $charm, masuda: u.get('masuda') === '1' };
+    odds = { charm: u.get('charm') === '1' || $charm, masuda: u.get('masuda') === '1', method: u.get('method') ?? (u.get('masuda') === '1' ? 'egg' : undefined) };
     goto(resolve('/hunts', {}), { replace: true, reset: false });
   });
   function start() {
@@ -50,7 +51,8 @@
   const past = $derived($hunts.filter((h) => h.ended));
   const sum = $derived(totals($hunts));
   const od = (h: Hunt) => oddsFor(h.odds);
-  const unit = (h: Hunt) => (h.odds.masuda ? 'eggs' : 'encounters');
+  const unit = (h: Hunt) => (isEgg(h.odds) ? 'eggs' : 'encounters');
+  const draft = $derived(oddsFor(applicable(odds, game)));
   const day = (t: number) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 
   function found(h: Hunt) {
@@ -86,10 +88,10 @@
       {:else}
         <div class="who"><Sprite file="{pickedRow.d}.png" size={56} /><b>{pickedRow.n}</b> <small>#{pickedRow.d}</small> <button class="lnk" onclick={() => (pickedRow = null)}>change</button></div>
         <h2>Game</h2>
-        <div class="seg">{#each GAME_ODDS as g}<button type="button" class:on={game === g.id} onclick={() => (game = g.id)}>{g.label}</button>{/each}</div>
-        <h2>Boosts</h2>
+        <GamePicker bind:game />
+        <h2>Method and boosts</h2>
         <OddsControls {game} bind:odds />
-        <div class="odds"><span class="big">1 in {fmtN(oddsFor(applicable(odds, game)).one)}</span> <small>({rollsFor(applicable(odds, game))} rolls)</small></div>
+        <div class="odds"><span class="big">1 in {fmtN(draft.one)}</span>{#if draft.rolls}<small> ({draft.rolls} rolls)</small>{/if}</div>
         <div class="row"><button class="chip prim" onclick={start}>Start hunting</button><button class="chip" onclick={() => (creating = false)}>Cancel</button></div>
       {/if}
       {#if !pickedRow}<div class="row"><button class="chip" onclick={() => (creating = false)}>Cancel</button></div>{/if}
@@ -105,7 +107,7 @@
         <MonPeek mon={dexMon(h.dex, h.species)}><Sprite file="{h.dex}.png" size={72} /></MonPeek>
         <div class="who2">
           <b class="nm">{h.species}</b> <small>#{h.dex} · {gameOdds(h.game).label} · started {day(h.started)}</small>
-          <div class="note">1 in {fmtN(o.one)} per {h.odds.masuda ? 'egg' : 'encounter'} · 50% by {fmtN(o.half)}, 90% by {fmtN(o.ninety)}</div>
+          <div class="note">1 in {fmtN(o.one)} per {isEgg(h.odds) ? 'egg' : 'encounter'} · 50% by {fmtN(o.half)}, 90% by {fmtN(o.ninety)}</div>
         </div>
         <div class="cnt"><b>{fmtN(h.count)}</b><small>{unit(h)}</small></div>
       </div>

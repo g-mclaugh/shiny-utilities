@@ -1,10 +1,10 @@
 <script lang="ts">
   import OddsControls from '#lib/components/OddsControls.svelte';
+  import GamePicker from '#lib/components/GamePicker.svelte';
   import { charm } from '#lib/stores';
   import { persisted } from '#lib/persist';
-  import { oddsFor, rollsFor, ROLLS, cumulative, triesFor, fmtN, fmtPct, progress, type OddsInput } from '#lib/odds';
-  import { GAME_ODDS } from '#lib/hunts/types';
-  import { applicable } from '#lib/hunts/logic';
+  import { oddsFor, cumulative, triesFor, fmtN, fmtPct, progress, type OddsInput } from '#lib/odds';
+  import { gameOdds, methodOf, resolveOdds } from '#lib/oddsGames';
 
   // The calculator remembers its last settings in this browser; the Shiny Charm switch is shared with the other tools.
   const saved = persisted<{ game: string; odds: OddsInput }>('sv_odds_calc', { game: 'sv', odds: {} });
@@ -14,19 +14,14 @@
   $effect(() => { odds.charm = $charm; });
 
   let tries = $state(0);
-  // only the boosts the chosen game has count; the others come back if you switch games again
-  const eff = $derived(applicable(odds, game));
+  // only the method and boosts the chosen game has count; the others come back if you switch games again
+  const res = $derived(resolveOdds(odds, game));
+  const eff = $derived(res.input);
   const o = $derived(oddsFor(eff));
+  const g = $derived(gameOdds(game));
+  const unit = $derived(eff.method === 'egg' || eff.method === 'shiny-parent' ? 'egg' : 'encounter');
   const prog = $derived(progress(tries, o.p));
-  const breakdown = $derived.by(() => {
-    const parts: string[] = ['1 base'];
-    if (eff.charm) parts.push(`${ROLLS.charm} Shiny Charm`);
-    if (eff.masuda) parts.push(`${ROLLS.masuda} Masuda`);
-    if (eff.sparkling) parts.push(`${ROLLS.sparkling} Sparkling Power`);
-    if (eff.outbreak) parts.push(`${eff.outbreak} outbreak`);
-    if (eff.extra) parts.push(`${Math.floor(eff.extra)} extra`);
-    return parts.join(' + ');
-  });
+  const detail = $derived(o.rolls ? `${o.rolls} ${o.rolls === 1 ? 'roll' : 'rolls'} at 1 in ${fmtN(eff.denom ?? 4096)} (${res.parts.join(' + ')})` : `${methodOf(g, eff.method).label}: ${res.parts.join(', ')}`);
   const marks = $derived([0.25, 0.5, 0.75, 0.9, 0.99].map((c) => ({ c, n: triesFor(c, o.p) })));
   const chanceAt = $derived([100, 500, 1000, 2500, 5000, 10000].map((n) => ({ n, c: cumulative(n, o.p) })));
 </script>
@@ -35,23 +30,24 @@
 
 <div class="page">
   <h1 style="font-size:20px">Odds calculator</h1>
-  <div class="note">Shiny odds per encounter and how many encounters a hunt usually takes. Each boost adds extra shiny rolls, and every roll is its own 1-in-4096 chance. Your settings are saved in this browser.</div>
+  <div class="note">Shiny odds per encounter and how many encounters a hunt usually takes, for every game where shinies can be found. Most boosts add extra shiny rolls, and each roll is its own chance at the game's base rate (1 in 8192 before X/Y, 1 in 4096 after). Your settings are saved in this browser.</div>
 
   <div class="grid">
     <section class="card">
       <h2 style="margin-top:0">Game</h2>
-      <div class="seg">{#each GAME_ODDS as g}<button type="button" class:on={game === g.id} onclick={() => (game = g.id)}>{g.label}</button>{/each}</div>
-      <h2>Boosts</h2>
+      <GamePicker bind:game />
+      <h2>Method and boosts</h2>
       <OddsControls {game} bind:odds />
     </section>
 
     <section class="card">
       <div class="big">1 in {fmtN(o.one)}</div>
-      <div class="note">{(o.p * 100).toFixed(o.p < 0.01 ? 3 : 1)}% per encounter · {rollsFor(eff)} {rollsFor(eff) === 1 ? 'roll' : 'rolls'} ({breakdown})</div>
+      <div class="note">{(o.p * 100).toFixed(o.p < 0.01 ? 3 : 1)}% per {unit} · {detail}</div>
+      {#if g.estimate}<div class="stat warn">Estimated rates, not game data.</div>{/if}
 
       <h2>How many encounters?</h2>
       <table class="mk">
-        <thead><tr><th>Chance of at least one shiny</th><th class="r">Encounters</th></tr></thead>
+        <thead><tr><th>Chance of at least one shiny</th><th class="r">{unit === 'egg' ? 'Eggs' : 'Encounters'}</th></tr></thead>
         <tbody>{#each marks as m}<tr><td>{Math.round(m.c * 100)}%</td><td class="r">{fmtN(m.n)}</td></tr>{/each}</tbody>
       </table>
 
