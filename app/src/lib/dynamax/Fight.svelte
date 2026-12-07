@@ -73,41 +73,7 @@
   {#if !me}
     <p class="dm-note" style="margin-top:10px">Set your Pokémon in “Your team” (or take one in step 1) to get advice.</p>
   {:else if advice && foe}
-    <div class="head" class:max={iMax} aria-live="polite">
-      <b>{headline}</b>
-      {#if advice.notes.length || advice.turnWarning}<div class="dm-note warnline">{[...advice.notes, advice.turnWarning].filter(Boolean).join(' ')}</div>{/if}
-      {#if call === 'soon' || call === 'first'}<div class="dm-note warnline">{advice.dyn.text}</div>{/if}
-    </div>
-
-    <div class="step"><span class="n">1</span> Who Dynamaxes this turn?</div>
-    {#if run.dmx.active}
-      <p class="dm-note" style="margin:2px 0 0">{run.name(run.dmx.holder)} {run.dmx.holder === 0 ? 'are' : 'is'} Dynamaxed, {run.dmx.left} turn{run.dmx.left === 1 ? '' : 's'} left.</p>
-    {:else}
-      <div class="dm-row who" role="group" aria-label="Who Dynamaxes this turn">
-        {#each run.members as m, i (m.id)}
-          <button type="button" class="dm-btn sm" class:on={who === i} aria-pressed={who === i} onclick={() => (whoPick = i)}>{run.name(i)}{i === run.dmx.holder && run.dmx.meter >= 3 ? ' ⚡' : ''}</button>
-        {/each}
-        <button type="button" class="dm-btn sm" class:on={who == null} aria-pressed={who == null} onclick={() => (whoPick = null)}>Nobody</button>
-      </div>
-      <p class="dm-note" style="margin:2px 0 0">⚡ holds the energy. Pick someone else if the app lost track.</p>
-    {/if}
-
-    <div class="step"><span class="n">2</span> Your move <span class="dm-note">(best is already picked)</span></div>
-    <div class="moves" role="group" aria-label="The move you use">
-      {#each rows as r, k (r.move)}
-        <button type="button" class="mv" class:pick={r.pick} class:sel={move === k} class:out={r.out} aria-pressed={move === k} onclick={() => (movePick = k)}>
-          <span class="top"><TypeChip t={r.type} icon />{#if r.pick}<span class="best">BEST</span>{/if}</span>
-          <span class="nm">{iMax ? (r.cat === 'status' ? 'Max Guard' : r.maxName ?? r.move) : r.move}</span>
-          <span class="sub"><span class:low={r.pp <= 2}>{r.pp}/{r.ppMax} PP</span>{#if short(r.tags)} · {short(r.tags)}{/if}</span>
-        </button>
-      {/each}
-    </div>
-    <button type="button" class="dm-btn sm" style="margin-top:6px" class:on={move == null} onclick={() => (movePick = null)}>Couldn’t move (asleep, fainted, cheering…)</button>
-
-    <!-- stays pinned to the bottom of the screen while you scroll, so committing the turn is always one thumb away -->
-    <button type="button" class="dm-btn pri go" onclick={take}>Take turn {run.turn} ✓<span class="recap">{who != null ? `${run.name(who)} Dynamax${who === 0 ? '' : 'es'} · ` : ''}you use {moveName(move)}</span></button>
-
-    <div class="step"><span class="n">3</span> HP and status <span class="dm-note">(only if they changed)</span></div>
+    <div class="step"><span class="n">1</span> Check HP and status <span class="dm-note">(tap only what changed)</span></div>
     <div class="team">
       {#each run.members as m, i (m.id)}
         {@const mon = adv.mon(m.mon)}
@@ -129,6 +95,40 @@
       {/each}
       <p class="dm-note" style="margin:2px 0 0">Fainted (✕) costs a heart; the Pokémon comes back at full HP next turn.</p>
     </div>
+
+    <div class="step"><span class="n">2</span> Who Dynamaxes this turn?</div>
+    {#if run.dmx.active}
+      <p class="dm-note" style="margin:2px 0 0">{run.name(run.dmx.holder)} {run.dmx.holder === 0 ? 'are' : 'is'} Dynamaxed, {run.dmx.left} turn{run.dmx.left === 1 ? '' : 's'} left.</p>
+    {:else}
+      <div class="dm-row who" role="group" aria-label="Who Dynamaxes this turn">
+        {#each run.members as m, i (m.id)}
+          <button type="button" class="dm-btn sm" class:on={who === i} aria-pressed={who === i} onclick={() => (whoPick = i)}>{run.name(i)}{i === run.dmx.holder && run.dmx.meter >= 3 ? ' ⚡' : ''}</button>
+        {/each}
+        <button type="button" class="dm-btn sm" class:on={who == null} aria-pressed={who == null} onclick={() => (whoPick = null)}>Nobody</button>
+      </div>
+      <p class="dm-note" style="margin:2px 0 0">⚡ holds the energy. Pick someone else if the app lost track.</p>
+    {/if}
+
+    <div class="step"><span class="n">3</span> Your move <span class="dm-note">(best is already picked)</span></div>
+    <div class="head" style="margin-top:6px" class:max={iMax} aria-live="polite">
+      <b>{headline}</b>
+      {#if advice.notes.length || advice.turnWarning}<div class="dm-note warnline">{[...advice.notes, advice.turnWarning].filter(Boolean).join(' ')}</div>{/if}
+      {#if call === 'soon' || call === 'first'}<div class="dm-note warnline">{advice.dyn.text}</div>{/if}
+    </div>
+
+    <div class="moves" role="group" aria-label="The move you use">
+      {#each rows as r, k (r.move)}
+        <button type="button" class="mv" class:pick={r.pick} class:sel={move === k} class:out={r.out} aria-pressed={move === k} onclick={() => (movePick = k)}>
+          <span class="top"><TypeChip t={r.type} icon />{#if r.pick}<span class="best">BEST</span>{/if}</span>
+          <span class="nm">{iMax ? (r.cat === 'status' ? 'Max Guard' : r.maxName ?? r.move) : r.move}</span>
+          <span class="sub"><span class:low={r.pp <= 2}>{r.pp}/{r.ppMax} PP</span>{#if short(r.tags)} · {short(r.tags)}{/if}</span>
+        </button>
+      {/each}
+    </div>
+    <button type="button" class="dm-btn sm" style="margin-top:6px" class:on={move == null} onclick={() => (movePick = null)}>Couldn’t move (asleep, fainted, cheering…)</button>
+
+    <!-- stays pinned to the bottom of the screen while you scroll, so committing the turn is always one thumb away -->
+    <button type="button" class="dm-btn pri go" onclick={take}>Take turn {run.turn} ✓<span class="recap">{who != null ? `${run.name(who)} Dynamax${who === 0 ? '' : 'es'} · ` : ''}you use {moveName(move)}</span></button>
 
     <div class="dm-row acts">
       <button type="button" class="dm-btn won" onclick={won}>{final ? 'Boss defeated ✓' : 'Foe defeated ✓'}</button>
