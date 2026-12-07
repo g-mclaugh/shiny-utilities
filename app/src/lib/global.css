@@ -124,14 +124,28 @@ a.serebii{display:inline-block;margin-top:4px;font-size:12px;color:#7dd3fc}a.ser
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 a,button,select,summary,label,input[type=checkbox],input[type=radio]{touch-action:manipulation}
 .topbar .menu{display:contents}.topbar .menubtn,.topbar .sp.mob{display:none}
+/* grouped menu: on desktop My dex / My collection / Hunt tracker are plain links and each other group is a dropdown */
+.topbar .grp{position:relative}.topbar .grp.mine,.topbar .grph{display:none}
+.topbar .grpbtn,.topbar .backup{padding:6px 12px;border:1px solid var(--line);border-radius:10px;color:var(--mut);text-decoration:none;font:inherit;font-weight:700;background:var(--panel2);font-size:13px;cursor:pointer}
+.topbar .grpbtn.on,.topbar .backup.on{border-color:var(--acc);color:var(--txt)}.topbar .grpbtn[aria-expanded=true]{color:var(--txt)}
+.topbar .drop{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:220px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:110}
+.topbar .drop.open{display:flex;flex-direction:column;gap:8px}
+.topbar .drop nav{flex-direction:column;flex-wrap:nowrap}.topbar .drop nav a{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.topbar nav a small{font-weight:600;font-size:11px;opacity:.75}
+.topbar .drop .tools{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:8px}.topbar .drop .tools>*{justify-content:center}
 @media(max-width:760px){
   .topbar{padding:8px 12px;gap:8px;padding-top:calc(8px + env(safe-area-inset-top))}
   .topbar .brand{font-size:15px}
   .topbar .sp.mob{display:block;flex:1}.topbar .menubtn{display:inline-flex;align-items:center;min-height:38px;font-weight:700}
   .topbar .menu{display:none;flex:1 0 100%;flex-direction:column;gap:10px;max-height:calc(100dvh - 70px);overflow-y:auto;overscroll-behavior:contain;padding:4px 0 6px}
   .topbar .menu.open{display:flex}
-  .topbar .menu nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  .topbar .menu nav a{padding:11px 12px;text-align:center;font-size:14px}
+  .topbar .menu .pins,.topbar .menu .backup,.topbar .grpbtn{display:none}
+  .topbar .grp,.topbar .grp.mine{display:block}
+  .topbar .grph{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:2px 2px 6px}
+  .topbar .drop,.topbar .drop.open{display:flex;flex-direction:column;gap:6px;position:static;min-width:0;padding:0;background:none;border:0;box-shadow:none}
+  .topbar .menu nav,.topbar .drop nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .topbar .menu nav a,.topbar .drop nav a{padding:11px 12px;text-align:center;font-size:14px;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+  .topbar .drop .tools{flex-direction:row;border:0;padding:0}.topbar .drop .tools>*{flex:1}
   .topbar .menu .sp{display:none}
   .topbar .menu .dexsw,.topbar .menu .chip{justify-content:center;min-height:42px}
   .shell>main{padding-left:max(0px,env(safe-area-inset-left));padding-right:max(0px,env(safe-area-inset-right))}

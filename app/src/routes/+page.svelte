@@ -2,6 +2,7 @@
   import { resolve } from '$app/paths';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
+  import { NAV } from '#lib/nav';
   // old bookmarks: the isolation hunter used to live at the site root (/?mon=gible)
   $effect(() => { const m = page.url.searchParams.get('mon'); if (m) goto(resolve('/isolation', {}) + '?mon=' + encodeURIComponent(m), { replaceState: true }); });
 </script>
@@ -9,11 +10,17 @@
 <svelte:head><title>Shiny Utilities</title></svelte:head>
 <div class="page">
   <h1 style="font-size:22px">Shiny Utilities</h1>
-  <div class="sub">Visual, map-first tools for Scarlet &amp; Violet shiny hunting. Your data stays in this browser.</div>
-  <div class="tiles">
-    <a class="tile" href={resolve('/isolation', {})}><b>Isolation hunter</b><div class="note">Find where only one Pokémon of a type can spawn, then the sandwich to use.</div></a>
-    <a class="tile" href={resolve('/outbreaks', {})}><b>Outbreak finder</b><div class="note">Where an outbreak can appear, where to stand, the Encounter recipe, and a date-skip log.</div></a>
-    <a class="tile" href={resolve('/dynamax', {})}><b>Dynamax Adventures</b><div class="note">Which rental to take, what to use, whether to Dynamax, and who should claim or swap.</div></a>
-    <a class="tile" href={resolve('/dex', {})}><b>My shiny dex</b><div class="note">Track the shinies you own so the other tools can prioritise what you still need.</div></a>
-  </div>
+  <div class="sub">Shiny hunting tools for every game. Your data stays in this browser.</div>
+  {#each NAV as g (g.id)}
+    <h2 class="hgrp">{g.name}</h2>
+    <div class="tiles">
+      {#each g.links as l (l.path)}<a class="tile" href={resolve(l.path as '/dex', {})}><b>{l.label}</b>{#if l.game} <span class="tag">{l.game}</span>{/if}<div class="note">{l.note}</div></a>{/each}
+    </div>
+  {/each}
 </div>
+
+<style>
+  .hgrp { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--mut); margin: 22px 0 0; }
+  .tiles { margin-top: 8px; }
+  @media (max-width: 760px) { .tile { padding: 12px 14px; } }
+</style>
