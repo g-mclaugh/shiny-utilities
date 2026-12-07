@@ -40,6 +40,8 @@ METHOD = {
     'island-scan': 'Island Scan', 'sos': 'SOS call', 'bubbling-spots': 'Bubbling spots', 'berry-trees': 'Berry trees',
     'sos-from-bubbling-spot': 'SOS call (bubbling spot)', 'horde': 'Horde', 'hidden-grotto': 'Hidden Grotto', 'honey-tree': 'Honey Tree',
 }
+# rows PokeAPI files under the wrong game (e.g. New Mauville's Voltorb under Sun / Moon)
+BAD_LOCS = {('sm', 'new-mauville')}
 SKIP_METHODS = {'npc-trade', 'pokemon-ranger', 'pokemon-battle-revolution', 'pokemon-channel-pal', 'new-york-pokecenter-wish-eggs', 'colosseum-bonus-disc-us', 'colosseum-bonus-disc-jpn', 'pokespot', 'snag', 'snag-rematch'}
 TIME = {'time-morning': 'morning', 'time-day': 'day', 'time-night': 'night',
         'season-spring': 'spring', 'season-summer': 'summer', 'season-autumn': 'autumn', 'season-winter': 'winter'}
@@ -57,6 +59,17 @@ def pretty(ident):
     if ident.startswith('johto-safari-blocks-'): return 'Safari Zone blocks placed'
     m = re.match(r'great-marsh-daily-slot-(\d+)-of-32', ident)
     if m: return 'daily Pokémon'
+    m = re.match(r'(?:other-)?starter-(\w+)$', ident)
+    if m: return f'Chose {m[1].title()}'
+    m = re.match(r'time-(\d\d)-(\d\d)-to-(\d\d)-(\d\d)$', ident)
+    if m: return f'{m[1]}:{m[2]}–{m[3]}:{m[4]}'
+    m = re.match(r'time-minute-(\d\d)-to-(\d\d)$', ident)
+    if m: return f'Minutes :{m[1]}–:{m[2]}'
+    m = re.match(r'weekday-(\w+)$', ident)
+    if m: return m[1].title() + 's'
+    m = re.match(r'(?:other-)?(.+)-in-party$', ident)
+    if m: return ' '.join(w if w == 'or' else w.title() for w in m[1].split('-')) + ' in party'
+    if 'nicknamed-cold-item' in ident: return 'Regi trio in party'
     s = re.sub(r'^(story-progress|other|item)-', '', ident).replace('-', ' ')
     return s[:1].upper() + s[1:]
 
@@ -130,6 +143,7 @@ def build(game):
         other = sorted({COND.get(c['identifier']) or pretty(c['identifier']) for c in conds if c['identifier'] not in TIME})
         area = areas[e['location_area_id']]
         if re.match(r'^(unknown|.*pokemart)', locs[area['location_id']]['identifier']): continue
+        if (game, locs[area['location_id']]['identifier']) in BAD_LOCS: continue
         k = (area['location_id'], e['location_area_id'], METHOD.get(m, pretty(m)), ' · '.join(other), tkey)
         per = acc.setdefault(k, {}).setdefault(vix[e['version_id']], {})
         i = mon(e['pokemon_id']); r = float(sl['rarity'] or 0); lo, hi = int(e['min_level']), int(e['max_level'])
@@ -159,7 +173,7 @@ def build(game):
         by_group.setdefault((loc, area, label, other), {})[tkey] = acc[k]
     for (loc, area, label, other), tabs in by_group.items():
         groups = []
-        no_rate = label.startswith(('Gift', 'Fixed encounter', 'Roaming'))  # one-off encounters: a rate means nothing
+        no_rate = label.startswith(('Gift', 'Fixed encounter', 'Roaming', 'SOS')) or locs[loc]['identifier'] == 'friend-safari'  # one-offs, SOS chains and the Friend Safari: a slot rate means nothing
         if other:
             merged = {}
             for t, pv in tabs.items():
@@ -194,9 +208,23 @@ def build(game):
         for lab, rows in groups:
             if rows: part.append({'m': mi(lab), 'rows': rows})
 
+    # A full table (no condition, or only a time / season) must add up to 100% per version. Where PokeAPI's slots
+    # don't (e.g. Sun / Moon day and night tables without their time), the rates are wrong: drop them, keep the list.
+    timed = re.compile(r'^[^·]+( · (morning|day|night|spring|summer|autumn|winter))?$')
+    dropped = 0
+    for parts in places.values():
+        for groups in parts.values():
+            for g in groups:
+                if not timed.match(methods[g['m']]) or all(r[1] is None for r in g['rows']): continue
+                tot = [sum(r[1] or 0 for r in g['rows'] if r[4] == 0 or r[4] & (1 << b)) for b in range(len(vers))]
+                if any(abs(t - 100) > 0.5 for t in tot):
+                    dropped += 1
+                    for r in g['rows']: r[1] = None
+    if dropped: print(f'  {dropped} tables did not add up to 100% and lost their rates')
+
     out = []
     for loc, parts in places.items():
-        name = re.sub(r'^Sea (Route \d+)', r'\1', lname.get(loc, locs[loc]['identifier']))
+        name = re.sub(r'^Sea (Route \d+)', r'\1', lname.get(loc) or pretty(re.sub(r'^kalos-', '', locs[loc]['identifier'])).title())
         ps = []
         for area, groups in parts.items():
             an = aname.get(area, '') if len(parts) > 1 else ''

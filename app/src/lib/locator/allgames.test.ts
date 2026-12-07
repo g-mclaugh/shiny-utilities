@@ -15,10 +15,14 @@ import rse from '../../../../data/rse_wild.json';
 import gsc from '../../../../data/gsc_wild.json';
 import bw from '../../../../data/bw_wild.json';
 import b2w2 from '../../../../data/b2w2_wild.json';
+import xy from '../../../../data/xy_wild.json';
+import oras from '../../../../data/oras_wild.json';
+import sm from '../../../../data/sm_wild.json';
+import usum from '../../../../data/usum_wild.json';
 import { searchAll, SPOT_LIMIT, type AllSources } from './allgames';
 import { LOCATOR_GAMES } from './games';
 
-const src = { lgpe, wild, dens, pla, plaWild, gu, sv, regional: [{ title: 'Brilliant Diamond / Shining Pearl', data: bdsp }, { title: 'Legends: Z-A', data: za }, { title: 'HeartGold / SoulSilver', data: hgss }, { title: 'Diamond / Pearl / Platinum', data: dppt }, { title: 'FireRed / LeafGreen', data: frlg }, { title: 'Ruby / Sapphire / Emerald', data: rse }, { title: 'Gold / Silver / Crystal', data: gsc }, { title: 'Black / White', data: bw }, { title: 'Black 2 / White 2', data: b2w2 }] } as unknown as AllSources;
+const src = { lgpe, wild, dens, pla, plaWild, gu, sv, regional: [{ title: 'Brilliant Diamond / Shining Pearl', data: bdsp }, { title: 'Legends: Z-A', data: za }, { title: 'HeartGold / SoulSilver', data: hgss }, { title: 'Diamond / Pearl / Platinum', data: dppt }, { title: 'FireRed / LeafGreen', data: frlg }, { title: 'Ruby / Sapphire / Emerald', data: rse }, { title: 'Gold / Silver / Crystal', data: gsc }, { title: 'Black / White', data: bw }, { title: 'Black 2 / White 2', data: b2w2 }, { title: 'X / Y', data: xy }, { title: 'Omega Ruby / Alpha Sapphire', data: oras }, { title: 'Sun / Moon', data: sm }, { title: 'Ultra Sun / Ultra Moon', data: usum }] } as unknown as AllSources;
 const tabs = new Set(LOCATOR_GAMES.flatMap((g) => g.modes.map((m) => `${g.id}/${m.id}`)));
 
 describe('cross-game search', () => {
@@ -52,6 +56,9 @@ describe('cross-game search', () => {
     expect(searchAll(src, 'sentret').flatMap((s) => s.entries).map((e) => e.game)).toContain('gsc');
     expect(searchAll(src, 'spearow').flatMap((s) => s.entries).map((e) => e.game)).toContain('frlg');
     expect(searchAll(src, 'patrat').flatMap((s) => s.entries).map((e) => e.game)).toEqual(expect.arrayContaining(['bw', 'b2w2']));
+    expect(searchAll(src, 'fletchling').flatMap((s) => s.entries).map((e) => e.game)).toContain('xy');
+    expect(searchAll(src, 'zigzagoon').flatMap((s) => s.entries).map((e) => e.game)).toContain('oras');
+    expect(searchAll(src, 'pikipek').flatMap((s) => s.entries).map((e) => e.game)).toEqual(expect.arrayContaining(['sm', 'usum']));
   });
   it('includes Arceus wild spawns with alpha marked', () => {
     const e = searchAll(src, 'wurmple').flatMap((s) => s.entries).find((x) => x.game === 'pla' && x.mode === 'wild')!;
