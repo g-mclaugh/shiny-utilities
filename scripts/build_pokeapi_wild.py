@@ -31,7 +31,7 @@ GAMES = {
 
 METHOD = {
     'walk': 'Grass / cave', 'surf': 'Surfing', 'old-rod': 'Old Rod', 'good-rod': 'Good Rod', 'super-rod': 'Super Rod',
-    'rock-smash': 'Rock Smash', 'headbutt': 'Headbutt', 'headbutt-low': 'Headbutt', 'headbutt-normal': 'Headbutt', 'headbutt-high': 'Headbutt',
+    'rock-smash': 'Rock Smash', 'headbutt': 'Headbutt', 'headbutt-low': 'Headbutt · rarely shaken trees', 'headbutt-normal': 'Headbutt · normal trees', 'headbutt-high': 'Headbutt · often shaken trees',
     'dark-grass': 'Dark grass', 'grass-spots': 'Rustling grass', 'cave-spots': 'Dust clouds', 'bridge-spots': 'Bridge shadows',
     'super-rod-spots': 'Fishing ripples', 'surf-spots': 'Surfing ripples', 'yellow-flowers': 'Yellow flowers', 'purple-flowers': 'Purple flowers',
     'red-flowers': 'Red flowers', 'rough-terrain': 'Rough terrain', 'gift': 'Gift', 'gift-egg': 'Gift egg', 'static': 'Fixed encounter',
@@ -104,11 +104,28 @@ def build(game):
 
     # (loc, area, method, condition label or '', table key or '') -> version index -> mon -> [rate, lo, hi]
     acc = {}
-    for e in table('encounters'):
-        if e['version_id'] not in vix: continue
+    encs = [e for e in table('encounters') if e['version_id'] in vix]
+    # PokeAPI gap: some versions (e.g. Silver) lack the time conditions their sibling versions have for the very same
+    # slot, leaving duplicate rows with no time. Borrow the times from the siblings, and count each row once.
+    sib_times = {}
+    for e in encs:
+        ts = [c['identifier'] for c in cmap.get(e['id'], []) if c['identifier'] in TIME]
+        if ts: sib_times.setdefault((e['location_area_id'], e['encounter_slot_id'], e['pokemon_id'], e['min_level'], e['max_level']), set()).update(ts)
+    seen = set()
+    expanded = []
+    for e in encs:
+        cs = cmap.get(e['id'], [])
+        k = (e['location_area_id'], e['encounter_slot_id'], e['pokemon_id'], e['min_level'], e['max_level'])
+        if not any(c['identifier'] in TIME for c in cs) and k in sib_times:
+            for t in sorted(sib_times[k]): expanded.append((e, cs + [{'identifier': t, 'is_default': '0'}]))
+        else: expanded.append((e, cs))
+    for e, cs in expanded:
+        dk = (e['version_id'], e['location_area_id'], e['encounter_slot_id'], e['pokemon_id'], e['min_level'], e['max_level'], tuple(sorted(c['identifier'] for c in cs)))
+        if dk in seen: continue
+        seen.add(dk)
         sl = slots[e['encounter_slot_id']]; m = meth[sl['encounter_method_id']]
         if m in SKIP_METHODS: continue
-        conds = [c for c in cmap.get(e['id'], []) if c['is_default'] != '1' or c['identifier'] in TIME]  # a default time (day) is still a time
+        conds = [c for c in cs if c['is_default'] != '1' or c['identifier'] in TIME]  # a default time (day) is still a time
         tkey = next((TIME[c['identifier']] for c in conds if c['identifier'] in TIME), '')
         other = sorted({COND.get(c['identifier']) or pretty(c['identifier']) for c in conds if c['identifier'] not in TIME})
         area = areas[e['location_area_id']]
@@ -186,7 +203,7 @@ def build(game):
             m = re.match(r'^[^(]+\((.+)\)$', an)
             if m: an = m.group(1)
             elif an.startswith(name): an = an[len(name):].strip(' -–()') or 'Main area'
-            an = an[:1].upper() + an[1:]
+            an = re.sub(r'^Road (\d+)', r'Route \1', an[:1].upper() + an[1:])
             ps.append({'name': an, 'groups': groups})
         out.append({'id': norm_id(locs[loc]['identifier'], aliases), 'name': name, 'kind': kind(name), 'parts': ps})
     out.sort(key=lambda l: l['name'])
