@@ -65,4 +65,12 @@ describe('SV locator (per-cell data)', () => {
     const names = summarise(sav, 'both', 'Savanna Biome').mons.map((m) => m.name);
     expect(names).not.toContain('Bulbasaur'); expect(names).not.toContain('Squirtle'); expect(names).toContain('Charmander');
   });
+  it('Paldea and Kitakami edge cells do not list the next area\'s Pokémon', () => {
+    const names = (region: 'paldea' | 'kitakami', area: string) => summarise(areasOf(data, region).get(area)!, 'both', area).mons.map((m) => m.name);
+    expect(names('paldea', 'Casseroya Lake')).not.toContain('Basculin');
+    expect(names('paldea', 'North Paldean Sea')).not.toContain('Floette');
+    expect(names('paldea', 'North Paldean Sea')).toContain('Finizen');
+    expect(names('kitakami', 'Crystal Pool')).not.toContain('Geodude');
+    expect(names('kitakami', 'Crystal Pool')).toContain('Glimmet');
+  });
 });
