@@ -20,6 +20,8 @@ export interface SchemPlace {
   short?: string;
   /** a place drawn as a bigger numbered dot (e.g. a Wild Zone), with this text inside, always shown */
   badge?: string;
+  /** the text shown beside the marker when it is shorter than the name (the name is still the tooltip) */
+  lbl?: string;
   /** a marker drawn without a name label (e.g. a second entrance of a cave) */
   nolab?: boolean;
 }

@@ -99,7 +99,7 @@
           <rect x={x - 1.6} y={y - 1.6} width="3.2" height="3.2" class="smk" role="button" tabindex={can(p) ? 0 : -1} aria-label={tip(p)} aria-disabled={!can(p)} onclick={() => pick(p)} onkeydown={(e) => keys(e, p)}><title>{tip(p)}</title></rect>
         {/if}
         {#if !p.nolab && ((p.kind === 'town' && !p.badge) || zoomedIn || selected === p.id || lit.has(p.id))}
-          <text x={x + dx} y={y + dy} text-anchor={anchor} class="lb" pointer-events="none">{p.name}</text>
+          <text x={x + dx} y={y + dy} text-anchor={anchor} class="lb" pointer-events="none">{p.lbl ?? p.name}</text>
         {/if}
       </g>
     {/each}

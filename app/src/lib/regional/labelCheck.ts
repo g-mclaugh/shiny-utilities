@@ -9,7 +9,7 @@ const PAD = 0.25; // text outline
 
 export const fontOf = (p: SchemPlace) => (p.kind === 'town' ? 3.1 : 2.6);
 export function labelRect(p: SchemPlace, lab = p.lab ?? 's'): Rect {
-  const [x, y] = p.at!, [dx, dy, a] = OFF[lab], fs = fontOf(p), w = p.name.length * CHAR * fs + PAD * 2;
+  const [x, y] = p.at!, [dx, dy, a] = OFF[lab], fs = fontOf(p), w = (p.lbl ?? p.name).length * CHAR * fs + PAD * 2;
   const tx = x + dx, ty = y + dy;
   const x0 = a === 'start' ? tx - PAD : a === 'end' ? tx - w + PAD : tx - w / 2;
   return [x0, ty - fs * 0.72 - PAD, x0 + w, ty + fs * 0.2 + PAD];
