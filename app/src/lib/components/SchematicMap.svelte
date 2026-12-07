@@ -57,7 +57,7 @@
   const can = (p: SchemPlace) => active.has(p.id);
   const pick = (p: SchemPlace) => { if (can(p)) onpick(p.id); };
   const keys = (e: KeyboardEvent, p: SchemPlace) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(p); } };
-  const OFF: Record<string, [number, number, 'start' | 'middle' | 'end']> = { n: [0, -3.4, 'middle'], s: [0, 5.2, 'middle'], e: [3.6, 1, 'start'], w: [-3.6, 1, 'end'] };
+  const OFF: Record<string, [number, number, 'start' | 'middle' | 'end']> = { n: [0, -3.4, 'middle'], s: [0, 5.2, 'middle'], e: [3.6, 1, 'start'], w: [-3.6, 1, 'end'], ne: [2.8, -2.6, 'start'], nw: [-2.8, -2.6, 'end'], se: [2.8, 4.4, 'start'], sw: [-2.8, 4.4, 'end'] };
   const tip = (p: SchemPlace) => (can(p) ? p.name : `${p.name} (no wild Pokémon)`);
 </script>
 
