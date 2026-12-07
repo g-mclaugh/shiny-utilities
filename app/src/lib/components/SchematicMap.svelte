@@ -68,6 +68,8 @@
 <div class="wrap">
   <svg bind:this={svgEl} viewBox={shown.join(' ')} role="group" aria-label={spec.name} class:grab={!!vb} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onclickcapture={swallow}>
     <rect x="0" y="0" width={spec.w} height={spec.h} class="bg" />
+    {#each spec.decor?.circles ?? [] as c, i (i)}<circle cx={c.c[0]} cy={c.c[1]} r={c.r} class="dc {c.cls ?? 'ring'}" />{/each}
+    {#each spec.decor?.labels ?? [] as l, i (i)}<text x={l.at[0]} y={l.at[1]} class="dl" text-anchor="middle" pointer-events="none">{l.text}</text>{/each}
     {#each lines as p (p.id)}
       {@const [mx, my] = lineMid(p.line!)}
       <g class="rt {p.kind}" class:on={can(p)} class:sel={selected === p.id} class:hl={lit.has(p.id)}>
@@ -84,10 +86,13 @@
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         {#if p.kind === 'town'}
           <rect x={x - 2.2} y={y - 2.2} width="4.4" height="4.4" rx="0.9" class="smk" role="button" tabindex={can(p) ? 0 : -1} aria-label={tip(p)} aria-disabled={!can(p)} onclick={() => pick(p)} onkeydown={(e) => keys(e, p)}><title>{tip(p)}</title></rect>
+        {:else if p.badge}
+          <circle cx={x} cy={y} r="4" class="smk" role="button" tabindex={can(p) ? 0 : -1} aria-label={tip(p)} aria-disabled={!can(p)} onclick={() => pick(p)} onkeydown={(e) => keys(e, p)}><title>{tip(p)}</title></circle>
+          <text x={x} y={y + 1.3} class="bd" text-anchor="middle" pointer-events="none">{p.badge}</text>
         {:else}
           <circle cx={x} cy={y} r="1.7" class="smk" role="button" tabindex={can(p) ? 0 : -1} aria-label={tip(p)} aria-disabled={!can(p)} onclick={() => pick(p)} onkeydown={(e) => keys(e, p)}><title>{tip(p)}</title></circle>
         {/if}
-        {#if p.kind === 'town' || zoomedIn || selected === p.id || lit.has(p.id)}
+        {#if (p.kind === 'town' && !p.badge) || zoomedIn || selected === p.id || lit.has(p.id)}
           <text x={x + dx} y={y + dy} text-anchor={anchor} class="lb" pointer-events="none">{p.name}</text>
         {/if}
       </g>
@@ -121,5 +126,11 @@
   .town .lb { font-size: 3.1px; font-weight: 700; fill: #e8ecf6; }
   .pt.hl .lb { fill: var(--gold); }
   .pt.sel .lb { fill: #fff; }
+  .dc { fill: none; stroke: #26314f; stroke-width: 0.8; }
+  .dc.wall { fill: #141d33; stroke: #3a4870; stroke-width: 1.2; }
+  .dc.water { fill: #13284a; stroke: #2b5b8f; stroke-width: 0.6; }
+  .dl { font-size: 2.6px; fill: #6f7da3; font-weight: 700; letter-spacing: 0.05em; }
+  .bd { font-size: 3.8px; font-weight: 800; fill: #e8ecf6; }
+  .pt.hl .bd, .pt.sel .bd { fill: #0b1020; }
   [role='button']:focus-visible { outline: none; stroke: #fff; stroke-width: 0.8; }
 </style>

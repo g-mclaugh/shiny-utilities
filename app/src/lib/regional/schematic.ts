@@ -16,8 +16,12 @@ export interface SchemPlace {
   lab?: 'n' | 's' | 'e' | 'w';
   /** a short label for a route line (default: its number) */
   short?: string;
+  /** a place drawn as a bigger numbered dot (e.g. a Wild Zone), with this text inside, always shown */
+  badge?: string;
 }
-export interface SchematicSpec { name: string; w: number; h: number; places: SchemPlace[] }
+/** Shapes drawn under the places for orientation only (city walls, rings, a tower); not clickable. */
+export interface Decor { circles?: { c: [number, number]; r: number; cls?: 'wall' | 'ring' | 'water' }[]; labels?: { at: [number, number]; text: string }[] }
+export interface SchematicSpec { name: string; w: number; h: number; places: SchemPlace[]; decor?: Decor }
 
 /** Label anchor for a route line: the middle of its longest segment. */
 export function lineMid(line: [number, number][]): [number, number] {

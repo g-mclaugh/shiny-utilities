@@ -19,6 +19,11 @@ describe('groupAreas', () => {
     expect(g[0].items.map((x) => x.name)).toEqual(['Route 1', 'Route 2', 'Route 9', 'Route 10']);
     expect(g[1].items.map((x) => x.name)).toEqual(["Diglett's Cave", 'Mt. Moon', 'Viridian Forest']);
   });
+  it('gives Wild Zones their own numbered section', () => {
+    const g = groupAreas(n(['Wild Zone 10', 'Bleu District', 'Wild Zone 2', 'Wild Zone 1']));
+    expect(g.map((x) => x.label)).toEqual(['Wild Zones', 'Places']);
+    expect(g[0].items.map((x) => x.name)).toEqual(['Wild Zone 1', 'Wild Zone 2', 'Wild Zone 10']);
+  });
   it('leaves lists without routes alone', () => {
     const items = n(['Zeta', 'Alpha']);
     expect(groupAreas(items)).toEqual([{ label: null, items }]);

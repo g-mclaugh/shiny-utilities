@@ -76,6 +76,7 @@ export function methodIcon(method: string): string {
   if (m.includes('radar')) return '📡';
   if (m.includes('honey')) return '🍯';
   if (m.includes('swarm') || m.includes('outbreak')) return '🌀';
+  if (m.includes('alpha')) return '🔺';
   if (m.includes('fixed') || m.includes('static') || m.includes('gift')) return '⭐';
   return '🌿';
 }

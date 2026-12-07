@@ -27,8 +27,8 @@
     Promise.all([
       loadJSON<LgData>('data/lgpe_locations.json'), loadJSON<WildData>('data/swsh_wild.json'), loadJSON<DenData>('data/swsh_dens.json'),
       loadJSON<PlaData>('data/pla_outbreaks.json'), loadJSON<PlaWildData>('data/pla_wild.json'), loadJSON<GuData>('data/bdsp_gu.json'), loadJSON<SvData>('data/sv_cells.json'),
-      loadJSON<RegionalData>('data/bdsp_wild.json')
-    ]).then(([lgpe, wild, dens, pla, plaWild, gu, sv, bdsp]) => (src = { lgpe, wild, dens, pla, plaWild, gu, sv, regional: [{ title: 'Brilliant Diamond / Shining Pearl', data: bdsp }] }), () => (failed = true));
+      loadJSON<RegionalData>('data/bdsp_wild.json'), loadJSON<RegionalData>('data/za_wild.json')
+    ]).then(([lgpe, wild, dens, pla, plaWild, gu, sv, bdsp, za]) => (src = { lgpe, wild, dens, pla, plaWild, gu, sv, regional: [{ title: 'Brilliant Diamond / Shining Pearl', data: bdsp }, { title: 'Legends: Z-A', data: za }] }), () => (failed = true));
   });
 
   const results = $derived(src ? searchAll(src, query) : []);
