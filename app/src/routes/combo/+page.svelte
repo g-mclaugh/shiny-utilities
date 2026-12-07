@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ownsMon } from '#lib/dex/stores';
   import Toggle from '#lib/components/Toggle.svelte';
   import { combo } from '#lib/chain/store';
   import { charm } from '#lib/stores';
@@ -130,7 +131,7 @@
       <div class="est">
         <label>Species
           <select value={sp?.d} onchange={(e) => choose(+e.currentTarget.value)}>
-            {#each species as s (s.d)}<option value={s.d}>#{s.d} {s.n}</option>{/each}
+            {#each species as s (s.d)}<option value={s.d}>#{s.d} {s.n}{$ownsMon(s.d) ? ' ✓ (yours)' : ''}</option>{/each}
           </select>
         </label>
         {#if sp}

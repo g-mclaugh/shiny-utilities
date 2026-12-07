@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ownsMon } from '#lib/dex/stores';
   import Sprite from '#lib/components/Sprite.svelte';
   import MonPicker from './MonPicker.svelte';
   import TypeChip from '#lib/components/TypeChip.svelte';
@@ -15,7 +16,7 @@
     {#each list as m (m.id)}
       <button type="button" role="option" aria-selected="false" onclick={() => onpick(m.id)} title={displayName(m)}>
         <Sprite file={spriteFile(m)} size={44} shiny={false} />
-        <span>{displayName(m).replace(' (G-Max)', ' G')}</span>
+        <span>{displayName(m).replace(' (G-Max)', ' G')}{#if $ownsMon(m.dex, m.form)} <span class="ownmk" title="You have this shiny">✓</span>{/if}</span>
       </button>
     {/each}
   </div>

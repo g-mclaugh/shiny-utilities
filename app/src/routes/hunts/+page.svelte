@@ -13,6 +13,7 @@
   import { charm } from '#lib/stores';
   import { oddsFor, fmtN, fmtPct, progress, type OddsInput } from '#lib/odds';
   import { loadRoster } from '#lib/dex/roster';
+  import { ownedIds } from '#lib/dex/stores';
   import type { RosterRow } from '#lib/dex/csv';
   import { norm } from '#lib/types';
 
@@ -84,7 +85,7 @@
       <h2 style="margin-top:0">New hunt</h2>
       {#if !pickedRow}
         <input type="text" placeholder="Search a Pokémon by name or dex number…" bind:value={sq} />
-        <div class="sl">{#each matches as r (r.k)}<button class="sug" onclick={() => { pickedRow = r; sq = ''; }}><Sprite file="{r.d}.png" size={36} />{r.n}{r.f && r.f !== 'f' ? ` (form ${r.f})` : ''} <small>#{r.d}</small></button>{/each}</div>
+        <div class="sl">{#each matches as r (r.k)}<button class="sug" onclick={() => { pickedRow = r; sq = ''; }}><Sprite file="{r.d}.png" size={36} />{r.n}{r.f && r.f !== 'f' ? ` (${r.l ?? `form ${r.f}`})` : ''} <small>#{r.d}</small>{#if $ownedIds.has(r.k)} <span class="ownmk" title="You have this shiny">✓</span>{/if}</button>{/each}</div>
       {:else}
         <div class="who"><Sprite file="{pickedRow.d}.png" size={56} /><b>{pickedRow.n}</b> <small>#{pickedRow.d}</small> <button class="lnk" onclick={() => (pickedRow = null)}>change</button></div>
         <h2>Game</h2>

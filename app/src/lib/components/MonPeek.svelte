@@ -4,14 +4,18 @@
   import { loadJSON } from '#lib/data';
   import { loadForms, type FormsData } from '#lib/swsh/forms';
   import type { PeekMon, PeekPlace } from '#lib/peek';
+  import { isOwned, ownsMon } from '#lib/dex/stores';
 
   /**
    * A Pokémon name/sprite that opens a card on hover or focus (never on click, so a click keeps whatever the page already does with it): dex number, normal and shiny side by side
    * (with gender and other form differences), and, when the page gives them, the places it can be found.
    */
-  let { mon, places, note, onplace, children }: {
-    mon: PeekMon; places?: PeekPlace[] | (() => PeekPlace[]); note?: string; onplace?: (id: string) => void; children: Snippet;
+  let { mon, places, note, onplace, mark = true, children }: {
+    mon: PeekMon; places?: PeekPlace[] | (() => PeekPlace[]); note?: string; onplace?: (id: string) => void;
+    /** show a ✓ when "Use my dex" is on and you already have this shiny; off where the page marks it itself */
+    mark?: boolean; children: Snippet;
   } = $props();
+  const owned = $derived(mon.form != null ? $isOwned(mon.d, mon.form) : $ownsMon(mon.d, mon.fl));
 
   const MAX = 5;
   let open = $state(false);
@@ -46,13 +50,13 @@
 <svelte:window onkeydown={(e) => e.key === 'Escape' && close()} onscroll={() => open && place()} onresize={() => open && place()} />
 
 <button bind:this={btn} class="peek" type="button" aria-haspopup="dialog" aria-expanded={open} aria-controls={uid}
-  onmouseenter={show} onmouseleave={hide} onfocus={show} onblur={hide} onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && e.stopPropagation()} onclick={(e) => e.detail === 0 && e.stopPropagation()}>{@render children()}</button>
+  onmouseenter={show} onmouseleave={hide} onfocus={show} onblur={hide} onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && e.stopPropagation()} onclick={(e) => e.detail === 0 && e.stopPropagation()}>{@render children()}{#if mark && owned}<span class="ownmk" title="You have this shiny">✓</span>{/if}</button>
 
 
 {#if open}
   <div bind:this={card} id={uid} class="card2" role="dialog" tabindex="-1" aria-label="{nm} details"
     style="left:{x}px;{up ? `bottom:${y}px` : `top:${y}px`}" onmouseenter={show} onmouseleave={hide}>
-    <div class="hd"><span class="dex">#{String(mon.d).padStart(3, '0')}</span> <b>{nm}</b></div>
+    <div class="hd"><span class="dex">#{String(mon.d).padStart(3, '0')}</span> <b>{nm}</b>{#if owned} <span class="ownmk" title="You have this shiny">✓ yours</span>{/if}</div>
     {#if extra}
       <div class="forms">
         <div class="fh"><span></span><span>Normal</span><span class="sh">Shiny</span></div>

@@ -15,16 +15,18 @@ const standalone = readable<Codes>(readStandalone(), (set) => {
   return () => { clearInterval(t); window.removeEventListener('storage', upd); window.removeEventListener('focus', upd); };
 });
 export const dexCodes = derived([ownCodes, standalone], ([a, b]) => ({ ...a, ...b }));
-/** Let the hunting tools take the dex into account. Off by default. */
+/** Mark the shinies you already have everywhere on the site (and let the SV tools hide them). Off by default. */
 export const useDex = boolStore('sv_usedex', false);
 /** Hide species already collected when browsing by sandwich type. */
 export const hideOwned = boolStore('sv_hideowned', false);
 
 /** Collected keys as `dex` (base form) or `dex-form`. */
 import { writable } from 'svelte/store';
-import { loadRoster, buildOwnerIndex } from './roster';
+import { loadRoster, buildOwnerIndex, keysForMon, rosterByDex } from './roster';
+import type { RosterRow } from './csv';
 import { collection } from '../collection/store';
 const rosterIdx = writable<Map<string, string>>(new Map());
+const byDex = writable<Map<number, RosterRow[]>>(new Map());
 export const ownedIds = derived([dexCodes, useDex, collection, rosterIdx], ([c, on, col, idx]) => {
   const s = new Set<string>();
   if (!on) return s;
@@ -35,6 +37,8 @@ export const ownedIds = derived([dexCodes, useDex, collection, rosterIdx], ([c, 
 });
 let started = false;
 /** Load the public roster once so species (dex + form) can be matched to dex keywords. */
-export function initDex() { if (started) return; started = true; loadRoster().then((r) => rosterIdx.set(buildOwnerIndex(r))).catch(() => {}); }
+export function initDex() { if (started) return; started = true; loadRoster().then((r) => { rosterIdx.set(buildOwnerIndex(r)); byDex.set(rosterByDex(r)); }).catch(() => {}); }
 /** `(dex, form) => do I own this shiny?`  Always false while "use my dex" is off. */
 export const isOwned = derived([ownedIds, rosterIdx], ([o, idx]) => (dex: number, form = 0) => { const k = idx.get(`${dex}:${form}`); return !!k && o.has(k); });
+/** `(dex, form name?) => do I own this shiny?` for pages that know a form by its name ("Alolan") rather than its number. Always false while "use my dex" is off. */
+export const ownsMon = derived([ownedIds, byDex], ([o, m]) => (dex: number, fl?: string | null) => o.size > 0 && keysForMon(m, dex, fl).some((k) => o.has(k)));

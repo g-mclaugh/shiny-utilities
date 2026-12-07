@@ -75,8 +75,8 @@
             <div class="znum" class:near={z.tier === 'near'}>{z.n}</div>
             <div><b>{ctl.app.pages[z.area]}</b>{#if z.confArea < 0.5} <small>(approx.)</small>{/if}{#if z.sliver} <small>(mostly water — stay on the coast/land inside the outline)</small>{/if}
               <div class="zmons">
-                <span class="zm tgt" title="{cap(ctl.app.species[ctl.target.keys[0]].name)} (your target)"><MonPeek mon={svMon(ctl.app.species[ctl.target.keys[0]])}><Sprite file={ctl.app.species[ctl.target.keys[0]].shiny} size={44} /></MonPeek><small>{cap(ctl.app.species[ctl.target.keys[0]].name)}</small></span>
-                {#each ctl.zoneComps(z) as c}<span class="zm" title="{c.name} · {c.pct}% of the {cap(ctl.type)} pool"><MonPeek mon={svMon(ctl.app.species[c.k])}><Sprite file={ctl.app.species[c.k].shiny} size={44} /></MonPeek><small>{c.name}</small></span>{/each}
+                <span class="zm tgt" title="{cap(ctl.app.species[ctl.target.keys[0]].name)} (your target)"><MonPeek mark={false} mon={svMon(ctl.app.species[ctl.target.keys[0]])}><Sprite file={ctl.app.species[ctl.target.keys[0]].shiny} size={44} /></MonPeek><small>{cap(ctl.app.species[ctl.target.keys[0]].name)}</small></span>
+                {#each ctl.zoneComps(z) as c}<span class="zm" title="{c.name} · {c.pct}% of the {cap(ctl.type)} pool"><MonPeek mark={false} mon={svMon(ctl.app.species[c.k])}><Sprite file={ctl.app.species[c.k].shiny} size={44} /></MonPeek><small>{c.name}</small></span>{/each}
               </div>
               <span class="note">{#if z.tier === 'iso'}<b style="color:var(--gold)">✔ Isolated</b> — only {cap(ctl.app.species[ctl.target.keys[0]].name)} can spawn{:else}<b style="color:#fb923c">⚠ Not isolated</b> — shares with <b style="color:#fff">{compTxt(ctl.app, ctl.ctx!, z.info)}</b>{/if} · {z.pct.toFixed(1)}% of map · {Math.round(z.info.share.frac * 100)}% {cap(ctl.type)} pool{z.info.share.known ? '' : ' (est.)'}</span></div>
           </div>
