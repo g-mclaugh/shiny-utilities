@@ -59,7 +59,7 @@ describe('Dynamax meter', () => {
     r.defeated(); r.nextBattle();
     expect(r.dmx.active).toBe(false);
     expect(r.dmx.meter).toBe(1);
-    expect(r.dmaxIn).toBe(2);
+    expect(r.dmaxIn).toBe(5); // two more thirds, then three CPUs let it pass
   });
   it('a Dynamax still going when the foe falls ends with the fight', () => {
     const r = solo();
@@ -68,17 +68,34 @@ describe('Dynamax meter', () => {
     expect(r.dmx.active).toBe(false);
     expect(r.dmx.meter).toBe(1);
   });
-  it('CPUs never Dynamax, so the energy passes them by', () => {
+  it('the team is always four, with CPUs filling the empty slots', () => {
     const r = solo();
-    r.setSize(2);
-    r.members[1].mon = find('Flareon').id;
-    r.useMove(0, true); r.useMove(0); r.useMove(0); // you: Dynamax over, CPU holds the energy at 0/3
+    expect(r.members).toHaveLength(4);
+    expect(r.members.slice(1).every((m) => m.kind === 'cpu')).toBe(true);
+    expect(r.allies).toBe(3);
+    r.setPeople(1);
+    expect(r.members.map((m) => m.kind)).toEqual(['me', 'human', 'cpu', 'cpu']);
+  });
+  it('CPUs never Dynamax, so the energy passes each of them by', () => {
+    const r = solo();
+    r.useMove(0, true); r.useMove(0); r.useMove(0); // you: Dynamax over, CPU 2 holds the energy at 0/3
     expect(r.dmx.holder).toBe(1);
-    r.useMove(0); r.useMove(0); r.useMove(0); // meter full, the CPU's turn
+    r.useMove(0); r.useMove(0); r.useMove(0); // meter full on CPU 2's turn
     expect(r.dmx.meter).toBe(3);
-    r.useMove(0); // the CPU doesn't use it, so it comes back to you
+    r.useMove(0); r.useMove(0); // CPU 2 and CPU 3 let it pass
+    expect(r.dmx.holder).toBe(3);
+    r.useMove(0); // CPU 4 too, so it comes back to you
     expect(r.dmx.holder).toBe(0);
     expect(r.dyn).toBe('available');
+  });
+  it('a person in the lobby is assumed to use the energy', () => {
+    const r = solo();
+    r.setPeople(1);
+    r.useMove(0, true); r.useMove(0); r.useMove(0);
+    r.useMove(0); r.useMove(0); r.useMove(0);
+    r.useMove(0); // Player 2 Dynamaxes
+    expect(r.dmx.active).toBe(true);
+    expect(r.dmx.holder).toBe(1);
   });
 });
 

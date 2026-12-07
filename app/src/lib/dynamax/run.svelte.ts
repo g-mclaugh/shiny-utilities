@@ -11,6 +11,8 @@ const OLD_KEY = 'dmax.run.v1';
 type Tab = 'start' | 'fight' | 'after' | 'route';
 export type DynState = 'available' | 'active' | 'unavailable';
 
+/** A Dynamax Adventure always has four Pokémon: empty slots are filled by CPU trainers. */
+export const TEAM = 4;
 const blank = (i: number): Member => ({ id: `m${i}`, kind: i === 0 ? 'me' : 'cpu', mon: null, hp: 'full', pp: null, turns: 0 });
 const clampStage = (v: number) => Math.max(-6, Math.min(6, v));
 function addStages(a: Stages, b: Stages): Stages {
@@ -24,7 +26,7 @@ export class Run {
   advisor = $state.raw<Advisor | null>(null);
   error = $state('');
   target = $state('');
-  members = $state<Member[]>([blank(0)]);
+  members = $state<Member[]>(Array.from({ length: TEAM }, (_, i) => blank(i)));
   tab = $state<Tab>('start');
   battle = $state(1);            // 1-3 regular fights, 4 = the final boss
   startOptions = $state<(string | null)[]>([null, null, null]);
@@ -73,7 +75,6 @@ export class Run {
 
   private turnsUntilMine(): number | null {
     const n = this.members.length;
-    if (n === 1) return this.dmx.active ? this.dmx.left : this.dmx.meter >= 3 ? 0 : 3 - this.dmx.meter;
     let { holder, meter, active, left } = this.dmx;
     for (let t = 0; t <= 12; t++) {
       if (!active && holder === 0 && meter >= 3) return t;
@@ -118,7 +119,12 @@ export class Run {
       if (!s || s.v !== 2) return;
       const a = this.advisor!;
       if (s.target && a.mon(s.target)) this.target = s.target;
-      if (Array.isArray(s.members) && s.members.length) this.members = s.members.slice(0, 4).map((m: Member, i: number) => ({ ...blank(i), ...m, mon: m.mon && a.mon(m.mon) ? m.mon : null }));
+      if (Array.isArray(s.members) && s.members.length) {
+        // older saves could hold fewer than four; the rest were always CPUs
+        const ms: Member[] = s.members.slice(0, TEAM).map((m: Member, i: number) => ({ ...blank(i), ...m, mon: m.mon && a.mon(m.mon) ? m.mon : null }));
+        while (ms.length < TEAM) ms.push(blank(ms.length));
+        this.members = ms;
+      }
       this.tab = s.tab ?? 'start';
       this.battle = Math.min(4, Math.max(1, s.battle ?? 1));
       this.startOptions = (s.startOptions ?? [null, null, null]).map((x: string | null) => (x && a.mon(x) ? x : null));
@@ -163,12 +169,8 @@ export class Run {
     this.apply(JSON.parse(s));
   }
 
-  setSize(n: number) {
-    const m = this.members.slice(0, n);
-    while (m.length < n) m.push(blank(m.length));
-    this.members = m;
-    if (this.dmx.holder >= n) this.dmx = { ...this.dmx, holder: 0 };
-  }
+  /** How many of your three teammates are people (the rest are CPUs): they fill slots 2, 3, 4 in order. */
+  setPeople(n: number) { this.members.forEach((m, i) => { if (i > 0) m.kind = i <= n ? 'human' : 'cpu'; }); }
   /** Change an HP bar. Marking a faint costs a heart (and un-marking it gives the heart back). */
   setHp(i: number, hp: HpState) {
     const m = this.members[i];
