@@ -4,8 +4,8 @@
  */
 import type { VKey } from '#lib/locator/versions';
 
-/** [national dex, display name, sprite file] */
-export type MonRow = [number, string, string];
+/** [national dex, display name, sprite file, form label as in the dex roster ("Alolan", "East Sea") when not the base form] */
+export type MonRow = [number, string, string, string?];
 /** [mon index, rate % or null, min level, max level, version: 0 both, 1 first version only, 2 second version only] */
 export type SpawnRow = [number, number | null, number, number, 0 | 1 | 2];
 export interface Group { m: number; rows: SpawnRow[] }
@@ -14,7 +14,8 @@ export type PlaceKind = 'route' | 'town' | 'place';
 export interface Place { id: string; name: string; kind: PlaceKind; parts: Part[] }
 export interface RegionalData {
   game: string;
-  versions: [VKey, VKey];
+  /** two for paired games (the second index of a row's version flag), none for a single game */
+  versions: VKey[];
   source: { name: string; url: string };
   methods: string[];
   mons: MonRow[];
@@ -41,21 +42,21 @@ export function matchMons(data: RegionalData, query: string): number[] {
 }
 
 export interface Hit { place: Place; part: string; method: string; rate: number | null; lo: number; hi: number; v: 0 | 1 | 2 }
-export interface Found { mon: number; d: number; name: string; file: string; hits: Hit[] }
+export interface Found { mon: number; d: number; name: string; file: string; fl?: string; hits: Hit[] }
 
 /** Every place that lists the matching Pokémon, in the game's place order; best rate first within a place. */
 export function findSpecies(data: RegionalData, query: string, pick: VerPick): Found[] {
   const want = matchMons(data, query);
   const out: Found[] = [];
   for (const mi of want) {
-    const [d, name, file] = data.mons[mi];
+    const [d, name, file, fl] = data.mons[mi];
     const hits: Hit[] = [];
     for (const place of data.locs)
       for (const p of place.parts)
         for (const g of p.groups)
           for (const r of g.rows)
             if (r[0] === mi && inVersion(data, r[4], pick)) hits.push({ place, part: p.name, method: data.methods[g.m], rate: r[1], lo: r[2], hi: r[3], v: r[4] });
-    if (hits.length) out.push({ mon: mi, d, name, file, hits });
+    if (hits.length) out.push({ mon: mi, d, name, file, fl, hits });
   }
   return out.sort((a, b) => a.d - b.d || a.name.localeCompare(b.name));
 }

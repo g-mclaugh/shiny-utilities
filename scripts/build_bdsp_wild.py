@@ -12,6 +12,7 @@ raw = json.load(open(os.path.join(ROOT, 'scripts/raw/bdsp_serebii.json'), encodi
 
 FORM_NAME = {'422-e': 'Shellos (East Sea)', '423-e': 'Gastrodon (East Sea)'}
 FORM_FILE = {'422-e': '422-east.png', '423-e': '423-east.png'}
+FORM_LABEL = {'422-e': 'East Sea', '423-e': 'East Sea'}
 METHOD = {
     'Random Encounter': 'Grass / cave', 'Random Encounter - Morning': 'Grass / cave · morning',
     'Random Encounter - Day': 'Grass / cave · day', 'Random Encounter - Night': 'Grass / cave · night',
@@ -36,7 +37,7 @@ def mon(key, name):
     k = key if key in FORM_NAME else str(d)
     if k not in mon_ix:
         mon_ix[k] = len(mons)
-        mons.append([d, FORM_NAME.get(k, name), FORM_FILE.get(k, f'{d}.png')])
+        mons.append([d, FORM_NAME.get(k, name), FORM_FILE.get(k, f'{d}.png')] + ([FORM_LABEL[k]] if k in FORM_LABEL else []))
     return mon_ix[k]
 
 methods, meth_ix = [], {}

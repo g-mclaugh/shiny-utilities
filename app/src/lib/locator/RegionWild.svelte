@@ -60,7 +60,7 @@
 
 <LocatorLayout bind:query selKey={selected} {title} {tag} loading={!data} {failed} {blurb}>
   {#snippet options()}
-    {#if data}
+    {#if data && data.versions.length > 1}
       <div class="seg">
         <button class:on={pick === 'both'} onclick={() => pickStore.set('both')}>Both games</button>
         {#each data.versions as v (v)}<button class:on={pick === v} onclick={() => pickStore.set(v)}>{VERSION_NAME[v]}</button>{/each}
@@ -74,7 +74,7 @@
       <div class="hit">
         <Sprite file={f.file} size={44} shiny={false} />
         <div>
-          <MonPeek mon={{ d: f.d, n: f.name, file: f.file }} places={() => peekPlaces(f)} note={both ? undefined : 'this game'} onplace={open}><b>{f.name}</b></MonPeek>
+          <MonPeek mon={{ d: f.d, n: f.name, file: f.file, fl: f.fl, noForms: !!f.fl }} places={() => peekPlaces(f)} note={both ? undefined : 'this game'} onplace={open}><b>{f.name}</b></MonPeek>
           <span class="mut">{f.hits.length} spawn{f.hits.length === 1 ? '' : 's'}</span>
           <ul>
             {#each f.hits as h, i (i)}
@@ -112,10 +112,10 @@
             <table class="mk">
               <tbody>
                 {#each rows as r, ri (ri)}
-                  {@const [d, n, f] = data.mons[r[0]]}
+                  {@const [d, n, f, fl] = data.mons[r[0]]}
                   {@const v = verOf(data, r[4])}
                   <tr class:hl={query.trim() && foundMons.has(r[0])}>
-                    <td><MonPeek mon={{ d, n, file: f }} places={() => { const ff = foundFor(r[0]); return ff ? peekPlaces(ff) : []; }} note={both ? undefined : 'this game'} onplace={open}><Sprite file={f} size={32} shiny={false} /></MonPeek></td>
+                    <td><MonPeek mon={{ d, n, file: f, fl, noForms: !!fl }} places={() => { const ff = foundFor(r[0]); return ff ? peekPlaces(ff) : []; }} note={both ? undefined : 'this game'} onplace={open}><Sprite file={f} size={32} shiny={false} /></MonPeek></td>
                     <td>{n}{#if both && v} <VersionTag {v} />{/if}</td>
                     <td class="r">{rateText(r[1])}</td>
                     <td class="r">Lv {levelText(r[2], r[3])}</td>
