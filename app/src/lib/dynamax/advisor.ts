@@ -32,7 +32,11 @@ export const hpFactor = (hp: number, hearts?: number) => (hp <= 0 ? 0.1 : 1 - hp
 
 export interface SupportOption { move: string; label: string; k: number; why: string }
 
-const TWO_TURN = new Set(['Solar Beam', 'Skull Bash', 'Sky Attack', 'Meteor Beam', 'Hyper Beam', 'Giga Impact']);
+/** Moves that take two turns: charge first (Solar Beam, Dive…), or recharge after (Hyper Beam). */
+export const TWO_TURN = new Set(['Solar Beam', 'Skull Bash', 'Sky Attack', 'Meteor Beam', 'Hyper Beam', 'Giga Impact', 'Dive', 'Dig', 'Fly', 'Bounce', 'Solar Blade', 'Phantom Force', 'Shadow Force', 'Razor Wind', 'Sky Drop']);
+/** Two-turn moves that hide the user on the first turn, so the foe's attack that turn misses. */
+const SEMI_INVULNERABLE = new Set(['Dive', 'Dig', 'Fly', 'Bounce', 'Phantom Force', 'Shadow Force']);
+const twoTurnLabel = (n: string) => (['Hyper Beam', 'Giga Impact'].includes(n) ? 'two-turn move: you lose the next turn recharging' : SEMI_INVULNERABLE.has(n) ? 'two-turn move: you hide this turn and hit next turn' : 'two-turn move: charges this turn, hits next turn');
 const sigmoid = (x: number) => 100 / (1 + Math.exp(-x));
 const mean = (a: number[]) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
 
@@ -62,7 +66,7 @@ export class Advisor {
   attackValue(me: Mon, mv: Move, foe: Mon, asMax = false) {
     const h = hit(this.d, me, mv, foe, { asMax });
     let v = h.frac * (asMax ? 1 : Math.min(1, ((mv.acc ?? 100) / 100) * (me.accMult ?? 1)));
-    if (!asMax && TWO_TURN.has(mv.name)) v *= 0.55;
+    if (!asMax && TWO_TURN.has(mv.name)) v *= SEMI_INVULNERABLE.has(mv.name) ? 0.65 : 0.55;
     if (!asMax && mv.name === 'Dream Eater') v *= 0.1;
     if (!asMax && mv.name === 'Sucker Punch') v *= 0.8;
     return { v, h };
@@ -390,6 +394,8 @@ export class Advisor {
     stages?: Stages; foeStages?: Stages;
     /** turns until you get the Dynamax energy (1 = next turn); missing = not soon */
     dmaxIn?: number | null;
+    /** you already Dynamaxed this fight, so the energy will not come back to you until the next one */
+    dmaxUsed?: boolean;
     /** who holds the Dynamax energy now, when it isn't you */
     holder?: string;
     /** the final boss still to come, so PP can be saved for it */
@@ -468,9 +474,10 @@ export class Advisor {
       if (src.h.stab) tags.push('STAB');
       if (mv.target === 'all-other-pokemon') tags.push('also hits your allies');
       else if (isSpread(mv)) tags.push('hits all foes');
-      if (TWO_TURN.has(n)) {
-        tags.push('needs a turn to charge or recharge');
-        if (!maxed && i.dmaxIn === 1) { score *= 0.3; tags.push('you get Dynamax next turn, so don’t start it now'); }
+      if (TWO_TURN.has(n) && !maxed) {
+        // the energy arrives next turn: a two-turn move started now would block the Dynamax, so it is never the pick
+        if (i.dmaxIn === 1) { score = 0; tags.unshift('don’t start it: you get Dynamax next turn'); }
+        tags.push(twoTurnLabel(n));
       }
       if (mv.acc && mv.acc < 100 && !maxed) tags.push(`${Math.min(100, Math.round(mv.acc * (me.accMult ?? 1)))}% accurate`);
       if (bossBest && bossBest.n === n && base.pp <= FIGHT_TURNS * ppCostVs(i.boss, mv)) {
@@ -491,8 +498,9 @@ export class Advisor {
     const ratio = bestM / bestN;
     const early = sup.find((s) => ['Sleep', 'Wide Guard'].includes(s.label) && s.k >= 0.5);
     if (i.dyn === 'unavailable') {
-      if (i.dmaxIn === 1) dyn = { call: 'soon', text: 'You get the Dynamax energy next turn. Don’t start a two-turn move now.' };
-      else dyn = { call: 'na', text: `${i.holder ?? 'Another player'} has the Dynamax energy${i.dmaxIn ? `; yours in about ${i.dmaxIn} turns` : ''}.` };
+      if (i.dmaxIn === 1) dyn = { call: 'soon', text: `You get the Dynamax energy next turn.${me.moves.some((n) => TWO_TURN.has(n)) ? ` Don’t start ${me.moves.filter((n) => TWO_TURN.has(n)).join(' or ')} now.` : ''}` };
+      else if (i.dmaxUsed) dyn = { call: 'na', text: 'You have had your Dynamax this fight. CPUs never Dynamax, so the energy only goes round the others until the next fight.' };
+      else dyn = { call: 'na', text: `${i.holder ?? 'Another player'} has the Dynamax energy${i.holder?.startsWith('CPU') ? ' (CPUs never use it)' : ''}${i.dmaxIn ? `; yours in about ${i.dmaxIn} turns` : ''}.` };
     } else if (maxed) {
       const turnsLeft = 3 - (i.dynTurn ?? 1);
       dyn = { call: 'using', text: `Dynamaxed${turnsLeft >= 0 ? `, ${turnsLeft + 1} turn${turnsLeft ? 's' : ''} left` : ''}. ${worst >= 1 ? 'The foe can knock you out in one hit: Max Guard is the safe choice if allies can finish the job.' : `Use ${maxMv ? maxMv.name : 'your Max Move'}.`}` };

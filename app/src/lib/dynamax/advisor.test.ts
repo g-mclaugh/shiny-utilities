@@ -347,3 +347,15 @@ describe('forms', () => {
     expect(new Set(lyc).size).toBe(2);
   });
 });
+
+describe('two-turn moves', () => {
+  it('never recommends Dive the turn before your Dynamax', () => {
+    const me = d.rentals.find((m) => m.moves.includes('Dive'))!;
+    const foe = d.bosses.find((m) => m.name === 'Groudon') ?? d.bosses[0];
+    const adv = A.adviseBattle({ me, foe, dyn: 'unavailable', dynTurn: 1, dmaxIn: 1, hp: 'full', turn: 2, allies: 3, humans: 0, lowestAllyHp: 'full', pp: null, hearts: 4, stages: {}, foeStages: {}, boss: null } as never);
+    const dive = adv.rows.find((r) => r.move === 'Dive')!;
+    expect(dive.pick).toBeFalsy();
+    expect(dive.tags[0]).toMatch(/don’t start/);
+    expect(adv.dyn.text).toMatch(/Dive/);
+  });
+});

@@ -12,7 +12,7 @@
   const adv = $derived(run.advisor!);
   const plan = $derived(run.plan());
   const foe = $derived(adv.mon(run.lastFoe));
-  const final = $derived(run.battle >= 4);
+  const final = $derived(run.battle >= 4 || run.lost);
   const claim = $derived(plan && foe && !final ? adv.adviseSwap(foe.id, run.members, plan, 'claim') : null);
   const map = $derived(plan ? adv.adviseMap({ stages: run.route, battle: run.battle, fightDone: run.fightDone, team: run.members, plan, foe: run.foe, hearts: run.hearts }) : null);
   const fork = $derived(Math.min(FORKS - 1, run.battle));

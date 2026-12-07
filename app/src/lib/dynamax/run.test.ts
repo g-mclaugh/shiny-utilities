@@ -84,9 +84,24 @@ describe('Dynamax meter', () => {
     expect(r.dmx.meter).toBe(3);
     r.useMove(0); r.useMove(0); // CPU 2 and CPU 3 let it pass
     expect(r.dmx.holder).toBe(3);
-    r.useMove(0); // CPU 4 too, so it comes back to you
-    expect(r.dmx.holder).toBe(0);
-    expect(r.dyn).toBe('available');
+    r.useMove(0); // CPU 4 too; you have had yours this fight, so it skips you and goes round the CPUs again
+    expect(r.dmx.holder).toBe(1);
+    expect(r.dyn).toBe('unavailable');
+    expect(r.dmaxIn).toBeNull();
+  });
+  it('the next fight, you can Dynamax again and the order carries on', () => {
+    const r = solo();
+    r.setFoe(find('Vaporeon').id);
+    r.useMove(0, true);
+    expect(r.dmx.used).toEqual([0]);
+    r.defeated();
+    expect(r.dmx.used).toEqual([]);
+    expect(r.dmx.holder).toBe(1);
+  });
+  it('a CPU is never pre-picked to Dynamax', () => {
+    const r = solo();
+    r.dmx = { holder: 2, meter: 3, active: false, left: 0, used: [] };
+    expect(r.defaultDynamaxer()).toBeNull();
   });
   it('a person in the lobby is assumed to use the energy', () => {
     const r = solo();
@@ -210,5 +225,22 @@ describe('opening draft', () => {
     r.draftUnpick();
     expect(r.me.mon).toBeNull();
     expect(r.startOptions).toContain(c);
+  });
+});
+
+describe('losing the run', () => {
+  it('ends on the shiny check with only the Pokémon beaten before, not the one you lost to', () => {
+    const r = solo();
+    r.setFoe(find('Vaporeon').id);
+    r.defeated();
+    r.nextBattle?.();
+    r.setFoe(find('Ivysaur').id);
+    r.tab = 'fight';
+    r.loseRun();
+    expect(r.lost).toBe(true);
+    expect(r.tab).toBe('after');
+    expect(r.fought()).toEqual([find('Vaporeon').id]);
+    r.undo();
+    expect(r.lost).toBe(false);
   });
 });

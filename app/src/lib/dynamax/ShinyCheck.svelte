@@ -10,11 +10,16 @@
 </script>
 
 <section class="dm-card">
-  <h3>Run complete 🎉 Any shinies?</h3>
+  {#if run.lost}
+    <h3>Run over. Any shinies?</h3>
+    <p class="dm-sub">You can still keep one of the Pokémon you beat before this fight. The one that beat you isn’t caught.</p>
+  {:else}
+    <h3>Run complete 🎉 Any shinies?</h3>
+  {/if}
   <p class="dm-sub">Shininess is only decided now, on the keep screen. Compare each one with its normal and shiny look; colour differences can be subtle, so check the summary if unsure.</p>
   <div class="sc">
-    <span class="h"></span><span class="h">Normal</span><span class="h">Shiny ✨</span>
-    {#if !list.length}<span class="dm-note" style="grid-column:1/-1">No fights were logged in this run.</span>{/if}
+    {#if list.length}<span class="h"></span><span class="h">Normal</span><span class="h">Shiny ✨</span>{/if}
+    {#if !list.length}<span class="dm-note" style="grid-column:1/-1">{run.lost ? 'No Pokémon were beaten before the run ended, so there is nothing to keep.' : 'No fights were logged in this run.'}</span>{/if}
     {#each list as m (m.id)}
       <span class="nm">{displayName(m).replace(' (G-Max)', '')}{#if m.boss}<br /><span class="dm-note">boss</span>{/if}</span>
       <span class="im"><Sprite file={spriteFile(m)} size={72} shiny={false} /></span>

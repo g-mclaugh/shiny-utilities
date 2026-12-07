@@ -106,8 +106,18 @@ export type Stages = Partial<Record<StageKey, number>>;
  * The meter fills a third per turn; when full, the holder may Dynamax (CPU teammates never do, so it passes on).
  * A Dynamax lasts 3 turns, then the meter empties and the next player starts charging. It carries over between fights.
  */
-export interface DynamaxMeter { holder: number; meter: number; active: boolean; left: number }
-export const freshMeter = (): DynamaxMeter => ({ holder: 0, meter: 3, active: false, left: 0 });
+/**
+ * The Dynamax energy: who holds it, how full it is (thirds), and whether that player is Dynamaxed now.
+ * `used` lists who has Dynamaxed in this fight: they are skipped until the next fight. CPUs never Dynamax,
+ * so after your Dynamax ends the energy only cycles through the other three.
+ */
+export interface DynamaxMeter { holder: number; meter: number; active: boolean; left: number; used?: number[] }
+export const freshMeter = (): DynamaxMeter => ({ holder: 0, meter: 3, active: false, left: 0, used: [] });
+/** The next member to hold the energy after `from`, skipping anyone who already Dynamaxed this fight. */
+export function passEnergy(from: number, n: number, used: number[] = []): number {
+  for (let k = 1; k <= n; k++) { const i = (from + k) % n; if (!used.includes(i)) return i; }
+  return (from + 1) % n;
+}
 export const LIVES = 4;
 
 /** What the next regular opponent is known to be: nothing, just its type, or the exact species. */
