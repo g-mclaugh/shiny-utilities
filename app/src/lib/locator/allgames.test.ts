@@ -10,10 +10,13 @@ import bdsp from '../../../../data/bdsp_wild.json';
 import za from '../../../../data/za_wild.json';
 import hgss from '../../../../data/hgss_wild.json';
 import dppt from '../../../../data/dppt_wild.json';
+import frlg from '../../../../data/frlg_wild.json';
+import rse from '../../../../data/rse_wild.json';
+import gsc from '../../../../data/gsc_wild.json';
 import { searchAll, SPOT_LIMIT, type AllSources } from './allgames';
 import { LOCATOR_GAMES } from './games';
 
-const src = { lgpe, wild, dens, pla, plaWild, gu, sv, regional: [{ title: 'Brilliant Diamond / Shining Pearl', data: bdsp }, { title: 'Legends: Z-A', data: za }, { title: 'HeartGold / SoulSilver', data: hgss }, { title: 'Diamond / Pearl / Platinum', data: dppt }] } as unknown as AllSources;
+const src = { lgpe, wild, dens, pla, plaWild, gu, sv, regional: [{ title: 'Brilliant Diamond / Shining Pearl', data: bdsp }, { title: 'Legends: Z-A', data: za }, { title: 'HeartGold / SoulSilver', data: hgss }, { title: 'Diamond / Pearl / Platinum', data: dppt }, { title: 'FireRed / LeafGreen', data: frlg }, { title: 'Ruby / Sapphire / Emerald', data: rse }, { title: 'Gold / Silver / Crystal', data: gsc }] } as unknown as AllSources;
 const tabs = new Set(LOCATOR_GAMES.flatMap((g) => g.modes.map((m) => `${g.id}/${m.id}`)));
 
 describe('cross-game search', () => {
@@ -41,6 +44,11 @@ describe('cross-game search', () => {
     const games = searchAll(src, 'sentret').flatMap((s) => s.entries).map((e) => e.game);
     expect(games).toContain('hgss');
     expect(searchAll(src, 'starly').flatMap((s) => s.entries).map((e) => e.game)).toContain('dppt');
+  });
+  it('includes the Game Boy games', () => {
+    expect(searchAll(src, 'zigzagoon').flatMap((s) => s.entries).map((e) => e.game)).toContain('rse');
+    expect(searchAll(src, 'sentret').flatMap((s) => s.entries).map((e) => e.game)).toContain('gsc');
+    expect(searchAll(src, 'spearow').flatMap((s) => s.entries).map((e) => e.game)).toContain('frlg');
   });
   it('includes Arceus wild spawns with alpha marked', () => {
     const e = searchAll(src, 'wurmple').flatMap((s) => s.entries).find((x) => x.game === 'pla' && x.mode === 'wild')!;

@@ -13,7 +13,10 @@ export const LOCATOR_GAMES: LocatorGame[] = [
   { id: 'pla', name: 'Legends: Arceus', blurb: 'Hisui', modes: [{ id: 'wild', name: 'Wild spawns' }, { id: 'outbreaks', name: 'Outbreaks & distortions' }] },
   { id: 'plza', name: 'Legends: Z-A', blurb: 'Lumiose City', modes: [{ id: 'wild', name: 'Wild spawns' }] },
   { id: 'hgss', name: 'HeartGold / SoulSilver', blurb: 'Johto and Kanto', modes: [{ id: 'wild', name: 'Wild spawns' }] },
-  { id: 'dppt', name: 'Diamond / Pearl / Platinum', blurb: 'Sinnoh', modes: [{ id: 'wild', name: 'Wild spawns' }] }
+  { id: 'dppt', name: 'Diamond / Pearl / Platinum', blurb: 'Sinnoh', modes: [{ id: 'wild', name: 'Wild spawns' }] },
+  { id: 'rse', name: 'Ruby / Sapphire / Emerald', blurb: 'Hoenn', modes: [{ id: 'wild', name: 'Wild spawns' }] },
+  { id: 'frlg', name: 'FireRed / LeafGreen', blurb: 'Kanto and the Sevii Islands', modes: [{ id: 'wild', name: 'Wild spawns' }] },
+  { id: 'gsc', name: 'Gold / Silver / Crystal', blurb: 'Johto and Kanto', modes: [{ id: 'wild', name: 'Wild spawns' }] }
 ];
 
 export interface Choice { game: string; mode: string }

@@ -12,6 +12,8 @@
   import ZaWild from '#lib/locator/ZaWild.svelte';
   import HgssWild from '#lib/locator/HgssWild.svelte';
   import DpptWild from '#lib/locator/DpptWild.svelte';
+  import RegionGame from '#lib/locator/RegionGame.svelte';
+  import { POKEAPI_GAMES } from '#lib/regional/games';
   import SvWild from '#lib/locator/SvWild.svelte';
   import PlaWild from '#lib/locator/PlaWild.svelte';
   import AllGamesView from '#lib/locator/AllGamesView.svelte';
@@ -30,6 +32,11 @@
 
 <div class="page" class:wide={choice.game === 'sv'}>
   <h1 style="font-size:20px">Locator <span class="tag">where each Pokémon can be found, on the map</span></h1>
+  <label class="pickgame">Game
+    <select value={choice.game} onchange={(e) => go(e.currentTarget.value, null)}>
+      {#each LOCATOR_GAMES as g (g.id)}<option value={g.id}>{g.name}</option>{/each}
+    </select>
+  </label>
   <div class="lt games" role="tablist" aria-label="Game">
     {#each LOCATOR_GAMES as g (g.id)}<button role="tab" aria-selected={choice.game === g.id} class:on={choice.game === g.id} onclick={() => go(g.id, null)}>{g.name}</button>{/each}
   </div>
@@ -48,6 +55,7 @@
   {:else if choice.game === 'plza'}<ZaWild />
   {:else if choice.game === 'hgss'}<HgssWild />
   {:else if choice.game === 'dppt'}<DpptWild />
+  {:else if POKEAPI_GAMES[choice.game]}<RegionGame id={choice.game} />
   {/if}
 </div>
 
@@ -62,4 +70,11 @@
   .lt button:hover { color: var(--txt); border-color: #44537e; }
   .lt button.on { background: var(--acc); color: #0b1020; border-color: transparent; }
   .modes button { font-size: 13px; padding: 5px 11px; }
+  /* phones: one drop-down instead of a wall of game tabs */
+  .pickgame { display: none; }
+  @media (max-width: 700px) {
+    .games { display: none; }
+    .pickgame { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; font-size: 12px; font-weight: 600; color: var(--mut); }
+    .pickgame select { font: inherit; font-size: 16px; font-weight: 600; color: var(--txt); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; }
+  }
 </style>

@@ -9,13 +9,8 @@ const sea = (n: number, ...line: [number, number][]): SchemPlace => ({ id: `rout
  * Johto (left) and Kanto (right) as in Gold / Silver / Crystal and HeartGold / SoulSilver, laid out after the in-game
  * town maps (not to scale). Ids are PokeAPI location names without the region prefix and punctuation.
  */
-export const JOHTO_KANTO: SchematicSpec = {
-  name: 'Johto and Kanto region map',
-  w: 200, h: 100,
-  decor: { labels: [{ at: [50, 97], text: 'JOHTO' }, { at: [160, 97], text: 'KANTO' }] },
-  places: [
-    // Johto
-    route(29, [64, 62], [88, 62]),
+const JOHTO: SchemPlace[] = [
+  route(29, [64, 62], [88, 62]),
     route(30, [64, 62], [64, 44]),
     route(31, [64, 44], [54, 44]),
     route(32, [54, 44], [54, 76]),
@@ -67,9 +62,12 @@ export const JOHTO_KANTO: SchematicSpec = {
     place('embeddedtower', 'Embedded Tower', 12, 76, 'e'),
     place('sinjohruins', 'Sinjoh Ruins', 74, 4, 'e'),
     place('mtsilver', 'Mt. Silver', 106, 40, 'e'),
-
-    // Kanto
     route(28, [112, 68], [108, 52], [106, 42]),
+    place('safarizonegate', 'Safari Zone Gate', 4, 46, 'e')
+];
+
+/** Kanto on its own canvas position (x 106-192), shared by the Johto + Kanto map and FireRed / LeafGreen. */
+export const KANTO: SchemPlace[] = [
     route(22, [126, 68], [112, 68]),
     route(23, [112, 68], [110, 36]),
     route(1, [126, 88], [126, 68]),
@@ -113,7 +111,12 @@ export const JOHTO_KANTO: SchematicSpec = {
     place('powerplant', 'Power Plant', 190, 50, 'e'),
     place('diglettscave', "Diglett's Cave", 176, 72, 's'),
     place('seafoamislands', 'Seafoam Islands', 138, 96, 'n'),
-    place('victoryroad1', 'Victory Road', 110, 46, 'e'),
-    place('safarizonegate', 'Safari Zone Gate', 4, 46, 'e')
-  ]
+    place('victoryroad1', 'Victory Road', 110, 46, 'e')
+];
+
+export const JOHTO_KANTO: SchematicSpec = {
+  name: 'Johto and Kanto region map',
+  w: 200, h: 100,
+  decor: { labels: [{ at: [50, 97], text: 'JOHTO' }, { at: [160, 97], text: 'KANTO' }] },
+  places: [...JOHTO, ...KANTO]
 };
