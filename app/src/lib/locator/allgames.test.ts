@@ -6,10 +6,11 @@ import pla from '../../../../data/pla_outbreaks.json';
 import plaWild from '../../../../data/pla_wild.json';
 import gu from '../../../../data/bdsp_gu.json';
 import sv from '../../../../data/sv_cells.json';
+import bdsp from '../../../../data/bdsp_wild.json';
 import { searchAll, SPOT_LIMIT, type AllSources } from './allgames';
 import { LOCATOR_GAMES } from './games';
 
-const src = { lgpe, wild, dens, pla, plaWild, gu, sv } as unknown as AllSources;
+const src = { lgpe, wild, dens, pla, plaWild, gu, sv, regional: [{ title: 'Brilliant Diamond / Shining Pearl', data: bdsp }] } as unknown as AllSources;
 const tabs = new Set(LOCATOR_GAMES.flatMap((g) => g.modes.map((m) => `${g.id}/${m.id}`)));
 
 describe('cross-game search', () => {
@@ -23,6 +24,11 @@ describe('cross-game search', () => {
     expect(r.map((x) => x.d)).toEqual([25]);
     const games = r[0].entries.map((e) => e.game);
     expect(games).toEqual(expect.arrayContaining(['lgpe', 'swsh', 'pla']));
+  });
+  it('includes Brilliant Diamond / Shining Pearl routes, with version-only tags', () => {
+    const e = searchAll(src, 'stunky').flatMap((s) => s.entries).find((x) => x.game === 'bdsp' && x.mode === 'wild')!;
+    expect(e.spots.map((s) => s.name)).toContain('Route 206');
+    expect(e.spots.every((s) => s.tag === 'bd')).toBe(true);
   });
   it('includes Arceus wild spawns with alpha marked', () => {
     const e = searchAll(src, 'wurmple').flatMap((s) => s.entries).find((x) => x.game === 'pla' && x.mode === 'wild')!;

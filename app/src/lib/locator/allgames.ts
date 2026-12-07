@@ -5,10 +5,12 @@ import { whereIs, type PlaData } from '#lib/arceus/logic';
 import { findWild, bestRate, rateText, levelText as plaLevel, SECTION_LABEL as PLA_SECTION, type WildData as PlaWildData } from '#lib/arceus/wild';
 import { findSpecies as guFind, groupHits, range, STAGE_LABEL, type GuData } from '#lib/bdsp/logic';
 import { speciesIndex, findDex, areasWith, areasOf, summarise, SV_REGIONS, type SvData } from '#lib/sv/logic';
+import { findSpecies as regionFind, levelText as regionLevel, rateText as regionRate, verOf, type RegionalData } from '#lib/regional/wild';
 import type { VKey } from './versions';
 
 /** Everything the cross-game search reads. */
-export interface AllSources { lgpe: LgData; wild: WildData; dens: DenData; pla: PlaData; plaWild: PlaWildData; gu: GuData; sv: SvData }
+/** `regional` holds the games drawn on a site-made region map, each with the Locator tab title it opens. */
+export interface AllSources { lgpe: LgData; wild: WildData; dens: DenData; pla: PlaData; plaWild: PlaWildData; gu: GuData; sv: SvData; regional?: { title: string; data: RegionalData }[] }
 
 export interface SpotLine { name: string; detail: string; tag?: VKey }
 /** One view of one game that has the species. `game`/`mode` match the Locator tabs, so the row can link there. */
@@ -77,6 +79,17 @@ export function searchAll(src: AllSources, query: string): SpeciesResult[] {
     for (const [h, stages] of g.places) for (const [st, x] of stages)
       lines.push({ name: h, detail: `${STAGE_LABEL[st] ?? st} · Lv ${range(x.l)}${x.r !== null ? ` · ${x.r}%` : ''}`, tag: x.ver.size === 2 ? undefined : (x.ver.has('BD') ? 'bd' : 'sp') });
     add(g.mon.d, g.mon.n, entry('bdsp', 'gu', 'Brilliant Diamond / Shining Pearl · Grand Underground', lines));
+  }
+
+  for (const { title, data } of src.regional ?? []) {
+    const by = new Map<number, { n: string; lines: SpotLine[] }>();
+    for (const f of regionFind(data, query, 'both')) {
+      const cur = by.get(f.d) ?? { n: f.name.replace(/ \(.*\)$/, ''), lines: [] };
+      by.set(f.d, cur);
+      for (const h of [...f.hits].sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1)))
+        cur.lines.push({ name: h.place.name, detail: `${h.method}${h.rate !== null ? ` ${regionRate(h.rate)}` : ''} · Lv ${regionLevel(h.lo, h.hi)}`, tag: verOf(data, h.v) });
+    }
+    for (const [d, x] of by) add(d, x.n, entry(data.game, 'wild', `${title} · wild spawns`, x.lines));
   }
 
   const svIdx = speciesIndex(src.sv);
