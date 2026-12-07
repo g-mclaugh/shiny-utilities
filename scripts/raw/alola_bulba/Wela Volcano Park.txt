@@ -1,0 +1,19 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/dn|fire}}
+{{Catch/entry7|104|Cubone|yes|yes|Brown grass|16-19|all=24%|type1=Ground|allies={{MSN|104|Cubone}}<br>{{MSN|115|Kangaskhan}}}}
+{{Catch/entry7|115|Kangaskhan|yes|yes|Brown grass|16-19|all=1%|type1=Normal}}
+{{Catch/entry7|240|Magby|yes|yes|Brown grass|16-19|all=15%|type1=Fire|allies={{MSN|240|Magby}}<br>{{MSN|126|Magmar}}}}
+{{Catch/entry7|661|Fletchling|yes|yes|Brown grass|16-19|all=30%|type1=Normal|type2=Flying}}
+{{Catch/entry7|757|Salandit|yes|yes|Brown grass|16-19|all=30%|type1=Poison|type2=Fire}}
+{{Catch/footer|fire}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/dn|fire}}
+{{Catch/entryusum|104|Cubone|yes|yes|Brown grass|16-19|all=24%|type1=Ground|allies={{MSN|104|Cubone}}<br>{{MSN|115|Kangaskhan}}}}
+{{Catch/entryusum|115|Kangaskhan|yes|yes|Brown grass|16-19|all=1%|type1=Normal}}
+{{Catch/entryusum|240|Magby|yes|yes|Brown grass|16-19|all=15%|type1=Fire|allies={{MSN|240|Magby}}<br>{{MSN|126|Magmar}}<br>{{MSN|440|Happiny}}}}
+{{Catch/entryusum|661|Fletchling|yes|yes|Brown grass|16-19|all=30%|type1=Normal|type2=Flying|allies={{MSN|661|Fletchling}}<br>{{MSN|662|Fletchinder}}}}
+{{Catch/entryusum|757|Salandit|yes|yes|Brown grass|16-19|all=30%|type1=Poison|type2=Fire|allies={{MSN|757|Salandit}}<br>{{MSN|758|Salazzle}}}}
+{{Catch/footer|fire}}
+

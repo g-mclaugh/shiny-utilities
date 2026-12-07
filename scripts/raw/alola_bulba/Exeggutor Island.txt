@@ -1,0 +1,31 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/dn|land}}
+{{Catch/entry7|102|Exeggcute|yes|yes|Grass|40-43|all=40%|type1=Grass|type2=Psychic}}
+{{Catch/entry7|103A|Exeggutor|yes|yes|Grass|40-43|all=20%|type1=Grass|type2=Dragon|alliesna=N/A|form=Alolan Form}}
+{{Catch/entry7|279|Pelipper|yes|yes|Grass|40-43|all=30%|type1=Water|type2=Flying}}
+{{Catch/entry7|423E|Gastrodon|yes|yes|Grass|40-43|all=10%|type1=Water|type2=Ground|form=East Sea}}
+{{Catch/div|land|{{color2|000|SOS Battle#Weather-dependent allies|Special allies in weather}}}}
+{{Catch/entry7|000|Any|yes|yes|Grass|40-43|all=10%|allies=<small>In {{color2|000|rain}}:</small><br>{{MSN|705|Sliggoo}}|type1=???}}
+{{Catch/entry7|000|Any|yes|yes|Grass|40-43|all=1%|allies=<small>In {{color2|000|rain}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/entry7|000|Any|yes|yes|Grass|40-43|all=11%|allies=<small>{{color2|000|Hail (weather condition)|Hail}} or {{color2|000|Sandstorm (weather condition)|sandstorm}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|497|Serperior|yes|yes|Grass|43|all={{tt|One|Knows Glare}}{{dotw|Th}}|type1=Grass|alliesna=N/A}}
+{{Catch/footer|land}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/dn|land}}
+{{Catch/entryusum|102|Exeggcute|yes|yes|Grass|42-45|all=20%|type1=Grass|type2=Psychic}}
+{{Catch/entryusum|103A|Exeggutor|yes|yes|Grass|42-45|all=20%|type1=Grass|type2=Dragon|alliesna=N/A|form=Alolan Form}}
+{{Catch/entryusum|127|Pinsir|yes|yes|Grass|42-45|all=10%|type1=Bug}}
+{{Catch/entryusum|279|Pelipper|yes|yes|Grass|42-45|all=20%|type1=Water|type2=Flying}}
+{{Catch/entryusum|357|Tropius|yes|yes|Grass|42-45|all=20%|type1=Grass|type2=Flying}}
+{{Catch/entryusum|423E|Gastrodon|yes|yes|Grass|42-45|all=10%|type1=Water|type2=Ground|form=East Sea}}
+{{Catch/div|land|{{color2|000|SOS Battle#Weather-dependent allies|Special allies in weather}}}}
+{{Catch/entryusum|000|Any|yes|yes|Grass|40-43|all=10%|allies=<small>In {{color2|000|rain}}:</small><br>{{MSN|705|Sliggoo}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Grass|40-43|all=1%|allies=<small>In {{color2|000|rain}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Grass|40-43|all=11%|allies=<small>{{color2|000|Hail (weather condition)|Hail}} or {{color2|000|Sandstorm (weather condition)|sandstorm}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|652|Chesnaught|yes|yes|Grass|45|all={{tt|One|Knows Spikes}}{{dotw|Th}}|type1=Grass|type2=Fighting|alliesna=N/A}}
+{{Catch/footer|land}}
+

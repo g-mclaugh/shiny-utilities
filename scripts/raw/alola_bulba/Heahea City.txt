@@ -1,0 +1,8 @@
+==Pokémon==
+===Pokémon Ultra Sun and Ultra Moon===
+After the player has achieved high scores on all of Alola's four [[Mantine Surf]] courses, they can receive a [[Surfing Pikachu]] from the Boss of the Surf Association.
+{{Catch/header/7|road}}
+{{Catch/div|road|Special Pokémon}}
+{{Catch/entryusum|025|Pikachu|yes|yes|Gift|40|all=One|type1=Electric|alliesna=N/A}}
+{{Catch/footer|road}}
+

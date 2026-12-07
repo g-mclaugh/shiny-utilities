@@ -1,0 +1,73 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+====Canyon====
+{{Catch/header/dn|dragon}}
+{{Catch/entry7|067|Machoke|yes|yes|Brown grass|41-44|all=30%|type1=Fighting}}
+{{Catch/entry7|198|Murkrow|yes|yes|Brown grass|41-44|all=10%|type1=Dark|type2=Flying}}
+{{Catch/entry7|227|Skarmory|yes|yes|Brown grass|41-44|all=10%|type1=Steel|type2=Flying}}
+{{Catch/entry7|525|Boldore|yes|yes|Brown grass|41-44|all=10%|type1=Rock}}
+{{Catch/entry7|703|Carbink|yes|yes|Brown grass|41-44|all=15%|type1=Rock|type2=Fairy}}
+{{Catch/entry7|745|Lycanroc|yes|yes|Brown grass|41-44|20%|-|type1=Rock|form=Midday Form}}
+{{Catch/entry7|745Mn|Lycanroc|yes|yes|Brown grass|41-44|-|20%|type1=Rock|form=Midnight Form}}
+{{Catch/entry7|782|Jangmo-o|yes|yes|Brown grass|41-44|all=5%|type1=Dragon|allies={{MSN|784|Kommo-o}}<br>{{MSN|783|Hakamo-o}}}}
+{{Catch/footer|dragon}}
+
+====Caves====
+{{Catch/header/7|dragon}}
+{{Catch/entry7|042|Golbat|yes|yes|Cave|41-44|all=30%|type1=Poison|type2=Flying}}
+{{Catch/entry7|051A|Dugtrio|yes|yes|Cave|41-44|all=20%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/entry7|525|Boldore|yes|yes|Cave|41-44|all=30%|type1=Rock}}
+{{Catch/entry7|703|Carbink|yes|yes|Cave|41-44|all=20%|type1=Rock|type2=Fairy|allies={{MSN|703|Carbink}}<br>{{MSN|302|Sableye}}}}
+{{Catch/div|dragon|Ambush encounters}}
+{{Catch/entry7|051A|Dugtrio|yes|yes|Dirt cloud|41-44|all=100%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/div|water|Surfing}}
+{{Catch/entry7|042|Golbat|yes|yes|Surf|41-44|all=80%|type1=Poison|type2=Flying}}
+{{Catch/entry7|055|Golduck|yes|yes|Surf|41-44|all=20%|type1=Water}}
+{{Catch/div|water|Fishing}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-44|all=59%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|147|Dratini|yes|yes|Fish|10-44|all=1%|type1=Dragon|allies={{MSN|147|Dratini}}<br>{{MSN|148|Dragonair}}}}
+{{Catch/entry7|339|Barboach|yes|yes|Fish|10-44|all=40%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/div|water|Fishing at the bubbling spot}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-44|all=50%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|147|Dratini|yes|yes|Fish|10-44|all=10%|type1=Dragon|allies={{MSN|147|Dratini}}<br>{{MSN|148|Dragonair}}}}
+{{Catch/entry7|339|Barboach|yes|yes|Fish|10-44|all=40%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/footer|dragon}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+====Canyon====
+{{Catch/header/dn|dragon}}
+{{Catch/entryusum|067|Machoke|yes|yes|Brown grass|43-46|all=20%|type1=Fighting}}
+{{Catch/entryusum|227|Skarmory|yes|yes|Brown grass|43-46|all=10%|type1=Steel|type2=Flying}}
+{{Catch/entryusum|525|Boldore|yes|yes|Brown grass|43-46|all=10%|type1=Rock}}
+{{Catch/entryusum|619|Mienfoo|yes|yes|Brown grass|43-46|all=20%|type1=Fighting}}
+{{Catch/entryusum|703|Carbink|yes|yes|Brown grass|43-46|all=15%|type1=Rock|type2=Fairy}}
+{{Catch/entryusum|745|Lycanroc|yes|yes|Brown grass|43-46|20%|-|type1=Rock|form=Midday Form}}
+{{Catch/entryusum|745Mn|Lycanroc|yes|yes|Brown grass|43-46|-|20%|type1=Rock|form=Midnight Form}}
+{{Catch/entryusum|782|Jangmo-o|yes|yes|Brown grass|43-46|all=5%|type1=Dragon|allies={{MSN|784|Kommo-o}}<br>{{MSN|783|Hakamo-o}}}}
+{{Catch/footer|dragon}}
+
+====Caves====
+{{Catch/header/7|dragon}}
+{{Catch/entryusum|042|Golbat|yes|yes|Cave|42-45|all=30%|type1=Poison|type2=Flying}}
+{{Catch/entryusum|051A|Dugtrio|yes|yes|Cave|42-45|all=20%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/entryusum|525|Boldore|yes|yes|Cave|42-45|all=30%|type1=Rock}}
+{{Catch/entryusum|703|Carbink|yes|yes|Cave|42-45|all=20%|type1=Rock|type2=Fairy|allies={{MSN|302|Sableye}}<br>{{MSN|703|Carbink}}}}
+{{Catch/div|dragon|Ambush encounters}}
+{{Catch/entryusum|051A|Dugtrio|yes|yes|Dirt cloud|42-45|all=100%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/div|water|Surfing}}
+{{Catch/entryusum|042|Golbat|yes|yes|Surf|42-45|all=80%|type1=Poison|type2=Flying}}
+{{Catch/entryusum|055|Golduck|yes|yes|Surf|42-45|all=20%|type1=Water}}
+{{Catch/div|water|Fishing}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-46|all=45%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|339|Barboach|yes|yes|Fish|10-46|all=25%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/entryusum|341|Corphish|yes|yes|Fish|10-46|all=5%|type1=Water|type2=Ground|allies={{MSN|341|Corphish}}<br>{{MSN|342|Crawdaunt}}}}
+{{Catch/entryusum|550|Basculin|yes|no|Fish|10-46|all=25%|type1=Water|form=Red-Striped}}
+{{Catch/entryusum|550B|Basculin|no|yes|Fish|10-46|all=25%|type1=Water|alliesna=N/A|allies=N/A|form=Blue-Striped}}
+{{Catch/div|water|Fishing at the bubbling spot}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-51|all=25%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|339|Barboach|yes|yes|Fish|10-51|all=20%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/entryusum|341|Corphish|yes|yes|Fish|10-51|all=35%|type1=Water|type2=Ground|allies={{MSN|341|Corphish}}<br>{{MSN|342|Crawdaunt}}}}
+{{Catch/entryusum|550|Basculin|yes|no|Fish|10-51|all=20%|type1=Water|form=Red-Striped}}
+{{Catch/entryusum|550B|Basculin|no|yes|Fish|10-51|all=20%|type1=Water|alliesna=N/A|allies=N/A|form=Blue-Striped}}
+{{Catch/footer|dragon}}
+

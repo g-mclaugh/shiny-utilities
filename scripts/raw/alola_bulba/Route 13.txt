@@ -1,0 +1,25 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/7|mountain}}
+{{Catch/div|water|Fishing}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-30|all=79%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|746|Wishiwashi|yes|yes|Fish|10-30|all=20%|type1=Water}}
+{{Catch/entry7|779|Bruxish|yes|yes|Fish|10-30|all=1%|type1=Water|type2=Psychic}}
+{{Catch/div|water|Fishing at the bubbling spot}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-30|all=50%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|746|Wishiwashi|yes|yes|Fish|10-30|all=30%|type1=Water}}
+{{Catch/entry7|779|Bruxish|yes|yes|Fish|10-30|all=20%|type1=Water|type2=Psychic}}
+{{Catch/footer|mountain}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/7|mountain}}
+{{Catch/div|water|Fishing}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-33|all=55%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|746|Wishiwashi|yes|yes|Fish|10-33|all=40%|type1=Water}}
+{{Catch/entryusum|779|Bruxish|yes|yes|Fish|10-33|all=5%|type1=Water|type2=Psychic}}
+{{Catch/div|water|Fishing at the bubbling spot}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-38|all=40%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|746|Wishiwashi|yes|yes|Fish|10-38|all=35%|type1=Water}}
+{{Catch/entryusum|779|Bruxish|yes|yes|Fish|10-38|all=25%|type1=Water|type2=Psychic}}
+{{Catch/footer|mountain}}
+

@@ -1,0 +1,33 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+====Exterior====
+{{Catch/header/7|cave}}
+{{Catch/entry7|042|Golbat|yes|yes|Cave|54-57|all=70%|type1=Poison|type2=Flying|allies={{MSN|042|Golbat}}<br>{{MSN|169|Crobat}}}}
+{{Catch/entry7|051A|Dugtrio|yes|yes|Cave|54-57|all=30%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/footer|cave}}
+
+====Interior====
+{{Catch/header/7|cave}}
+{{Catch/entry7|042|Golbat|yes|yes|Cave|54-57|all=70%|type1=Poison|type2=Flying|allies={{MSN|042|Golbat}}<br>{{MSN|169|Crobat}}}}
+{{Catch/entry7|051A|Dugtrio|yes|yes|Cave|54-57|all=30%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/footer|cave}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+====Exterior====
+{{Catch/header/dn|cave}}
+{{Catch/entryusum|042|Golbat|yes|yes|Cave|56-59|all=40%|type1=Poison|type2=Flying|allies={{MSN|042|Golbat}}<br>{{MSN|169|Crobat}}}}
+{{Catch/entryusum|051A|Dugtrio|yes|yes|Cave|56-59|all=30%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/entryusum|621|Druddigon|yes|yes|Cave|56-59|15%|14%|type1=Dragon}}
+{{Catch/entryusum|621|Druddigon|yes|yes|Cave|56-59|-|1%|type1=Dragon|allies={{MSN|621|Druddigon}}<br>{{MSN|042|Golbat}}}}
+{{Catch/entryusum|715|Noivern|yes|yes|Cave|56-59|all=15%|type1=Flying|type2=Dragon}}
+{{Catch/footer|cave}}
+
+====Interior====
+{{Catch/header/7|cave}}
+{{Catch/entryusum|042|Golbat|yes|yes|Cave|56-59|all=10%|type1=Poison|type2=Flying}}
+{{Catch/entryusum|042|Golbat|yes|yes|Cave|56-59|all=10%|type1=Poison|type2=Flying|allies={{MSN|042|Golbat}}<br>{{MSN|169|Crobat}}}}
+{{Catch/entryusum|051A|Dugtrio|yes|yes|Cave|56-59|all=20%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/entryusum|621|Druddigon|yes|yes|Cave|56-59|all=20%|type1=Dragon}}
+{{Catch/entryusum|715|Noivern|yes|yes|Cave|56-59|all=40%|type1=Flying|type2=Dragon}}
+{{Catch/footer|cave}}
+

@@ -1,0 +1,21 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/dn|land}}
+{{Catch/entry7|041|Zubat|yes|yes|Grass|7-10|all=20%|type1=Poison|type2=Flying}}
+{{Catch/entry7|092|Gastly|yes|yes|Grass|7-10|all=50%|type1=Ghost|type2=Poison}}
+{{Catch/entry7|200|Misdreavus|yes|yes|Grass|7-10|-|30%|type1=Ghost}}
+{{Catch/entry7|425|Drifloon|yes|yes|Grass|7-10|30%|-|type1=Ghost|type2=Flying}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|607|Litwick|yes|yes|Grass|10|all={{tt|One|Knows Acid}}{{dotw|Sat}}|type1=Ghost|type2=Fire|alliesna=N/A}}
+{{Catch/footer|land}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/dn|land}}
+{{Catch/entryusum|041|Zubat|yes|yes|Grass|6-9|all=20%|type1=Poison|type2=Flying}}
+{{Catch/entryusum|092|Gastly|yes|yes|Grass|6-9|all=40%|type1=Ghost|type2=Poison}}
+{{Catch/entryusum|198|Murkrow|yes|yes|Grass|6-9|-|40%|type1=Dark|type2=Flying}}
+{{Catch/entryusum|425|Drifloon|yes|yes|Grass|6-9|40%|-|type1=Ghost|type2=Flying}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|607|Litwick|yes|yes|Grass|9|all={{tt|One|Knows Endure}}{{dotw|Sat}}|type1=Ghost|type2=Fire|alliesna=N/A}}
+{{Catch/footer|land}}
+

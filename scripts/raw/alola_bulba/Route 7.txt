@@ -1,0 +1,43 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/7|sand}}
+{{Catch/div|sand|Ambush encounters}}
+{{Catch/entry7|050A|Diglett|yes|yes|Dirt cloud|16-19|all=100%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/div|ocean|Surfing}}
+{{Catch/entry7|072|Tentacool|yes|yes|Surf|16-19|all=30%|type1=Water|type2=Poison}}
+{{Catch/entry7|278|Wingull|yes|yes|Surf|16-19|all=20%|type1=Water|type2=Flying}}
+{{Catch/entry7|456|Finneon|yes|yes|Surf|16-19|all=30%|type1=Water}}
+{{Catch/entry7|771|Pyukumuku|yes|yes|Surf|16-19|all=20%|type1=Water}}
+{{Catch/div|ocean|Fishing}}
+{{Catch/entry7|120|Staryu|yes|yes|Fish|10-19|all=1%|type1=Water|allies={{MSN|120|Staryu}}<br>{{MSN|121|Starmie}}}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-19|all=79%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|746|Wishiwashi|yes|yes|Fish|10-19|all=20%|type1=Water}}
+{{Catch/div|ocean|Fishing at the bubbling spot}}
+{{Catch/entry7|120|Staryu|yes|yes|Fish|10-19|all=20%|type1=Water|allies={{MSN|120|Staryu}}<br>{{MSN|121|Starmie}}}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-19|all=60%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|746|Wishiwashi|yes|yes|Fish|10-19|all=20%|type1=Water}}
+{{Catch/div|ocean|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|363|Spheal|yes|yes|Surf|19|all={{tt|One|Knows Aqua Ring}}{{dotw|Mo}}|type1=Ice|type2=Water|alliesna=N/A}}
+{{Catch/footer|sand}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/7|sand}}
+{{Catch/div|sand|Ambush encounters}}
+{{Catch/entryusum|050A|Diglett|yes|yes|Dirt cloud|16-19|all=100%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/div|ocean|Surfing}}
+{{Catch/entryusum|072|Tentacool|yes|yes|Surf|16-19|all=30%|type1=Water|type2=Poison}}
+{{Catch/entryusum|278|Wingull|yes|yes|Surf|16-19|all=20%|type1=Water|type2=Flying}}
+{{Catch/entryusum|456|Finneon|yes|yes|Surf|16-19|all=30%|type1=Water}}
+{{Catch/entryusum|771|Pyukumuku|yes|yes|Surf|16-19|all=20%|type1=Water}}
+{{Catch/div|ocean|Fishing}}
+{{Catch/entryusum|120|Staryu|yes|yes|Fish|10-18|all=5%|type1=Water|allies={{MSN|120|Staryu}}<br>{{MSN|121|Starmie}}}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-18|all=55%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|746|Wishiwashi|yes|yes|Fish|10-18|all=40%|type1=Water}}
+{{Catch/div|ocean|Fishing at the bubbling spot}}
+{{Catch/entryusum|120|Staryu|yes|yes|Fish|10-23|all=35%|type1=Water|allies={{MSN|120|Staryu}}<br>{{MSN|121|Starmie}}}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-23|all=45%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|746|Wishiwashi|yes|yes|Fish|10-23|all=20%|type1=Water}}
+{{Catch/div|ocean|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|363|Spheal|yes|yes|Surf|19|all={{tt|One|Knows Belly Drum}}{{dotw|Mo}}|type1=Ice|type2=Water|alliesna=N/A}}
+{{Catch/footer|sand}}
+

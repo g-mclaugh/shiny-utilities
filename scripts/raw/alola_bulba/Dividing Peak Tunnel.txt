@@ -1,0 +1,9 @@
+==Pokémon==
+[[Wild Pokémon]] do not appear in the tunnel until after the {{player}} talks to the [[Ultra Recon Squad]] members encountered here.
+
+{{Catch/header/7|road}}
+{{Catch/div|road|Ambush encounters}}
+{{Catch/entryusum|352|Kecleon|yes|yes|Shadow|17-20|all=100%|type1=Normal}}
+{{Catch/entryusum|767|Wimpod|yes|yes|Chase|17-20|all=100%|type1=Bug|type2=Water|alliesna=N/A}}
+{{Catch/footer|road}}
+

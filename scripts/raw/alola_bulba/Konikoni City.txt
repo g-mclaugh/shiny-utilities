@@ -1,0 +1,14 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+A {{tc|Preschooler}} in the Pokémon Center will offer to trade the player a {{p|Poliwhirl}} named Whirly.
+{{Catch/header/dn|building|no}}
+{{Catch/div|building|Special Pokémon}}
+{{Catch/entry7|061|Poliwhirl|yes|yes|Trade|22|all=One|tradenum=041|tradename=Zubat|type1=Water|alliesna=N/A}}
+{{Catch/footer|building}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/dn|building|no}}
+{{Catch/div|building|{{color2|000|Alola Route 9#The Ditto Five|The Ditto Five}}}}
+{{Catch/entryusum|132|Ditto|yes|yes|Special|29|all={{tt|Four|Have set natures}}|alliesna=N/A}}
+{{Catch/footer|building}}
+

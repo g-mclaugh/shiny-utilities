@@ -1,0 +1,50 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/dn|ocean}}
+{{Catch/entry7|019A|Rattata|yes|yes|Grass|15-18|-|30%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entry7|079|Slowpoke|yes|yes|Grass|15-18|all=20%|type1=Water|type2=Psychic|allies={{MSN|079|Slowpoke}}<br>{{MSN|080|Slowbro}}}}
+{{Catch/entry7|278|Wingull|yes|yes|Grass|15-18|all=40%|type1=Water|type2=Flying}}
+{{Catch/entry7|371|Bagon|yes|yes|Grass|15-18|all=10%|type1=Dragon|allies={{MSN|371|Bagon}}<br>{{MSN|372|Shelgon}}}}
+{{Catch/entry7|734|Yungoos|yes|yes|Grass|15-18|30%|-|type1=Normal}}
+{{Catch/div|ocean|Surfing}}
+{{Catch/entry7|072|Tentacool|yes|yes|Surf|15-18|all=40%|type1=Water|type2=Poison}}
+{{Catch/entry7|278|Wingull|yes|yes|Surf|15-18|all=20%|type1=Water|type2=Flying}}
+{{Catch/entry7|456|Finneon|yes|yes|Surf|15-18|all=40%|type1=Water}}
+{{Catch/div|ocean|Fishing}}
+{{Catch/entry7|090|Shellder|yes|yes|Fish|10-15|all=1%|type1=Water}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-15|all=79%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|746|Wishiwashi|yes|yes|Fish|10-15|all=20%|type1=Water}}
+{{Catch/div|ocean|Fishing at the bubbling spot}}
+{{Catch/entry7|090|Shellder|yes|yes|Fish|10-15|all=20%|type1=Water}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-15|all=50%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|746|Wishiwashi|yes|yes|Fish|10-15|all=30%|type1=Water}}
+{{Catch/div|ocean|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|116|Horsea|yes|yes|Surf|18|all={{tt|One|Knows Dragon Breath.}}{{dotw|We}}|type1=Water|alliesna=N/A}}
+{{Catch/footer|ocean}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/dn|ocean}}
+{{Catch/entryusum|019A|Rattata|yes|yes|Grass|15-18|-|30%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entryusum|079|Slowpoke|yes|yes|Grass|15-18|all=20%|type1=Water|type2=Psychic|allies={{MSN|079|Slowpoke}}<br>{{MSN|080|Slowbro}}<br>{{MSN|199|Slowking}}}}
+{{Catch/entryusum|278|Wingull|yes|yes|Grass|15-18|all=40%|type1=Water|type2=Flying}}
+{{Catch/entryusum|371|Bagon|yes|yes|Grass|15-18|all=10%|type1=Dragon|allies={{MSN|371|Bagon}}<br>{{MSN|372|Shelgon}}}}
+{{Catch/entryusum|734|Yungoos|yes|yes|Grass|15-18|30%|-|type1=Normal}}
+{{Catch/div|ocean|Surfing}}
+{{Catch/entryusum|072|Tentacool|yes|yes|Surf|15-18|all=40%|type1=Water|type2=Poison}}
+{{Catch/entryusum|278|Wingull|yes|yes|Surf|15-18|all=20%|type1=Water|type2=Flying}}
+{{Catch/entryusum|456|Finneon|yes|yes|Surf|15-18|all=20%|type1=Water}}
+{{Catch/entryusum|458|Mantyke|yes|yes|Surf|15-18|all=20%|type1=Water|type2=Flying|allies={{MSN|458|Mantyke}}<br>{{MSN|223|Remoraid}}}}
+{{Catch/div|ocean|Fishing}}
+{{Catch/entryusum|090|Shellder|yes|yes|Fish|10-17|all=5%|type1=Water}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-17|all=35%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|223|Remoraid|yes|yes|Fish|10-17|all=25%|type1=Water|allies={{MSN|223|Remoraid}}<br>{{MSN|224|Octillery}}}}
+{{Catch/entryusum|746|Wishiwashi|yes|yes|Fish|10-17|all=35%|type1=Water}}
+{{Catch/div|ocean|Fishing at the bubbling spot}}
+{{Catch/entryusum|090|Shellder|yes|yes|Fish|10-22|all=35%|type1=Water}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-22|all=25%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|223|Remoraid|yes|yes|Fish|10-22|all=15%|type1=Water|allies={{MSN|223|Remoraid}}<br>{{MSN|224|Octillery}}}}
+{{Catch/entryusum|746|Wishiwashi|yes|yes|Fish|10-22|all=25%|type1=Water}}
+{{Catch/div|ocean|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|116|Horsea|yes|yes|Surf|18|all={{tt|One|Knows Water Pulse}}{{dotw|We}}|type1=Water|alliesna=N/A}}
+{{Catch/footer|ocean}}
+

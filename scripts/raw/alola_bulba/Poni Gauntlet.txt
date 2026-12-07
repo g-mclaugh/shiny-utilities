@@ -1,0 +1,45 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/dn|land}}
+{{Catch/entry7|020A|Raticate|yes|yes|Grass|56-59|-|30%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entry7|055|Golduck|yes|yes|Grass|56-59|all=15%|type1=Water}}
+{{Catch/entry7|210|Granbull|yes|yes|Grass|56-59|all=20%|type1=Fairy}}
+{{Catch/entry7|279|Pelipper|yes|yes|Grass|56-59|all=30%|type1=Water|type2=Flying}}
+{{Catch/entry7|735|Gumshoos|yes|yes|Grass|56-59|30%|-|type1=Normal}}
+{{Catch/entry7|760|Bewear|yes|yes|Grass|56-59|all=5%|type1=Normal|type2=Fighting}}
+{{Catch/div|land|Fishing}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-59|all=59%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|147|Dratini|yes|yes|Fish|10-59|all=1%|type1=Dragon|allies={{MSN|147|Dratini}}<br>{{MSN|148|Dragonair}}<br>{{MSN|149|Dragonite}}}}
+{{Catch/entry7|339|Barboach|yes|yes|Fish|10-59|all=40%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/div|land|Fishing at the bubbling spot}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-59|all=50%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|147|Dratini|yes|yes|Fish|10-59|all=10%|type1=Dragon|allies={{MSN|147|Dratini}}<br>{{MSN|148|Dragonair}}<br>{{MSN|149|Dragonite}}}}
+{{Catch/entry7|339|Barboach|yes|yes|Fish|10-59|all=40%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{catch/div|land|Special}}
+{{Catch/entry7|663|Talonflame|yes|yes|Trade|59|all=One|tradenum=760|tradename=Bewear|type1=fire|type2=flying|alliesna=N/A}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|468|Togekiss|yes|yes|Grass|59|all={{tt|One|Knows Future Sight}}{{dotw|Tu}}|type1=Fairy|type2=Flying|alliesna=N/A}}
+{{Catch/footer|land}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/dn|land}}
+{{Catch/entryusum|279|Pelipper|yes|yes|Grass|58-61|all=25%|type1=Water|type2=Flying}}
+{{Catch/entryusum|210|Granbull|yes|yes|Grass|58-61|all=20%|type1=Fairy}}
+{{Catch/entryusum|108|Lickitung|yes|yes|Grass|58-61|all=20%|type1=Normal}}
+{{Catch/entryusum|686|Inkay|yes|yes|Grass|58-61|all=15%|type1=Dark|type2=Psychic}}
+{{Catch/entryusum|055|Golduck|yes|yes|Grass|58-61|all=10%|type1=Water}}
+{{Catch/entryusum|760|Bewear|yes|yes|Grass|58-61|all=10%|type1=Normal|type2=Fighting}}
+{{Catch/div|land|Fishing}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-61|all=59%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|147|Dratini|yes|yes|Fish|10-61|all=1%|type1=Dragon|allies={{MSN|147|Dratini}}<br>{{MSN|148|Dragonair}}<br>{{MSN|149|Dragonite}}}}
+{{Catch/entryusum|339|Barboach|yes|yes|Fish|10-61|all=40%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/div|land|Fishing at the bubbling spot}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-66|all=50%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|147|Dratini|yes|yes|Fish|10-66|all=10%|type1=Dragon|allies={{MSN|147|Dratini}}<br>{{MSN|148|Dragonair}}<br>{{MSN|149|Dragonite}}}}
+{{Catch/entryusum|339|Barboach|yes|yes|Fish|10-66|all=40%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{catch/div|land|Special}}
+{{Catch/entryusum|128|Tauros|yes|yes|Trade|59|all=One|tradenum=760|tradename=Bewear|type1=normal|alliesna=N/A}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|479|Rotom|yes|yes|Grass|61|all=One{{dotw|Tu}}|type1=Electric|type2=Ghost|alliesna=N/A}}
+{{Catch/footer|land}}
+

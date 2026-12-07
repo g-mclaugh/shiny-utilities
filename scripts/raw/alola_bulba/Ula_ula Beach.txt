@@ -1,0 +1,25 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/7|sand}}
+{{Catch/div|sand|Pile of Berries by Berry tree}}
+{{Catch/entry7|739|Crabrawler|yes|yes|Berry pile|27-30|all=100%|type1=Fighting}}
+{{Catch/div|water|Surfing}}
+{{Catch/entry7|072|Tentacool|yes|yes|Surf|27-30|all=40%|type1=Water|type2=Poison}}
+{{Catch/entry7|279|Pelipper|yes|yes|Surf|27-30|all=20%|type1=Water|type2=Flying}}
+{{Catch/entry7|456|Finneon|yes|yes|Surf|27-30|all=40%|type1=Water}}
+{{Catch/div|water|Fishing}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-30|all=79%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|746|Wishiwashi|yes|yes|Fish|10-30|all=20%|type1=Water}}
+{{Catch/entry7|779|Bruxish|yes|yes|Fish|10-30|all=1%|type1=Water|type2=Psychic}}
+{{Catch/div|water|Fishing at the bubbling spot}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-30|all=50%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|746|Wishiwashi|yes|yes|Fish|10-30|all=30%|type1=Water}}
+{{Catch/entry7|779|Bruxish|yes|yes|Fish|10-30|all=20%|type1=Water|type2=Psychic}}
+{{Catch/footer|sand}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/7|sand}}
+{{Catch/div|sand|Pile of Berries by Berry tree}}
+{{Catch/entryusum|739|Crabrawler|yes|yes|Berry pile|29-32|all=100%|type1=Fighting}}
+{{Catch/footer|sand}}
+

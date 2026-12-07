@@ -1,0 +1,50 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/dn|mountain}}
+{{Catch/div|mountain|Two fields of grass north of bridge}}
+{{Catch/entry7|019A|Rattata|yes|yes|Grass|9-12|-|10%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entry7|021|Spearow|yes|yes|Grass|9-12|all=40%|type1=Normal|type2=Flying}}
+{{Catch/entry7|056|Mankey|yes|yes|Grass|9-12|all=20%|type1=Fighting}}
+{{Catch/entry7|225|Delibird|yes|yes|Grass|9-12|all=10%|type1=Ice|type2=Flying}}
+{{Catch/entry7|734|Yungoos|yes|yes|Grass|9-12|10%|-|type1=Normal}}
+{{Catch/entry7|742|Cutiefly|yes|yes|Grass|9-12|all=20%|type1=Bug|type2=Fairy}}
+{{Catch/div|mountain|Field of grass south of bridge}}
+{{Catch/entry7|019A|Rattata|yes|yes|Grass|9-12|-|10%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entry7|021|Spearow|yes|yes|Grass|9-12|all=49%|type1=Normal|type2=Flying}}
+{{Catch/entry7|056|Mankey|yes|yes|Grass|9-12|all=20%|type1=Fighting}}
+{{Catch/entry7|371|Bagon|yes|yes|Grass|9-12|all=1%|type1=Dragon|allies={{MSN|371|Bagon}}<br>{{MSN|373|Salamence}}}}
+{{Catch/entry7|734|Yungoos|yes|yes|Grass|9-12|10%|-|type1=Normal}}
+{{Catch/entry7|742|Cutiefly|yes|yes|Grass|9-12|all=20%|type1=Bug|type2=Fairy}}
+{{Catch/div|mountain|Ambush encounters}}
+{{Catch/entry7|021|Spearow|yes|yes|Shadow|11-12|all=70%|type1=Normal|type2=Flying}}
+{{Catch/entry7|627|Rufflet|yes|no|Shadow|11-12|all=30%|type1=Normal|type2=Flying}}
+{{Catch/entry7|629|Vullaby|no|yes|Shadow|11-12|all=30%|type1=Dark|type2=Flying}}
+{{Catch/div|mountain|Pile of Berries by Berry tree}}
+{{Catch/entry7|739|Crabrawler|yes|yes|Berry pile|9-12|all=100%|type1=Fighting}}
+{{Catch/div|mountain|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|155|Cyndaquil|yes|yes|Grass|12|all={{tt|One|Knows Double Kick.}}{{dotw|Su}}|type1=Fire|alliesna=N/A}}
+{{Catch/footer|mountain}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/dn|mountain}}
+{{Catch/div|mountain|Two fields of grass north of bridge}}
+{{Catch/entryusum|021|Spearow|yes|yes|Grass|9-12|all=30%|type1=Normal|type2=Flying}}
+{{Catch/entryusum|056|Mankey|yes|yes|Grass|9-12|all=30%|type1=Fighting}}
+{{Catch/entryusum|701|Hawlucha|yes|yes|Grass|9-12|all=10%|type1=Fighting|type2=Flying}}
+{{Catch/entryusum|742|Cutiefly|yes|yes|Grass|9-12|all=30%|type1=Bug|type2=Fairy}}
+{{Catch/div|mountain|Field of grass south of bridge}}
+{{Catch/entryusum|021|Spearow|yes|yes|Grass|9-12|all=29%|type1=Normal|type2=Flying}}
+{{Catch/entryusum|056|Mankey|yes|yes|Grass|9-12|all=30%|type1=Fighting}}
+{{Catch/entryusum|371|Bagon|yes|yes|Grass|9-12|all=1%|type1=Dragon|allies={{MSN|371|Bagon}}<br>{{MSN|373|Salamence}}}}
+{{Catch/entryusum|701|Hawlucha|yes|yes|Grass|9-12|all=10%|type1=Fighting|type2=Flying}}
+{{Catch/entryusum|742|Cutiefly|yes|yes|Grass|9-12|all=30%|type1=Bug|type2=Fairy}}
+{{Catch/div|mountain|Ambush encounters}}
+{{Catch/entryusum|021|Spearow|yes|yes|Shadow|10-13|all=70%|type1=Normal|type2=Flying}}
+{{Catch/entryusum|627|Rufflet|yes|no|Shadow|10-13|all=30%|type1=Normal|type2=Flying}}
+{{Catch/entryusum|629|Vullaby|no|yes|Shadow|10-13|all=30%|type1=Dark|type2=Flying}}
+{{Catch/div|mountain|Pile of Berries by Berry tree}}
+{{Catch/entryusum|739|Crabrawler|yes|yes|Berry pile|10-13|all=100%|type1=Fighting}}
+{{Catch/div|mountain|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|004|Charmander|yes|yes|Grass|12|all={{tt|One|Knows Counter}}{{dotw|Su}}|type1=Fire|alliesna=N/A}}
+{{Catch/footer|mountain}}
+

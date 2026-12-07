@@ -1,0 +1,71 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+====Beachfront====
+{{Catch/header/7|ocean}}
+{{Catch/entry7|072|Tentacool|yes|yes|Surf|15-18|all=40%|type1=Water|type2=Poison}}
+{{Catch/entry7|278|Wingull|yes|yes|Surf|15-18|all=20%|type1=Water|type2=Flying}}
+{{Catch/entry7|456|Finneon|yes|yes|Surf|15-18|all=40%|type1=Water}}
+{{Catch/footer|ocean}}
+
+====Shopping District====
+The Magearna gifted here is coded never to appear as {{Shiny}}.
+{{Catch/header/dn|land}}
+{{Catch/entry7|019A|Rattata|yes|yes|Grass|5-8|-|20%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entry7|052A|Meowth|yes|yes|Grass|5-8|all=10%|type1=Dark|form=Alolan Form}}
+{{Catch/entry7|063|Abra|yes|yes|Grass|5-8|all=25%|type1=Psychic}}
+{{Catch/entry7|081|Magnemite|yes|yes|Grass|5-8|all=10%|type1=Electric|type2=Steel}}
+{{Catch/entry7|088A|Grimer|yes|yes|Grass|5-8|all=10%|type1=Poison|type2=Dark|form=Alolan Form}}
+{{Catch/entry7|172|Pichu|yes|yes|Grass|5-8|all=5%|type1=Electric|allies={{MSN|172|Pichu}}<br>{{MSN|025|Pikachu}}<br>{{MSN|440|Happiny}}}}
+{{Catch/entry7|278|Wingull|yes|yes|Grass|5-8|all=20%|type1=Water|type2=Flying}}
+{{Catch/entry7|734|Yungoos|yes|yes|Grass|5-8|20%|-|type1=Normal}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|599|Klink|yes|yes|Grass|8|all=One{{dotw|Th}}|type1=Steel|alliesna=N/A}}
+{{catch/div|land|Gift Pokémon<br><small>After becoming {{color2|000|Pokémon Champion|Champion}}</small>}}
+{{Catch/entry7|801|Magearna|yes|yes|Gift|50|all={{tt|One|Requires activation via QR Code}}|type1=Steel|type2=Fairy|alliesna=N/A}}
+{{Catch/footer|land}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+====Beachfront====
+{{Catch/header/7|ocean}}
+{{Catch/entryusum|072|Tentacool|yes|yes|Surf|15-18|all=40%|type1=Water|type2=Poison}}
+{{Catch/entryusum|278|Wingull|yes|yes|Surf|15-18|all=20%|type1=Water|type2=Flying}}
+{{Catch/entryusum|456|Finneon|yes|yes|Surf|15-18|all=20%|type1=Water}}
+{{Catch/entryusum|458|Mantyke|yes|yes|Surf|15-18|all=20%|type1=Water|type2=Flying|allies={{MSN|223|Remoraid}}<br>{{MSN|458|Mantyke}}}}
+{{Catch/footer|ocean}}
+
+====Shopping District====
+The special Bewear and Hypno encountered here are coded to never appear as {{Shiny}}, as well as the gifted Magearna.
+{{Catch/header/dn|land}}
+{{Catch/div|land|Two fields of grass nearest Marina}}
+{{Catch/entryusum|052A|Meowth|yes|yes|Grass|6-9|all=10%|type1=Dark|form=Alolan Form}}
+{{Catch/entryusum|063|Abra|yes|yes|Grass|6-9|all=10%|type1=Psychic}}
+{{Catch/entryusum|081|Magnemite|yes|yes|Grass|6-9|all=10%|type1=Electric|type2=Steel}}
+{{Catch/entryusum|088A|Grimer|yes|yes|Grass|6-9|all=5%|type1=Poison|type2=Dark|form=Alolan Form}}
+{{Catch/entryusum|278|Wingull|yes|yes|Grass|6-9|all=40%|type1=Water|type2=Flying}}
+{{Catch/entryusum|439|Mime Jr.|yes|yes|Grass|6-9|all=10%|type1=Psychic|type2=Fairy|allies={{MSN|439|Mime Jr.}}<br>{{MSN|122|Mr. Mime}}<br>{{MSN|440|Happiny}}}}
+{{Catch/entryusum|676|Furfrou|yes|yes|Grass|6-9|all=15%|type1=Normal|form=Natural Form}}
+{{Catch/div|land|Two fields of grass nearest City Hall}}
+{{Catch/entryusum|052A|Meowth|yes|yes|Grass|6-9|all=10%|type1=Dark|form=Alolan Form}}
+{{Catch/entryusum|063|Abra|yes|yes|Grass|6-9|all=20%|type1=Psychic}}
+{{Catch/entryusum|081|Magnemite|yes|yes|Grass|6-9|all=10%|type1=Electric|type2=Steel}}
+{{Catch/entryusum|088A|Grimer|yes|yes|Grass|6-9|all=10%|type1=Poison|type2=Dark|form=Alolan Form}}
+{{Catch/entryusum|278|Wingull|yes|yes|Grass|6-9|all=5%|type1=Water|type2=Flying}}
+{{Catch/entryusum|439|Mime Jr.|yes|yes|Grass|6-9|all=20%|type1=Psychic|type2=Fairy|allies={{MSN|439|Mime Jr.}}<br>{{MSN|122|Mr. Mime}}<br>{{MSN|440|Happiny}}}}
+{{Catch/entryusum|676|Furfrou|yes|yes|Grass|6-9|all=25%|type1=Normal|form=Natural Form}}
+{{catch/div|land|Special Pokémon<br><small>After completing {{color2|000|Olivia}}'s grand trial}}
+{{Catch/entryusum|760|Bewear|yes|yes|Special|28|all=One|type2=Fighting|alliesna=N/A}}
+{{Catch/entryusum|097|Hypno|yes|yes|Special|29|all=One of three|type1=Psychic|alliesna=N/A}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|664|Scatterbug|yes|yes|Grass|9|all={{tt|One|Knows Rage Powder}}{{dotw|Th}}|type1=Bug|alliesna=N/A}}
+{{catch/div|land|Gift Pokémon<br><small>After becoming {{color2|000|Pokémon Champion|Champion}}</small>}}
+{{Catch/entryusum|801|Magearna|yes|yes|Gift|50|all={{tt|One|Requires activation via QR Code}}|type1=Steel|type2=Fairy|alliesna=N/A}}
+{{Catch/footer|land}}
+
+===Pokémon Sun and Pokémon Moon Special Demo Version===
+{{Catch/header/7|land}}
+{{Catch/entry7|025|Pikachu|yes|yes|Grass|20-23|all=5%|type1=Electric|alliesna=N/A}}
+{{Catch/entry7|731|Pikipek|yes|yes|Grass|20-23|all=50%|type1=Normal|type2=Flying|alliesna=N/A}}
+{{Catch/entry7|734|Yungoos|yes|yes|Grass|20-23|all=30%|type1=Normal|alliesna=N/A}}
+{{Catch/entry7|744|Rockruff|yes|yes|Grass|20-23|all=15%|type1=Rock|alliesna=N/A}}
+{{Catch/footer|land}}
+

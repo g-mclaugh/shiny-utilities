@@ -1,0 +1,72 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+====Southern half====
+A male {{tc|Rising Star}} in the Pokémon Center offers to trade the player a {{p|Bounsweet}} named Bouncee.
+{{Catch/header/7|land}}
+{{Catch/entry7|010|Caterpie|yes|yes|Grass|13-16|all=10%|type1=Bug|allies={{MSN|010|Caterpie}}<br>{{MSN|012|Butterfree}}}}
+{{Catch/entry7|011|Metapod|yes|yes|Grass|13-16|all=9%|type1=Bug|allies={{MSN|010|Caterpie}}<br>{{MSN|012|Butterfree}}}}
+{{Catch/entry7|012|Butterfree|yes|yes|Grass|13-16|all=1%|type1=Bug|type2=Flying|alliesna=N/A}}
+{{Catch/entry7|506|Lillipup|yes|yes|Grass|13-16|all=30%|type1=Normal}}
+{{Catch/entry7|731|Pikipek|yes|yes|Grass|13-16|all=20%|type1=Normal|type2=Flying}}
+{{Catch/entry7|736|Grubbin|yes|yes|Grass|13-16|all=10%|type1=Bug}}
+{{Catch/entry7|753|Fomantis|yes|yes|Grass|13-16|all=20%|type1=Grass}}
+{{Catch/div|land|Pile of Berries by Berry tree}}
+{{Catch/entry7|739|Crabrawler|yes|yes|Berry pile|13-16|all=100%|type1=Fighting}}
+{{Catch/div|building|Special Pokémon}}
+{{Catch/entry7|761|Bounsweet|yes|yes|Trade|16|all=One|tradenum=506|tradename=Lillipup|type1=Grass|alliesna=N/A}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|069|Bellsprout|yes|yes|Grass|16|all={{tt|One|Knows Acid Spray}}{{dotw|Fr}}|type1=Grass|type2=Poison|alliesna=N/A}}
+{{Catch/footer|land}}
+
+====Northern half====
+The north part of the route can only be accessed from {{rt|8|Alola}}, or by [[Poké Ride|Charizard Glide]] after entering [[Lush Jungle]].
+{{Catch/header/7|land}}
+{{Catch/entry7|010|Caterpie|yes|yes|Grass|18-21|all=15%|type1=Bug|allies={{MSN|010|Caterpie}}<br>{{MSN|012|Butterfree}}}}
+{{Catch/entry7|011|Metapod|yes|yes|Grass|18-21|all=10%|type1=Bug|allies={{MSN|010|Caterpie}}<br>{{MSN|012|Butterfree}}}}
+{{Catch/entry7|012|Butterfree|yes|yes|Grass|18-21|all=5%|type1=Bug|type2=Flying|alliesna=N/A}}
+{{Catch/entry7|438|Bonsly|yes|yes|Grass|18-21|all=10%|type1=Rock|allies={{MSN|438|Bonsly}}<br>{{MSN|185|Sudowoodo}}<br>{{MSN|440|Happiny}}}}
+{{Catch/entry7|732|Trumbeak|yes|yes|Grass|18-21|all=20%|type1=Normal|type2=Flying}}
+{{Catch/entry7|736|Grubbin|yes|yes|Grass|18-21|all=10%|type1=Bug}}
+{{Catch/entry7|753|Fomantis|yes|yes|Grass|18-21|all=30%|type1=Grass}}
+{{Catch/div|rock|Ambush encounters}}
+{{Catch/entry7|050A|Diglett|yes|yes|Dirt cloud|18-21|all=100%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|069|Bellsprout|yes|yes|Grass|16|all={{tt|One|Knows Acid Spray.}}{{dotw|Fr}}|type1=Grass|type2=Poison|alliesna=N/A}}
+{{Catch/footer|land}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+====Southern half====
+{{incomplete|section|The specific grass patches for each encounter set}}
+A male {{tc|Rising Star}} in the Pokémon Center offers to trade the player a {{p|Noibat}} named Noinoi, or りくひさ (''Rikuhisa'') in Japanese.
+{{Catch/header/7|land}}
+{{Catch/entryusum|010|Caterpie|yes|yes|Grass|13-16|all=10%|type1=Bug|allies={{MSN|010|Caterpie}}<br>{{MSN|012|Butterfree}}}}
+{{Catch/entryusum|011|Metapod|yes|yes|Grass|13-16|all=9%|type1=Bug|allies={{MSN|010|Caterpie}}<br>{{MSN|012|Butterfree}}}}
+{{Catch/entryusum|012|Butterfree|yes|yes|Grass|13-16|all=1%|type1=Bug|type2=Flying|alliesna=N/A}}
+{{Catch/entryusum|506|Lillipup|yes|yes|Grass|13-16|all=20%|type1=Normal}}
+{{Catch/entryusum|731|Pikipek|yes|yes|Grass|13-16|all=20%|type1=Normal|type2=Flying}}
+{{Catch/entryusum|736|Grubbin|yes|yes|Grass|13-16|all=20%|type1=Bug}}
+{{Catch/entryusum|753|Fomantis|yes|yes|Grass|13-16|all=20%|type1=Grass}}
+{{Catch/div|land|Pile of Berries by Berry tree}}
+{{Catch/entryusum|739|Crabrawler|yes|yes|Berry pile|13-16|all=100%|type1=Fighting}}
+{{Catch/div|building|Special Pokémon}}
+{{Catch/entryusum|714|Noibat|yes|yes|Trade|19|all=One|tradenum=506|tradename=Lillipup|type1=Flying|type2=Dragon|alliesna=N/A}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|253|Grovyle|yes|yes|Grass|16|all={{tt|One|Knows Grassy Terrain}}{{dotw|Fr}}|type1=Grass|alliesna=N/A}}
+{{Catch/footer|land}}
+
+====Northern half====
+The north part of the route can only be accessed from {{rt|8|Alola}}, or by [[Poké Ride|Charizard Glide]] after entering [[Lush Jungle]].
+{{Catch/header/7|land}}
+{{Catch/entryusum|010|Caterpie|yes|yes|Grass|18-21|all=10%|type1=Bug|allies={{MSN|010|Caterpie}}<br>{{MSN|012|Butterfree}}}}
+{{Catch/entryusum|011|Metapod|yes|yes|Grass|18-21|all=9%|type1=Bug|allies={{MSN|010|Caterpie}}<br>{{MSN|012|Butterfree}}}}
+{{Catch/entryusum|012|Butterfree|yes|yes|Grass|18-21|all=1%|type1=Bug|type2=Flying|alliesna=N/A}}
+{{Catch/entryusum|438|Bonsly|yes|yes|Grass|18-21|all=10%|type1=Rock|allies={{MSN|438|Bonsly}}<br>{{MSN|185|Sudowoodo}}<br>{{MSN|440|Happiny}}}}
+{{Catch/entryusum|732|Trumbeak|yes|yes|Grass|18-21|all=20%|type1=Normal|type2=Flying|allies={{MSN|731|Pikipek}}<br>{{MSN|732|Trumbeak}}}}
+{{Catch/entryusum|736|Grubbin|yes|yes|Grass|18-21|all=20%|type1=Bug}}
+{{Catch/entryusum|753|Fomantis|yes|yes|Grass|18-21|all=30%|type1=Grass}}
+{{Catch/div|rock|Ambush encounters}}
+{{Catch/entryusum|050A|Diglett|yes|yes|Dirt cloud|18-21|all=100%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|253|Grovyle|yes|yes|Grass|16|all={{tt|One|Knows Grassy Terrain}}{{dotw|Fr}}|type1=Grass|alliesna=N/A}}
+{{Catch/footer|land}}
+

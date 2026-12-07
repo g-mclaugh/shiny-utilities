@@ -1,0 +1,40 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/dn|land}}
+{{Catch/entry7|020A|Raticate|yes|yes|Grass|20-23|-|30%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entry7|278|Wingull|yes|yes|Grass|20-23|all=50%|type1=Water|type2=Flying}}
+{{Catch/entry7|299|Nosepass|yes|yes|Grass|20-23|all=15%|type1=Rock}}
+{{Catch/entry7|735|Gumshoos|yes|yes|Grass|20-23|30%|-|type1=Normal}}
+{{Catch/entry7|759|Stufful|yes|yes|Grass|20-23|all=5%|type1=Normal|type2=Fighting}}
+{{Catch/div|water|Fishing}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-23|all=79%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|170|Chinchou|yes|yes|Fish|10-23|all=1%|type1=Water|type2=Electric}}
+{{Catch/entry7|746|Wishiwashi|yes|yes|Fish|10-23|all=20%|type1=Water}}
+{{Catch/div|water|Fishing at the bubbling spot}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-23|all=60%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|170|Chinchou|yes|yes|Fish|10-23|all=20%|type1=Water|type2=Electric}}
+{{Catch/entry7|746|Wishiwashi|yes|yes|Fish|10-23|all=20%|type1=Water}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|679|Honedge|yes|yes|Grass|23|all={{tt|One|Knows Destiny Bond}}{{dotw|We}}|type1=Steel|type2=Ghost|alliesna=N/A}}
+{{Catch/footer|land}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/dn|land}}
+{{Catch/entryusum|020A|Raticate|yes|yes|Grass|21-24|-|20%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entryusum|177|Natu|yes|yes|Grass|21-24|20%|-|type1=Psychic|type2=Flying|allies={{MSN|177|Natu}}<br>{{MSN|178|Xatu}}}}
+{{Catch/entryusum|278|Wingull|yes|yes|Grass|21-24|30%|50%|type1=Water|type2=Flying}}
+{{Catch/entryusum|299|Nosepass|yes|yes|Grass|21-24|all=15%|type1=Rock}}
+{{Catch/entryusum|735|Gumshoos|yes|yes|Grass|21-24|20%|-|type1=Normal}}
+{{Catch/entryusum|759|Stufful|yes|yes|Grass|21-24|all=15%|type1=Normal|type2=Fighting}}
+{{Catch/div|water|Fishing}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-24|all=55%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|170|Chinchou|yes|yes|Fish|10-24|all=5%|type1=Water|type2=Electric|allies={{MSN|170|Chinchou}}<br>{{MSN|171|Lanturn}}}}
+{{Catch/entryusum|746|Wishiwashi|yes|yes|Fish|10-24|all=40%|type1=Water}}
+{{Catch/div|water|Fishing at the bubbling spot}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-29|all=40%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|170|Chinchou|yes|yes|Fish|10-29|all=35%|type1=Water|type2=Electric|allies={{MSN|170|Chinchou}}<br>{{MSN|171|Lanturn}}}}
+{{Catch/entryusum|746|Wishiwashi|yes|yes|Fish|10-29|all=25%|type1=Water}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|679|Honedge|yes|yes|Grass|24|all={{tt|One|Knows Wide Guard}}{{dotw|We}}|type1=Steel|type2=Ghost|alliesna=N/A}}
+{{Catch/footer|land}}
+

@@ -1,0 +1,70 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+====Cave and ocean cave====
+{{Catch/header/7|cave}}
+{{Catch/entry7|041|Zubat|yes|yes|Cave|10-13|all=30%|type1=Poison|type2=Flying}}
+{{Catch/entry7|050A|Diglett|yes|yes|Cave|10-13|all=20%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/entry7|524|Roggenrola|yes|yes|Cave|10-13|all=30%|type1=Rock}}
+{{Catch/entry7|703|Carbink|yes|yes|Cave|10-13|all=20%|type1=Rock|type2=Fairy|allies={{MSN|703|Carbink}}<br>{{MSN|302|Sableye}}}}
+{{Catch/div|water|Surfing}}
+{{Catch/entry7|041|Zubat|yes|yes|Surf|15-18|all=80%|type1=Poison|type2=Flying}}
+{{Catch/entry7|054|Psyduck|yes|yes|Surf|15-18|all=20%|type1=Water}}
+{{Catch/div|cave|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|633|Deino|yes|yes|Cave|13|all={{tt|One|Knows Assurance.}}{{dotw|Tu}}|type1=Dark|type2=Dragon|alliesna=N/A}}
+{{Catch/footer|cave}}
+
+====Farthest Hollow====
+{{Catch/header/7|land}}
+{{Catch/entry7|066|Machop|yes|yes|Grass|10-13|all=30%|type1=Fighting}}
+{{Catch/entry7|327|Spinda|yes|yes|Grass|10-13|all=10%|type1=Normal}}
+{{Catch/entry7|524|Roggenrola|yes|yes|Grass|10-13|all=20%|type1=Rock}}
+{{Catch/entry7|703|Carbink|yes|yes|Grass|10-13|all=20%|type1=Rock|type2=Fairy}}
+{{Catch/entry7|744|Rockruff|yes|yes|Grass|10-13|all=20%|type1=Rock}}
+{{Catch/footer|land}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+====Cave and ocean cave====
+{{Catch/header/7|cave}}
+{{Catch/entryusum|041|Zubat|yes|yes|Cave|11-14|all=20%|type1=Poison|type2=Flying}}
+{{Catch/entryusum|054|Psyduck|yes|yes|Cave|11-14|all=10%|type1=Water}}
+{{Catch/entryusum|303|Mawile|yes|yes|Cave|11-14|all=30%|type1=Steel|type2=Fairy}}
+{{Catch/entryusum|524|Roggenrola|yes|yes|Cave|11-14|all=20%|type1=Rock}}
+{{Catch/entryusum|703|Carbink|yes|yes|Cave|11-14|all=20%|type1=Rock|type2=Fairy|allies={{MSN|703|Carbink}}<br>{{MSN|302|Sableye}}}}
+{{Catch/div|water|Surfing}}
+{{Catch/entryusum|041|Zubat|yes|yes|Surf|15-18|all=95%|type1=Poison|type2=Flying}}
+{{Catch/entryusum|054|Psyduck|yes|yes|Surf|15-18|all=5%|type1=Water}}
+{{Catch/div|cave|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|095|Onix|yes|yes|Cave|14|all={{tt|One|Knows Rototiller.}}{{dotw|Tu}}|type1=Rock|type2=Ground|alliesna=N/A}}
+{{Catch/footer|cave}}
+
+====Farthest Hollow====
+{{Catch/header/7|land}}
+{{Catch/entryusum|066|Machop|yes|yes|Grass|11-14|all=30%|type1=Fighting}}
+{{Catch/entryusum|327|Spinda|yes|yes|Grass|11-14|all=30%|type1=Normal}}
+{{Catch/entryusum|524|Roggenrola|yes|yes|Grass|11-14|all=10%|type1=Rock}}
+{{Catch/entryusum|703|Carbink|yes|yes|Grass|11-14|all=10%|type1=Rock|type2=Fairy}}
+{{Catch/entryusum|744|Rockruff|yes|yes|Grass|11-14|all=20%|type1=Rock}}
+{{Catch/footer|land}}
+
+===Pokémon Sun and Pokémon Moon Special Demo Version===
+[[File:Ten Carat Hill SM Demo.png|thumb|200px|The area only present in the Special Demo Version]]
+====Outside====
+{{Catch/header/dn|land}}
+{{Catch/entry7|025|Pikachu|yes|yes|Grass|20-23|all=5%|type1=Electric|alliesna=N/A}}
+{{Catch/entry7|731|Pikipek|yes|yes|Grass|20-23|all=50%|type1=Normal|type2=Flying|alliesna=N/A}}
+{{Catch/entry7|734|Yungoos|yes|yes|Grass|20-23|all=30%|type1=Normal|alliesna=N/A}}
+{{Catch/entry7|744|Rockruff|yes|yes|Grass|20-23|all=15%|type1=Rock|alliesna=N/A}}
+{{Catch/div|land|Pokémon-catching challenge}}
+{{Catch/entry7|025|Pikachu|yes|yes|Grass|30-34|all=5%|type1=Electric|alliesna=N/A}}
+{{Catch/entry7|731|Pikipek|yes|yes|Grass|30-34|all=50%|type1=Normal|type2=Flying|alliesna=N/A}}
+{{Catch/entry7|734|Yungoos|yes|yes|Grass|30-34|all=30%|type1=Normal|alliesna=N/A}}
+{{Catch/entry7|744|Rockruff|yes|yes|Grass|30-34|all=15%|type1=Rock|alliesna=N/A}}
+{{Catch/footer|land}}
+
+====Cave====
+{{Catch/header/dn|cave}}
+{{Catch/entry7|782|Jangmo-o|yes|yes|Special|26|all=One|type1=Dragon|alliesna=N/A}}
+{{Catch/entry7|782|Jangmo-o|yes|yes|Special|27|all=One|type1=Dragon|alliesna=N/A}}
+{{Catch/entry7|783|Hakamo-o|yes|yes|Special|30|all=One|type1=Dragon|type2=Fighting|alliesna=N/A}}
+{{Catch/footer|cave}}
+

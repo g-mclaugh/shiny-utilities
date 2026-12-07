@@ -1,0 +1,24 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+A woman at the Pokémon Nursery will give the player an {{pkmn|Egg}} containing an {{p|Eevee}}.
+{{Catch/header/7|land}}
+{{Catch/entry7|128|Tauros|yes|yes|Brown grass|12-15|all=5%|type1=Normal|allies={{MSN|128|Tauros}}<br>{{MSN|241|Miltank}}}}
+{{Catch/entry7|241|Miltank|yes|yes|Brown grass|12-15|all=5%|type1=Normal|allies={{MSN|241|Miltank}}<br>{{MSN|128|Tauros}}}}
+{{Catch/entry7|506|Lillipup|yes|yes|Brown grass|12-15|all=40%|type1=Normal}}
+{{Catch/entry7|749|Mudbray|yes|yes|Brown grass|12-15|all=50%|type1=Ground}}
+{{catch/div|land|Gift Pokémon}}
+{{catch/entry7|133|Eevee|yes|yes|Egg|1|all=One|type1=Normal|alliesna=N/A}}
+{{Catch/footer|land}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+The Pokémon Nursery lady will give the player an {{pkmn|Egg}} containing an {{p|Eevee}}.
+{{Catch/header/7|land}}
+{{Catch/entryusum|128|Tauros|yes|yes|Brown grass|12-15|all=5%|type1=Normal|allies={{MSN|128|Tauros}}<br>{{MSN|241|Miltank}}}}
+{{Catch/entryusum|179|Mareep|yes|yes|Brown grass|12-15|all=30%|type1=Electric}}
+{{Catch/entryusum|241|Miltank|yes|yes|Brown grass|12-15|all=5%|type1=Normal|allies={{MSN|241|Miltank}}<br>{{MSN|128|Tauros}}}}
+{{Catch/entryusum|506|Lillipup|yes|yes|Brown grass|12-15|all=20%|type1=Normal}}
+{{Catch/entryusum|749|Mudbray|yes|yes|Brown grass|12-15|all=40%|type1=Ground}}
+{{catch/div|land|Gift Pokémon}}
+{{catch/entryusum|133|Eevee|yes|yes|Egg|1|all=One|type1=Normal|alliesna=N/A}}
+{{Catch/footer|land}}
+

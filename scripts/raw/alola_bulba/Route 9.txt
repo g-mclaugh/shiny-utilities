@@ -1,0 +1,26 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/dn|land}}
+{{Catch/div|ocean|Fishing}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-23|all=15%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|222|Corsola|yes|yes|Fish|10-23|all=5%|type1=Water|type2=Rock|allies={{MSN|222|Corsola}}<br>{{MSN|747|Mareanie}}}}
+{{Catch/entry7|370|Luvdisc|yes|yes|Fish|10-23|all=70%|type1=Water}}
+{{Catch/entry7|746|Wishiwashi|yes|yes|Fish|10-23|all=10%|type1=Water}}
+{{Catch/footer|land}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/dn|land}}
+{{Catch/div|ocean|Fishing}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-23|all=20%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|222|Corsola|yes|yes|Fish|10-23|all=15%|type1=Water|type2=Rock|allies={{MSN|222|Corsola}}<br>{{MSN|747|Mareanie}}}}
+{{Catch/entryusum|370|Luvdisc|yes|yes|Fish|10-23|all=50%|type1=Water}}
+{{Catch/entryusum|746|Wishiwashi|yes|yes|Fish|10-23|all=15%|type1=Water}}
+{{Catch/div|ocean|Fishing at the Bubbling spot}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-28|all=10%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|222|Corsola|yes|yes|Fish|10-28|all=5%|type1=Water|type2=Rock|allies={{MSN|222|Corsola}}<br>{{MSN|747|Mareanie}}}}
+{{Catch/entryusum|370|Luvdisc|yes|yes|Fish|10-28|all=80%|type1=Water}}
+{{Catch/entryusum|746|Wishiwashi|yes|yes|Fish|10-28|all=5%|type1=Water}}
+{{Catch/div|land|Special Pokémon}}
+{{Catch/entryusum|132|Ditto|yes|yes|Special|29|all={{tt|One|Always has Bold nature}}|alliesna=N/A}}
+{{Catch/footer|land}}
+

@@ -1,0 +1,18 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/7|cave}}
+{{Catch/entry7|041|Zubat|yes|yes|Cave|19-22|all=70%|type1=Poison|type2=Flying}}
+{{Catch/entry7|050A|Diglett|yes|yes|Cave|19-22|all=30%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/div|cave|Ambush encounters}}
+{{Catch/entry7|050A|Diglett|yes|yes|Dirt cloud|19-22|all=100%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/footer|cave}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/7|cave}}
+{{Catch/entryusum|041|Zubat|yes|yes|Cave|20-23|all=60%|type1=Poison|type2=Flying|allies={{MSN|042|Golbat}}<br>{{MSN|041|Zubat}}}}
+{{Catch/entryusum|050A|Diglett|yes|yes|Cave|20-23|all=30%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/entryusum|246|Larvitar|yes|yes|Cave|20-23|all=10%|type1=Rock|type2=Ground}}
+{{Catch/div|cave|Ambush encounters}}
+{{Catch/entryusum|050A|Diglett|yes|yes|Dirt cloud|20-23|all=100%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/footer|cave}}
+

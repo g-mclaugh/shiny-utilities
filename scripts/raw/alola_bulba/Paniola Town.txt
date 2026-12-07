@@ -1,0 +1,21 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/7|land|no}}
+{{Catch/div|water|Fishing}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-18|all=99%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|339|Barboach|yes|yes|Fish|10-18|all=1%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/div|water|Fishing at the bubbling spot}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-18|all=50%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|339|Barboach|yes|yes|Fish|10-18|all=50%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/footer|land}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/7|land|no}}
+{{Catch/div|water|Fishing}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-17|all=90%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|339|Barboach|yes|yes|Fish|10-17|all=10%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/div|water|Fishing at the bubbling spot}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-22|all=40%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|339|Barboach|yes|yes|Fish|10-22|all=60%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/footer|land}}
+

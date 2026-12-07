@@ -1,0 +1,120 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+====Upper Reaches====
+{{Catch/header/7|snow}}
+{{Catch/div|snow|Southern field of grass near base and field near the peak}}
+{{Catch/entry7|027A|Sandshrew|no|yes|Brown grass|42-45|all=30%|type1=Ice|type2=Steel|form=Alolan Form}}
+{{Catch/entry7|037A|Vulpix|yes|no|Brown grass|45-48|all=30%|type1=Ice|form=Alolan Form}}
+{{Catch/entry7|215|Sneasel|yes|no|Brown grass|45-48|all=20%|type1=Dark|type2=Ice}}
+{{Catch/entry7|215|Sneasel|no|yes|Brown grass|42-45|all=20%|type1=Dark|type2=Ice}}
+{{Catch/entry7|359|Absol|yes|no|Brown grass|45-48|all=20%|type1=Dark}}
+{{Catch/entry7|359|Absol|no|yes|Brown grass|42-45|all=20%|type1=Dark}}
+{{Catch/entry7|361|Snorunt|yes|no|Brown grass|45-48|all=30%|type1=Ice|allies={{MSN|361|Snorunt}}<br>{{MSN|362|Glalie}}}}
+{{Catch/entry7|361|Snorunt|no|yes|Brown grass|42-45|all=30%|type1=Ice|allies={{MSN|361|Snorunt}}<br>{{MSN|362|Glalie}}}}
+{{Catch/div|snow|Northern field of grass near base}}
+{{Catch/entry7|027A|Sandshrew|no|yes|Brown grass|42-45|all=30%|type1=Ice|type2=Steel|form=Alolan Form}}
+{{Catch/entry7|037A|Vulpix|yes|no|Brown grass|42-45|all=30%|type1=Ice|form=Alolan Form}}
+{{Catch/entry7|215|Sneasel|yes|yes|Brown grass|42-45|all=20%|type1=Dark|type2=Ice}}
+{{Catch/entry7|359|Absol|yes|yes|Brown grass|42-45|all=20%|type1=Dark}}
+{{Catch/entry7|361|Snorunt|yes|yes|Brown grass|42-45|all=30%|type1=Ice|allies={{MSN|361|Snorunt}}<br>{{MSN|362|Glalie}}}}
+{{Catch/div|snow|{{color2|000|SOS Battle#Weather-dependent allies|Special allies in weather}} (southern field and near the peak)}}
+{{Catch/entry7|000|Any|yes|no|Brown grass|45-48|all=10%|allies=<small>In {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|583|Vanillish}}|type1=???}}
+{{Catch/entry7|000|Any|no|yes|Brown grass|42-45|all=10%|allies=<small>In {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|583|Vanillish}}|type1=???}}
+{{Catch/entry7|000|Any|yes|no|Brown grass|45-48|all=1%|allies=<small>In {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/entry7|000|Any|no|yes|Brown grass|42-45|all=1%|allies=<small>In {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/entry7|000|Any|yes|no|Brown grass|45-48|all=11%|allies=<small>{{color2|000|Rain}} or {{color2|000|Sandstorm (weather condition)|sandstorm}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/entry7|000|Any|no|yes|Brown grass|42-45|all=11%|allies=<small>{{color2|000|Rain}} or {{color2|000|Sandstorm (weather condition)|sandstorm}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/div|snow|{{color2|000|SOS Battle#Weather-dependent allies|Special allies in weather}} (northern field near base)}}
+{{Catch/entry7|000|Any|yes|yes|Brown grass|42-45|all=10%|allies=<small>In {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|583|Vanillish}}|type1=???}}
+{{Catch/entry7|000|Any|yes|yes|Brown grass|42-45|all=1%|allies=<small>In {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/entry7|000|Any|yes|yes|Brown grass|42-45|all=11%|allies=<small>{{color2|000|Rain}} or {{color2|000|Sandstorm (weather condition)|sandstorm}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/footer|snow}}
+
+====Icy Cave: Right====
+{{Catch/header/7|snow}}
+{{Catch/entry7|042|Golbat|yes|no|Cave|45-48|all=30%|type1=Poison|type2=Flying}}
+{{Catch/entry7|042|Golbat|no|yes|Cave|42-45|all=30%|type1=Poison|type2=Flying}}
+{{Catch/entry7|215|Sneasel|yes|no|Cave|45-48|all=20%|type1=Dark|type2=Ice}}
+{{Catch/entry7|215|Sneasel|no|yes|Cave|42-45|all=20%|type1=Dark|type2=Ice}}
+{{Catch/entry7|359|Absol|yes|no|Cave|45-48|all=20%|type1=Dark}}
+{{Catch/entry7|359|Absol|no|yes|Cave|42-45|all=10%|type1=Dark}}
+{{Catch/entry7|361|Snorunt|yes|no|Cave|45-48|all=30%|type1=Ice|allies={{MSN|361|Snorunt}}<br>{{MSN|362|Glalie}}}}
+{{Catch/entry7|361|Snorunt|no|yes|Cave|42-45|all=30%|type1=Ice|allies={{MSN|361|Snorunt}}<br>{{MSN|362|Glalie}}}}
+{{Catch/entry7|780|Drampa|no|yes|Cave|42-45|all=10%|type1=Normal|type2=Dragon}}
+{{Catch/footer|snow}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+====Base====
+{{Catch/header/dn|snow}}
+{{Catch/entryusum|020A|Raticate|yes|yes|Brown grass|30-33|0%|20%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entryusum|027A|Sandshrew|no|yes|Brown grass|30-33|all=30%|type1=Ice|type2=Steel|form=Alolan Form}}
+{{Catch/entryusum|037A|Vulpix|yes|no|Brown grass|30-33|all=30%|type1=Ice|form=Alolan Form}}
+{{Catch/entryusum|359|Absol|yes|yes|Brown grass|30-33|all=20%|type1=Dark}}
+{{Catch/entryusum|361|Snorunt|yes|yes|Brown grass|30-33|all=30%|type1=Ice}}
+{{Catch/entryusum|735|Gumshoos|yes|yes|Brown grass|30-33|20%|0%|type1=Normal}}
+{{Catch/div|snow|{{color2|000|SOS Battle#Weather-dependent allies|Special allies in weather}}}}
+{{Catch/entryusum|000|Any|yes|yes|Brown grass|30-33|all=10%|allies=<small>In {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|582|Vanillite}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Brown grass|30-33|all=1%|allies=<small>In {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Brown grass|30-33|all=11%|allies=<small>{{color2|000|Rain}} or {{color2|000|Sandstorm (weather condition)|sandstorm}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/footer|snow}}
+
+====Upper Reaches: Lower====
+{{Catch/header/7|snow}}
+{{Catch/div|snow|At the area near the elevator leading to mountain base}}
+{{Catch/entryusum|027A|Sandshrew|no|yes|Brown grass|47-50|all=30%|type1=Ice|type2=Steel|form=Alolan Form}}
+{{Catch/entryusum|037A|Vulpix|yes|no|Brown grass|47-50|all=30%|type1=Ice|form=Alolan Form}}
+{{Catch/entryusum|215|Sneasel|yes|yes|Brown grass|47-50|all=20%|type1=Dark|type2=Ice}}
+{{Catch/entryusum|359|Absol|yes|yes|Brown grass|47-50|all=20%|type1=Dark}}
+{{Catch/entryusum|362|Glalie|yes|yes|Brown grass|47-50|all=30%|type1=Ice}}
+{{Catch/div|snow|{{color2|000|SOS Battle#Weather-dependent allies|Special allies in weather}}}}
+{{Catch/entryusum|000|Any|yes|yes|Brown grass|47-50|all=10%|allies=<small>In {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|583|Vanillish}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Brown grass|47-50|all=1%|allies=<small>In {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|584|Vanilluxe}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Brown grass|47-50|all=11%|allies=<small>{{color2|000|Rain}} or {{color2|000|Sandstorm (weather condition)|sandstorm}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/footer|snow}}
+
+====Upper Reaches: Middle====
+{{Catch/header/7|snow}}
+{{Catch/entryusum|027A|Sandshrew|no|yes|Brown grass|47-50|all=30%|type1=Ice|type2=Steel|form=Alolan Form}}
+{{Catch/entryusum|037A|Vulpix|yes|no|Brown grass|47-50|all=30%|type1=Ice|form=Alolan Form}}
+{{Catch/entryusum|215|Sneasel|yes|yes|Brown grass|47-50|all=20%|type1=Dark|type2=Ice}}
+{{Catch/entryusum|359|Absol|yes|yes|Brown grass|47-50|all=20%|type1=Dark}}
+{{Catch/entryusum|362|Glalie|yes|yes|Brown grass|47-50|all=30%|type1=Ice}}
+{{Catch/div|snow|{{color2|000|SOS Battle#Weather-dependent allies|Special allies in weather}}}}
+{{Catch/entryusum|000|Any|yes|yes|Brown grass|47-50|all=10%|allies=<small>In {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|583|Vanillish}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Brown grass|47-50|all=1%|allies=<small>In {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|584|Vanilluxe}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Brown grass|47-50|all=11%|allies=<small>{{color2|000|Rain}} or {{color2|000|Sandstorm (weather condition)|sandstorm}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/footer|snow}}
+
+====Icy Cave: Left====
+{{Catch/header/7|snow}}
+{{Catch/entryusum|042|Golbat|yes|yes|Cave|47-50|all=30%|type1=Poison|type2=Flying}}
+{{Catch/entryusum|215|Sneasel|yes|yes|Cave|47-50|all=20%|type1=Dark|type2=Ice}}
+{{Catch/entryusum|359|Absol|yes|no|Cave|47-50|all=20%|type1=Dark}}
+{{Catch/entryusum|359|Absol|no|yes|Cave|47-50|all=10%|type1=Dark}}
+{{Catch/entryusum|362|Glalie|yes|yes|Cave|47-50|all=30%|type1=Ice}}
+{{Catch/entryusum|780|Drampa|no|yes|Cave|47-50|all=10%|type1=Normal|type2=Dragon}}
+{{Catch/footer|snow}}
+
+====Icy Cave: Right====
+{{Catch/header/7|snow}}
+{{Catch/entryusum|042|Golbat|yes|yes|Cave|48-51|all=30%|type1=Poison|type2=Flying}}
+{{Catch/entryusum|215|Sneasel|yes|yes|Cave|48-51|all=20%|type1=Dark|type2=Ice}}
+{{Catch/entryusum|359|Absol|yes|no|Cave|48-51|all=20%|type1=Dark}}
+{{Catch/entryusum|359|Absol|no|yes|Cave|48-51|all=10%|type1=Dark}}
+{{Catch/entryusum|362|Glalie|yes|yes|Cave|48-51|all=30%|type1=Ice}}
+{{Catch/entryusum|780|Drampa|no|yes|Cave|48-51|all=10%|type1=Normal|type2=Dragon}}
+{{Catch/footer|snow}}
+
+====Upper Reaches: Upper====
+{{Catch/header/7|snow}}
+{{Catch/entryusum|027A|Sandshrew|no|yes|Brown grass|48-51|all=30%|type1=Ice|type2=Steel|form=Alolan Form}}
+{{Catch/entryusum|037A|Vulpix|yes|no|Brown grass|48-51|all=30%|type1=Ice|form=Alolan Form}}
+{{Catch/entryusum|215|Sneasel|yes|yes|Brown grass|48-51|all=20%|type1=Dark|type2=Ice}}
+{{Catch/entryusum|359|Absol|yes|yes|Brown grass|48-51|all=20%|type1=Dark}}
+{{Catch/entryusum|362|Glalie|yes|yes|Brown grass|48-51|all=30%|type1=Ice}}
+{{Catch/div|snow|{{color2|000|SOS Battle#Weather-dependent allies|Special allies in weather}}}}
+{{Catch/entryusum|000|Any|yes|yes|Brown grass|48-51|all=10%|allies=<small>In {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|583|Vanillish}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Brown grass|48-51|all=1%|allies=<small>In {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|584|Vanilluxe}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Brown grass|48-51|all=11%|allies=<small>{{color2|000|Rain}} or {{color2|000|Sandstorm (weather condition)|sandstorm}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/footer|snow}}
+

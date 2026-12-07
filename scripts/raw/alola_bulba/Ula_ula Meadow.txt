@@ -1,0 +1,45 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/dn|land}}
+{{Catch/div|land|Red flowers}}
+{{Catch/entry7|166|Ledian|yes|yes|Red flowers|31-34|20%|-|type1=Bug|type2=Flying}}
+{{Catch/entry7|168|Ariados|yes|yes|Red flowers|31-34|-|20%|type1=Bug|type2=Poison}}
+{{Catch/entry7|546|Cottonee|yes|no|Red flowers|31-34|all=30%|type1=Grass|type2=Fairy}}
+{{Catch/entry7|548|Petilil|no|yes|Red flowers|31-34|all=30%|type1=Grass}}
+{{Catch/entry7|741|Oricorio|yes|yes|Red flowers|31-34|all=20%|type1=Fire|type2=Flying|form=Baile Style}}
+{{Catch/entry7|743|Ribombee|yes|yes|Red flowers|31-34|all=30%|type1=Bug|type2=Fairy}}
+{{Catch/div|land|Long grass}}
+{{Catch/entry7|166|Ledian|yes|yes|Long grass|31-34|20%|-|type1=Bug|type2=Flying}}
+{{Catch/entry7|168|Ariados|yes|yes|Long grass|31-34|-|20%|type1=Bug|type2=Poison}}
+{{Catch/entry7|546|Cottonee|yes|no|Long grass|31-34|all=30%|type1=Grass|type2=Fairy}}
+{{Catch/entry7|548|Petilil|no|yes|Long grass|31-34|all=30%|type1=Grass}}
+{{Catch/entry7|741|Oricorio|yes|yes|Long grass|31-34|all=20%|type1=Fire|type2=Flying|form=Baile Style}}
+{{Catch/entry7|743|Ribombee|yes|yes|Long grass|31-34|all=30%|type1=Bug|type2=Fairy}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|315|Roselia|yes|yes|Long grass|34|all={{tt|One|Knows Leaf Storm}}{{dotw|We}}|type1=Grass|type2=Poison|alliesna=N/A}}
+{{Catch/entry7|315|Roselia|yes|yes|Red flowers|34|all={{tt|One|Knows Leaf Storm}}{{dotw|We}}|type1=Grass|type2=Poison|alliesna=N/A}}
+{{Catch/footer|land}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/dn|land}}
+{{Catch/div|land|Red flowers}}
+{{Catch/entryusum|166|Ledian|yes|yes|Red flowers|33-36|20%|-|type1=Bug|type2=Flying}}
+{{Catch/entryusum|168|Ariados|yes|yes|Red flowers|33-36|-|20%|type1=Bug|type2=Poison}}
+{{Catch/entryusum|546|Cottonee|yes|no|Red flowers|33-36|all=20%|type1=Grass|type2=Fairy}}
+{{Catch/entryusum|548|Petilil|no|yes|Red flowers|33-36|all=20%|type1=Grass}}
+{{Catch/entryusum|670|Floette|yes|yes|Red flowers|33-36|all=20%|type1=Fairy|allies={{MSN|670|Floette}}<br>{{MSN|670W|Floette}}<br>{{MSN|670O|Floette}}|form=Red Flower}}
+{{Catch/entryusum|741|Oricorio|yes|yes|Red flowers|33-36|all=20%|type1=Fire|type2=Flying|form=Baile Style}}
+{{Catch/entryusum|743|Ribombee|yes|yes|Red flowers|33-36|all=20%|type1=Bug|type2=Fairy}}
+{{Catch/div|land|Long grass}}
+{{Catch/entryusum|166|Ledian|yes|yes|Long grass|33-36|20%|-|type1=Bug|type2=Flying}}
+{{Catch/entryusum|168|Ariados|yes|yes|Long grass|33-36|-|20%|type1=Bug|type2=Poison}}
+{{Catch/entryusum|546|Cottonee|yes|no|Long grass|33-36|all=20%|type1=Grass|type2=Fairy}}
+{{Catch/entryusum|548|Petilil|no|yes|Long grass|33-36|all=20%|type1=Grass}}
+{{Catch/entryusum|670|Floette|yes|yes|Long grass|33-36|all=20%|type1=Fairy|allies={{MSN|670|Floette}}<br>{{MSN|670W|Floette}}<br>{{MSN|670O|Floette}}|form=Red Flower}}
+{{Catch/entryusum|741|Oricorio|yes|yes|Long grass|33-36|all=20%|type1=Fire|type2=Flying|form=Baile Style}}
+{{Catch/entryusum|743|Ribombee|yes|yes|Long grass|33-36|all=20%|type1=Bug|type2=Fairy}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|388|Grotle|yes|yes|Long grass|36|all={{tt|One|Knows Heavy Slam}}{{dotw|We}}|type1=Grass|alliesna=N/A}}
+{{Catch/entryusum|388|Grotle|yes|yes|Red flowers|36|all={{tt|One|Knows Heavy Slam}}{{dotw|We}}|type1=Grass|alliesna=N/A}}
+{{Catch/footer|land}}
+

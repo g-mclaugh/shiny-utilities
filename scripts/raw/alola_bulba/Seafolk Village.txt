@@ -1,0 +1,35 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+An {{tc|Ace Trainer}} on the {{p|Huntail}} ship in the southwest will give the player an {{p|Aerodactyl}}, while a female {{tc|Veteran}} northeast of the tree in the center of the village will offer to trade the player a {{p|Steenee}} named Stena.
+{{Catch/header/7|ocean}}
+{{Catch/div|ocean|Fishing}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-43|all=79%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|320|Wailmer|yes|yes|Fish|10-43|all=20%|type1=Water|allies={{MSN|320|Wailmer}}<br>{{MSN|321|Wailord}}}}
+{{Catch/entry7|781|Dhelmise|yes|yes|Fish|10-43|all=1%|type1=Ghost|type2=Grass}}
+{{Catch/div|ocean|Fishing at the bubbling spot}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-43|all=50%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|320|Wailmer|yes|yes|Fish|10-43|all=40%|type1=Water|allies={{MSN|320|Wailmer}}<br>{{MSN|321|Wailord}}}}
+{{Catch/entry7|781|Dhelmise|yes|yes|Fish|10-43|all=10%|type1=Ghost|type2=Grass}}
+{{Catch/div|ocean|Gift Pokémon}}
+{{Catch/entry7|142|Aerodactyl|yes|yes|Gift|40|all=One|type1=Rock|type2=Flying|alliesna=N/A}}
+{{catch/div|ocean|Special}}
+{{Catch/entry7|762|Steenee|yes|yes|Trade|43|all=One|tradenum=210|tradename=Granbull|type1=grass|alliesna=N/A}}
+{{Catch/footer|ocean}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+An {{tc|Ace Trainer}} on the {{p|Huntail}} ship in the southwest will give the player an {{p|Aerodactyl}}, while a female {{tc|Veteran}} northeast part next to Pokémon Center in the village will offer to trade the player a West Sea {{p|Shellos}} named Solle.
+{{Catch/header/7|ocean}}
+{{Catch/div|ocean|Fishing}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-44|all=55%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|320|Wailmer|yes|yes|Fish|10-44|all=40%|type1=Water|allies={{MSN|320|Wailmer}}<br>{{MSN|321|Wailord}}}}
+{{Catch/entryusum|781|Dhelmise|yes|yes|Fish|10-44|all=5%|type1=Ghost|type2=Grass}}
+{{Catch/div|ocean|Fishing at the bubbling spot}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-49|all=40%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|320|Wailmer|yes|yes|Fish|10-49|all=25%|type1=Water|allies={{MSN|320|Wailmer}}<br>{{MSN|321|Wailord}}}}
+{{Catch/entryusum|781|Dhelmise|yes|yes|Fish|10-49|all=35%|type1=Ghost|type2=Grass}}
+{{Catch/div|ocean|Gift Pokémon}}
+{{Catch/entryusum|142|Aerodactyl|yes|yes|Gift|40|all=One|type1=Rock|type2=Flying|alliesna=N/A}}
+{{catch/div|ocean|Special}}
+{{Catch/entryusum|422|Shellos|yes|yes|Trade|44|all=One|tradenum=210|tradename=Granbull|type1=water|alliesna=N/A|form=West Sea}}
+{{Catch/footer|ocean}}
+

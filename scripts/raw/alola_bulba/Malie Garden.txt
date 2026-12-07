@@ -1,0 +1,55 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/dn|land}}
+{{Catch/entry7|052A|Meowth|yes|yes|Grass|24-27|all=20%|type1=Dark|form=Alolan Form}}
+{{Catch/entry7|054|Psyduck|yes|yes|Grass|24-27|all=10%|type1=Water}}
+{{Catch/entry7|060|Poliwag|yes|yes|Grass|24-27|all=20%|type1=Water}}
+{{Catch/entry7|166|Ledian|yes|yes|Grass|24-27|20%|-|type1=Bug|type2=Flying}}
+{{Catch/entry7|168|Ariados|yes|yes|Grass|24-27|-|20%|type1=Bug|type2=Poison}}
+{{Catch/entry7|284|Masquerain|yes|yes|Grass|24-27|-|20%|type1=Bug|type2=Flying}}
+{{Catch/entry7|546|Cottonee|yes|no|Grass|24-27|all=10%|type1=Grass|type2=Fairy}}
+{{Catch/entry7|548|Petilil|no|yes|Grass|24-27|all=10%|type1=Grass}}
+{{Catch/entry7|752|Araquanid|yes|yes|Grass|24-27|20%|-|type1=Water|type2=Bug}}
+{{Catch/div|land|{{color2|000|SOS Battle#Weather-dependent allies|Special allies in weather}}}}
+{{Catch/entry7|000|Any|yes|yes|Grass|24-27|all=10%|allies=<small>In {{color2|000|rain}}:</small><br>{{MSN|061|Poliwhirl}}|type1=???}}
+{{Catch/entry7|000|Any|yes|yes|Grass|24-27|1%|-|allies=<small>In {{color2|000|rain}}:</small><br>{{MSN|062|Poliwrath}}|type1=???}}
+{{Catch/entry7|000|Any|yes|yes|Grass|24-27|-|1%|allies=<small>In {{color2|000|rain}}:</small><br>{{MSN|186|Politoed}}|type1=???}}
+{{Catch/entry7|000|Any|yes|yes|Grass|24-27|all=11%|allies=<small>{{color2|000|Hail (weather condition)|Hail}} or {{color2|000|Sandstorm (weather condition)|sandstorm}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/div|water|Fishing}}
+{{Catch/entry7|118|Goldeen|yes|yes|Fish|10-27|all=60%|type1=Water|allies={{MSN|118|Goldeen}}<br>{{MSN|119|Seaking}}}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-27|all=40%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/div|water|Fishing at the bubbling spot}}
+{{Catch/entry7|118|Goldeen|yes|yes|Fish|10-27|all=50%|type1=Water|allies={{MSN|118|Goldeen}}<br>{{MSN|119|Seaking}}}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-27|all=50%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/footer|land}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/dn|land}}
+{{Catch/entryusum|052A|Meowth|yes|yes|Grass|25-28|all=20%|type1=Dark|allies={{MSN|052A|Meowth}}<br>{{MSN|053A|Persian}}|form=Alolan Form}}
+{{Catch/entryusum|054|Psyduck|yes|yes|Grass|25-28|all=10%|type1=Water}}
+{{Catch/entryusum|061|Poliwhirl|yes|yes|Grass|25-28|all=20%|type1=Water}}
+{{Catch/entryusum|166|Ledian|yes|yes|Grass|25-28|20%|-|type1=Bug|type2=Flying}}
+{{Catch/entryusum|168|Ariados|yes|yes|Grass|25-28|-|20%|type1=Bug|type2=Poison}}
+{{Catch/entryusum|284|Masquerain|yes|yes|Grass|25-28|-|20%|type1=Bug|type2=Flying}}
+{{Catch/entryusum|546|Cottonee|yes|no|Grass|25-28|all=10%|type1=Grass|type2=Fairy}}
+{{Catch/entryusum|548|Petilil|no|yes|Grass|25-28|all=10%|type1=Grass}}
+{{Catch/entryusum|752|Araquanid|yes|yes|Grass|25-28|20%|-|type1=Water|type2=Bug}}
+{{Catch/div|land|{{color2|000|SOS Battle#Weather-dependent allies|Special allies in weather}}}}
+{{Catch/entryusum|000|Any|yes|yes|Grass|24-27|all=10%|allies=<small>In {{color2|000|rain}}:</small><br>{{MSN|061|Poliwhirl}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Grass|24-27|1%|-|allies=<small>In {{color2|000|rain}}:</small><br>{{MSN|062|Poliwrath}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Grass|24-27|-|1%|allies=<small>In {{color2|000|rain}}:</small><br>{{MSN|186|Politoed}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Grass|24-27|all=11%|allies=<small>{{color2|000|Hail (weather condition)|Hail}} or {{color2|000|Sandstorm (weather condition)|sandstorm}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/div|water|Fishing}}
+{{Catch/entryusum|118|Goldeen|yes|yes|Fish|10-28|all=30%|type1=Water|allies={{MSN|118|Goldeen}}<br>{{MSN|119|Seaking}}}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-28|all=40%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|130|Gyarados|yes|yes|Fish|10-28|all=5%|type1=Water|type2=Flying}}
+{{Catch/entryusum|550|Basculin|yes|no|Fish|10-28|all=25%|type1=Water|form=Red-Striped}}
+{{Catch/entryusum|550B|Basculin|no|yes|Fish|10-28|all=25%|type1=Water|alliesna=N/A|form=Blue-Striped}}
+{{Catch/div|water|Fishing at the bubbling spot}}
+{{Catch/entryusum|118|Goldeen|yes|yes|Fish|10-33|all=20%|type1=Water|allies={{MSN|118|Goldeen}}<br>{{MSN|119|Seaking}}}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-33|all=30%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|130|Gyarados|yes|yes|Fish|10-33|all=35%|type1=Water|type2=Flying}}
+{{Catch/entryusum|550|Basculin|yes|no|Fish|10-33|all=15%|type1=Water|form=Red-Striped}}
+{{Catch/entryusum|550B|Basculin|no|yes|Fish|10-33|all=15%|type1=Water|alliesna=N/A|form=Blue-Striped}}
+{{Catch/footer|land}}
+

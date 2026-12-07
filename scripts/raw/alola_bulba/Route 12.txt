@@ -1,0 +1,24 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/7|mountain}}
+{{Catch/div|mountain|First ten fields of grass from the north}}
+{{Catch/entry7|074A|Geodude|yes|yes|Brown grass|26-29|all=40%|type1=Rock|type2=Electric|form=Alolan Form}}
+{{Catch/entry7|239|Elekid|yes|yes|Brown grass|26-29|all=10%|type1=Electric|allies={{MSN|239|Elekid}}<br>{{MSN|125|Electabuzz}}<br>{{MSN|113|Chansey}}}}
+{{Catch/entry7|324|Torkoal|yes|yes|Brown grass|26-29|all=20%|type1=Fire}}
+{{Catch/entry7|749|Mudbray|yes|yes|Brown grass|26-29|all=30%|type1=Ground}}
+{{Catch/div|mountain|Southernmost field of grass}}
+{{Catch/entry7|074A|Geodude|yes|yes|Brown grass|25-28|all=40%|type1=Rock|type2=Electric|form=Alolan Form}}
+{{Catch/entry7|239|Elekid|yes|yes|Brown grass|25-28|all=10%|type1=Electric|allies={{MSN|239|Elekid}}<br>{{MSN|125|Electabuzz}}<br>{{MSN|113|Chansey}}}}
+{{Catch/entry7|324|Torkoal|yes|yes|Brown grass|25-28|all=20%|type1=Fire}}
+{{Catch/entry7|749|Mudbray|yes|yes|Brown grass|25-28|all=30%|type1=Ground}}
+{{Catch/footer|mountain}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/7|mountain}}
+{{Catch/entryusum|075A|Graveler|yes|yes|Brown grass|29-32|all=30%|type1=Rock|type2=Electric|form=Alolan Form}}
+{{Catch/entryusum|229|Houndoom|yes|no|Brown grass|29-32|all=20%|type1=Dark|type2=Fire}}
+{{Catch/entryusum|310|Manectric|no|yes|Brown grass|29-32|all=20%|type1=Electric}}
+{{Catch/entryusum|324|Torkoal|yes|yes|Brown grass|29-32|all=20%|type1=Fire}}
+{{Catch/entryusum|749|Mudbray|yes|yes|Brown grass|29-32|all=30%|type1=Ground|allies={{MSN|749|Mudbray}}<br>{{MSN|750|Mudsdale}}}}
+{{Catch/footer|mountain}}
+

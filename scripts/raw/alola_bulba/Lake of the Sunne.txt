@@ -1,0 +1,14 @@
+==Pokémon==
+The Cosmog found here are coded never to appear as {{Shiny}} in both Sun and Ultra Sun.
+===Pokémon Sun and Moon===
+{{Catch/header/7|lake}}
+{{Catch/div|lake|Special}}
+{{Catch/entry7|789|Cosmog|yes|no|Gift|5|all=One|type1=Psychic|alliesna=N/A}}
+{{Catch/footer|lake}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/7|lake}}
+{{Catch/div|lake|Special}}
+{{Catch/entryusum|789|Cosmog|yes|no|Gift|5|all=One|type1=Psychic|alliesna=N/A}}
+{{Catch/footer|lake}}
+

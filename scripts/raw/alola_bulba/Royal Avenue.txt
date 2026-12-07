@@ -1,0 +1,8 @@
+==Pokémon==
+===Pokémon Ultra Sun and Ultra Moon===
+A {{tc|Cook}} in the Pokémon Center offers to trade the player a {{p|Barboach}} named Babo.
+{{Catch/header/7|building}}
+{{Catch/div|building|Special Pokémon}}
+{{Catch/entryusum|339|Barboach|yes|yes|Trade|21|all=One|tradenum=072|tradename=Tentacool|type1=Water|type2=Ground|alliesna=N/A}}
+{{Catch/footer|building}}
+

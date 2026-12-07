@@ -1,0 +1,6 @@
+==Pokémon==
+{{Catch/header/dn|land}}
+{{catch/div|land|Gift Pokémon}}
+{{catch/entryusum|025P|Pikachu|yes|yes|Gift|21|all={{tt|One|Requires activation via QR Code. Due to a glitch, it can be obtained Shiny (its Shiny model is the same as the normal model), unlike other Pikachu in a cap.}}|type1=Electric|alliesna=N/A|form=Partner Cap}}
+{{catch/footer|land}}
+

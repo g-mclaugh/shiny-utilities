@@ -1,0 +1,122 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/dn|land}}
+{{Catch/div|land|Seven small fields of grass scattered in the middle}}
+{{Catch/entry7|020A|Raticate|yes|yes|Grass|54-57|-|30%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entry7|128|Tauros|yes|yes|Grass|54-57|all=10%|type1=Normal|allies={{MSN|128|Tauros}}<br>{{MSN|241|Miltank}}}}
+{{Catch/entry7|241|Miltank|yes|yes|Grass|54-57|all=10%|type1=Normal|allies={{MSN|241|Miltank}}<br>{{MSN|128|Tauros}}}}
+{{Catch/entry7|546|Cottonee|yes|no|Grass|54-57|all=20%|type1=Grass|type2=Fairy}}
+{{Catch/entry7|548|Petilil|no|yes|Grass|54-57|all=20%|type1=Grass}}
+{{Catch/entry7|732|Trumbeak|yes|yes|Grass|54-57|all=30%|type1=Normal|type2=Flying}}
+{{Catch/entry7|735|Gumshoos|yes|yes|Grass|54-57|30%|-|type1=Normal}}
+{{Catch/div|land|Two large fields of grass in the north and around central tree}}
+{{Catch/entry7|020A|Raticate|yes|yes|Grass|54-57|-|30%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entry7|097|Hypno|yes|yes|Grass|54-57|all=20%|type1=Psychic}}
+{{Catch/entry7|128|Tauros|yes|yes|Grass|54-57|all=10%|type1=Normal|allies={{MSN|128|Tauros}}<br>{{MSN|241|Miltank}}}}
+{{Catch/entry7|241|Miltank|yes|yes|Grass|54-57|all=10%|type1=Normal|allies={{MSN|241|Miltank}}<br>{{MSN|128|Tauros}}}}
+{{Catch/entry7|546|Cottonee|yes|no|Grass|54-57|all=20%|type1=Grass|type2=Fairy}}
+{{Catch/entry7|548|Petilil|no|yes|Grass|54-57|all=20%|type1=Grass}}
+{{Catch/entry7|732|Trumbeak|yes|yes|Grass|54-57|all=10%|type1=Normal|type2=Flying}}
+{{Catch/entry7|735|Gumshoos|yes|yes|Grass|54-57|30%|-|type1=Normal}}
+{{Catch/div|land|Three fields of grass by the mountains}}
+{{Catch/entry7|020A|Raticate|yes|yes|Grass|54-57|-|10%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entry7|022|Fearow|yes|yes|Grass|54-57|all=20%|type1=Normal|type2=Flying}}
+{{Catch/entry7|128|Tauros|yes|yes|Grass|54-57|all=10%|type1=Normal|allies={{MSN|128|Tauros}}<br>{{MSN|241|Miltank}}}}
+{{Catch/entry7|241|Miltank|yes|yes|Grass|54-57|all=10%|type1=Normal|allies={{MSN|241|Miltank}}<br>{{MSN|128|Tauros}}}}
+{{Catch/entry7|546|Cottonee|yes|no|Grass|54-57|all=20%|type1=Grass|type2=Fairy}}
+{{Catch/entry7|548|Petilil|no|yes|Grass|54-57|all=20%|type1=Grass}}
+{{Catch/entry7|732|Trumbeak|yes|yes|Grass|54-57|all=10%|type1=Normal|type2=Flying}}
+{{Catch/entry7|735|Gumshoos|yes|yes|Grass|54-57|10%|-|type1=Normal}}
+{{Catch/entry7|750|Mudsdale|yes|yes|Grass|54-57|all=20%|type1=Ground}}
+{{Catch/div|land|Three fields of grass on the coastline}}
+{{Catch/entry7|020A|Raticate|yes|yes|Grass|54-57|-|30%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entry7|128|Tauros|yes|yes|Grass|54-57|all=10%|type1=Normal|allies={{MSN|128|Tauros}}<br>{{MSN|241|Miltank}}}}
+{{Catch/entry7|241|Miltank|yes|yes|Grass|54-57|all=10%|type1=Normal|allies={{MSN|241|Miltank}}<br>{{MSN|128|Tauros}}}}
+{{Catch/entry7|279|Pelipper|yes|yes|Grass|54-57|all=20%|type1=Water|type2=Flying}}
+{{Catch/entry7|546|Cottonee|yes|no|Grass|54-57|all=20%|type1=Grass|type2=Fairy}}
+{{Catch/entry7|548|Petilil|no|yes|Grass|54-57|all=20%|type1=Grass}}
+{{Catch/entry7|732|Trumbeak|yes|yes|Grass|54-57|all=10%|type1=Normal|type2=Flying}}
+{{Catch/entry7|735|Gumshoos|yes|yes|Grass|54-57|30%|-|type1=Normal}}
+{{Catch/div|land|Ambush encounters<br><small>Rustling grass</small>}}
+{{Catch/entry7|020A|Raticate|yes|yes|Rustling grass|54-57|-|70%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entry7|297|Hariyama|yes|yes|Rustling grass|54-57|all=30%|type1=Fighting}}
+{{Catch/entry7|735|Gumshoos|yes|yes|Rustling grass|54-57|70%|-|type1=Normal}}
+{{Catch/div|land|<small>Shadows of flying Pokémon</small>}}
+{{Catch/entry7|022|Fearow|yes|yes|Shadow|54-57|all=70%|type1=Normal|type2=Flying}}
+{{Catch/entry7|628|Braviary|yes|no|Shadow|54-57|all=30%|type1=Normal|type2=Flying}}
+{{Catch/entry7|630|Mandibuzz|no|yes|Shadow|54-57|all=30%|type1=Dark|type2=Flying}}
+{{Catch/div|land|<small>Rustling trees</small>}}
+{{Catch/entry7|057|Primeape|yes|yes|Rustling tree|54-57|all=80%|type1=Fighting}}
+{{Catch/entry7|587|Emolga|yes|yes|Rustling tree|54-57|all=20%|type1=Electric|type2=Flying}}
+{{Catch/div|land|<small>Rustling bushes</small>}}
+{{Catch/entry7|123|Scyther|yes|yes|Rustling bush|54-57|all=30%|type1=Bug|type2=Flying}}
+{{Catch/entry7|546|Cottonee|yes|no|Rustling bush|54-57|all=70%|type1=Grass|type2=Fairy}}
+{{Catch/entry7|548|Petilil|no|yes|Rustling bush|54-57|all=70%|type1=Grass}}
+{{Catch/div|land|Pile of Berries by Berry tree}}
+{{Catch/entry7|739|Crabrawler|yes|yes|Berry pile|54-57|all=100%|type1=Fighting}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|534|Conkeldurr|yes|yes|Grass|57|all={{tt|One|Knows Drain Punch}}{{dotw|Mo}}|type1=Fighting|alliesna=N/A}}
+{{Catch/footer|land}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/dn|land}}
+{{Catch/div|land|Seven small fields of grass scattered in the middle}}
+{{Catch/entryusum|020A|Raticate|yes|yes|Grass|54-57|-|30%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entryusum|128|Tauros|yes|yes|Grass|54-57|all=10%|type1=Normal|allies={{MSN|128|Tauros}}<br>{{MSN|241|Miltank}}}}
+{{Catch/entryusum|241|Miltank|yes|yes|Grass|54-57|all=10%|type1=Normal|allies={{MSN|241|Miltank}}<br>{{MSN|128|Tauros}}}}
+{{Catch/entryusum|546|Cottonee|yes|no|Grass|54-57|all=20%|type1=Grass|type2=Fairy}}
+{{Catch/entryusum|548|Petilil|no|yes|Grass|54-57|all=20%|type1=Grass}}
+{{Catch/entryusum|732|Trumbeak|yes|yes|Grass|54-57|all=30%|type1=Normal|type2=Flying|allies={{MSN|732|Trumbeak}}<br>{{MSN|733|Toucannon}}}}
+{{Catch/entryusum|735|Gumshoos|yes|yes|Grass|54-57|30%|-|type1=Normal}}
+{{Catch/div|land|Two large fields of grass in the north and around central tree}}
+{{Catch/entryusum|020A|Raticate|yes|yes|Grass|54-57|-|30%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entryusum|097|Hypno|yes|yes|Grass|54-57|10%|20%|type1=Psychic}}
+{{Catch/entryusum|128|Tauros|yes|yes|Grass|54-57|all=10%|type1=Normal|allies={{MSN|128|Tauros}}<br>{{MSN|241|Miltank}}}}
+{{Catch/entryusum|241|Miltank|yes|yes|Grass|54-57|all=10%|type1=Normal|allies={{MSN|241|Miltank}}<br>{{MSN|128|Tauros}}}}
+{{Catch/entryusum|297|Hariyama|yes|yes|Grass|54-57|20%|10%|type1=Fighting}}
+{{Catch/entryusum|546|Cottonee|yes|no|Grass|54-57|all=10%|type1=Grass|type2=Fairy}}
+{{Catch/entryusum|548|Petilil|no|yes|Grass|54-57|all=10%|type1=Grass}}
+{{Catch/entryusum|732|Trumbeak|yes|yes|Grass|54-57|all=10%|type1=Normal|type2=Flying|allies={{MSN|732|Trumbeak}}<br>{{MSN|733|Toucannon}}}}
+{{Catch/entryusum|735|Gumshoos|yes|yes|Grass|54-57|30%|-|type1=Normal}}
+{{Catch/div|land|Three fields of grass by the mountains}}
+{{Catch/entryusum|020A|Raticate|yes|yes|Grass|54-57|-|10%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entryusum|022|Fearow|yes|yes|Grass|54-57|all=20%|type1=Normal|type2=Flying}}
+{{Catch/entryusum|128|Tauros|yes|yes|Grass|54-57|all=10%|type1=Normal|allies={{MSN|128|Tauros}}<br>{{MSN|241|Miltank}}}}
+{{Catch/entryusum|241|Miltank|yes|yes|Grass|54-57|all=10%|type1=Normal|allies={{MSN|241|Miltank}}<br>{{MSN|128|Tauros}}}}
+{{Catch/entryusum|546|Cottonee|yes|no|Grass|54-57|all=20%|type1=Grass|type2=Fairy}}
+{{Catch/entryusum|548|Petilil|no|yes|Grass|54-57|all=20%|type1=Grass}}
+{{Catch/entryusum|732|Trumbeak|yes|yes|Grass|54-57|all=10%|type1=Normal|type2=Flying|allies={{MSN|732|Trumbeak}}<br>{{MSN|733|Toucannon}}}}
+{{Catch/entryusum|735|Gumshoos|yes|yes|Grass|54-57|10%|-|type1=Normal}}
+{{Catch/entryusum|750|Mudsdale|yes|yes|Grass|54-57|all=20%|type1=Ground}}
+{{Catch/div|land|Three fields of grass on the coastline}}
+{{Catch/entryusum|020A|Raticate|yes|yes|Grass|54-57|-|30%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entryusum|128|Tauros|yes|yes|Grass|54-57|all=10%|type1=Normal|allies={{MSN|128|Tauros}}<br>{{MSN|241|Miltank}}}}
+{{Catch/entryusum|241|Miltank|yes|yes|Grass|54-57|all=10%|type1=Normal|allies={{MSN|241|Miltank}}<br>{{MSN|128|Tauros}}}}
+{{Catch/entryusum|279|Pelipper|yes|yes|Grass|54-57|all=20%|type1=Water|type2=Flying}}
+{{Catch/entryusum|546|Cottonee|yes|no|Grass|54-57|all=20%|type1=Grass|type2=Fairy}}
+{{Catch/entryusum|548|Petilil|no|yes|Grass|54-57|all=20%|type1=Grass}}
+{{Catch/entryusum|732|Trumbeak|yes|yes|Grass|54-57|all=10%|type1=Normal|type2=Flying|allies={{MSN|732|Trumbeak}}<br>{{MSN|733|Toucannon}}}}
+{{Catch/entryusum|735|Gumshoos|yes|yes|Grass|54-57|30%|-|type1=Normal}}
+{{Catch/div|land|Ambush encounters<br><small>Rustling grass</small>}}
+{{Catch/entryusum|020A|Raticate|yes|yes|Rustling grass|54-57|-|70%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entryusum|668|Pyroar|yes|yes|Rustling grass|54-57|all=30%|type1=Fire|type2=Normal}}
+{{Catch/entryusum|735|Gumshoos|yes|yes|Rustling grass|54-57|70%|-|type1=Normal}}
+{{Catch/div|land|<small>Shadows of flying Pokémon</small>}}
+{{Catch/entryusum|022|Fearow|yes|yes|Shadow|54-57|all=70%|type1=Normal|type2=Flying}}
+{{Catch/entryusum|628|Braviary|yes|no|Shadow|54-57|all=30%|type1=Normal|type2=Flying}}
+{{Catch/entryusum|630|Mandibuzz|no|yes|Shadow|54-57|all=30%|type1=Dark|type2=Flying}}
+{{Catch/div|land|<small>Rustling trees</small>}}
+{{Catch/entryusum|057|Primeape|yes|yes|Rustling tree|54-57|all=60%|type1=Fighting}}
+{{Catch/entryusum|190|Aipom|yes|yes|Rustling tree|54-57|all=20%|type1=Normal|allies={{MSN|190|Aipom}}<br>{{MSN|424|Ambipom}}}}
+{{Catch/entryusum|587|Emolga|yes|yes|Rustling tree|54-57|all=20%|type1=Electric|type2=Flying}}
+{{Catch/div|land|<small>Rustling bushes</small>}}
+{{Catch/entryusum|113|Chansey|yes|yes|Rustling bush|54-57|all=20%|type1=Normal|allies={{MSN|113|Chansey}}<br>{{MSN|242|Blissey}}}}
+{{Catch/entryusum|123|Scyther|yes|yes|Rustling bush|54-57|all=30%|type1=Bug|type2=Flying}}
+{{Catch/entryusum|546|Cottonee|yes|no|Rustling bush|54-57|all=50%|type1=Grass|type2=Fairy}}
+{{Catch/entryusum|548|Petilil|no|yes|Rustling bush|54-57|all=50%|type1=Grass}}
+{{Catch/div|land|Pile of Berries by Berry tree}}
+{{Catch/entryusum|739|Crabrawler|yes|yes|Berry pile|54-57|all=100%|type1=Fighting}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|306|Aggron|yes|yes|Grass|57|all={{tt|One|Knows Reversal}}{{dotw|Mo}}|type1=Steel|type2=Rock|alliesna=N/A}}
+{{Catch/footer|land}}
+

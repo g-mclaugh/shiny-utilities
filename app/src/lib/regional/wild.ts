@@ -6,8 +6,8 @@ import type { VKey } from '#lib/locator/versions';
 
 /** [national dex, display name, sprite file, form label as in the dex roster ("Alolan", "East Sea") when not the base form] */
 export type MonRow = [number, string, string, string?];
-/** [mon index, rate % or null, min level, max level, versions: 0 every version, else a bitmask of `versions` indexes (1 = first, 2 = second, 4 = third)] */
-export type SpawnRow = [number, number | null, number, number, number];
+/** [mon index, rate % or null, min level, max level, versions: 0 every version, else a bitmask of `versions` indexes (1 = first, 2 = second, 4 = third), optional: mon indexes that can call this one as an SOS ally] */
+export type SpawnRow = [number, number | null, number, number, number, number[]?];
 export interface Group { m: number; rows: SpawnRow[] }
 export interface Part { name: string; groups: Group[] }
 export type PlaceKind = 'route' | 'town' | 'place';

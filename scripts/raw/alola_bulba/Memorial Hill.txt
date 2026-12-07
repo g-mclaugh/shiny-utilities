@@ -1,0 +1,15 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/7|land}}
+{{Catch/entry7|041|Zubat|yes|yes|Grass|20-23|all=20%|type1=Poison|type2=Flying}}
+{{Catch/entry7|092|Gastly|yes|yes|Grass|20-23|all=50%|type1=Ghost|type2=Poison}}
+{{Catch/entry7|708|Phantump|yes|yes|Grass|20-23|all=30%|type1=Ghost|type2=Grass}}
+{{Catch/footer|land}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/7|land}}
+{{Catch/entryusum|041|Zubat|yes|yes|Grass|21-24|all=20%|type1=Poison|type2=Flying|allies={{MSN|041|Zubat}}<br>{{MSN|042|Golbat}}}}
+{{Catch/entryusum|092|Gastly|yes|yes|Grass|21-24|all=50%|type1=Ghost|type2=Poison}}
+{{Catch/entryusum|708|Phantump|yes|yes|Grass|21-24|all=30%|type1=Ghost|type2=Grass}}
+{{Catch/footer|land}}
+

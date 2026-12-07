@@ -131,7 +131,7 @@
                   {@const vs = versOf(data, r[4])}
                   <tr class:hl={query.trim() && foundMons.has(r[0])}>
                     <td><MonPeek mon={{ d, n, file: f, fl, noForms: !!fl }} places={() => { const ff = foundFor(r[0]); return ff ? peekPlaces(ff) : []; }} note={both ? undefined : 'this game'} onplace={open}><Sprite file={f} size={32} shiny={false} /></MonPeek></td>
-                    <td>{n}{#if both}{#each vs as v (v)} <VersionTag {v} />{/each}{/if}</td>
+                    <td>{n}{#if both}{#each vs as v (v)} <VersionTag {v} />{/each}{/if}{#if r[5]?.length}<div class="mut call">Called by {r[5].map((c) => data!.mons[c][1]).join(', ')} (SOS)</div>{/if}</td>
                     <td class="r">{rateText(r[1])}</td>
                     <td class="r">Lv {levelText(r[2], r[3])}</td>
                   </tr>
@@ -154,4 +154,5 @@
 <style>
   .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mut); margin-top: 10px; }
   .hit ul { margin: 4px 0 0; }
+  .call { font-size: 11px; margin: 0; }
 </style>

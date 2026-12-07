@@ -1,0 +1,9 @@
+==Pokémon==
+{{Catch/header/dn|cave}}
+{{Catch/entryusum|041|Zubat|yes|yes|Cave|6-9|all=70%|type1=Poison|type2=Flying}}
+{{Catch/entryusum|054|Psyduck|yes|yes|Cave|6-9|all=30%|type1=Water}}
+{{Catch/div|cave|Surfing}}
+{{Catch/entryusum|041|Zubat|yes|yes|Surf|6-9|all=70%|type1=Poison|type2=Flying}}
+{{Catch/entryusum|054|Psyduck|yes|yes|Surf|6-9|all=30%|type1=Water}}
+{{Catch/footer|cave}}
+

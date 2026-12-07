@@ -1,0 +1,13 @@
+==Pokémon==
+==={{g|Sun and Moon}}===
+{{Catch/header/dn|white}}
+{{Catch/div|white|Gift Pokémon<br><small>After becoming {{color2|000|Pokémon Champion|Champion}}</small>}}
+{{Catch/entry7|772|Type: Null|yes|yes|Gift|40|all=One|alliesna=N/A}}
+{{Catch/footer|white}}
+
+==={{g|Ultra Sun and Ultra Moon}}===
+{{Catch/header/dn|white}}
+{{Catch/div|white|Gift Pokémon<br><small>After becoming {{color2|000|Pokémon Champion|Champion}}, only if party and boxes are full when offered at {{color2|000|Ancient Poni Path}}</small>}}
+{{Catch/entryusum|772|Type: Null|yes|yes|Gift|60|all=One|alliesna=N/A}}
+{{Catch/footer|white}}
+

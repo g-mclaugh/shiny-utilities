@@ -1,0 +1,38 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/dn|land}}
+{{Catch/entry7|020A|Raticate|yes|yes|Grass|24-27|-|30%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entry7|022|Fearow|yes|yes|Grass|24-27|all=30%|type1=Normal|type2=Flying}}
+{{Catch/entry7|166|Ledian|yes|yes|Grass|24-27|20%|-|type1=Bug|type2=Flying}}
+{{Catch/entry7|168|Ariados|yes|yes|Grass|24-27|-|20%|type1=Bug|type2=Poison}}
+{{Catch/entry7|227|Skarmory|yes|yes|Grass|24-27|all=10%|type1=Steel|type2=Flying}}
+{{Catch/entry7|674|Pancham|yes|yes|Grass|24-27|all=10%|type1=Fighting|allies={{MSN|674|Pancham}}<br>{{MSN|675|Pangoro}}}}
+{{Catch/entry7|735|Gumshoos|yes|yes|Grass|24-27|30%|-|type1=Normal}}
+{{Catch/div|land|Ambush encounters}}
+{{Catch/entry7|022|Fearow|yes|yes|Rustling tree|24-27|all=80%|type1=Normal|type2=Flying}}
+{{Catch/entry7|227|Skarmory|yes|yes|Rustling tree|24-27|all=20%|type1=Steel|type2=Flying}}
+{{Catch/div|land|Pile of Berries by Berry tree}}
+{{Catch/entry7|739|Crabrawler|yes|yes|Berry pile|24-27|all=100%|type1=Fighting}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|397|Staravia|yes|yes|Grass|27|all={{tt|One|Knows Roost.}}{{dotw|Th}}|type1=Normal|type2=Flying|alliesna=N/A}}
+{{Catch/footer|land}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/dn|land}}
+{{Catch/entryusum|020A|Raticate|yes|yes|Grass|26-29|-|30%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entryusum|022|Fearow|yes|yes|Grass|26-29|all=30%|type1=Normal|type2=Flying}}
+{{Catch/entryusum|166|Ledian|yes|yes|Grass|26-29|20%|-|type1=Bug|type2=Flying}}
+{{Catch/entryusum|168|Ariados|yes|yes|Grass|26-29|-|20%|type1=Bug|type2=Poison}}
+{{Catch/entryusum|227|Skarmory|yes|yes|Grass|26-29|all=10%|type1=Steel|type2=Flying}}
+{{Catch/entryusum|674|Pancham|yes|yes|Grass|26-29|all=10%|type1=Fighting|allies={{MSN|674|Pancham}}<br>{{MSN|675|Pangoro}}}}
+{{Catch/entryusum|735|Gumshoos|yes|yes|Grass|26-29|30%|-|type1=Normal}}
+{{Catch/div|land|Ambush encounters}}
+{{Catch/entryusum|022|Fearow|yes|yes|Rustling tree|26-29|all=50%|type1=Normal|type2=Flying}}
+{{Catch/entryusum|204|Pineco|yes|yes|Rustling tree|26-29|all=30%|type1=Bug}}
+{{Catch/entryusum|227|Skarmory|yes|yes|Rustling tree|26-29|all=20%|type1=Steel|type2=Flying}}
+{{Catch/div|land|Pile of Berries by Berry tree}}
+{{Catch/entryusum|739|Crabrawler|yes|yes|Berry pile|25-29|all=100%|type1=Fighting}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|018|Pidgeot|yes|yes|Grass|29|all={{tt|One|Knows Steel Wing}}{{dotw|Th}}|type1=Normal|type2=Flying|alliesna=N/A}}
+{{Catch/footer|land}}
+

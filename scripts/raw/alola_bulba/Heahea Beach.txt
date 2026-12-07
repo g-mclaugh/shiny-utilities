@@ -1,0 +1,22 @@
+==Pokémon==
+The player can receive {{pkmn2|Totem}}-sized Pokémon from [[Samson Oak]] after collecting a certain amount of [[Totem Sticker]]s. All Pokémon, with the exception of {{p|Mimikyu}}, vary by game. They are coded never to appear as {{Shiny}}.
+{{Catch/header/dn|sand}}
+{{Catch/div|sand|20 Totem Stickers}}
+{{Catch/entryusum|735|Gumshoos|yes|no|Gift|20|all=One|type1=Normal|alliesna=N/A|form=Totem-sized}}
+{{Catch/entryusum|020A|Raticate|no|yes|Gift|20|all=One|type1=Dark|type2=Normal|alliesna=N/A|form=Alolan Form, Totem-sized}}
+{{Catch/div|sand|40 Totem Stickers}}
+{{Catch/entryusum|105A|Marowak|yes|no|Gift|25|all=One|type1=Fire|type2=Ghost|alliesna=N/A|form=Alolan Form, Totem-sized}}
+{{Catch/entryusum|752|Araquanid|no|yes|Gift|25|all=One|type1=Water|type2=Bug|alliesna=N/A|form=Totem-sized}}
+{{Catch/div|sand|50 Totem Stickers}}
+{{Catch/entryusum|754|Lurantis|yes|no|Gift|30|all=One|type1=Grass|alliesna=N/A|form=Totem-sized}}
+{{Catch/entryusum|758|Salazzle|no|yes|Gift|30|all=One|type1=Poison|type2=Fire|alliesna=N/A|form=Totem-sized}}
+{{Catch/div|sand|70 Totem Stickers}}
+{{Catch/entryusum|738|Vikavolt|yes|no|Gift|35|all=One|type1=Bug|type2=Electric|alliesna=N/A|form=Totem-sized}}
+{{Catch/entryusum|777|Togedemaru|no|yes|Gift|35|all=One|type1=Electric|type2=Steel|alliesna=N/A|form=Totem-sized}}
+{{Catch/div|sand|80 Totem Stickers}}
+{{Catch/entryusum|778|Mimikyu|yes|yes|Gift|40|all=One|type1=Ghost|type2=Fairy|alliesna=N/A|form=Totem-sized}}
+{{Catch/div|sand|100 Totem Stickers}}
+{{Catch/entryusum|743|Ribombee|yes|no|Gift|50|all=One|type1=Bug|type2=Fairy|alliesna=N/A|form=Totem-sized}}
+{{Catch/entryusum|784|Kommo-o|no|yes|Gift|50|all=One|type1=Dragon|type2=Fighting|alliesna=N/A|form=Totem-sized}}
+{{Catch/footer|sand}}
+

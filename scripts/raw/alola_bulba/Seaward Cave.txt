@@ -1,0 +1,39 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/7|cave}}
+{{Catch/entry7|041|Zubat|yes|yes|Cave|9-12|all=70%|type1=Poison|type2=Flying}}
+{{Catch/entry7|050A|Diglett|yes|yes|Cave|9-12|all=30%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/div|water|Surfing}}
+{{Catch/entry7|041|Zubat|yes|yes|Surf|15-18|all=80%|type1=Poison|type2=Flying}}
+{{Catch/entry7|054|Psyduck|yes|yes|Surf|15-18|all=20%|type1=Water}}
+{{Catch/div|water|Fishing}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-15|all=99%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|339|Barboach|yes|yes|Fish|10-15|all=1%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/div|water|Fishing at the bubbling spot}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-15|all=50%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|339|Barboach|yes|yes|Fish|10-15|all=50%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/div|cave|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|158|Totodile|yes|yes|Cave|12|all={{tt|One|Knows Metal Claw}}{{dotw|Mo}}|type1=Water|alliesna=N/A}}
+{{Catch/footer|cave}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/7|cave}}
+{{Catch/entryusum|041|Zubat|yes|yes|Cave|9-12|all=20%|type1=Poison|type2=Flying}}
+{{Catch/entryusum|054|Psyduck|yes|yes|Cave|9-12|all=30%|type1=Water}}
+{{Catch/entryusum|225|Delibird|yes|yes|Cave|9-12|all=20%|type1=Ice|type2=Flying}}
+{{Catch/entryusum|238|Smoochum|yes|yes|Cave|9-12|all=30%|type1=Ice|type2=Psychic|allies={{MSN|124|Jynx}}<br>{{MSN|238|Smoochum}}<br>{{MSN|440|Happiny}}}}
+{{Catch/div|water|Surfing}}
+{{Catch/entryusum|041|Zubat|yes|yes|Surf|15-18|all=55%|type1=Poison|type2=Flying}}
+{{Catch/entryusum|054|Psyduck|yes|yes|Surf|15-18|all=5%|type1=Water|allies={{MSN|041|Zubat}}<br>{{MSN|054|Psyduck}}}}
+{{Catch/entryusum|086|Seel|yes|yes|Surf|15-18|all=30%|type1=Water}}
+{{Catch/entryusum|225|Delibird|yes|yes|Surf|15-18|all=10%|type1=Ice|type2=Flying}}
+{{Catch/div|water|Fishing}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-17|all=90%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|339|Barboach|yes|yes|Fish|10-17|all=10%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/div|water|Fishing at the bubbling spot}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-22|all=40%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|339|Barboach|yes|yes|Fish|10-22|all=60%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/div|cave|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|007|Squirtle|yes|yes|Cave|12|all={{tt|One|Knows Aqua Jet}}{{dotw|Mo}}|type1=Water|alliesna=N/A}}
+{{Catch/footer|cave}}
+

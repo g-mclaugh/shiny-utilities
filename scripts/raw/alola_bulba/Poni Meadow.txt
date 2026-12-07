@@ -1,0 +1,39 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/7|fog}}
+{{Catch/entry7|546|Cottonee|yes|no|Grass|54-57|all=50%|type1=Grass|type2=Fairy}}
+{{Catch/entry7|548|Petilil|no|yes|Grass|54-57|all=50%|type1=Grass}}
+{{Catch/entry7|741Se|Oricorio|yes|yes|Grass|54-57|all=20%|type1=Ghost|type2=Flying|form=Sensu Style}}
+{{Catch/entry7|743|Ribombee|yes|yes|Grass|54-57|all=30%|type1=Bug|type2=Fairy}}
+{{Catch/div|fog|Fishing}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-57|all=59%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|147|Dratini|yes|yes|Fish|10-57|all=1%|type1=Dragon|allies={{MSN|147|Dratini}}<br>{{MSN|148|Dragonair}}}}
+{{Catch/entry7|339|Barboach|yes|yes|Fish|10-57|all=40%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/div|fog|Fishing at the bubbling spot}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-57|all=50%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|147|Dratini|yes|yes|Fish|10-57|all=10%|type1=Dragon|allies={{MSN|147|Dratini}}<br>{{MSN|148|Dragonair}}}}
+{{Catch/entry7|339|Barboach|yes|yes|Fish|10-57|all=40%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/div|fog|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|542|Leavanny|yes|yes|Grass|57|all={{tt|One|Knows Me First}}{{dotw|We}}|type1=Bug|type2=Grass|alliesna=N/A}}
+{{Catch/footer|fog}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/dn|fog}}
+{{Catch/entryusum|546|Cottonee|yes|no|Grass|54-57|all=30%|type1=Grass|type2=Fairy}}
+{{Catch/entryusum|548|Petilil|no|yes|Grass|54-57|all=30%|type1=Grass}}
+{{Catch/entryusum|741Se|Oricorio|yes|yes|Grass|54-57|all=20%|type1=Ghost|type2=Flying|form=Sensu Style}}
+{{Catch/entryusum|743|Ribombee|yes|yes|Grass|54-57|30%|20%|type1=Bug|type2=Fairy}}
+{{Catch/entryusum|670B|Floette|yes|yes|Grass|54-57|all=20%|type1=Fairy|alliesna=N/A|allies=N/A|form=Blue Flower}}
+{{Catch/entryusum|200|Misdreavus|yes|yes|Grass|54-57|-|10%|type1=Ghost}}
+{{Catch/div|fog|Fishing}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-57|all=59%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|147|Dratini|yes|yes|Fish|10-57|all=1%|type1=Dragon|allies={{MSN|147|Dratini}}<br>{{MSN|148|Dragonair}}}}
+{{Catch/entryusum|339|Barboach|yes|yes|Fish|10-57|all=40%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/div|fog|Fishing at the bubbling spot}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-57|all=50%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|147|Dratini|yes|yes|Fish|10-57|all=10%|type1=Dragon|allies={{MSN|147|Dratini}}<br>{{MSN|148|Dragonair}}}}
+{{Catch/entryusum|339|Barboach|yes|yes|Fish|10-57|all=40%|type1=Water|type2=Ground|allies={{MSN|339|Barboach}}<br>{{MSN|340|Whiscash}}}}
+{{Catch/div|fog|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|542|Leavanny|yes|yes|Grass|57|all={{tt|One|Knows Grassy Terrain}}{{dotw|We}}|type1=Bug|type2=Grass|alliesna=N/A}}
+{{Catch/footer|fog}}
+

@@ -1,0 +1,30 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/7|forest}}
+{{Catch/entry7|010|Caterpie|yes|yes|Yellow flowers|9-12|all=10%|type1=Bug|allies={{MSN|010|Caterpie}}<br>{{MSN|012|Butterfree}}}}
+{{Catch/entry7|011|Metapod|yes|yes|Yellow flowers|9-12|all=9%|type1=Bug|allies={{MSN|010|Caterpie}}<br>{{MSN|012|Butterfree}}}}
+{{Catch/entry7|012|Butterfree|yes|yes|Yellow flowers|9-12|all=1%|type1=Bug|type2=Flying|alliesna=N/A}}
+{{Catch/entry7|546|Cottonee|yes|no|Yellow flowers|9-12|all=30%|type1=Grass|type2=Fairy}}
+{{Catch/entry7|548|Petilil|no|yes|Yellow flowers|9-12|all=30%|type1=Grass}}
+{{Catch/entry7|741Po|Oricorio|yes|yes|Yellow flowers|9-12|all=20%|type1=Electric|type2=Flying|form=Pom-Pom Style}}
+{{Catch/entry7|742|Cutiefly|yes|yes|Yellow flowers|9-12|all=30%|type1=Bug|type2=Fairy}}
+{{Catch/footer|forest}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/7|forest}}
+{{Catch/entryusum|010|Caterpie|yes|no|Yellow flowers|9-12|all=10%|type1=Bug|allies={{MSN|010|Caterpie}}<br>{{MSN|012|Butterfree}}}}
+{{Catch/entryusum|010|Caterpie|no|yes|Yellow flowers|10-12|all=10%|type1=Bug|allies={{MSN|010|Caterpie}}<br>{{MSN|012|Butterfree}}}}
+{{Catch/entryusum|011|Metapod|yes|no|Yellow flowers|9-12|all=9%|type1=Bug|allies={{MSN|010|Caterpie}}<br>{{MSN|012|Butterfree}}}}
+{{Catch/entryusum|011|Metapod|no|yes|Yellow flowers|10-12|all=9%|type1=Bug|allies={{MSN|010|Caterpie}}<br>{{MSN|012|Butterfree}}}}
+{{Catch/entryusum|012|Butterfree|yes|no|Yellow flowers|9-12|all=1%|type1=Bug|type2=Flying|alliesna=N/A}}
+{{Catch/entryusum|012|Butterfree|no|yes|Yellow flowers|10-12|all=1%|type1=Bug|type2=Flying|alliesna=N/A}}
+{{Catch/entryusum|546|Cottonee|yes|no|Yellow flowers|9-12|all=20%|type1=Grass|type2=Fairy}}
+{{Catch/entryusum|548|Petilil|no|yes|Yellow flowers|10-12|all=20%|type1=Grass}}
+{{Catch/entryusum|669Y|Flabébé|yes|no|Yellow flowers|9-12|all=20%|type1=Fairy|allies={{MSN|669Y|Flabébé}}<br>{{MSN|669O|Flabébé}}<br>{{MSN|669W|Flabébé}}|form=Yellow Flower}}
+{{Catch/entryusum|669Y|Flabébé|no|yes|Yellow flowers|10-12|all=20%|type1=Fairy|allies={{MSN|669Y|Flabébé}}<br>{{MSN|669O|Flabébé}}<br>{{MSN|669W|Flabébé}}|form=Yellow Flower}}
+{{Catch/entryusum|741Po|Oricorio|yes|no|Yellow flowers|9-12|all=20%|type1=Electric|type2=Flying|form=Pom-Pom Style}}
+{{Catch/entryusum|741Po|Oricorio|no|yes|Yellow flowers|10-12|all=20%|type1=Electric|type2=Flying|form=Pom-Pom Style}}
+{{Catch/entryusum|742|Cutiefly|yes|no|Yellow flowers|9-12|all=20%|type1=Bug|type2=Fairy}}
+{{Catch/entryusum|742|Cutiefly|no|yes|Yellow flowers|10-12|all=20%|type1=Bug|type2=Fairy}}
+{{Catch/footer|forest}}
+

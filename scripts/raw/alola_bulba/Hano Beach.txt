@@ -1,0 +1,30 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/7|sand}}
+{{Catch/div|sand|Ambush encounters}}
+{{Catch/entry7|120|Staryu|yes|yes|Sand cloud|21-24|all=80%|type1=Water}}
+{{Catch/entry7|769|Sandygast|yes|yes|Sand cloud|21-24|all=20%|type1=Ghost|type2=Ground}}
+{{Catch/div|ocean|Surfing}}
+{{Catch/entry7|072|Tentacool|yes|yes|Surf|21-24|all=30%|type1=Water|type2=Poison}}
+{{Catch/entry7|278|Wingull|yes|yes|Surf|21-24|all=20%|type1=Water|type2=Flying}}
+{{Catch/entry7|456|Finneon|yes|yes|Surf|21-24|all=30%|type1=Water}}
+{{Catch/entry7|771|Pyukumuku|yes|yes|Surf|21-24|all=20%|type1=Water}}
+{{Catch/div|ocean|Ambush encounters}}
+{{Catch/entry7|072|Tentacool|yes|yes|Water splashes|21-24|all=100%|type1=Water|type2=Poison}}
+{{Catch/footer|sand}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/dn|sand}}
+{{Catch/div|sand|Ambush encounters}}
+{{Catch/entryusum|120|Staryu|yes|yes|Sand cloud|22-25|all=70%|type1=Water|allies={{MSN|120|Staryu}}<br>{{MSN|121|Starmie}}}}
+{{Catch/entryusum|769|Sandygast|yes|yes|Sand cloud|22-25|all=30%|type1=Ghost|type2=Ground}}
+{{Catch/div|ocean|Surfing}}
+{{Catch/entryusum|072|Tentacool|yes|yes|Surf|22-25|all=30%|type1=Water|type2=Poison}}
+{{Catch/entryusum|278|Wingull|yes|yes|Surf|22-25|all=10%|type1=Water|type2=Flying}}
+{{Catch/entryusum|456|Finneon|yes|yes|Surf|22-25|all=30%|type1=Water}}
+{{Catch/entryusum|771|Pyukumuku|yes|yes|Surf|22-25|30%|20%|type1=Water}}
+{{Catch/entryusum|771|Pyukumuku|yes|yes|Surf|22-25|-|10%|type1=Water|allies={{MSN|771|Pyukumuku}}<br>{{MSN|278|Wingull}}}}
+{{Catch/div|ocean|Ambush encounters}}
+{{Catch/entryusum|072|Tentacool|yes|yes|Water splashes|22-25|all=100%|type1=Water|type2=Poison}}
+{{Catch/footer|sand}}
+

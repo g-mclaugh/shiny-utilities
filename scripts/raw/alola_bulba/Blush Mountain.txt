@@ -1,0 +1,46 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/7|mountain}}
+{{Catch/div|mountain|Western field of grass}}
+{{Catch/entry7|074A|Geodude|yes|no|Brown grass|27-30|all=30%|type1=Rock|type2=Electric|form=Alolan Form}}
+{{Catch/entry7|074A|Geodude|no|yes|Brown grass|26-29|all=30%|type1=Rock|type2=Electric|form=Alolan Form}}
+{{Catch/entry7|239|Elekid|yes|no|Brown grass|27-30|all=10%|type1=Electric|allies={{MSN|239|Elekid|6}}<br>{{MSN|125|Electabuzz|6}}<br>{{MSN|113|Chansey|6}}}}
+{{Catch/entry7|239|Elekid|no|yes|Brown grass|26-29|all=10%|type1=Electric|allies={{MSN|239|Elekid|6}}<br>{{MSN|125|Electabuzz|6}}<br>{{MSN|113|Chansey|6}}}}
+{{Catch/entry7|324|Torkoal|yes|no|Brown grass|27-30|all=10%|type1=Fire}}
+{{Catch/entry7|324|Torkoal|no|yes|Brown grass|26-29|all=20%|type1=Fire}}
+{{Catch/entry7|737|Charjabug|yes|no|Brown grass|27-30|all=10%|type1=Bug|type2=Electric}}
+{{Catch/entry7|737|Charjabug|no|yes|Brown grass|26-29|all=10%|type1=Bug|type2=Electric}}
+{{Catch/entry7|749|Mudbray|yes|no|Brown grass|27-30|all=20%|type1=Ground}}
+{{Catch/entry7|749|Mudbray|no|yes|Brown grass|26-29|all=20%|type1=Ground}}
+{{Catch/entry7|776|Turtonator|yes|no|Brown grass|27-30|all=10%|type1=Fire|type2=Dragon}}
+{{Catch/entry7|777|Togedemaru|yes|no|Brown grass|27-30|all=10%|type1=Electric|type2=Steel}}
+{{Catch/entry7|777|Togedemaru|no|yes|Brown grass|26-29|all=10%|type1=Electric|type2=Steel}}
+{{Catch/div|mountain|Eastern field of grass}}
+{{Catch/entry7|074A|Geodude|yes|yes|Brown grass|27-30|all=30%|type1=Rock|type2=Electric}}
+{{Catch/entry7|239|Elekid|yes|yes|Brown grass|27-30|all=10%|type1=Electric|allies={{MSN|239|Elekid|6}}<br>{{MSN|125|Electabuzz|6}}<br>{{MSN|113|Chansey|6}}}}
+{{Catch/entry7|324|Torkoal|yes|no|Brown grass|27-30|all=10%|type1=Fire}}
+{{Catch/entry7|324|Torkoal|no|yes|Brown grass|27-30|all=20%|type1=Fire}}
+{{Catch/entry7|737|Charjabug|yes|yes|Brown grass|27-30|all=10%|type1=Bug|type2=Electric}}
+{{Catch/entry7|749|Mudbray|yes|yes|Brown grass|27-30|all=20%|type1=Ground}}
+{{Catch/entry7|776|Turtonator|yes|no|Brown grass|27-30|all=10%|type1=Fire|type2=Dragon}}
+{{Catch/entry7|777|Togedemaru|yes|yes|Brown grass|27-30|all=10%|type1=Electric|type2=Steel}}
+{{Catch/div|mountain|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|111|Rhyhorn|yes|yes|Brown grass|30|all={{tt|One|Knows Skull Bash}}{{dotw|Su}}|type1=Ground|type2=Rock|alliesna=N/A}}
+{{Catch/footer|mountain}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/dn|mountain}}
+{{Catch/entryusum|075A|Graveler|yes|yes|Brown grass|29-32|all=20%|type1=Rock|type2=Electric|form=Alolan Form}}
+{{Catch/entryusum|239|Elekid|yes|yes|Brown grass|29-32|all=10%|type1=Electric|allies={{MSN|239|Elekid|6}}<br>{{MSN|125|Electabuzz|6}}<br>{{MSN|440|Happiny|6}}}}
+{{Catch/entryusum|324|Torkoal|yes|no|Brown grass|29-32|all=10%|type1=Fire}}
+{{Catch/entryusum|324|Torkoal|no|yes|Brown grass|29-32|all=20%|type1=Fire}}
+{{Catch/entryusum|702|Dedenne|yes|yes|Brown grass|29-32|all=10%|type1=Electric|type2=Fairy|allies={{MSN|702|Dedenne|6}}<br>{{MSN|777|Togedemaru|6}}}}
+{{Catch/entryusum|737|Charjabug|yes|yes|Brown grass|29-32|10%|-|type1=Bug|type2=Electric|allies={{MSN|736|Grubbin|6}}<br>{{MSN|738|Vikavolt|6}}}}
+{{Catch/entryusum|737|Charjabug|yes|yes|Brown grass|29-32|-|10%|type1=Bug|type2=Electric}}
+{{Catch/entryusum|749|Mudbray|yes|yes|Brown grass|29-32|all=20%|type1=Ground|allies={{MSN|749|Mudbray|6}}<br>{{MSN|750|Mudsdale|6}}}}
+{{Catch/entryusum|776|Turtonator|yes|no|Brown grass|29-32|all=10%|type1=Fire|type2=Dragon}}
+{{Catch/entryusum|777|Togedemaru|yes|yes|Brown grass|29-32|all=10%|type1=Electric|type2=Steel|allies={{MSN|777|Togedemaru|6}}<br>{{MSN|702|Dedenne|6}}}}
+{{Catch/div|mountain|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|111|Rhyhorn|yes|yes|Brown grass|32|all={{tt|One|Knows Guard Split}}{{dotw|Su}}|type1=Ground|type2=Rock|alliesna=N/A}}
+{{Catch/footer|mountain}}
+

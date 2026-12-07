@@ -1,0 +1,102 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+====Brooklet Hill proper====
+{{Catch/header/dn|water}}
+{{Catch/div|land|First field of grass}}
+{{Catch/entry7|046|Paras|yes|yes|Grass|14-17|20%|-|type1=Bug|type2=Grass}}
+{{Catch/entry7|054|Psyduck|yes|yes|Grass|14-17|all=30%|type1=Water}}
+{{Catch/entry7|060|Poliwag|yes|yes|Grass|14-17|all=10%|type1=Water}}
+{{Catch/entry7|278|Wingull|yes|yes|Grass|14-17|all=10%|type1=Water|type2=Flying}}
+{{Catch/entry7|283|Surskit|yes|yes|Grass|14-17|-|10%|type1=Bug|type2=Water}}
+{{Catch/entry7|506|Lillipup|yes|yes|Grass|14-17|all=20%|type1=Normal}}
+{{Catch/entry7|751|Dewpider|yes|yes|Grass|14-17|10%|-|type1=Water|type2=Bug}}
+{{Catch/entry7|755|Morelull|yes|yes|Grass|14-17|-|20%|type1=Grass|type2=Fairy}}
+{{Catch/div|land|Fields of grass across second lake}}
+{{Catch/entry7|054|Psyduck|yes|yes|Grass|14-17|all=30%|type1=Water}}
+{{Catch/entry7|060|Poliwag|yes|yes|Grass|14-17|all=20%|type1=Water}}
+{{Catch/entry7|278|Wingull|yes|yes|Grass|14-17|all=30%|type1=Water|type2=Flying}}
+{{Catch/entry7|283|Surskit|yes|yes|Grass|14-17|-|20%|type1=Bug|type2=Water}}
+{{Catch/entry7|751|Dewpider|yes|yes|Grass|14-17|20%|-|type1=Water|type2=Bug}}
+{{Catch/div|water|Surfing}}
+{{Catch/entry7|054|Psyduck|yes|yes|Surf|14-17|all=20%|type1=Water}}
+{{Catch/entry7|060|Poliwag|yes|yes|Surf|14-17|all=40%|type1=Water}}
+{{Catch/entry7|283|Surskit|yes|yes|Surf|14-17|-|40%|type1=Bug|type2=Water}}
+{{Catch/entry7|751|Dewpider|yes|yes|Surf|14-17|40%|-|type1=Water|type2=Bug}}
+{{Catch/div|water|Fishing}}
+{{Catch/entry7|118|Goldeen|yes|yes|Fish|10-15|all=29%|type1=Water|allies={{MSN|118|Goldeen}}<br>{{MSN|119|Seaking}}}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-15|all=70%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|349|Feebas|yes|yes|Fish|10-15|all=1%|type1=Water}}
+{{Catch/div|water|Fishing at a bubbling spot}}
+{{Catch/entry7|118|Goldeen|yes|yes|Fish|10-15|all=45%|type1=Water|allies={{MSN|118|Goldeen}}<br>{{MSN|119|Seaking}}}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-15|all=50%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|349|Feebas|yes|yes|Fish|10-15|all=5%|type1=Water}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|183|Marill|yes|yes|Grass|17|all={{tt|One|Knows Aqua Jet}}{{dotw|Sa}}|type1=Water|type2=Fairy|alliesna=N/A}}
+{{Catch/footer|water}}
+
+====Totem's Den====
+Prior to completing the trial, [[wild Pokémon]] do not appear in Totem's Den (except trial Pokémon).
+{{Catch/header/7|water}}
+{{Catch/div|water|Surfing}}
+{{Catch/entry7|072|Tentacool|yes|yes|Surf|14-17|all=40%|type1=Water|type2=Poison}}
+{{Catch/entry7|278|Wingull|yes|yes|Surf|14-17|all=20%|type1=Water|type2=Flying}}
+{{Catch/entry7|456|Finneon|yes|yes|Surf|14-17|all=40%|type1=Water}}
+{{Catch/div|water|Fishing}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-15|all=79%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|594|Alomomola|yes|yes|Fish|10-15|all=1%|type1=Water}}
+{{Catch/entry7|746|Wishiwashi|yes|yes|Fish|10-15|all=20%|type1=Water}}
+{{Catch/div|water|Fishing at the bubbling spot}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-15|all=50%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|594|Alomomola|yes|yes|Fish|10-15|all=20%|type1=Water}}
+{{Catch/entry7|746|Wishiwashi|yes|yes|Fish|10-15|all=30%|type1=Water}}
+{{Catch/footer|water}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+====Brooklet Hill proper====
+Prior to completing the trial, [[wild Pokémon]] do not appear in the trial site (except trial Pokémon). 
+{{Catch/header/dn|water}}
+{{Catch/entryusum|046|Paras|yes|yes|Grass|14-17|20%|-|type1=Bug|type2=Grass}}
+{{Catch/entryusum|054|Psyduck|yes|yes|Grass|14-17|all=20%|type1=Water}}
+{{Catch/entryusum|060|Poliwag|yes|yes|Grass|14-17|all=20%|type1=Water}}
+{{Catch/entryusum|278|Wingull|yes|yes|Grass|14-17|all=20%|type1=Water|type2=Flying}}
+{{Catch/entryusum|283|Surskit|yes|yes|Grass|14-17|-|20%|type1=Bug|type2=Water}}
+{{Catch/entryusum|751|Dewpider|yes|yes|Grass|14-17|20%|-|type1=Water|type2=Bug}}
+{{Catch/entryusum|755|Morelull|yes|yes|Grass|14-17|-|20%|type1=Grass|type2=Fairy}}
+{{Catch/div|water|Surfing}}
+{{Catch/entryusum|054|Psyduck|yes|yes|Surf|14-17|all=20%|type1=Water}}
+{{Catch/entryusum|060|Poliwag|yes|yes|Surf|14-17|all=40%|type1=Water}}
+{{Catch/entryusum|283|Surskit|yes|yes|Surf|14-17|-|40%|type1=Bug|type2=Water}}
+{{Catch/entryusum|751|Dewpider|yes|yes|Surf|14-17|40%|-|type1=Water|type2=Bug}}
+{{Catch/div|water|Fishing}}
+{{Catch/entryusum|118|Goldeen|yes|yes|Fish|10-16|all=30%|type1=Water|allies={{MSN|118|Goldeen}}<br>{{MSN|119|Seaking}}}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-16|all=44%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|349|Feebas|yes|yes|Fish|10-16|all=1%|type1=Water}}
+{{Catch/entryusum|550|Basculin|yes|no|Fish|10-16|all=25%|type1=Water|form=Red-Striped}}
+{{Catch/entryusum|550B|Basculin|no|yes|Fish|10-16|all=25%|type1=Water|alliesna=N/A|form=Blue-Striped}}
+{{Catch/div|water|Fishing at a bubbling spot}}
+{{Catch/entryusum|118|Goldeen|yes|yes|Fish|10-21|all=25%|type1=Water|allies={{MSN|118|Goldeen}}<br>{{MSN|119|Seaking}}}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-21|all=40%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|349|Feebas|yes|yes|Fish|10-21|all=10%|type1=Water}}
+{{Catch/entryusum|550|Basculin|yes|no|Fish|10-21|all=25%|type1=Water|form=Red-Striped}}
+{{Catch/entryusum|550B|Basculin|no|yes|Fish|10-21|all=25%|type1=Water|alliesna=N/A|form=Blue-Striped}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|259|Marshtomp|yes|yes|Grass|17|all={{tt|One|Knows Counter}}{{dotw|Sa}}|type1=Water|type2=Ground|alliesna=N/A}}
+{{Catch/footer|water}}
+
+====Totem's Den====
+Prior to completing the trial, [[wild Pokémon]] do not appear in Totem's Den (except trial Pokémon).
+{{Catch/header/7|water}}
+{{Catch/div|water|Surfing}}
+{{Catch/entryusum|072|Tentacool|yes|yes|Surf|14-17|all=40%|type1=Water|type2=Poison}}
+{{Catch/entryusum|278|Wingull|yes|yes|Surf|14-17|all=20%|type1=Water|type2=Flying}}
+{{Catch/entryusum|456|Finneon|yes|yes|Surf|14-17|all=40%|type1=Water}}
+{{Catch/div|water|Fishing}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-16|all=55%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|594|Alomomola|yes|yes|Fish|10-16|all=5%|type1=Water}}
+{{Catch/entryusum|746|Wishiwashi|yes|yes|Fish|10-16|all=40%|type1=Water}}
+{{Catch/div|water|Fishing at the bubbling spot}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-21|all=40%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|594|Alomomola|yes|yes|Fish|10-21|all=35%|type1=Water}}
+{{Catch/entryusum|746|Wishiwashi|yes|yes|Fish|10-21|all=25%|type1=Water}}
+{{Catch/footer|water}}
+

@@ -1,0 +1,42 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/7|ocean}}
+{{Catch/div|ocean|Ambush encounters}}
+{{Catch/entry7|767|Wimpod|yes|yes|Chase|40-43|all=100%|type1=Bug|type2=Water|alliesna=N/A}}
+{{Catch/div|ocean|Fishing}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-43|all=79%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|319|Sharpedo|yes|yes|Fish|10-43|all=1%|type1=Water|type2=Dark}}
+{{Catch/entry7|320|Wailmer|yes|yes|Fish|10-43|all=20%|type1=Water|allies={{MSN|320|Wailmer}}<br>{{MSN|321|Wailord}}}}
+{{Catch/div|ocean|Fishing at the bubbling spot}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-43|all=50%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|319|Sharpedo|yes|yes|Fish|10-43|all=10%|type1=Water|type2=Dark}}
+{{Catch/entry7|320|Wailmer|yes|yes|Fish|10-43|all=40%|type1=Water|allies={{MSN|320|Wailmer}}<br>{{MSN|321|Wailord}}}}
+{{Catch/footer|ocean}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/7|ocean}}
+{{Catch/div|ocean|Ambush encounters}}
+{{Catch/entryusum|767|Wimpod|yes|yes|Chase|41-44|all=100%|type1=Bug|type2=Water|alliesna=N/A}}
+{{Catch/div|ocean|Surfing}}
+{{Catch/entryusum|073|Tentacruel|yes|yes|Surf|41-44|all=30%|type1=Water|type2=Poison}}
+{{Catch/entryusum|131|Lapras|yes|yes|Surf|41-44|all=5%|type1=Water|type2=Ice}}
+{{Catch/entryusum|279|Pelipper|yes|yes|Surf|41-44|all=20%|type1=Water|type2=Flying}}
+{{Catch/entryusum|423E|Gastrodon|yes|yes|Surf|41-44|all=20%|type1=Water|type2=Ground|form=East Sea}}
+{{Catch/entryusum|457|Lumineon|yes|yes|Surf|41-44|all=25%|type1=Water}}
+{{Catch/div|ocean|Fishing}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-44|all=49%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|318|Carvanha|yes|yes|Fish|10-44|all=10%|type1=Water|type2=Dark|allies={{MSN|318|Carvanha}}<br>{{MSN|319|Sharpedo}}}}
+{{Catch/entryusum|320|Wailmer|yes|yes|Fish|10-44|all=40%|type1=Water|allies={{MSN|320|Wailmer}}<br>{{MSN|321|Wailord}}}}
+{{Catch/entryusum|369|Relicanth|yes|yes|Fish|10-44|all=1%|type1=Water|type2=Rock}}
+{{Catch/div|ocean|Fishing at the bubbling spot}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-49|all=40%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|318|Carvanha|yes|yes|Fish|10-49|all=20%|type1=Water|type2=Dark|allies={{MSN|318|Carvanha}}<br>{{MSN|319|Sharpedo}}}}
+{{Catch/entryusum|320|Wailmer|yes|yes|Fish|10-49|all=30%|type1=Water|allies={{MSN|320|Wailmer}}<br>{{MSN|321|Wailord}}}}
+{{Catch/entryusum|369|Relicanth|yes|yes|Fish|10-49|all=10%|type1=Water|type2=Rock}}
+{{Catch/div|ocean|Ambush encounters}}
+{{Catch/entryusum|320|Wailmer|yes|yes|Water splashes|41-44|all=70%|type1=Water}}
+{{Catch/entryusum|321|Wailord|yes|yes|Water splashes|41-44|all=10%|type1=Water}}
+{{Catch/entryusum|691|Dragalge|no|yes|Water splashes|41-44|all=20%|type1=Poison|type2=Dragon}}
+{{Catch/entryusum|693|Clawitzer|yes|no|Water splashes|41-44|all=20%|type1=Water}}
+{{Catch/footer|ocean}}
+

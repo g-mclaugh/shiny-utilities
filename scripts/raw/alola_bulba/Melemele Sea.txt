@@ -1,0 +1,52 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/7|ocean}}
+{{Catch/div|ocean|Surfing}}
+{{Catch/entry7|072|Tentacool|yes|yes|Surf|15-18|all=40%|type1=Water|type2=Poison}}
+{{Catch/entry7|278|Wingull|yes|yes|Surf|15-18|all=20%|type1=Water|type2=Flying}}
+{{Catch/entry7|456|Finneon|yes|yes|Surf|15-18|all=40%|type1=Water}}
+{{Catch/div|ocean|Fishing}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-18|all=78%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|222|Corsola|yes|yes|Fish|10-18|all=1%|type1=Water|type2=Rock|allies={{MSN|222|Corsola}}<br>{{MSN|747|Mareanie}}}}
+{{Catch/entry7|370|Luvdisc|yes|yes|Fish|10-18|all=1%|type1=Water}}
+{{Catch/entry7|746|Wishiwashi|yes|yes|Fish|10-18|all=20%|type1=Water}}
+{{Catch/div|ocean|Fishing at a bubbling spot}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-18|all=20%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|222|Corsola|yes|yes|Fish|10-18|all=20%|type1=Water|type2=Rock|allies={{MSN|222|Corsola}}<br>{{MSN|747|Mareanie}}}}
+{{Catch/entry7|370|Luvdisc|yes|yes|Fish|10-18|all=40%|type1=Water}}
+{{Catch/entry7|746|Wishiwashi|yes|yes|Fish|10-18|all=20%|type1=Water}}
+{{Catch/footer|ocean}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/dn|ocean}}
+{{Catch/div|ocean|Surfing}}
+{{Catch/entryusum|072|Tentacool|yes|yes|Surf|15-18|all=40%|type1=Water|type2=Poison}}
+{{Catch/entryusum|278|Wingull|yes|yes|Surf|15-18|all=20%|type1=Water|type2=Flying}}
+{{Catch/entryusum|458|Mantyke|yes|yes|Surf|15-18|all=20%|type1=Water|type2=Flying|allies={{MSN|223|Remoraid}}<br>{{MSN|458|Mantyke}}}}
+{{Catch/entryusum|456|Finneon|yes|yes|Surf|15-18|all=20%|type1=Water}}
+{{Catch/div|ocean|Fishing}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-17|all=25%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|222|Corsola|yes|yes|Fish|10-17|all=5%|type1=Water|type2=Rock|allies={{MSN|222|Corsola}}<br>{{MSN|747|Mareanie}}}}
+{{Catch/entryusum|223|Remoraid|yes|yes|Fish|10-17|all=15%|type1=Water|allies={{MSN|223|Remoraid}}<br>{{MSN|224|Octillery}}}}
+{{Catch/entryusum|366|Clamperl|yes|yes|Fish|10-17|5%|-|type1=Water|allies={{MSN|366|Clamperl}}<br>{{MSN|368|Gorebyss}}}}
+{{Catch/entryusum|366|Clamperl|yes|yes|Fish|10-17|-|5%|type1=Water|allies={{MSN|366|Clamperl}}<br>{{MSN|367|Huntail}}}}
+{{Catch/entryusum|370|Luvdisc|yes|yes|Fish|10-17|all=25%|type1=Water}}
+{{Catch/entryusum|746|Wishiwashi|yes|yes|Fish|10-17|all=25%|type1=Water}}
+{{Catch/div|ocean|Fishing at a bubbling spot (Route 1 side)}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-22|all=15%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|222|Corsola|yes|yes|Fish|10-22|5%|20%|type1=Water|type2=Rock|allies={{MSN|222|Corsola}}<br>{{MSN|747|Mareanie}}}}
+{{Catch/entryusum|223|Remoraid|yes|yes|Fish|10-22|all=15%|type1=Water|allies={{MSN|223|Remoraid}}<br>{{MSN|224|Octillery}}}}
+{{Catch/entryusum|366|Clamperl|yes|yes|Fish|10-22|35%|-|type1=Water|allies={{MSN|366|Clamperl}}<br>{{MSN|368|Gorebyss}}}}
+{{Catch/entryusum|366|Clamperl|yes|yes|Fish|10-22|-|20%|type1=Water|allies={{MSN|366|Clamperl}}<br>{{MSN|367|Huntail}}}}
+{{Catch/entryusum|370|Luvdisc|yes|yes|Fish|10-22|all=15%|type1=Water}}
+{{Catch/entryusum|746|Wishiwashi|yes|yes|Fish|10-22|all=15%|type1=Water}}
+{{Catch/div|ocean|Fishing at a bubbling spot (Hau'oli City side)}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-22|all=15%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|222|Corsola|yes|yes|Fish|10-22|all=35%|type1=Water|type2=Rock|allies={{MSN|222|Corsola}}<br>{{MSN|747|Mareanie}}}}
+{{Catch/entryusum|223|Remoraid|yes|yes|Fish|10-22|all=15%|type1=Water|allies={{MSN|223|Remoraid}}<br>{{MSN|224|Octillery}}}}
+{{Catch/entryusum|366|Clamperl|yes|yes|Fish|10-22|5%|-|type1=Water|allies={{MSN|366|Clamperl}}<br>{{MSN|368|Gorebyss}}}}
+{{Catch/entryusum|366|Clamperl|yes|yes|Fish|10-22|-|5%|type1=Water|allies={{MSN|366|Clamperl}}<br>{{MSN|367|Huntail}}}}
+{{Catch/entryusum|370|Luvdisc|yes|yes|Fish|10-22|all=15%|type1=Water}}
+{{Catch/entryusum|746|Wishiwashi|yes|yes|Fish|10-22|all=15%|type1=Water}}
+{{Catch/footer|ocean}}
+

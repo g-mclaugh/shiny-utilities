@@ -1,0 +1,9 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/7|land|4}}
+{{Catch/div|land|First partner Pokémon}}
+{{Catch/entry7|722|Rowlet|yes|yes|Gift|5|all=One|type1=Grass|type2=Flying|alliesna=N/A}}
+{{Catch/entry7|725|Litten|yes|yes|Gift|5|all=One|type1=Fire|alliesna=N/A}}
+{{Catch/entry7|728|Popplio|yes|yes|Gift|5|all=One|type1=Water|alliesna=N/A}}
+{{Catch/footer|land}}
+

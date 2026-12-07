@@ -1,0 +1,88 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/dn|land}}
+{{Catch/entry7|019A|Rattata|yes|yes|Grass|17-20|-|30%|type1=Dark|type2=Normal|form=Alolan Form}}
+{{Catch/entry7|662|Fletchinder|yes|yes|Grass|17-20|all=15%|type1=Fire|type2=Flying}}
+{{Catch/entry7|732|Trumbeak|yes|yes|Grass|17-20|all=30%|type1=Normal|type2=Flying|allies={{MSN|731|Pikipek}}}}
+{{Catch/entry7|734|Yungoos|yes|yes|Grass|17-20|30%|-|type1=Normal}}
+{{Catch/entry7|757|Salandit|yes|yes|Grass|17-20|all=20%|type1=Poison|type2=Fire}}
+{{Catch/entry7|759|Stufful|yes|yes|Grass|17-20|all=5%|type1=Normal|type2=Fighting}}
+{{Catch/div|land|Pile of Berries by Berry tree}}
+{{Catch/entry7|739|Crabrawler|yes|yes|Berry pile|17-20|all=100%|type1=Fighting}}
+{{Catch/div|rock|Ambush encounters}}
+{{Catch/entry7|767|Wimpod|yes|yes|Chase|17-20|all=100%|type1=Bug|type2=Water|alliesna=N/A}}
+{{Catch/div|ocean|Surfing}}
+{{Catch/entry7|072|Tentacool|yes|yes|Surf|17-20|all=40%|type1=Water|type2=Poison}}
+{{Catch/entry7|278|Wingull|yes|yes|Surf|17-20|all=20%|type1=Water|type2=Flying}}
+{{Catch/entry7|456|Finneon|yes|yes|Surf|17-20|all=40%|type1=Water}}
+{{Catch/div|ocean|Fishing}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-20|all=79%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|170|Chinchou|yes|yes|Fish|10-20|all=1%|type1=Water|type2=Electric}}
+{{Catch/entry7|746|Wishiwashi|yes|yes|Fish|10-20|all=20%|type1=Water}}
+{{Catch/div|ocean|Fishing at the bubbling spot}}
+{{Catch/entry7|129|Magikarp|yes|yes|Fish|10-20|all=60%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entry7|170|Chinchou|yes|yes|Fish|10-20|all=20%|type1=Water|type2=Electric}}
+{{Catch/entry7|746|Wishiwashi|yes|yes|Fish|10-20|all=20%|type1=Water}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entry7|404|Luxio|yes|yes|Grass|20|all={{tt|One|Knows Eerie Impulse.}}{{dotw|Tu}}|type1=Electric|alliesna=N/A}}
+{{Catch/footer|land}}
+
+====Restored Fossils====
+{{Catch/header/7|land}}
+{{Catch/div|land|Gift Pokémon}}
+{{Catch/entry7|408|Cranidos|yes|yes|Skull|15|all=Fossil|type1=Rock|alliesna=N/A}}
+{{Catch/entry7|410|Shieldon|yes|yes|Armor|15|all=Fossil|type1=Rock|type2=Steel|alliesna=N/A}}
+{{Catch/entry7|564|Tirtouga|yes|yes|Cover|15|all=Fossil|type1=Water|type2=Rock|alliesna=N/A}}
+{{Catch/entry7|566|Archen|yes|yes|Plume|15|all=Fossil|type1=Rock|type2=Flying|alliesna=N/A}}
+{{Catch/footer|land}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+A {{tc|Backpacker}} in the Pokémon Center offers to trade the player an {{p|Arbok}} named Arbo.
+{{Catch/header/dn|land}}
+{{Catch/entryusum|019A|Rattata|yes|yes|Grass|17-20|-|30%|type1=Dark|type2=Normal|allies={{MSN|019A|Rattata}}<br>{{MSN|020A|Raticate}}|form=Alolan Form}}
+{{Catch/entryusum|661|Fletchling|yes|yes|Grass|17-20|all=15%|type1=Normal|type2=Flying|allies={{MSN|661|Fletchling}}<br>{{MSN|662|Fletchinder}}}}
+{{Catch/entryusum|732|Trumbeak|yes|yes|Grass|17-20|all=30%|type1=Normal|type2=Flying}}
+{{Catch/entryusum|734|Yungoos|yes|yes|Grass|17-20|30%|-|type1=Normal|allies={{MSN|734|Yungoos}}<br>{{MSN|735|Gumshoos}}}}
+{{Catch/entryusum|757|Salandit|yes|yes|Grass|17-20|15%|14%|type1=Poison|type2=Fire}}
+{{Catch/entryusum|757|Salandit|yes|yes|Grass|17-20|-|1%|type1=Poison|type2=Fire|allies={{MSN|757|Salandit}}<br>{{MSN|759|Stufful}}}}
+{{Catch/entryusum|759|Stufful|yes|yes|Grass|17-20|all=10%|type1=Normal|type2=Fighting}}
+{{Catch/div|land|Pile of Berries by Berry tree}}
+{{Catch/entryusum|739|Crabrawler|yes|yes|Berry pile|17-20|all=100%|type1=Fighting}}
+{{Catch/div|rock|Ambush encounters}}
+{{Catch/entryusum|767|Wimpod|yes|yes|Chase|17-20|all=100%|type1=Bug|type2=Water|alliesna=N/A}}
+{{Catch/div|ocean|Surfing}}
+{{Catch/entryusum|072|Tentacool|yes|yes|Surf|17-20|all=40%|type1=Water|type2=Poison}}
+{{Catch/entryusum|278|Wingull|yes|yes|Surf|17-20|all=20%|type1=Water|type2=Flying}}
+{{Catch/entryusum|456|Finneon|yes|yes|Surf|17-20|all=20%|type1=Water}}
+{{Catch/entryusum|458|Mantyke|yes|yes|Surf|17-20|all=20%|type1=Water|type2=Flying|allies={{MSN|223|Remoraid}}<br>{{MSN|458|Mantyke}}}}
+{{Catch/div|ocean|Fishing}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-20|all=50%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|170|Chinchou|yes|yes|Fish|10-20|all=5%|type1=Water|type2=Electric|allies={{MSN|170|Chinchou}}<br>{{MSN|171|Lanturn}}}}
+{{Catch/entryusum|223|Remoraid|yes|yes|Fish|10-20|all=15%|type1=Water|allies={{MSN|223|Remoraid}}<br>{{MSN|224|Octillery}}}}
+{{Catch/entryusum|746|Wishiwashi|yes|yes|Fish|10-20|all=30%|type1=Water}}
+{{Catch/div|ocean|Fishing at the bubbling spot}}
+{{Catch/entryusum|129|Magikarp|yes|yes|Fish|10-25|all=40%|type1=Water|allies={{MSN|129|Magikarp}}<br>{{MSN|130|Gyarados}}}}
+{{Catch/entryusum|170|Chinchou|yes|yes|Fish|10-25|all=35%|type1=Water|type2=Electric|allies={{MSN|170|Chinchou}}<br>{{MSN|171|Lanturn}}}}
+{{Catch/entryusum|223|Remoraid|yes|yes|Fish|10-25|all=5%|type1=Water|allies={{MSN|223|Remoraid}}<br>{{MSN|224|Octillery}}}}
+{{Catch/entryusum|746|Wishiwashi|yes|yes|Fish|10-25|all=20%|type1=Water}}
+{{Catch/div|land|Special Pokémon}}
+{{Catch/entryusum|024|Arbok|yes|yes|Trade|22|all=One|tradenum=732|tradename=Trumbeak|type1=Poison|alliesna=N/A}}
+{{Catch/div|land|Exclusively from {{color2|000|QR Scanner#Island Scan|Island Scan}}}}
+{{Catch/entryusum|256|Combusken|yes|yes|Grass|20|all={{tt|One|Knows Low Kick}}{{dotw|Tu}}|type1=Fire|type2=Fighting|alliesna=N/A}}
+{{Catch/footer|land}}
+
+====Restored Fossils====
+{{Catch/header/7|land}}
+{{Catch/div|land|Gift Pokémon}}
+{{Catch/entryusum|138|Omanyte|yes|yes|Helix|15|all=Fossil|type1=Rock|type2=Water|alliesna=N/A}}
+{{Catch/entryusum|140|Kabuto|yes|yes|Dome|15|all=Fossil|type1=Rock|type2=Water|alliesna=N/A}}
+{{Catch/entryusum|345|Lileep|yes|yes|Root|15|all=Fossil|type1=Rock|type2=Grass|alliesna=N/A}}
+{{Catch/entryusum|347|Anorith|yes|yes|Claw|15|all=Fossil|type1=Rock|type2=Bug|alliesna=N/A}}
+{{Catch/entryusum|408|Cranidos|yes|yes|Skull|15|all=Fossil|type1=Rock|alliesna=N/A}}
+{{Catch/entryusum|410|Shieldon|yes|yes|Armor|15|all=Fossil|type1=Rock|type2=Steel|alliesna=N/A}}
+{{Catch/entryusum|564|Tirtouga|yes|yes|Cover|15|all=Fossil|type1=Water|type2=Rock|alliesna=N/A}}
+{{Catch/entryusum|566|Archen|yes|yes|Plume|15|all=Fossil|type1=Rock|type2=Flying|alliesna=N/A}}
+{{Catch/entryusum|696|Tyrunt|yes|yes|Jaw|15|all=Fossil|type1=Rock|type2=Dragon|alliesna=N/A}}
+{{Catch/entryusum|698|Amaura|yes|yes|Sail|15|all=Fossil|type1=Rock|type2=Ice|alliesna=N/A}}
+{{Catch/footer|land}}
+

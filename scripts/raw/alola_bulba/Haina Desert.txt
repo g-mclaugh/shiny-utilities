@@ -1,0 +1,40 @@
+==Pokémon==
+===Pokémon Sun and Moon===
+{{Catch/header/7|sand}}
+{{Catch/entry7|051A|Dugtrio|yes|yes|Sand|28-31|all=30%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/entry7|551|Sandile|yes|yes|Sand|28-31|all=70%|type1=Ground|type2=Dark}}
+{{Catch/div|sand|Ambush encounters}}
+{{Catch/entry7|051A|Dugtrio|yes|yes|Sand cloud|28-31|all=20%|type1=Ground|type2=Steel|form=Alolan Form}}
+{{Catch/entry7|328|Trapinch|yes|yes|Sand cloud|28-31|all=10%|type1=Ground}}
+{{Catch/entry7|551|Sandile|yes|yes|Sand cloud|28-31|all=70%|type1=Ground|type2=Dark}}
+{{Catch/div|sand|{{color2|000|SOS Battle#Weather-dependent allies|Special allies in weather}}}}
+{{Catch/entry7|000|Any|yes|yes|Sand|28-31|all=10%|allies=<small>{{color2|000|Sandstorm (weather condition)|Sandstorm}}:</small><br>{{MSN|444|Gabite}}|type1=???}}
+{{Catch/entry7|000|Any|yes|yes|Sand|28-31|all=1%|allies=<small>{{color2|000|Sandstorm (weather condition)|Sandstorm}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/entry7|000|Any|yes|yes|Sand|28-31|all=11%|allies=<small>{{color2|000|Rain}} or {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/entry7|000|Any|yes|yes|Sand cloud|28-31|all=10%|allies=<small>{{color2|000|Sandstorm (weather condition)|Sandstorm}}:</small><br>{{MSN|444|Gabite}}|type1=???}}
+{{Catch/entry7|000|Any|yes|yes|Sand cloud|28-31|all=1%|allies=<small>{{color2|000|Sandstorm (weather condition)|Sandstorm}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/entry7|000|Any|yes|yes|Sand cloud|28-31|all=11%|allies=<small>{{color2|000|Rain}} or {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/footer|sand}}
+
+===Pokémon Ultra Sun and Ultra Moon===
+{{Catch/header/7|sand}}
+{{Catch/entryusum|051A|Dugtrio|yes|no|Sand|32-35|all=30%|type1=Ground|type2=Steel|allies={{MSN|051A|Dugtrio}}<br>{{MSN|622|Golett}}|form=Alolan Form}}
+{{Catch/entryusum|051A|Dugtrio|no|yes|Sand|32-35|all=30%|type1=Ground|type2=Steel|allies={{MSN|051A|Dugtrio}}<br>{{MSN|343|Baltoy}}|form=Alolan Form}}
+{{Catch/entryusum|552|Krokorok|yes|no|Sand|32-35|all=70%|type1=Ground|type2=Dark|allies={{MSN|552|Krokorok}}<br>{{MSN|622|Golett}}}}
+{{Catch/entryusum|552|Krokorok|no|yes|Sand|32-35|all=70%|type1=Ground|type2=Dark|allies={{MSN|552|Krokorok}}<br>{{MSN|343|Baltoy}}}}
+{{Catch/div|sand|Ambush encounters}}
+{{Catch/entryusum|051A|Dugtrio|yes|no|Sand cloud|32-35|all=20%|type1=Ground|type2=Steel|allies={{MSN|051A|Dugtrio}}<br>{{MSN|622|Golett}}|form=Alolan Form}}
+{{Catch/entryusum|051A|Dugtrio|no|yes|Sand cloud|32-35|all=20%|type1=Ground|type2=Steel|allies={{MSN|051A|Dugtrio}}<br>{{MSN|343|Baltoy}}|form=Alolan Form}}
+{{Catch/entryusum|328|Trapinch|yes|no|Sand cloud|32-35|all=10%|type1=Ground|allies={{MSN|328|Trapinch}}<br>{{MSN|622|Golett}}}}
+{{Catch/entryusum|328|Trapinch|no|yes|Sand cloud|32-35|all=10%|type1=Ground|allies={{MSN|328|Trapinch}}<br>{{MSN|343|Baltoy}}}}
+{{Catch/entryusum|552|Krokorok|yes|no|Sand cloud|32-35|all=70%|type1=Ground|type2=Dark|allies={{MSN|552|Krokorok}}<br>{{MSN|622|Golett}}}}
+{{Catch/entryusum|552|Krokorok|no|yes|Sand cloud|32-35|all=70%|type1=Ground|type2=Dark|allies={{MSN|552|Krokorok}}<br>{{MSN|343|Baltoy}}}}
+{{Catch/div|sand|{{color2|000|SOS Battle#Weather-dependent allies|Special allies in weather}}}}
+{{Catch/entryusum|000|Any|yes|yes|Sand|32-35|all=10%|allies=<small>{{color2|000|Sandstorm (weather condition)|Sandstorm}}:</small><br>{{MSN|444|Gabite}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Sand|32-35|all=1%|allies=<small>{{color2|000|Sandstorm (weather condition)|Sandstorm}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Sand|32-35|all=11%|allies=<small>{{color2|000|Rain}} or {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Sand cloud|32-35|all=10%|allies=<small>{{color2|000|Sandstorm (weather condition)|Sandstorm}}:</small><br>{{MSN|444|Gabite}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Sand cloud|32-35|all=1%|allies=<small>{{color2|000|Sandstorm (weather condition)|Sandstorm}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/entryusum|000|Any|yes|yes|Sand cloud|32-35|all=11%|allies=<small>{{color2|000|Rain}} or {{color2|000|Hail (weather condition)|hail}}:</small><br>{{MSN|351|Castform}}|type1=???}}
+{{Catch/footer|sand}}
+
