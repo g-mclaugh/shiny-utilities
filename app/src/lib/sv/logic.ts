@@ -12,7 +12,8 @@ export const MAP_PX = 1280;
 /**
  * One spawn listing of a map cell, as Serebii publishes it per cell:
  * [sprite key (dex number, plus a form letter like "194-p"), name, level range, biomes, where (l/w/f = land/water/flying), times (m/d/e/n), nearby-spawn note, version (0 both, 1 Scarlet, 2 Violet),
- * and, for a Blueberry listing that spawns in the cave under the cell, that cave's area (scripts/fix_terarium_biomes.py)].
+ * and, for a listing that belongs to another area (the next area over, or the cave under the cell), that area
+ * (scripts/fix_terarium_biomes.py, scripts/fix_sv_area_edges.py)].
  */
 export type CellRow = [string, string, string, string, string, string, string, number, string?];
 /** A map cell: its centre on the 5000- or 2000-unit map, the area it is in, and every listing of the tables stacked on it. */

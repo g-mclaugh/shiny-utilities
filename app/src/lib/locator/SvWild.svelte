@@ -156,7 +156,7 @@
             {#each shownCell as r, i (i)}
               <tr class:hl={isHit(dexOf(r))}>
                 <td><MonPeek mon={{ ...dexMon(dexOf(r), r[1]), file: file(r[0]) }}><Sprite file={file(r[0])} size={32} shiny={false} /></MonPeek></td>
-                <td>{r[1]}{#if verTag(r[7])}<VersionTag v={VK[r[7]] as 'scarlet' | 'violet'} only />{/if}{#if r[8]}<div class="mut sm">In {r[8]}, the cave under this spot</div>{/if}{#if r[3]}<div class="mut sm">{r[3]}</div>{/if}{#if r[6]}<div class="mut sm" title="Serebii's Surrounding Spawns column: the chance that other Pokémon spawn around this one ({r[6]})">{near(r[6])}</div>{/if}</td>
+                <td>{r[1]}{#if verTag(r[7])}<VersionTag v={VK[r[7]] as 'scarlet' | 'violet'} only />{/if}{#if r[8]}<div class="mut sm">{r[8].includes('Cavern') || r[8].includes('Labyrinth') ? `In ${r[8]}, the cave under this spot` : `Spawns in ${r[8]}, next to this spot`}</div>{/if}{#if r[3]}<div class="mut sm">{r[3]}</div>{/if}{#if r[6]}<div class="mut sm" title="Serebii's Surrounding Spawns column: the chance that other Pokémon spawn around this one ({r[6]})">{near(r[6])}</div>{/if}</td>
                 <td class="r">{levelText(r)}</td>
                 <td>{whereText(r[4])}</td>
                 <td>{timesText(r[5])}</td>
