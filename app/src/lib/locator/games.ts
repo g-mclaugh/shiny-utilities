@@ -11,7 +11,9 @@ export const LOCATOR_GAMES: LocatorGame[] = [
   { id: 'bdsp', name: 'Brilliant Diamond / Shining Pearl', blurb: 'Sinnoh routes and the Grand Underground', modes: [{ id: 'wild', name: 'Wild spawns' }, { id: 'gu', name: 'Grand Underground' }] },
   { id: 'sv', name: 'Scarlet / Violet', blurb: 'Paldea, Kitakami and Blueberry', modes: [{ id: 'wild', name: 'Wild spawns' }] },
   { id: 'pla', name: 'Legends: Arceus', blurb: 'Hisui', modes: [{ id: 'wild', name: 'Wild spawns' }, { id: 'outbreaks', name: 'Outbreaks & distortions' }] },
-  { id: 'plza', name: 'Legends: Z-A', blurb: 'Lumiose City', modes: [{ id: 'wild', name: 'Wild spawns' }] }
+  { id: 'plza', name: 'Legends: Z-A', blurb: 'Lumiose City', modes: [{ id: 'wild', name: 'Wild spawns' }] },
+  { id: 'hgss', name: 'HeartGold / SoulSilver', blurb: 'Johto and Kanto', modes: [{ id: 'wild', name: 'Wild spawns' }] },
+  { id: 'dppt', name: 'Diamond / Pearl / Platinum', blurb: 'Sinnoh', modes: [{ id: 'wild', name: 'Wild spawns' }] }
 ];
 
 export interface Choice { game: string; mode: string }

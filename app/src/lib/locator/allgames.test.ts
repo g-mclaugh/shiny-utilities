@@ -8,10 +8,12 @@ import gu from '../../../../data/bdsp_gu.json';
 import sv from '../../../../data/sv_cells.json';
 import bdsp from '../../../../data/bdsp_wild.json';
 import za from '../../../../data/za_wild.json';
+import hgss from '../../../../data/hgss_wild.json';
+import dppt from '../../../../data/dppt_wild.json';
 import { searchAll, SPOT_LIMIT, type AllSources } from './allgames';
 import { LOCATOR_GAMES } from './games';
 
-const src = { lgpe, wild, dens, pla, plaWild, gu, sv, regional: [{ title: 'Brilliant Diamond / Shining Pearl', data: bdsp }, { title: 'Legends: Z-A', data: za }] } as unknown as AllSources;
+const src = { lgpe, wild, dens, pla, plaWild, gu, sv, regional: [{ title: 'Brilliant Diamond / Shining Pearl', data: bdsp }, { title: 'Legends: Z-A', data: za }, { title: 'HeartGold / SoulSilver', data: hgss }, { title: 'Diamond / Pearl / Platinum', data: dppt }] } as unknown as AllSources;
 const tabs = new Set(LOCATOR_GAMES.flatMap((g) => g.modes.map((m) => `${g.id}/${m.id}`)));
 
 describe('cross-game search', () => {
@@ -34,6 +36,11 @@ describe('cross-game search', () => {
   it('includes Legends: Z-A wild zones', () => {
     const e = searchAll(src, 'bunnelby').flatMap((s) => s.entries).find((x) => x.game === 'plza')!;
     expect(e.spots.map((s) => s.name)).toContain('Wild Zone 1');
+  });
+  it('includes HeartGold / SoulSilver and Diamond / Pearl / Platinum', () => {
+    const games = searchAll(src, 'sentret').flatMap((s) => s.entries).map((e) => e.game);
+    expect(games).toContain('hgss');
+    expect(searchAll(src, 'starly').flatMap((s) => s.entries).map((e) => e.game)).toContain('dppt');
   });
   it('includes Arceus wild spawns with alpha marked', () => {
     const e = searchAll(src, 'wurmple').flatMap((s) => s.entries).find((x) => x.game === 'pla' && x.mode === 'wild')!;
