@@ -16,9 +16,10 @@
   const top = $derived(plan ? adv.topRentals({ ...plan, next: {} }, 15) : []);
   const map = $derived(plan ? adv.adviseMap({ stages: run.route, battle: 1, fightDone: false, team: run.members, plan, hearts: run.hearts }) : null);
   const picked = $derived(!!run.me.mon);
-  function choose(id: string) {
-    run.members[0].mon = id; run.members[0].hp = 'full'; run.members[0].pp = null; run.members[0].turns = 0;
-  }
+  const nextUp = $derived(run.draftNext());
+  const anyOffer = $derived(run.startOptions.some((x) => !!x));
+  const someoneTook = $derived(run.members.some((m, k) => k > 0 && !!m.mon));
+  function choose(id: string) { run.draftMine(id); }
 </script>
 
 {#if !picked}
@@ -34,9 +35,13 @@
     {/if}
     <div class="dm-grid" style="margin-top:10px">
       {#each run.startOptions as o, i}
-        <MonPicker advisor={adv} value={o} onpick={(id) => (run.startOptions[i] = id)} placeholder={`Option ${i + 1}…`} />
+        <div class="opt">
+          <MonPicker advisor={adv} value={o} onpick={(id) => (run.startOptions[i] = id)} placeholder={o === null && someoneTook ? 'New option…' : `Option ${i + 1}…`} />
+          {#if o && nextUp !== null}<button type="button" class="took" onclick={() => run.draftTake(i, nextUp)}>{run.name(nextUp)} took this</button>{/if}
+        </div>
       {/each}
     </div>
+    {#if nextUp !== null}<p class="dm-sub" style="margin:6px 0 0">Picking after someone? Tap "took this" on theirs: the other two stay and only the new one needs typing.</p>{/if}
   </section>
 
   {#if ranked.length}
@@ -56,9 +61,23 @@
   <section class="dm-card">
     <div class="dm-row" style="justify-content:space-between;flex-wrap:nowrap">
       <MonBadge mon={adv.mon(run.me.mon)!} size={40} sub="Your rental" />
-      <button type="button" class="dm-btn sm" onclick={() => (run.members[0].mon = null)}>Change</button>
+      <button type="button" class="dm-btn sm" onclick={() => run.draftUnpick()}>Change</button>
     </div>
   </section>
+  {#if nextUp !== null && anyOffer}
+    <section class="dm-card">
+      <h3>Next pick <span class="dm-sub">(optional)</span></h3>
+      <p class="dm-sub" style="margin:0 0 6px">{run.name(nextUp)} chooses from the two you left plus a new one.</p>
+      <div class="dm-grid">
+        {#each run.startOptions as o, i}
+          <div class="opt">
+            <MonPicker advisor={adv} value={o} onpick={(id) => (run.startOptions[i] = id)} placeholder="New option…" />
+            {#if o}<button type="button" class="took" onclick={() => run.draftTake(i, nextUp)}>{run.name(nextUp)} took this</button>{/if}
+          </div>
+        {/each}
+      </div>
+    </section>
+  {/if}
   <section class="dm-card">
     <h3>2 · Choose the first path</h3>
     <TypeRank {run} />
@@ -71,5 +90,7 @@
   .tops { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 4px; }
   .tp { all: unset; cursor: pointer; display: flex; align-items: center; gap: 2px; padding: 2px 4px; border-radius: 8px; border: 1px solid var(--line); background: #121a2c; }
   .tp span { font-size: 11px; line-height: 1.1; }
+  .opt { display: flex; flex-direction: column; gap: 4px; }
+  .took { all: unset; cursor: pointer; align-self: flex-start; font-size: 13px; padding: 6px 10px; min-height: 32px; box-sizing: border-box; border-radius: 8px; border: 1px dashed var(--line); color: var(--muted, #9aa); }
   .go { width: 100%; margin-top: 12px; padding: 12px; font-size: 16px; }
 </style>

@@ -288,6 +288,32 @@ export class Run {
   }
   setFoe(id: string | null) { this.foe = id; this.twice = this.startsTwice(id); this.foeStatus = null; }
   /** Anyone on the team swapped to the Pokémon just beaten (people choose; CPUs grab it at random if nobody does). */
+  // ---- the opening rental draft: whoever picks leaves the other two on offer, plus one new one
+  /** the next teammate (after you) who has no rental yet, or null when everyone has one */
+  draftNext(): number | null { const i = this.members.findIndex((m, k) => k > 0 && !m.mon); return i < 0 ? null : i; }
+  /** member `who` takes the rental in slot `slot`: it leaves the offer and that slot waits for the new one */
+  draftTake(slot: number, who: number) {
+    const id = this.startOptions[slot];
+    const m = this.members[who];
+    if (!id || !m) return;
+    m.mon = id; m.hp = 'full'; m.pp = null; m.turns = 0; m.status = null;
+    this.startOptions[slot] = null;
+  }
+  /** you take a rental, from the offer or not; if it was on offer, its slot empties for the next person */
+  draftMine(id: string) {
+    const slot = this.startOptions.indexOf(id);
+    if (slot >= 0) this.draftTake(slot, 0);
+    else { const m = this.members[0]; m.mon = id; m.hp = 'full'; m.pp = null; m.turns = 0; m.status = null; }
+  }
+
+  /** undo your pick: the rental goes back on offer in an empty slot */
+  draftUnpick() {
+    const id = this.members[0].mon;
+    this.members[0].mon = null;
+    const slot = this.startOptions.indexOf(null);
+    if (id && slot >= 0 && !this.startOptions.includes(id)) this.startOptions[slot] = id;
+  }
+
   claimBy(i: number) { if (this.lastFoe) { this.swapIn(i, this.lastFoe); this.claimed = this.members[i].id; } }
 
   // ---- the route map

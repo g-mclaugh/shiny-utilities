@@ -338,3 +338,12 @@ describe('round 3 advice', () => {
     expect(par).toBeLessThan(ok);
   });
 });
+
+describe('forms', () => {
+  it('every form rental has its own sprite, not the base species art', async () => {
+    const { spriteFile } = await import('./types');
+    for (const m of d.rentals.filter((x) => x.form)) expect(spriteFile(m), m.id).not.toBe(`${m.dex}.png`);
+    const lyc = d.rentals.filter((x) => x.dex === 745).map(spriteFile);
+    expect(new Set(lyc).size).toBe(2);
+  });
+});

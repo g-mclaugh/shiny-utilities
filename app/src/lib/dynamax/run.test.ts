@@ -179,3 +179,24 @@ describe('round 3', () => {
     expect(r.twice).toBe(true);
   });
 });
+
+describe('opening draft', () => {
+  it('a teammate taking one leaves the other two on offer with one slot for the new one', () => {
+    const r = new Run();
+    r.advisor = A;
+    r.setPeople(1);
+    const [a, b, c] = ['Jolteon', 'Ivysaur', 'Linoone'].map((n) => find(n).id);
+    r.startOptions = [a, b, c];
+    expect(r.draftNext()).toBe(1);
+    r.draftTake(1, r.draftNext()!);
+    expect(r.members[1].mon).toBe(b);
+    expect(r.startOptions).toEqual([a, null, c]);
+    r.draftMine(c);
+    expect(r.me.mon).toBe(c);
+    expect(r.startOptions).toEqual([a, null, null]);
+    expect(r.draftNext()).toBe(2);
+    r.draftUnpick();
+    expect(r.me.mon).toBeNull();
+    expect(r.startOptions).toContain(c);
+  });
+});
