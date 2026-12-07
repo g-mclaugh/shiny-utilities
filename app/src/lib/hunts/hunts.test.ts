@@ -18,6 +18,8 @@ describe('method label', () => {
     expect(methodFor({ sparkling: true, charm: true })).toBe('Isolated encounter (sandwich)');
     expect(methodFor({ outbreak: 1 })).toBe('Mass outbreak');
     expect(methodFor({ charm: true })).toBe('Wild / random encounter');
+    expect(methodFor({ method: 'tera', fixedP: 1 / 4103 })).toBe('Raid / Tera raid');
+    expect(methodFor({ method: 'mmo' })).toBe('Mass outbreak');
   });
 });
 
@@ -64,18 +66,22 @@ describe('games', () => {
 
 describe('applicable boosts', () => {
   const all = { charm: true, masuda: true, sparkling: true, outbreak: 2, extra: 1, denom: 4096 };
-  it('drops boosts a game does not have', () => {
+  it('drops boosts a game or method does not have', () => {
     const sw = applicable(all, 'swsh');
     expect(sw.sparkling).toBeUndefined();
     expect(sw.outbreak).toBeUndefined();
+    expect(sw.masuda).toBeUndefined(); // Masuda only counts for eggs
     expect(sw.charm).toBe(true);
-    expect(oddsFor(sw).rolls).toBe(1 + 2 + 5 + 1); // charm + masuda + extra
+    expect(oddsFor(sw).rolls).toBe(1 + 2 + 1); // charm + extra
+    expect(oddsFor(applicable({ ...all, method: 'egg' }, 'swsh')).rolls).toBe(1 + 2 + 5 + 1);
   });
-  it('keeps everything in Scarlet/Violet and custom games', () => {
-    expect(oddsFor(applicable(all, 'sv')).rolls).toBe(1 + 2 + 5 + 3 + 2 + 1);
+  it('keeps the outbreak and sandwich boosts for wild Scarlet/Violet and everything in custom games', () => {
+    expect(oddsFor(applicable(all, 'sv')).rolls).toBe(1 + 2 + 3 + 2 + 1);
     expect(oddsFor(applicable(all, 'other')).rolls).toBe(oddsFor(all).rolls);
   });
-  it('keeps a custom base and extra rolls in every game', () => {
-    expect(applicable({ denom: 8192, extra: 3 }, 'bdsp')).toMatchObject({ denom: 8192, extra: 3 });
+  it('uses the game base rate, and a custom base only for custom games', () => {
+    expect(applicable({ denom: 8192, extra: 3 }, 'bdsp')).toMatchObject({ denom: 4096, extra: 3 });
+    expect(applicable({ denom: 8192 }, 'other').denom).toBe(8192);
+    expect(applicable({}, 'dppt').denom).toBe(8192);
   });
 });

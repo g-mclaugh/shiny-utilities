@@ -1,22 +1,7 @@
 import type { OddsInput } from '../odds';
 
-export type Boost = 'charm' | 'masuda' | 'sparkling' | 'outbreak';
-
-/** Games the odds tools know about, and which boosts apply in each. "Other" shows everything plus a custom base. */
-export interface GameOdds {
-  id: string;
-  label: string;
-  /** the matching name in the collection's game list */
-  collectionGame: string;
-  boosts: Boost[];
-}
-export const GAME_ODDS: GameOdds[] = [
-  { id: 'sv', label: 'Scarlet / Violet', collectionGame: 'Scarlet/Violet', boosts: ['charm', 'masuda', 'sparkling', 'outbreak'] },
-  { id: 'swsh', label: 'Sword / Shield', collectionGame: 'Sword/Shield', boosts: ['charm', 'masuda'] },
-  { id: 'bdsp', label: 'Brilliant Diamond / Shining Pearl', collectionGame: 'BDSP', boosts: ['charm', 'masuda'] },
-  { id: 'other', label: 'Other / custom', collectionGame: 'Other', boosts: ['charm', 'masuda', 'sparkling', 'outbreak'] }
-];
-export const gameOdds = (id: string) => GAME_ODDS.find((g) => g.id === id) ?? GAME_ODDS[GAME_ODDS.length - 1];
+// Games, methods and boosts for the odds tools live in oddsGames.ts; re-exported here for the hunt tracker.
+export { GAME_ODDS, gameOdds, type GameOdds, type Boost } from '../oddsGames';
 
 export interface Hunt {
   id: string;

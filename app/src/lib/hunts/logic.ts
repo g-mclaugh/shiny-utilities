@@ -1,24 +1,22 @@
 import { oddsFor, fmtN, type OddsInput } from '../odds';
 import { gameOdds, type Hunt } from './types';
 
-/** Only the boosts the chosen game actually has: toggles for the others are hidden, so their rolls must not count either. */
-export function applicable(o: OddsInput, game: string): OddsInput {
-  const b = gameOdds(game).boosts;
-  const out: OddsInput = { denom: o.denom, extra: o.extra };
-  if (b.includes('charm')) out.charm = o.charm;
-  if (b.includes('masuda')) out.masuda = o.masuda;
-  if (b.includes('sparkling')) out.sparkling = o.sparkling;
-  if (b.includes('outbreak')) out.outbreak = o.outbreak;
-  return out;
-}
+/** Only the boosts the game and method have, with the method's effect written out (see resolveOdds). */
+export { applicable } from '../oddsGames';
 
 /** The collection's "how found" label that best matches a hunt's boosts. */
 export function methodFor(o: OddsInput): string {
   if (o.masuda) return 'Masuda method';
+  if (o.method && ['tera', 'raid', 'dynamax', 'legendary-raid', 'raid-day'].includes(o.method)) return 'Raid / Tera raid';
+  if (o.method && ['outbreak', 'mmo'].includes(o.method)) return 'Mass outbreak';
+  if (o.method === 'egg' || o.method === 'shiny-parent' || o.method === 'odd-egg') return 'Other';
   if (o.sparkling) return 'Isolated encounter (sandwich)';
   if ((o.outbreak ?? 0) > 0) return 'Mass outbreak';
   return 'Wild / random encounter';
 }
+
+/** Whether a hunt counts eggs rather than encounters. */
+export const isEgg = (o: OddsInput) => !!o.masuda || o.method === 'egg' || o.method === 'shiny-parent';
 
 /** Add n to a count, never going below zero or past a sane ceiling. */
 export const bump = (count: number, n: number) => Math.min(9_999_999, Math.max(0, Math.floor(count + n)));
@@ -36,7 +34,7 @@ export function collectionPrefill(h: Hunt, today = new Date()): string {
   q.set('game', gameOdds(h.game).collectionGame);
   q.set('method', methodFor(h.odds));
   q.set('date', today.toISOString().slice(0, 10));
-  q.set('notes', `Found after ${fmtN(h.count)} ${h.odds.masuda ? 'eggs' : 'encounters'} (1 in ${fmtN(oddsFor(h.odds).one)} odds).`);
+  q.set('notes', `Found after ${fmtN(h.count)} ${isEgg(h.odds) ? 'eggs' : 'encounters'} (1 in ${fmtN(oddsFor(h.odds).one)} odds).`);
   return q.toString();
 }
 

@@ -1,12 +1,13 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import OddsControls from '#lib/components/OddsControls.svelte';
+  import GamePicker from '#lib/components/GamePicker.svelte';
   import Toggle from '#lib/components/Toggle.svelte';
   import { charm } from '#lib/stores';
   import { breedSettings, type Rate } from '#lib/breeding/store';
   import { PAIRINGS, pairing, ovalModelled, ovalSpeedup, adjustRate, rateFromSample, horizons, secondsFor, fmtDuration, boxesFor, BOX_SIZE, BASKET_SIZE } from '#lib/breeding/logic';
-  import { oddsFor, rollsFor, fmtN, ROLLS } from '#lib/odds';
-  import { GAME_ODDS } from '#lib/hunts/types';
+  import { oddsFor, fmtN } from '#lib/odds';
+  import { gameOdds, resolveOdds, type GameOdds } from '#lib/oddsGames';
 
   // Settings (and the rate you measured for each game) are remembered in this browser; the Shiny Charm switch is shared with the other tools.
   const saved = $breedSettings;
@@ -18,8 +19,11 @@
   $effect(() => { breedSettings.set({ game, odds: { ...odds }, pair, haveOval, rates: { ...rates } }); });
   $effect(() => { odds.charm = $charm; });
 
-  // eggs only care about the Shiny Charm and Masuda (plus the custom modifiers)
-  const eff = $derived({ denom: odds.denom, extra: odds.extra, charm: odds.charm, masuda: odds.masuda });
+  // eggs only care about the Shiny Charm and Masuda (plus the custom modifiers), at the game's own base rate
+  const hasEggs = (g: GameOdds) => g.id === 'other' || g.methods.some((m) => m.id === 'egg');
+  const g = $derived(gameOdds(game));
+  const res = $derived(resolveOdds({ denom: odds.denom, extra: odds.extra, charm: odds.charm, masuda: odds.masuda, method: 'egg' }, game));
+  const eff = $derived(res.input);
   const o = $derived(oddsFor(eff));
   const hz = $derived(horizons(eff));
 
@@ -36,7 +40,7 @@
   function useSample() { setRate({ perHour: Math.round(sample * 10) / 10, withOval: haveOval }); sEggs = 0; sMin = 0; }
 
   const pr = $derived(pairing(pair));
-  const huntHref = $derived(`${resolve('/hunts', {})}?new=1&game=${game}${odds.masuda ? '&masuda=1' : ''}${odds.charm ? '&charm=1' : ''}`);
+  const huntHref = $derived(`${resolve('/hunts', {})}?new=1&game=${game}&method=egg${odds.masuda ? '&masuda=1' : ''}${odds.charm ? '&charm=1' : ''}`);
   const num = (e: Event) => Math.max(0, +(e.currentTarget as HTMLInputElement).value || 0);
 </script>
 
@@ -49,11 +53,12 @@
   <div class="grid">
     <section class="card">
       <h2 style="margin-top:0">Game</h2>
-      <div class="seg">{#each GAME_ODDS as g}<button type="button" class:on={game === g.id} onclick={() => (game = g.id)}>{g.label}</button>{/each}</div>
+      <GamePicker bind:game filter={hasEggs} />
 
       <h2>Shiny odds</h2>
-      <OddsControls {game} bind:odds only={['charm', 'masuda']} />
+      <OddsControls {game} bind:odds only={['charm', 'masuda']} lockMethod="egg" />
 
+      {#if !['dppt', 'hgss', 'bw'].includes(game)}
       <h2>Oval Charm</h2>
       <Toggle on={haveOval} label="I have the Oval Charm" sub="Makes eggs appear more often. It does not change shiny odds." onclick={() => (haveOval = !haveOval)} />
       {#if modelled}
@@ -66,12 +71,13 @@
       {:else}
         <div class="note">No egg-rate figures for this game. Enter the rate you measure.</div>
       {/if}
+      {/if}
     </section>
 
     <section class="card">
       <div class="big">1 in {fmtN(o.one)}</div>
-      <div class="note">per egg · {rollsFor(eff)} {rollsFor(eff) === 1 ? 'roll' : 'rolls'}{odds.masuda ? ` (1 base + ${ROLLS.masuda} Masuda${odds.charm ? ` + ${ROLLS.charm} Shiny Charm` : ''})` : odds.charm ? ` (1 base + ${ROLLS.charm} Shiny Charm)` : ''}</div>
-      {#if !odds.masuda}<div class="stat warn">Masuda is off. It needs parents whose original games are in different languages, and it adds {ROLLS.masuda} shiny rolls.</div>{/if}
+      <div class="note">per egg · {o.rolls} {o.rolls === 1 ? 'roll' : 'rolls'} at 1 in {fmtN(eff.denom ?? 4096)} ({res.parts.join(' + ')})</div>
+      {#if g.masuda && !odds.masuda}<div class="stat warn">Masuda is off. It needs parents whose original games are in different languages, and it adds {g.masuda} shiny rolls.</div>{/if}
 
       <h2>How many eggs?</h2>
       <table class="mk">
