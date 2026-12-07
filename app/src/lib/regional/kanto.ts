@@ -5,8 +5,12 @@ const town = (id: string, name: string, x: number, y: number, lab: SchemPlace['l
 const place = (id: string, name: string, x: number, y: number, lab: SchemPlace['lab'] = 's'): SchemPlace => ({ id, name, kind: 'place', at: [x, y], lab });
 const path = (id: string, name: string, short: string, ...line: [number, number][]): SchemPlace => ({ id, name, kind: 'route', line, short });
 
-const DX = -58;
-const shift = (p: SchemPlace): SchemPlace => ({ ...p, at: p.at && [p.at[0] + DX, p.at[1]], line: p.line?.map(([x, y]) => [x + DX, y] as [number, number]) });
+/** label sides for the Kanto places on this map (chosen so no label overlaps a marker, a road number or another label) */
+const FRLG_LAB: Record<string, SchemPlace['lab']> = {
+  pallettown: 'nw', viridiancity: 'sw', pewtercity: 'n', ceruleancity: 'sw', saffroncity: 's', vermilioncity: 'w', lavendertown: 'n', celadoncity: 'n', fuchsiacity: 'n', cinnabarisland: 's', indigoplateau: 'n', viridianforest: 'w', mtmoon: 'n', ceruleancave: 'e', rocktunnel: 'n', powerplant: 'w', diglettscave: 'n', seafoamislands: 'n', pokemontower: 's', ssanne: 's', safarizone: 'n', victoryroad2: 'n'
+};
+const DX = -64, DY = 4;
+const shift = (p: SchemPlace): SchemPlace => ({ ...p, lab: FRLG_LAB[p.id] ?? p.lab, numAt: p.numAt && [p.numAt[0] + DX, p.numAt[1] + DY], at: p.at && [p.at[0] + DX, p.at[1] + DY], line: p.line?.map(([x, y]) => [x + DX, y + DY] as [number, number]) });
 
 /** The Sevii Islands of FireRed / LeafGreen, west of Kanto (islands not to scale or true position). */
 const SEVII: SchemPlace[] = [
@@ -53,17 +57,17 @@ const SEVII: SchemPlace[] = [
 
 /** Kanto extras that only FireRed / LeafGreen list as separate places (on the shifted Kanto). */
 const KANTO_FRLG: SchemPlace[] = [
-  place('pokemontower', 'Pokémon Tower', 188, 60, 's'),
-  place('pokemonmansion', 'Pokémon Mansion', 122, 98, 'e'),
-  place('ssanne', 'S.S. Anne', 170, 74, 'e'),
-  place('safarizone', 'Safari Zone', 148, 74, 'w'),
-  place('victoryroad2', 'Victory Road', 110, 46, 'e')
+  place('pokemontower', 'Pokémon Tower', 208.3, 45.6, 'e'), // guess
+  place('pokemonmansion', 'Pokémon Mansion', 77, 86, 'e'), // guess
+  place('ssanne', 'S.S. Anne', 182.2, 61.7, 'e'), // guess
+  place('safarizone', 'Safari Zone', 164.4, 68.9, 'w'), // guess
+  place('victoryroad2', 'Victory Road', 121.7, 30.2, 'e')
 ].map(shift);
 
 /** Kanto and the Sevii Islands as in FireRed / LeafGreen (not to scale). Ids match data/frlg_wild.json. */
 export const KANTO_SEVII: SchematicSpec = {
   name: 'Kanto and Sevii Islands map',
-  w: 136, h: 100,
-  decor: { labels: [{ at: [24, 2.5], text: 'SEVII ISLANDS' }, { at: [102, 99], text: 'KANTO' }] },
-  places: [...SEVII, ...KANTO.filter((p) => p.id !== 'victoryroad1').map(shift), ...KANTO_FRLG]
+  w: 158, h: 104, roadW: 1.5, laneW: 1.6, landR: 5.5, laneOverLand: true,
+  decor: { labels: [{ at: [24, 2.5], text: 'SEVII ISLANDS' }, { at: [100, 102], text: 'KANTO' }] },
+  places: [...SEVII, ...KANTO.filter((p) => p.id !== 'victoryroad1' && !p.nolab).map(shift), ...KANTO_FRLG]
 };

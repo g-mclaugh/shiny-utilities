@@ -74,9 +74,10 @@
       {#each terrain as [cls, runs] (cls)}<path class={cls} d={runs.map(([x, y, n]) => `M${x} ${y}h${n}v1h${-n}z`).join('')} />{/each}
     </g>
     {#each spec.decor?.circles ?? [] as c, i (i)}<circle cx={c.c[0]} cy={c.c[1]} r={c.r} class="dc {c.cls ?? 'ring'}" />{/each}
+    {#each spec.decor?.links ?? [] as l, i (i)}<polyline points={points(l)} class="tun" pointer-events="none" />{/each}
     {#each spec.decor?.labels ?? [] as l, i (i)}<text x={l.at[0]} y={l.at[1]} class="dl" text-anchor="middle" pointer-events="none">{l.text}</text>{/each}
     {#each lines as p (p.id)}
-      {@const [mx, my] = lineMid(p.line!)}
+      {@const [mx, my] = p.numAt ?? lineMid(p.line!)}
       <g class="rt {p.kind}" class:on={can(p)} class:sel={selected === p.id} class:hl={lit.has(p.id)}>
         <polyline points={points(p.line!)} class="ln" />
         <!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -97,7 +98,7 @@
         {:else}
           <rect x={x - 1.6} y={y - 1.6} width="3.2" height="3.2" class="smk" role="button" tabindex={can(p) ? 0 : -1} aria-label={tip(p)} aria-disabled={!can(p)} onclick={() => pick(p)} onkeydown={(e) => keys(e, p)}><title>{tip(p)}</title></rect>
         {/if}
-        {#if (p.kind === 'town' && !p.badge) || zoomedIn || selected === p.id || lit.has(p.id)}
+        {#if !p.nolab && ((p.kind === 'town' && !p.badge) || zoomedIn || selected === p.id || lit.has(p.id))}
           <text x={x + dx} y={y + dy} text-anchor={anchor} class="lb" pointer-events="none">{p.name}</text>
         {/if}
       </g>
@@ -144,6 +145,7 @@
   .town .lb { font-size: 3.1px; font-weight: 800; }
   .pt.hl .lb { fill: #ffe680; }
   .pt.sel .lb { fill: #dfe6ff; }
+  .tun { fill: none; stroke: #30b040; stroke-width: 0.8; stroke-linejoin: round; }
   .dc { fill: none; stroke: #2f6e2a; stroke-width: 0.8; }
   .dc.wall { fill: #78c85066; stroke: #c9a46a; stroke-width: 1.2; }
   .dc.water { fill: #3fb9d8; stroke: #1f97c4; stroke-width: 0.6; }

@@ -14,14 +14,18 @@ export interface SchemPlace {
   line?: [number, number][];
   /** where the label goes relative to the point: n, s, e, w (towns and places; default s) */
   lab?: 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
+  /** where the route number goes when the middle of the line is taken by a marker */
+  numAt?: [number, number];
   /** a short label for a route line (default: its number) */
   short?: string;
   /** a place drawn as a bigger numbered dot (e.g. a Wild Zone), with this text inside, always shown */
   badge?: string;
+  /** a marker drawn without a name label (e.g. a second entrance of a cave) */
+  nolab?: boolean;
 }
 /** Shapes drawn under the places for orientation only (city walls, rings, a tower); not clickable. */
-export interface Decor { circles?: { c: [number, number]; r: number; cls?: 'wall' | 'ring' | 'water' }[]; labels?: { at: [number, number]; text: string }[] }
-export interface SchematicSpec { name: string; w: number; h: number; /** half-widths of road bands and sea lanes, and how far land reaches from places (map units) */ roadW?: number; laneW?: number; landR?: number; places: SchemPlace[]; decor?: Decor; /** a city map: land everywhere, no sea */ city?: boolean }
+export interface Decor { /** thin green tunnel links between cave entrances */ links?: [number, number][][]; circles?: { c: [number, number]; r: number; cls?: 'wall' | 'ring' | 'water' }[]; labels?: { at: [number, number]; text: string }[] }
+export interface SchematicSpec { name: string; w: number; h: number; /** half-widths of road bands and sea lanes, and how far land reaches from places (map units) */ roadW?: number; laneW?: number; landR?: number; places: SchemPlace[]; decor?: Decor; /** a city map: land everywhere, no sea */ city?: boolean; /** draw sea lanes over the land that grows around places, so every sea route shows */ laneOverLand?: boolean }
 
 /** Label anchor for a route line: the middle of its longest segment. */
 export function lineMid(line: [number, number][]): [number, number] {
@@ -70,6 +74,7 @@ export function pixelTerrain(spec: SchematicSpec, landR = spec.city ? 1e9 : spec
       let c: PixelClass;
       if (dRoad <= rw) c = 'road';
       else if (dRoad <= rw + 0.6) c = 'roadedge';
+      else if (spec.laneOverLand && dLane <= lw) c = 'lane';
       else if (dLand <= r) {
         const n = hash(Math.floor(x / 5), Math.floor(y / 4));
         c = dLand > r - 0.8 ? 'coast' : dLand > 3.5 && n > 0.62 ? 'forest' : dLand < 2.6 ? 'field' : 'grass';
