@@ -6,6 +6,7 @@
   import Planner from '#lib/components/Planner.svelte';
   import Toasts from '#lib/components/Toasts.svelte';
   import { openPlanner } from '#lib/stores';
+  import { NAV } from '#lib/nav';
   import { initDex, useDex } from '#lib/dex/stores';
   initDex();
   // Pages serves /outbreaks.html as a file, but the client router only knows /outbreaks
@@ -14,25 +15,17 @@
   /** the sticky top bar's height, so sticky things below it (the Locator map) can sit under it */
   let barH = $state(52);
   $effect(() => { document.documentElement.style.setProperty('--topbar-h', `${barH}px`); });
-  const links = [
-    ['/isolation', 'Isolation hunter'],
-    ['/outbreaks', 'Outbreak finder'],
-    ['/odds', 'Odds'],
-    ['/hunts', 'Hunt tracker'],
-    ['/breeding', 'Breeding'],
-    ['/radar', 'Poké Radar'],
-    ['/combo', 'Catch combo'],
-    ['/dynamax', 'Dynamax Adventures'],
-    ['/sandwich', 'Sandwiches'], ['/locator', 'Locator'],
-    ['/dex', 'My dex'],
-    ['/collection', 'My collection'],
-    ['/backup', 'Backup']
-  ] as const;
+  /** desktop: these stay visible as plain links, the rest of each group sits behind its dropdown */
+  const PINNED = ['/dex', '/collection', '/hunts'];
+  /** which desktop dropdown is open */
+  let drop = $state<string | null>(null);
   /** on a phone the links sit behind a Menu button so the sticky bar stays one line tall */
   let menu = $state(false);
-  $effect(() => { page.url.pathname; menu = false; });
+  $effect(() => { page.url.pathname; menu = false; drop = null; });
   const on = (p: string) => { const h = resolve(p as '/isolation', {}), u = page.url.pathname.replace(/\/$/, ''); return u === h || u.startsWith(h + '/'); };
 </script>
+
+<svelte:window onclick={(e) => { if (drop && !(e.target as Element).closest?.('.grp')) drop = null; }} onkeydown={(e) => { if (e.key === 'Escape') { drop = null; menu = false; } }} />
 
 <div class="shell">
   <header class="topbar" bind:offsetHeight={barH}>
@@ -40,10 +33,25 @@
     <span class="sp mob"></span>
     <button type="button" class="chip menubtn" aria-expanded={menu} aria-controls="mainmenu" onclick={() => (menu = !menu)}>{menu ? '✕ Close' : '☰ Menu'}</button>
     <div class="menu" id="mainmenu" class:open={menu}>
-    <nav>{#each links as [p, l]}<a href={resolve(p as '/isolation', {})} class:on={on(p)}>{l}</a>{/each}</nav>
-    <span class="sp"></span>
-    <button type="button" class="dexsw" class:on={$useDex} role="switch" aria-checked={$useDex} onclick={() => useDex.update((v) => !v)} title="Mark Pokémon you already own (from My dex and My collection) in the isolation hunter and outbreak finder"><span class="sw"></span>📘 Use my dex</button>
-    <button class="chip" onclick={() => openPlanner()}>🧮 Herba planner</button>
+      <nav class="pins">{#each PINNED as p}{@const l = NAV[0].links.find((x) => x.path === p)}{#if l}<a href={resolve(p as '/dex', {})} class:on={on(p)}>{l.label}</a>{/if}{/each}</nav>
+      {#each NAV as g (g.id)}
+        {@const here = g.links.some((l) => on(l.path))}
+        <div class="grp" class:mine={g.id === 'mine'}>
+          <button type="button" class="grpbtn" class:on={here} aria-expanded={drop === g.id} onclick={() => (drop = drop === g.id ? null : g.id)}>{g.name} ▾</button>
+          <div class="grph">{g.name}</div>
+          <div class="drop" class:open={drop === g.id}>
+            <nav>{#each g.links as l (l.path)}<a href={resolve(l.path as '/dex', {})} class:on={on(l.path)} class:pinned={PINNED.includes(l.path)}>{l.label}{#if l.game}<small>{l.game}</small>{/if}</a>{/each}</nav>
+            {#if g.id === 'sv'}
+              <div class="tools">
+                <button type="button" class="chip" onclick={() => { drop = null; menu = false; openPlanner(); }}>🧮 Herba planner</button>
+                <button type="button" class="dexsw" class:on={$useDex} role="switch" aria-checked={$useDex} onclick={() => useDex.update((v) => !v)} title="Mark Pokémon you already own (from My dex and My collection) in the isolation hunter and outbreak finder"><span class="sw"></span>📘 Use my dex</button>
+              </div>
+            {/if}
+          </div>
+        </div>
+      {/each}
+      <span class="sp"></span>
+      <a class="backup" href={resolve('/backup', {})} class:on={on('/backup')}>💾 Backup</a>
     </div>
   </header>
   <main>{@render children()}</main>
