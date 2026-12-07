@@ -5,12 +5,8 @@
   import type { Run } from './run.svelte';
   let { run }: { run: Run } = $props();
   const adv = $derived(run.advisor!);
-  // everything you could leave with: each Pokémon beaten (the boss last) plus whatever the team is holding now
-  const list = $derived.by(() => {
-    const ids = [...run.battled];
-    for (const m of run.members) if (m.mon && !ids.includes(m.mon)) ids.push(m.mon);
-    return ids.map((id) => adv.mon(id)).filter((m) => !!m);
-  });
+  // only the Pokémon you actually fought this run (the boss last): those are the ones you can catch and keep
+  const list = $derived(run.fought().map((id) => adv.mon(id)).filter((m) => !!m));
 </script>
 
 <section class="dm-card">
@@ -18,6 +14,7 @@
   <p class="dm-sub">Shininess is only decided now, on the keep screen. Compare each one with its normal and shiny look; colour differences can be subtle, so check the summary if unsure.</p>
   <div class="sc">
     <span class="h"></span><span class="h">Normal</span><span class="h">Shiny ✨</span>
+    {#if !list.length}<span class="dm-note" style="grid-column:1/-1">No fights were logged in this run.</span>{/if}
     {#each list as m (m.id)}
       <span class="nm">{displayName(m).replace(' (G-Max)', '')}{#if m.boss}<br /><span class="dm-note">boss</span>{/if}</span>
       <span class="im"><Sprite file={spriteFile(m)} size={72} shiny={false} /></span>
