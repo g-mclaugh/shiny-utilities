@@ -134,3 +134,69 @@ describe('route', () => {
     expect(r.me.hp).toBe('yellow');
   });
 });
+
+describe('round 3', () => {
+  const boss = (n: string) => d.bosses.find((m) => m.name === n)!;
+  it('Pressure makes attacks cost 2 PP, but not your own setup', () => {
+    const r = solo();
+    r.setFoe(boss('Lugia').id);
+    const full = A.ppOf(find('Jolteon'));
+    const atk = find('Jolteon').moves.findIndex((n) => A.move(n).cat !== 'status');
+    r.takeTurn(atk, null);
+    expect(r.me.pp![atk]).toBe(full[atk] - 2);
+    const self = find('Jolteon').moves.findIndex((n) => A.move(n).target === 'user');
+    if (self >= 0) { r.takeTurn(self, null); expect(r.me.pp![self]).toBe(full[self] - 1); }
+  });
+  it('Take turn with a Dynamax override fixes whose turn it was', () => {
+    const r = solo();
+    r.setPeople(1);
+    r.dmx = { holder: 2, meter: 1, active: false, left: 0 };
+    r.takeTurn(0, 1); // Player 2 Dynamaxed although the app thought CPU 3 was charging
+    expect(r.dmx.active).toBe(true);
+    expect(r.dmx.holder).toBe(1);
+    expect(r.dmx.left).toBe(2);
+  });
+  it('couldn’t move: no PP spent, the turn still moves on', () => {
+    const r = solo();
+    r.takeTurn(null, null);
+    expect(r.turn).toBe(2);
+    expect(r.me.pp).toBeNull();
+  });
+  it('a CPU can take the beaten Pokémon', () => {
+    const r = solo();
+    r.setFoe(find('Vaporeon').id);
+    r.defeated();
+    r.claimBy(2);
+    expect(r.members[2].mon).toBe(find('Vaporeon').id);
+    expect(r.battled).toEqual([find('Vaporeon').id]);
+  });
+  it('statuses are cured by berries and Klinklang acts twice from the start', () => {
+    const r = solo();
+    r.setStatus(0, 'par');
+    r.berry();
+    expect(r.me.status).toBeNull();
+    r.setFoe(find('Klinklang').id);
+    expect(r.twice).toBe(true);
+  });
+});
+
+describe('opening draft', () => {
+  it('a teammate taking one leaves the other two on offer with one slot for the new one', () => {
+    const r = new Run();
+    r.advisor = A;
+    r.setPeople(1);
+    const [a, b, c] = ['Jolteon', 'Ivysaur', 'Linoone'].map((n) => find(n).id);
+    r.startOptions = [a, b, c];
+    expect(r.draftNext()).toBe(1);
+    r.draftTake(1, r.draftNext()!);
+    expect(r.members[1].mon).toBe(b);
+    expect(r.startOptions).toEqual([a, null, c]);
+    r.draftMine(c);
+    expect(r.me.mon).toBe(c);
+    expect(r.startOptions).toEqual([a, null, null]);
+    expect(r.draftNext()).toBe(2);
+    r.draftUnpick();
+    expect(r.me.mon).toBeNull();
+    expect(r.startOptions).toContain(c);
+  });
+});

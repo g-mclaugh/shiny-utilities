@@ -3,7 +3,7 @@ import { Advisor, type Plan } from './advisor';
 import { basePP } from './calc';
 import {
   FORKS, HP_FRAC, LIVES, emptyRoute, freshMeter,
-  type DexData, type DynamaxMeter, type HpState, type Member, type NextInfo, type RouteOption, type RouteStage, type Stages
+  type DexData, type DynamaxMeter, type HpState, type Member, type Mon, type NextInfo, type RouteOption, type RouteStage, type Stages, type Status
 } from './types';
 
 const KEY = 'dmax.run.v2';
@@ -53,6 +53,12 @@ export class Run {
   eventDone = $state(false);
   /** whether someone took the Pokémon just beaten (null = not decided yet) */
   claimed = $state<string | null>(null);
+  /** the foe's status condition */
+  foeStatus = $state<Status | null>(null);
+  /** the foe is acting twice a turn (bosses do once their HP is low; Klang and Klinklang always do) */
+  twice = $state(false);
+  /** every Pokémon beaten this run, in order (the boss last), for the shiny check at the end */
+  battled = $state<string[]>([]);
   private history: string[] = [];
   canUndo = $state(false);
 
@@ -139,6 +145,8 @@ export class Run {
       this.fightDone = !!s.fightDone;
       this.eventDone = !!s.eventDone;
       this.claimed = s.claimed ?? null;
+      this.foeStatus = s.foeStatus ?? null; this.twice = !!s.twice;
+      this.battled = Array.isArray(s.battled) ? s.battled.filter((x: string) => a.mon(x)) : [];
       if (Array.isArray(s.route) && s.route.length === FORKS) {
         this.route = s.route.map((st: RouteStage) => ({ options: (st.options ?? []).slice(0, 3).map((o) => ({ mon: o.mon && a.mon(o.mon) ? o.mon : null, type: o.type ?? null, event: o.event ?? null })), chosen: typeof st.chosen === 'number' && st.options?.[st.chosen] ? st.chosen : null }));
       }
@@ -149,7 +157,8 @@ export class Run {
     return JSON.stringify({
       v: 2, target: this.target, members: this.members, tab: this.tab, battle: this.battle, startOptions: this.startOptions,
       next: this.next, foe: this.foe, turn: this.turn, dmx: this.dmx, hearts: this.hearts, stages: this.stages, foeStages: this.foeStages, abilitiesOff: this.abilitiesOff,
-      lastFoe: this.lastFoe, scientist: this.scientist, route: this.route, fightDone: this.fightDone, offeredItems: this.offeredItems, eventDone: this.eventDone, claimed: this.claimed
+      lastFoe: this.lastFoe, scientist: this.scientist, route: this.route, fightDone: this.fightDone, offeredItems: this.offeredItems, eventDone: this.eventDone, claimed: this.claimed,
+      foeStatus: this.foeStatus, twice: this.twice, battled: this.battled
     });
   }
   save() {
@@ -185,13 +194,32 @@ export class Run {
   swapIn(i: number, monId: string) {
     this.mark();
     const m = this.members[i];
-    m.mon = monId; m.hp = 'full'; m.item = null; m.pp = null; m.turns = 0;
+    m.mon = monId; m.hp = 'full'; m.item = null; m.pp = null; m.turns = 0; m.status = null;
     if (i === 0) { this.stages = {}; }
   }
   /** Berries restore 50% of max HP (and cure status): step each bar up. */
   berry() {
     const up: Record<HpState, HpState> = { fainted: 'full', red: 'yellow', yellow: 'green', green: 'full', full: 'full' };
-    for (const m of this.members) m.hp = up[m.hp];
+    for (const m of this.members) { m.hp = up[m.hp]; m.status = null; }
+  }
+  setStatus(i: number, st: Status | null) { this.mark(); this.members[i].status = st; }
+  setFoeStatus(st: Status | null) { this.mark(); this.foeStatus = st; }
+  setTwice(v: boolean) { this.mark(); this.twice = v; }
+  /** Klang and Klinklang attack twice from the start. */
+  private startsTwice(id: string | null) { const m = this.advisor?.mon(id); return !!m && (m.name === 'Klang' || m.name === 'Klinklang'); }
+  /** PP a move costs against this foe: Pressure makes every move aimed at it cost 2 (your own setup and Max Guard still cost 1). */
+  ppCost(mon: Mon, k: number, asMax: boolean) {
+    const foe = this.advisor?.mon(this.foe);
+    const mv = this.advisor?.move(mon.moves[k]);
+    if (!foe || !mv || foe.ability !== 'Pressure') return 1;
+    if (mv.cat === 'status' && asMax) return 1;
+    return ['user', 'users-field', 'user-and-allies', 'ally', 'user-or-ally', 'entire-field'].includes(mv.target) ? 1 : 2;
+  }
+  /** Who would normally Dynamax this turn: a person holding a full meter. Your own call follows the advice, so it is left to the screen. */
+  defaultDynamaxer(): number | null {
+    const d = this.dmx;
+    if (d.active || d.meter < 3) return null;
+    return d.holder !== 0 && this.members[d.holder]?.kind === 'human' ? d.holder : null;
   }
   giveItem(i: number, item: string | null) { this.mark(); this.members[i].item = item; }
 
@@ -200,17 +228,23 @@ export class Run {
    * You used move `k` this turn (as a Max Move if Dynamaxed, or if `dynamax` is set and the energy is yours).
    * Spends its PP, applies stat changes, and moves the turn and the Dynamax meter on.
    */
-  useMove(k: number, dynamax = false) {
+  useMove(k: number, dynamax = false) { this.takeTurn(k, dynamax ? 0 : this.defaultDynamaxer()); }
+  /**
+   * Commit the turn: you used move `k` (null if you couldn't move), and `who` Dynamaxed this turn (null = nobody new).
+   * Naming someone overrides the meter, for when the app lost track of whose turn it was.
+   */
+  takeTurn(k: number | null, who: number | null) {
     const a = this.advisor, me = this.members[0];
     const mon = a?.mon(me.mon);
-    if (!a || !mon) return;
+    if (!a) return;
     this.mark();
-    if (dynamax && this.dyn === 'available') this.dmx = { ...this.dmx, active: true, left: 3 };
+    if (who != null && !(this.dmx.active && this.dmx.holder === who)) this.dmx = { holder: who, meter: 3, active: true, left: 3 };
+    if (!mon || k == null) { this.tick(); return; }
     const asMax = this.dmx.active && this.dmx.holder === 0;
     const pp = me.pp ?? basePP(mon, a.d.moves);
     const left = pp.slice();
     const n = mon.moves[k];
-    if (left[k] > 0) left[k] -= 1;
+    if (left[k] > 0) left[k] = Math.max(0, left[k] - this.ppCost(mon, k, asMax));
     // a Leppa Berry gives 10 PP back to the first move that runs out, then it is gone
     if (left[k] === 0 && me.item === 'Leppa Berry') { left[k] = 10; me.item = null; }
     me.pp = left;
@@ -235,9 +269,8 @@ export class Run {
       d.left -= 1;
       if (d.left <= 0) { d.active = false; d.left = 0; d.meter = 0; d.holder = (d.holder + 1) % n; }
     } else if (d.meter >= 3) {
-      // the holder could Dynamax this turn: you tell the app when you do; people are assumed to; CPUs never do, so it passes on
-      if (d.holder !== 0 && this.members[d.holder]?.kind === 'human') { d.active = true; d.left = 2; }
-      else d.holder = (d.holder + 1) % n;
+      // the holder could have Dynamaxed this turn and didn't (that is set before the tick), so the energy passes on; CPUs never use it
+      d.holder = (d.holder + 1) % n;
     } else d.meter += 1;
     this.dmx = d;
   }
@@ -251,8 +284,37 @@ export class Run {
     for (const k of Object.keys(this.foeStages) as (keyof Stages)[]) if ((this.foeStages[k] ?? 0) > 0) f[k] = this.foeStages[k];
     this.foeStages = f;
     this.abilitiesOff = true;
+    this.foeStatus = null;
   }
-  setFoe(id: string | null) { this.foe = id; }
+  setFoe(id: string | null) { this.foe = id; this.twice = this.startsTwice(id); this.foeStatus = null; }
+  /** Anyone on the team swapped to the Pokémon just beaten (people choose; CPUs grab it at random if nobody does). */
+  // ---- the opening rental draft: whoever picks leaves the other two on offer, plus one new one
+  /** the next teammate (after you) who has no rental yet, or null when everyone has one */
+  draftNext(): number | null { const i = this.members.findIndex((m, k) => k > 0 && !m.mon); return i < 0 ? null : i; }
+  /** member `who` takes the rental in slot `slot`: it leaves the offer and that slot waits for the new one */
+  draftTake(slot: number, who: number) {
+    const id = this.startOptions[slot];
+    const m = this.members[who];
+    if (!id || !m) return;
+    m.mon = id; m.hp = 'full'; m.pp = null; m.turns = 0; m.status = null;
+    this.startOptions[slot] = null;
+  }
+  /** you take a rental, from the offer or not; if it was on offer, its slot empties for the next person */
+  draftMine(id: string) {
+    const slot = this.startOptions.indexOf(id);
+    if (slot >= 0) this.draftTake(slot, 0);
+    else { const m = this.members[0]; m.mon = id; m.hp = 'full'; m.pp = null; m.turns = 0; m.status = null; }
+  }
+
+  /** undo your pick: the rental goes back on offer in an empty slot */
+  draftUnpick() {
+    const id = this.members[0].mon;
+    this.members[0].mon = null;
+    const slot = this.startOptions.indexOf(null);
+    if (id && slot >= 0 && !this.startOptions.includes(id)) this.startOptions[slot] = id;
+  }
+
+  claimBy(i: number) { if (this.lastFoe) { this.swapIn(i, this.lastFoe); this.claimed = this.members[i].id; } }
 
   // ---- the route map
   addOption(f: number) { const st = this.route[f]; if (st.options.length < 3) st.options.push({ mon: null, type: null, event: null }); }
@@ -293,6 +355,8 @@ export class Run {
   defeated() {
     this.mark();
     this.lastFoe = this.foe;
+    if (this.foe) this.battled = [...this.battled, this.foe];
+    this.foeStatus = null; this.twice = false;
     this.tab = 'after'; this.fightDone = true;
     if (this.dmx.active) this.dmx = { ...this.dmx, active: false, left: 0, meter: 0, holder: (this.dmx.holder + 1) % this.members.length };
     this.turn = 1;
@@ -307,6 +371,7 @@ export class Run {
     const st = this.route[this.battle - 1];
     const o = st?.chosen != null ? st.options[st.chosen] : null;
     this.foe = this.battle >= 4 ? this.target : o?.mon ?? null;
+    this.twice = this.startsTwice(this.foe); this.foeStatus = null;
     this.next = this.battle >= 4 ? {} : { mon: o?.mon ?? null, type: o?.mon ? null : o?.type ?? null };
     this.fightDone = false;
     this.turn = 1;
@@ -319,7 +384,7 @@ export class Run {
     this.mark();
     const st = this.route[0];
     const o = st.chosen != null ? st.options[st.chosen] : null;
-    if (o?.mon) this.foe = o.mon;
+    if (o?.mon) this.setFoe(o.mon);
     this.tab = 'fight';
   }
   reset() {
@@ -327,7 +392,7 @@ export class Run {
     this.battle = 1; this.tab = 'start'; this.startOptions = [null, null, null]; this.next = {}; this.foe = null;
     this.turn = 1; this.dmx = freshMeter(); this.hearts = LIVES; this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
     this.lastFoe = null; this.scientist = null; this.route = emptyRoute(); this.fightDone = false; this.offeredItems = [];
-    this.eventDone = false; this.claimed = null;
+    this.eventDone = false; this.claimed = null; this.foeStatus = null; this.twice = false; this.battled = [];
     this.history = []; this.canUndo = false;
   }
 }

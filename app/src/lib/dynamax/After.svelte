@@ -4,6 +4,7 @@
   import TypeRank from './TypeRank.svelte';
   import Scientist from './Scientist.svelte';
   import ItemRank from './ItemRank.svelte';
+  import ShinyCheck from './ShinyCheck.svelte';
   import { displayName } from './calc';
   import { FORKS } from './types';
   import type { Run } from './run.svelte';
@@ -19,11 +20,11 @@
   const ev = $derived(run.pathEvent());
   const idx = (id: string) => run.members.findIndex((m) => m.id === id);
   const topIdx = $derived(claim?.top ? idx(claim.top.member.id) : -1);
-  function claimIt(i: number) { if (foe) { run.swapIn(i, foe.id); run.claimed = run.members[i].id; } }
+  function claimIt(i: number) { run.claimBy(i); }
 </script>
 
 {#if final}
-  <section class="dm-card"><h3>Run complete 🎉</h3><p class="dm-sub">Check each Pokémon’s summary for a shiny before you choose which one to keep. Tap “New run” at the top to start again.</p></section>
+  <ShinyCheck {run} />
 {:else}
   {#if foe && claim && run.claimed == null}
     <section class="dm-card" aria-live="polite">
@@ -35,14 +36,15 @@
       {:else if claim.verdict === 'pass'}
         <div class="dm-banner no"><b class="big">Keep what you have</b>Nobody’s Pokémon is clearly worse for what is coming.</div>
       {/if}
+      <div class="dm-note" style="margin:6px 0 4px"><b>Who swapped to it?</b> One tap, CPUs included (they grab it at random if no person does).</div>
       <div class="dm-row" style="gap:6px">
-        {#each claim.eligible as r (r.member.id)}
-          {@const i = idx(r.member.id)}
-          <button type="button" class="dm-btn {r === claim.top && claim.verdict === 'take' ? 'pri' : ''}" onclick={() => claimIt(i)}>{i === 0 ? 'I took it' : `${run.name(i)} took it`} ({r.gain >= 0 ? '+' : ''}{Math.round(r.gain)})</button>
+        {#each run.members as m, i (m.id)}
+          {@const r = claim.rows.find((x) => x.member.id === m.id)}
+          <button type="button" class="dm-btn sm {r && r === claim.top && claim.verdict === 'take' ? 'pri' : ''}" onclick={() => claimIt(i)}>{run.name(i)}{r && m.kind !== 'cpu' ? ` (${r.gain >= 0 ? '+' : ''}${Math.round(r.gain)})` : ''}</button>
         {/each}
-        <button type="button" class="dm-btn" onclick={() => (run.claimed = '')}>Nobody</button>
+        <button type="button" class="dm-btn sm" onclick={() => (run.claimed = '')}>Nobody</button>
       </div>
-      <p class="dm-note">A claimed Pokémon arrives with full HP and full PP.</p>
+      <p class="dm-note">The new Pokémon arrives with full HP and full PP.</p>
     </section>
   {:else if foe && run.claimed}
     <p class="dm-note" style="margin:10px 2px 0">{run.name(run.members.findIndex((m) => m.id === run.claimed))} took {displayName(foe)}.</p>

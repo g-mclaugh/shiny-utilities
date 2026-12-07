@@ -3,6 +3,7 @@
   import MonPicker from './MonPicker.svelte';
   import TypeChip from '#lib/components/TypeChip.svelte';
   import { displayName } from './calc';
+  import { spriteFile } from './types';
   import type { Advisor } from './advisor';
   let { advisor, type, onpick }: { advisor: Advisor; type: string | null; onpick: (id: string) => void } = $props();
   const list = $derived(type ? advisor.typePool(type).slice().sort((a, b) => displayName(a).localeCompare(displayName(b))) : []);
@@ -13,7 +14,7 @@
   <div class="grid" role="listbox" aria-label="Possible opponents">
     {#each list as m (m.id)}
       <button type="button" role="option" aria-selected="false" onclick={() => onpick(m.id)} title={displayName(m)}>
-        <Sprite file={`${m.dex}.png`} size={44} shiny={false} />
+        <Sprite file={spriteFile(m)} size={44} shiny={false} />
         <span>{displayName(m).replace(' (G-Max)', ' G')}</span>
       </button>
     {/each}

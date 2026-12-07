@@ -306,3 +306,44 @@ describe('first fork and hearts on the route', () => {
     expect(performance.now() - t).toBeLessThan(400);
   });
 });
+
+describe('round 3 advice', () => {
+  const jol = find('Jolteon');
+  it('a foe acting twice can knock you out where one hit could not', () => {
+    const foe = find('Kyogre');
+    const one = A.adviseBattle({ me: jol, hp: 'yellow', foe, turn: 1, dyn: 'unavailable', allies: 3, humans: 0 });
+    const two = A.adviseBattle({ me: jol, hp: 'yellow', foe, turn: 1, dyn: 'unavailable', allies: 3, humans: 0, twice: true });
+    expect(two.worst).toBeGreaterThan(one.worst);
+    expect(two.notes.join(' ')).toMatch(/twice/);
+  });
+  it('flags Pressure and halves the turns PP buys', () => {
+    const lugia = find('Lugia');
+    const adv = A.adviseBattle({ me: jol, hp: 'full', foe: lugia, turn: 1, dyn: 'unavailable', allies: 3, humans: 0 });
+    expect(adv.notes.join(' ')).toMatch(/Pressure/);
+    const low = A.ppOf(jol).map(() => 3);
+    expect(A.offense(jol, lugia, low)).toBeLessThanOrEqual(A.offense(jol, find('Kyogre'), low) * 10);
+  });
+  it('a burned or asleep foe hits softer; no status move on a foe that has one', () => {
+    const foe = find('Kyogre');
+    const a = A.adviseBattle({ me: jol, hp: 'full', foe, turn: 1, dyn: 'unavailable', allies: 3, humans: 0 });
+    const b = A.adviseBattle({ me: jol, hp: 'full', foe, turn: 1, dyn: 'unavailable', allies: 3, humans: 0, foeStatus: 'slp' });
+    expect(b.worst).toBeLessThan(a.worst);
+    const j = find('Jynx');
+    expect(A.supportOptions(j, foe, { allies: 3, humans: 0, foeStatus: 'par' }).some((x) => x.label === 'Sleep')).toBe(false);
+  });
+  it('Lum Berry ranks higher for a Pokémon with a status', () => {
+    const p = plan('Kyogre');
+    const ok = A.rankPool(jol.id, 1, p).rows.findIndex((r) => r.item === 'Lum Berry');
+    const par = A.rankPool(jol.id, 1, p, null, null, 'par').rows.findIndex((r) => r.item === 'Lum Berry');
+    expect(par).toBeLessThan(ok);
+  });
+});
+
+describe('forms', () => {
+  it('every form rental has its own sprite, not the base species art', async () => {
+    const { spriteFile } = await import('./types');
+    for (const m of d.rentals.filter((x) => x.form)) expect(spriteFile(m), m.id).not.toBe(`${m.dex}.png`);
+    const lyc = d.rentals.filter((x) => x.dex === 745).map(spriteFile);
+    expect(new Set(lyc).size).toBe(2);
+  });
+});
