@@ -4,6 +4,8 @@ import { JOHTO_KANTO } from './johto';
 import { KANTO_SEVII } from './kanto';
 import { HOENN } from './hoenn';
 import { UNOVA } from './unova';
+import { KALOS } from './kalos';
+import { ALOLA } from './alola';
 
 /** Games whose Locator view is a site-drawn region map (RegionWild). The All games search loads each of these files. */
 export const REGIONAL_GAMES: { id: string; title: string; file: string }[] = [
@@ -15,7 +17,11 @@ export const REGIONAL_GAMES: { id: string; title: string; file: string }[] = [
   { id: 'rse', title: 'Ruby / Sapphire / Emerald', file: 'data/rse_wild.json' },
   { id: 'gsc', title: 'Gold / Silver / Crystal', file: 'data/gsc_wild.json' },
   { id: 'bw', title: 'Black / White', file: 'data/bw_wild.json' },
-  { id: 'b2w2', title: 'Black 2 / White 2', file: 'data/b2w2_wild.json' }
+  { id: 'b2w2', title: 'Black 2 / White 2', file: 'data/b2w2_wild.json' },
+  { id: 'xy', title: 'X / Y', file: 'data/xy_wild.json' },
+  { id: 'oras', title: 'Omega Ruby / Alpha Sapphire', file: 'data/oras_wild.json' },
+  { id: 'sm', title: 'Sun / Moon', file: 'data/sm_wild.json' },
+  { id: 'usum', title: 'Ultra Sun / Ultra Moon', file: 'data/usum_wild.json' }
 ];
 
 const RATES = 'Rates are the encounter slot rates from the game data (PokeAPI).';
@@ -34,5 +40,17 @@ export const POKEAPI_GAMES: Record<string, { spec: SchematicSpec; tag: string; s
     'Rustling grass, dust clouds, bridge shadows and rippling water are the shaking spots; they hold rarer Pokémon. Places only in Black 2 / White 2 show greyed.'] },
   b2w2: { spec: UNOVA, tag: 'wild Pokémon across Unova', start: 'route19', notes: [
     RATES, 'Some routes change with the season (spring, summer, autumn, winter); those list each season separately.',
-    'Hidden Grottoes hold one Pokémon at a time, picked from the listed ones. Places only in Black / White show greyed.'] }
+    'Hidden Grottoes hold one Pokémon at a time, picked from the listed ones. Places only in Black / White show greyed.'] },
+  xy: { spec: KALOS, tag: 'wild Pokémon across Kalos', start: 'route2', notes: [
+    RATES, 'Hordes are groups of five of the same Pokémon (Sweet Scent works on them); each one gets its own shiny roll.',
+    'The Friend Safari in Kiloude City depends on your friends\' 3DS codes, so it shows no rates. The roaming bird (Articuno, Zapdos or Moltres, by your starter) is under "Roaming Kalos".'] },
+  oras: { spec: HOENN, tag: 'wild Pokémon across Hoenn', start: 'route101', notes: [
+    RATES, 'The DexNav can also search for these Pokémon, and chaining it raises the shiny odds.',
+    'Mirage Spots, Sea Mauville and other places reached by Soaring or diving are in the list only.'] },
+  sm: { spec: ALOLA, tag: 'wild Pokémon across Alola', start: 'route1', notes: [
+    'Rates are the slot rates from the game data (PokeAPI). Where those tables do not add up to 100%, which is common for Sun / Moon, the Pokémon are listed without a rate.',
+    'SOS calls (a wild Pokémon calling an ally) have no fixed rates here; chaining them raises the shiny odds.', 'Places off the four islands (Aether Paradise, Poké Pelago) are in the list only.'] },
+  usum: { spec: ALOLA, tag: 'wild Pokémon across Alola', start: 'route1', notes: [
+    'Rates are the slot rates from the game data (PokeAPI). Where those tables do not add up to 100%, which is common for Ultra Sun / Ultra Moon, the Pokémon are listed without a rate.',
+    'SOS calls (a wild Pokémon calling an ally) have no fixed rates here; chaining them raises the shiny odds.', 'Ultra Space, Ultra Megalopolis and Team Rocket\'s Castle are in the list only.'] }
 };
