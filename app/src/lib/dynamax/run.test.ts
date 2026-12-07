@@ -170,6 +170,18 @@ describe('round 3', () => {
     expect(r.members[2].mon).toBe(find('Vaporeon').id);
     expect(r.battled).toEqual([find('Vaporeon').id]);
   });
+  it('the shiny check lists only the Pokémon fought, not the team', () => {
+    const r = solo();
+    r.members[1].mon = find('Ivysaur').id;
+    r.setFoe(find('Vaporeon').id);
+    r.defeated();
+    r.claimBy(0);
+    r.setFoe(r.target!);
+    r.defeated();
+    expect(r.fought()).toEqual([find('Vaporeon').id, r.target]);
+    expect(r.fought()).not.toContain(find('Ivysaur').id);
+    expect(r.fought()).not.toContain(find('Jolteon').id);
+  });
   it('statuses are cured by berries and Klinklang acts twice from the start', () => {
     const r = solo();
     r.setStatus(0, 'par');

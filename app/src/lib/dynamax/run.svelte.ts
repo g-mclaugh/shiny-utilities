@@ -351,6 +351,9 @@ export class Run {
     return st?.chosen != null ? st.options[st.chosen]?.event ?? null : null;
   }
 
+  /** The Pokémon actually fought this run, in order (the boss last), each once. Your team's rentals are not included. */
+  fought(): string[] { return [...new Set(this.battled)]; }
+
   /** The foe is down: move to the after-fight step. A Dynamax still going ends with the fight. */
   defeated() {
     this.mark();
