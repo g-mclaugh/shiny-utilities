@@ -7,7 +7,7 @@
   const adv = $derived(run.advisor!);
   const plan = $derived(run.plan());
   // Every item in the Backpacker's pool, ranked per person: just find the highest one of the five on screen.
-  const people = $derived(plan ? run.members.map((m, i) => ({ m, i })).filter((x) => x.m.mon && x.m.kind !== 'cpu').map((x) => ({ ...x, r: adv.rankPool(x.m.mon!, HP_FRAC[x.m.hp], plan, x.m.item, adv.memberPP(x.m)) })) : []);
+  const people = $derived(plan ? run.members.map((m, i) => ({ m, i })).filter((x) => x.m.mon && x.m.kind !== 'cpu').map((x) => ({ ...x, r: adv.rankPool(x.m.mon!, HP_FRAC[x.m.hp], plan, x.m.item, adv.memberPP(x.m), x.m.status) })) : []);
   let other = $state(false);
   const extra = $derived(run.offeredItems.filter((n) => !POOL_NAMES.includes(n)));
   const extraAdvice = $derived(plan && extra.length ? people.map((p) => ({ ...p, x: adv.adviseItems(p.m.mon!, HP_FRAC[p.m.hp], extra, plan, p.m.item, adv.memberPP(p.m)) })) : []);

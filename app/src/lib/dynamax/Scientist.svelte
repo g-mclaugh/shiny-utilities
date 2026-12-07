@@ -24,12 +24,12 @@
       <span><b>{run.name(i)}</b> <span class="dm-note">{displayName(r.cur)}{r.member.kind === 'cpu' ? ' · CPU' : ''}</span></span>
       <span class="dm-row" style="gap:4px">
         <span class="dm-pill" class:good={r.better >= 0.6} class:bad={r.better < 0.45}>{Math.round(r.better * 100)}%</span>
-        {#if r.member.kind !== 'cpu'}<button type="button" class="dm-btn sm" onclick={() => (got = got === i ? null : i)}>{i === 0 ? 'I traded' : 'Traded'}</button>{/if}
+        <button type="button" class="dm-btn sm" onclick={() => (got = got === i ? null : i)}>{i === 0 ? 'I traded' : 'Traded'}</button>
       </span>
     </div>
     {#if got === i}
       <MonPicker advisor={adv} value={null} onpick={(id) => { if (id) { run.swapIn(i, id); got = null; run.eventDone = true; } }} placeholder="What did they get?" />
     {/if}
   {/each}
-  <p class="dm-note">You only see the rental after agreeing, and only one person can trade per scientist. The percentage is the share of rentals that would beat what each person has now (HP and PP included).</p>
+  <p class="dm-note">Tap “Traded” for whoever swapped (a CPU too, if nobody else took it). You only see the rental after agreeing, and only one person can trade per scientist. The percentage is the share of rentals that would beat what each person has now (HP and PP included).</p>
 {/if}

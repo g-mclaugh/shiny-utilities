@@ -5,6 +5,7 @@
   import TypeRank from './TypeRank.svelte';
   import Sprite from '#lib/components/Sprite.svelte';
   import { displayName } from './calc';
+  import { spriteFile } from './types';
   import type { Run } from './run.svelte';
   let { run }: { run: Run } = $props();
   const adv = $derived(run.advisor!);
@@ -27,7 +28,7 @@
     {#if top.length}
       <div class="tops">
         {#each top as t, i (t.mon.id)}
-          <button type="button" class="tp" onclick={() => choose(t.mon.id)} title={displayName(t.mon)}><Sprite file={`${t.mon.dex}.png`} size={40} shiny={false} /><span>{i + 1}. {displayName(t.mon).replace(' (G-Max)', ' G')}</span></button>
+          <button type="button" class="tp" onclick={() => choose(t.mon.id)} title={displayName(t.mon)}><Sprite file={spriteFile(t.mon)} size={40} shiny={false} /><span>{i + 1}. {displayName(t.mon).replace(' (G-Max)', ' G')}</span></button>
         {/each}
       </div>
     {/if}

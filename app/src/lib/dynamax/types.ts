@@ -81,7 +81,21 @@ export interface Member {
   pp?: number[] | null;
   /** turns fought with the current Pokémon, used to guess how much PP a teammate has spent */
   turns?: number;
+  /** a non-volatile status condition, if any */
+  status?: Status | null;
 }
+
+/** Non-volatile status conditions. Berries cure them; the boss's shockwave cures its own. */
+export type Status = 'brn' | 'par' | 'psn' | 'slp' | 'frz';
+export const STATUSES: [Status, string, string][] = [['brn', 'BRN', '#f97316'], ['par', 'PAR', '#eab308'], ['psn', 'PSN', '#a855f7'], ['slp', 'SLP', '#94a3b8'], ['frz', 'FRZ', '#38bdf8']];
+
+/** PokeAPI ids for the regional and other forms among the rentals, so their sprites (normal and shiny) show the right form. */
+export const FORM_SPRITE: Record<string, string> = {
+  '026-a': '10100', '028-a': '10102', '051-a': '10106', '053-a': '10108', '105-a': '10115', '110-g': '10167', '122-g': '10168',
+  '264-g': '10175', '618-g': '10180', '745-m': '10126', '550-b': '10016', '423-e': '423-east'
+};
+/** The sprite file for a rental or boss (Gigantamax rentals look like the normal form once caught). */
+export const spriteFile = (m: { id: string; dex: number }) => `${FORM_SPRITE[m.id] ?? m.dex}.png`;
 
 /** Stat stages (-6 to +6) from setup moves and Max Moves. The boss's shockwave can wipe them. */
 export type StageKey = 'atk' | 'def' | 'spa' | 'spd' | 'spe';
