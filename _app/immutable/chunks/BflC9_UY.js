@@ -1,1 +1,0 @@
-import{I as e,P as t,R as n,S as r,Y as i,lt as a,rt as o,ut as s}from"./CRRxjtiy.js";import{t as c}from"./CkGgKbke.js";var l=n(`<span class="tchip"> </span>`);function u(n,u){s(u,!0);var d=l(),f=i(d,!0);o(()=>{r(d,`background:${c[u.t]??``}`),t(f,u.t)}),e(n,d),a()}export{u as t};

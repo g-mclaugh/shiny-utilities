@@ -10,7 +10,7 @@
 </script>
 
 {#if list.length}
-  <div class="dm-row" style="gap:6px;margin-bottom:6px"><span class="dm-note">Tap it:</span><TypeChip t={type!} /><span class="dm-note">{list.length} possible</span></div>
+  <div class="dm-row" style="gap:6px;margin-bottom:6px"><span class="dm-note">Tap it:</span><TypeChip t={type!} icon /><span class="dm-note">{list.length} possible</span></div>
   <div class="grid" role="listbox" aria-label="Possible opponents">
     {#each list as m (m.id)}
       <button type="button" role="option" aria-selected="false" onclick={() => onpick(m.id)} title={displayName(m)}>

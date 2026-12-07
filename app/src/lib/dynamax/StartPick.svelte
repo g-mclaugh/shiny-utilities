@@ -29,7 +29,7 @@
     {#if top.length}
       <div class="tops">
         {#each top as t, i (t.mon.id)}
-          <button type="button" class="tp" onclick={() => choose(t.mon.id)} title={displayName(t.mon)}><Sprite file={spriteFile(t.mon)} size={40} shiny={false} /><span>{i + 1}. {displayName(t.mon).replace(' (G-Max)', ' G')}</span></button>
+          <button type="button" class="tile" onclick={() => choose(t.mon.id)} title={displayName(t.mon)}><i class="n">{i + 1}</i><Sprite file={spriteFile(t.mon)} size={44} shiny={false} /><span class="nm">{t.mon.form ? `${t.mon.form} ` : ''}{t.mon.name}</span>{#if t.mon.gmax}<b class="gx">G-Max</b>{/if}</button>
         {/each}
       </div>
     {/if}
@@ -87,9 +87,12 @@
 {/if}
 
 <style>
-  .tops { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 4px; }
-  .tp { all: unset; cursor: pointer; display: flex; align-items: center; gap: 2px; padding: 2px 4px; border-radius: 8px; border: 1px solid var(--line); background: #121a2c; }
-  .tp span { font-size: 11px; line-height: 1.1; }
+  /* a tile per rental: rank badge, sprite, then the full name under it, so long names never clip */
+  .tops { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 4px; }
+  .tile { all: unset; cursor: pointer; position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 2px 5px; border-radius: 8px; border: 1px solid var(--line); background: #121a2c; min-width: 0; text-align: center; }
+  .tile .n { position: absolute; top: 2px; left: 4px; font-style: normal; font-size: 10px; font-weight: 700; color: var(--muted, #9aa); }
+  .tile .nm { font-size: 11px; line-height: 1.15; overflow-wrap: anywhere; max-width: 100%; }
+  .tile .gx { font-size: 9px; font-weight: 700; line-height: 1; padding: 1px 4px; border-radius: 4px; background: #c0284a; color: #fff; }
   .opt { display: flex; flex-direction: column; gap: 4px; }
   .took { all: unset; cursor: pointer; align-self: flex-start; font-size: 13px; padding: 6px 10px; min-height: 32px; box-sizing: border-box; border-radius: 8px; border: 1px dashed var(--line); color: var(--muted, #9aa); }
   .go { width: 100%; margin-top: 12px; padding: 12px; font-size: 16px; }
