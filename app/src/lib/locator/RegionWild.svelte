@@ -18,10 +18,16 @@
    * The Locator view for a game whose map is a region of routes, towns and dungeons, drawn by the site (SchematicMap)
    * from the shared regional format (lib/regional/wild.ts). One instance per game.
    */
-  let { game, file, spec, title, tag, blurb, start, more }: {
+  let { game, file, spec, title, tag, blurb, start, more, missing = 'It may be a gift, trade, evolution or fixed encounter.', mapNote = '', legend = 'Lines are routes (dashed blue: at sea), squares towns, dots caves and other places.' }: {
     game: string; file: string; spec: SchematicSpec; title: string; tag: string; blurb: string;
     /** the place opened first */
     start: string; more?: Snippet;
+    /** said after "Not listed as a wild Pokémon" when a search finds nothing */
+    missing?: string;
+    /** extra sentence under the map */
+    mapNote?: string;
+    /** what the map's shapes mean */
+    legend?: string;
   } = $props();
 
   let data = $state<RegionalData | null>(null);
@@ -69,7 +75,7 @@
   {/snippet}
 
   {#snippet results()}
-    {#if query.trim() && !found.length}<div class="mut">Not listed as a wild Pokémon in {both ? 'either game' : 'this game'}. It may be a gift, trade, evolution or Grand Underground spawn.</div>{/if}
+    {#if query.trim() && !found.length}<div class="mut">Not listed as a wild Pokémon in {both && data && data.versions.length > 1 ? 'either game' : 'this game'}. {missing}</div>{/if}
     {#each found as f (f.mon)}
       <div class="hit">
         <Sprite file={f.file} size={44} shiny={false} />
@@ -81,7 +87,7 @@
               {@const v = verOf(data!, h.v)}
               <li>
                 <button class="lnk" onclick={() => open(h.place.id)}>{h.place.name}</button>{#if h.part && h.part !== 'Main Area'} <span class="mut">({h.part})</span>{/if}
-                · {h.method} · <b>{rateText(h.rate)}</b> · Lv {levelText(h.lo, h.hi)}{#if both && v} <VersionTag {v} only />{/if}
+                · {h.method}{#if h.rate !== null} · <b>{rateText(h.rate)}</b>{/if} · Lv {levelText(h.lo, h.hi)}{#if both && v} <VersionTag {v} only />{/if}
               </li>
             {/each}
           </ul>
@@ -92,7 +98,7 @@
 
   {#snippet map()}
     <SchematicMap {spec} {selected} {lit} {active} onpick={open} />
-    <div class="mut" style="margin-top:6px">Lines are routes (dashed blue: at sea), squares towns, dots caves and other places. Gold has your search; grey has no wild Pokémon. Drawn by this site, not to scale.</div>
+    <div class="mut" style="margin-top:6px">{legend} Gold has your search; grey has no wild Pokémon. Drawn by this site, not to scale.{mapNote ? ` ${mapNote}` : ''}</div>
   {/snippet}
 
   {#snippet picker()}
