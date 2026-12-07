@@ -27,12 +27,23 @@
   const label = (ids: string[]) => ids.map((i) => names[i] ?? i).join(' · ');
   const img = $derived(isl ? `assets/maps/alola-${isl}.png` : `assets/maps/alola-${game}.png`);
   const size = $derived(isl ? [320, 240] : [400, 240]);
+  /** an island view is cropped to its areas (the rest of the frame is sea), kept at 4:3 */
+  const view = $derived.by(() => {
+    if (!isl) return `0 0 ${size[0]} ${size[1]}`;
+    const xs: number[] = [], ys: number[] = [];
+    for (const r of regions) for (const q of r.pts.split(' ')) { const [x, y] = q.split(',').map(Number); xs.push(x); ys.push(y); }
+    let w = Math.max(...xs) - Math.min(...xs) + 24, h = Math.max(...ys) - Math.min(...ys) + 24;
+    if (w / h > 4 / 3) h = (w * 3) / 4; else w = (h * 4) / 3;
+    const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+    const x = Math.min(320 - w, Math.max(0, cx - w / 2)), y = Math.min(240 - h, Math.max(0, cy - h / 2));
+    return `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`;
+  });
 </script>
 
 {#if isl}<div class="bar"><button class="chip" type="button" onclick={() => (isl = null)}>← Whole map</button>
   {#each ISLES as [k, n] (k)}<button class="chip" class:on={k === isl} class:lit={islandLit(k)} type="button" onclick={() => (isl = k)}>{n}</button>{/each}</div>{/if}
 <div class="wrap">
-  <svg viewBox="0 0 {size[0]} {size[1]}" role="group" aria-label="Alola map">
+  <svg viewBox={view} role="group" aria-label="Alola map">
     <image href={asset(img)} x="0" y="0" width={size[0]} height={size[1]} />
     {#if isl}
       {#each regions as r, i (i)}
