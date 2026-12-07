@@ -8,56 +8,82 @@
   import Fight from '#lib/dynamax/Fight.svelte';
   import After from '#lib/dynamax/After.svelte';
   import RouteMap from '#lib/dynamax/RouteMap.svelte';
+  import StatusBar from '#lib/dynamax/StatusBar.svelte';
 
   const run = new Run();
   onMount(() => { run.init(); });
   $effect(() => { run.save(); });
   let confirmReset = $state(false);
-  const tabs = [['start', '1 · Pick'], ['fight', '2 · Fight'], ['after', '3 · After'], ['route', 'Route map']] as const;
+  let setup = $state(false);
+  const tabs = [['start', 'Pick'], ['fight', 'Fight'], ['after', 'After'], ['route', 'Map']] as const;
+  // once a run is under way the setup card folds into one line, so the fight fits on a phone screen
+  const started = $derived(!!run.me.mon && (run.tab !== 'start' || run.battle > 1));
   function reset() {
     if (!confirmReset) { confirmReset = true; setTimeout(() => (confirmReset = false), 4000); return; }
-    confirmReset = false; run.reset();
+    confirmReset = false; run.reset(); setup = false;
   }
 </script>
 
 <svelte:head><title>Dynamax Adventures · Shiny Utilities</title></svelte:head>
 <div class="page">
-  <h1 style="font-size:20px">Dynamax Adventures <span class="tag">which rental to take, what to use, and who should swap</span></h1>
-  <p class="sub">Aim: beat all three regular fights and the legendary at the end, for four shiny rolls. Choose your target and group, then tell the app what you see. It suggests the pick, your move, and whether to Dynamax, claim or trade. Saved in this browser.</p>
+  {#if !started}
+    <h1 style="font-size:20px">Dynamax Adventures <span class="tag">what to pick, use, claim and take</span></h1>
+    <p class="sub">Aim: beat three regular fights and the legendary, for four shiny rolls. Set your target and group before you start; during the run it is one tap per turn. Saved in this browser.</p>
+  {/if}
 
   {#if run.error}
     <div class="dm-banner no">{run.error}</div>
   {:else if !run.advisor}
     <p class="note">Loading Pokémon data…</p>
   {:else}
-    <section class="dm-card">
-      <h3>Your run</h3>
-      <div class="dm-note" style="margin-bottom:6px">Final boss you are going for</div>
-      <MonPicker advisor={run.advisor} value={run.target || null} onpick={(id) => (run.target = id ?? '')} placeholder="Legendary or Ultra Beast…" pool="bosses" />
-      <div class="dm-row" style="margin-top:12px">
-        <span class="dm-note">Group size</span>
-        <span class="dm-row" style="gap:4px" role="group" aria-label="Group size">
-          {#each [1, 2, 3, 4] as n}<button type="button" class="dm-btn sm" class:on={run.members.length === n} aria-pressed={run.members.length === n} onclick={() => run.setSize(n)}>{n === 1 ? 'Solo' : n}</button>{/each}
-        </span>
-        <button type="button" class="dm-btn sm" style="margin-left:auto" onclick={reset}>{confirmReset ? 'Tap again to clear this run' : 'New run'}</button>
+    {#if !started || setup}
+      <section class="dm-card">
+        <h3>Your run</h3>
+        <div class="dm-note" style="margin-bottom:6px">Final boss you are going for</div>
+        <MonPicker advisor={run.advisor} value={run.target || null} onpick={(id) => (run.target = id ?? '')} placeholder="Legendary or Ultra Beast…" pool="bosses" />
+        <div class="dm-row" style="margin-top:12px">
+          <span class="dm-note">Group size</span>
+          <span class="dm-row" style="gap:4px" role="group" aria-label="Group size">
+            {#each [1, 2, 3, 4] as n}<button type="button" class="dm-btn sm" class:on={run.members.length === n} aria-pressed={run.members.length === n} onclick={() => run.setSize(n)}>{n === 1 ? 'Solo' : n}</button>{/each}
+          </span>
+          <button type="button" class="dm-btn sm" style="margin-left:auto" onclick={reset}>{confirmReset ? 'Tap again to clear this run' : 'New run'}</button>
+        </div>
+        {#if run.boss}
+          <p class="dm-note" style="margin:10px 0 0">{run.boss.name} is Lv {run.boss.level} and knows {run.boss.moves.join(', ')}. Ability: {run.boss.ability}.</p>
+        {/if}
+        {#if started}<button type="button" class="dm-btn sm" style="margin-top:8px" onclick={() => (setup = false)}>Done</button>{/if}
+      </section>
+    {:else}
+      <div class="dm-row mini">
+        <span class="dm-note">vs <b>{run.boss?.name ?? '?'}</b> · {run.members.length === 1 ? 'solo' : `${run.members.length} players`}</span>
+        <button type="button" class="dm-btn sm" onclick={() => (setup = true)}>Setup</button>
+        <button type="button" class="dm-btn sm" onclick={reset}>{confirmReset ? 'Tap again to clear' : 'New run'}</button>
       </div>
-      {#if run.boss}
-        <p class="dm-note" style="margin:10px 0 0">{run.boss.name} is Lv {run.boss.level} and knows {run.boss.moves.join(', ')}. Ability: {run.boss.ability}.</p>
-      {/if}
-    </section>
+    {/if}
 
     {#if run.boss}
-      {#if run.tab === 'after'}<TeamCard {run} />{/if}
+      {#if started}<StatusBar {run} />{/if}
       <div class="dm-tabs" role="tablist" aria-label="Run step">
         {#each tabs as [k, l]}<button type="button" role="tab" aria-selected={run.tab === k} class="dm-btn" class:on={run.tab === k} onclick={() => (run.tab = k)}>{l}</button>{/each}
       </div>
       {#if run.tab === 'start'}<StartPick {run} />{:else if run.tab === 'fight'}<Fight {run} />{:else if run.tab === 'after'}<After {run} />{:else}<RouteMap {run} />{/if}
-      {#if run.tab !== 'after'}<TeamCard {run} />{/if}
+
+      {#if run.tab === 'start' || run.tab === 'route'}
+        <TeamCard {run} />
+      {:else}
+        <details class="dm-card team"><summary>Your team, items and PP</summary><TeamCard {run} /></details>
+      {/if}
 
       <section class="dm-card">
         <h3>How it works</h3>
-        <p class="dm-note" style="margin:0">Levels, abilities and movesets come from Serebii; base stats and move data from PokeAPI. Rentals have random IVs and natures every run, so the advice compares types, moves and base stats rather than exact numbers. Dynamax rotates between players each fight, a run ends after 10 turns in one fight or when your team is knocked out, and you can catch each defeated Pokémon to swap into it. These are estimates, not a simulation: when the game shows you something the advisor doesn’t know, trust the game.</p>
+        <p class="dm-note" style="margin:0">Levels, abilities and movesets come from Serebii; base stats and move data from PokeAPI; the Backpacker’s 23-item pool from Angnix’s Dynamax Adventure guide on GameFAQs. Rentals have random IVs and natures every run, so the advice compares types, moves and base stats rather than exact numbers. The team shares 4 hearts for the whole run (each faint costs one; the Pokémon is back at full HP next turn), PP never refills between fights, the Dynamax energy goes round the team in order and carries over between fights, and a fight is lost after 10 turns. Bosses can send out a shockwave that wipes stat changes and switches off most abilities. These are estimates, not a simulation: when the game shows you something the advisor doesn’t know, trust the game.</p>
       </section>
     {/if}
   {/if}
 </div>
+
+<style>
+  .mini { margin-top: 6px; justify-content: space-between; }
+  .team summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+  .team :global(.dm-card) { border: 0; padding: 0; margin: 8px 0 0; background: none; }
+</style>

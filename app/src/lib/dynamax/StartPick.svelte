@@ -1,7 +1,10 @@
 <script lang="ts">
   import MonPicker from './MonPicker.svelte';
   import MonBadge from './MonBadge.svelte';
-  import NextBox from './NextBox.svelte';
+  import Fork from './Fork.svelte';
+  import TypeRank from './TypeRank.svelte';
+  import Sprite from '#lib/components/Sprite.svelte';
+  import { displayName } from './calc';
   import type { Run } from './run.svelte';
   let { run }: { run: Run } = $props();
   const adv = $derived(run.advisor!);
@@ -9,39 +12,63 @@
   const ids = $derived(run.startOptions.filter((x): x is string => !!x));
   const ranked = $derived(plan && ids.length ? adv.rankPicks(ids, plan) : []);
   const best = $derived(ranked[0]?.value ?? 0);
+  const top = $derived(plan ? adv.topRentals({ ...plan, next: {} }, 15) : []);
+  const map = $derived(plan ? adv.adviseMap({ stages: run.route, battle: 1, fightDone: false, team: run.members, plan, hearts: run.hearts }) : null);
+  const picked = $derived(!!run.me.mon);
   function choose(id: string) {
-    run.members[0].mon = id; run.members[0].hp = 'full';
-    run.tab = 'fight';
+    run.members[0].mon = id; run.members[0].hp = 'full'; run.members[0].pp = null; run.members[0].turns = 0;
   }
 </script>
 
-<section class="dm-card">
-  <h3>1 · Pick your starting Pokémon</h3>
-  <p class="dm-sub">Enter the three you are offered. The pick is timed, so type fast: only the first few letters are needed.</p>
-  <div class="dm-grid">
-    {#each run.startOptions as o, i}
-      <MonPicker advisor={adv} value={o} onpick={(id) => (run.startOptions[i] = id)} placeholder={`Option ${i + 1}…`} />
-    {/each}
-  </div>
-  <div style="margin-top:12px"><NextBox advisor={adv} next={run.next} onchange={(n) => (run.next = n)} /></div>
-</section>
-
-{#if ranked.length}
-  <section class="dm-card" aria-live="polite">
-    <h3>Suggested pick</h3>
-    {#each ranked as r, i (r.id)}
-      <div class="dm-banner" class:go={i === 0}>
-        <div class="dm-row" style="justify-content:space-between;flex-wrap:nowrap;gap:10px">
-          <MonBadge mon={r.mon} size={52} />
-          <div style="text-align:right;flex:none">
-            {#if i === 0}<span class="dm-pill good">Best pick</span>{:else}<span class="dm-pill">#{i + 1}</span>{/if}
-            <div class="dm-note" style="margin-top:4px">score {Math.round(r.value)}{i > 0 && best ? ` (${Math.round(best - r.value)} behind)` : ''}</div>
-          </div>
-        </div>
-        <ul class="dm-why">{#each r.reasons as w}<li>{w}</li>{/each}</ul>
-        <button type="button" class="dm-btn sm" style="margin-top:8px" onclick={() => choose(r.id)}>I took {r.mon.name}</button>
+{#if !picked}
+  <section class="dm-card">
+    <h3>1 · Pick your rental</h3>
+    <p class="dm-sub">Fastest: look for one of these in the three on offer (best first for this boss). Or type the first letters of each option below.</p>
+    {#if top.length}
+      <div class="tops">
+        {#each top as t, i (t.mon.id)}
+          <button type="button" class="tp" onclick={() => choose(t.mon.id)} title={displayName(t.mon)}><Sprite file={`${t.mon.dex}.png`} size={40} shiny={false} /><span>{i + 1}. {displayName(t.mon).replace(' (G-Max)', ' G')}</span></button>
+        {/each}
       </div>
-    {/each}
-    <p class="dm-note">Scores weigh the final boss, the next regular opponent if you entered it, and how the Pokémon does against everything the first three fights could throw at you. IVs and natures are random every run, so these are estimates from base stats, types and moves.</p>
+    {/if}
+    <div class="dm-grid" style="margin-top:10px">
+      {#each run.startOptions as o, i}
+        <MonPicker advisor={adv} value={o} onpick={(id) => (run.startOptions[i] = id)} placeholder={`Option ${i + 1}…`} />
+      {/each}
+    </div>
   </section>
+
+  {#if ranked.length}
+    <section class="dm-card" aria-live="polite">
+      {#each ranked as r, i (r.id)}
+        <div class="dm-banner" class:go={i === 0}>
+          <div class="dm-row" style="justify-content:space-between;flex-wrap:nowrap;gap:10px">
+            <MonBadge mon={r.mon} size={44} />
+            <button type="button" class="dm-btn {i === 0 ? 'pri' : 'sm'}" onclick={() => choose(r.id)}>{i === 0 ? 'Take (best)' : `Take · ${Math.round(best - r.value)} behind`}</button>
+          </div>
+          {#if i === 0}<ul class="dm-why">{#each r.reasons as w}<li>{w}</li>{/each}</ul>{/if}
+        </div>
+      {/each}
+    </section>
+  {/if}
+{:else}
+  <section class="dm-card">
+    <div class="dm-row" style="justify-content:space-between;flex-wrap:nowrap">
+      <MonBadge mon={adv.mon(run.me.mon)!} size={40} sub="Your rental" />
+      <button type="button" class="dm-btn sm" onclick={() => (run.members[0].mon = null)}>Change</button>
+    </div>
+  </section>
+  <section class="dm-card">
+    <h3>2 · Choose the first path</h3>
+    <TypeRank {run} />
+    <Fork {run} f={0} {map} canTake={true} />
+  </section>
+  <button type="button" class="dm-btn pri go" onclick={() => run.startFight()}>Start fight 1 →</button>
 {/if}
+
+<style>
+  .tops { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 4px; }
+  .tp { all: unset; cursor: pointer; display: flex; align-items: center; gap: 2px; padding: 2px 4px; border-radius: 8px; border: 1px solid var(--line); background: #121a2c; }
+  .tp span { font-size: 11px; line-height: 1.1; }
+  .go { width: 100%; margin-top: 12px; padding: 12px; font-size: 16px; }
+</style>
