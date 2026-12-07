@@ -18,7 +18,7 @@
    * The Locator view for a game whose map is a region of routes, towns and dungeons, drawn by the site (SchematicMap)
    * from the shared regional format (lib/regional/wild.ts). One instance per game.
    */
-  let { game, file, spec, title, tag, blurb, start, more, missing = 'It may be a gift, trade, evolution or fixed encounter.', mapNote = '', legend = 'Lines are routes (dashed blue: at sea), squares towns, dots caves and other places.' }: {
+  let { game, file, spec, title, tag, blurb, start, more, missing = 'It may be a gift, trade, evolution or fixed encounter.', mapNote = '', legend = 'Orange roads are routes (light blue lanes are sea routes), red squares are towns, green squares caves and other places.' }: {
     game: string; file: string; spec: SchematicSpec; title: string; tag: string; blurb: string;
     /** the place opened first */
     start: string; more?: Snippet;
@@ -98,7 +98,7 @@
 
   {#snippet map()}
     <SchematicMap {spec} {selected} {lit} {active} onpick={open} />
-    <div class="mut" style="margin-top:6px">{legend} Gold has your search; grey has no wild Pokémon. Drawn by this site, not to scale.{mapNote ? ` ${mapNote}` : ''}</div>
+    <div class="mut" style="margin-top:6px">{legend} Gold has your search; faded ones have no wild Pokémon. Drawn by this site in the style of the in-game town map, not to scale.{mapNote ? ` ${mapNote}` : ''}</div>
   {/snippet}
 
   {#snippet picker()}

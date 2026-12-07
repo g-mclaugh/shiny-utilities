@@ -8,7 +8,7 @@ const zone = (n: number, x: number, y: number): SchemPlace => ({ id: `wildzone${
  */
 export const LUMIOSE: SchematicSpec = {
   name: 'Lumiose City map',
-  w: 144, h: 144,
+  w: 144, h: 144, city: true,
   decor: {
     circles: [{ c: [72, 72], r: 69, cls: 'wall' }, { c: [72, 72], r: 46 }, { c: [72, 72], r: 22 }, { c: [72, 72], r: 3, cls: 'ring' }],
     labels: [{ at: [72, 67], text: 'PRISM TOWER' }]

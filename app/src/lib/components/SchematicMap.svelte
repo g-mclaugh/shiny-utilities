@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { lineMid, points, routeShort, type SchematicSpec, type SchemPlace } from '#lib/regional/schematic';
+  import { lineMid, points, routeShort, pixelTerrain, type SchematicSpec, type SchemPlace } from '#lib/regional/schematic';
   /**
-   * A region map drawn by the site (no map art): routes are lines, towns squares, caves and other places dots.
+   * A region map drawn by the site in the style of the games' pixel town maps (no copied map art): sea and a land mass
+   * around the places, routes as road bands, towns as red squares, caves and other places as green squares.
    * `active` places have spawns and can be picked; `lit` ones match the search (gold); `selected` is the open place.
    * Zoom with the buttons or Ctrl + scroll, drag to move once zoomed. Place names show when zoomed in, or for lit and selected places.
    */
@@ -51,6 +52,7 @@
   $effect(() => { const el = svgEl; if (!el) return; el.addEventListener('wheel', onwheel, { passive: false }); return () => el.removeEventListener('wheel', onwheel); });
 
   const lines = $derived(spec.places.filter((p) => p.line));
+  const terrain = $derived(Object.entries(pixelTerrain(spec)));
   const dots = $derived(spec.places.filter((p) => p.at));
   const can = (p: SchemPlace) => active.has(p.id);
   const pick = (p: SchemPlace) => { if (can(p)) onpick(p.id); };
@@ -65,9 +67,12 @@
   <button class="chip" type="button" onclick={() => (vb = null)} disabled={!vb}>Whole map</button>
   <span class="mut hint">Zoom in to see every place name{vb ? '; drag to move' : ''}.</span>
 </div>
-<div class="wrap">
+<div class="wrap" class:city={spec.city}>
   <svg bind:this={svgEl} viewBox={shown.join(' ')} role="group" aria-label={spec.name} class:grab={!!vb} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onclickcapture={swallow}>
     <rect x="0" y="0" width={spec.w} height={spec.h} class="bg" />
+    <g class="px" shape-rendering="crispEdges" pointer-events="none">
+      {#each terrain as [cls, runs] (cls)}<path class={cls} d={runs.map(([x, y, n]) => `M${x} ${y}h${n}v1h${-n}z`).join('')} />{/each}
+    </g>
     {#each spec.decor?.circles ?? [] as c, i (i)}<circle cx={c.c[0]} cy={c.c[1]} r={c.r} class="dc {c.cls ?? 'ring'}" />{/each}
     {#each spec.decor?.labels ?? [] as l, i (i)}<text x={l.at[0]} y={l.at[1]} class="dl" text-anchor="middle" pointer-events="none">{l.text}</text>{/each}
     {#each lines as p (p.id)}
@@ -85,12 +90,12 @@
       <g class="pt {p.kind}" class:on={can(p)} class:sel={selected === p.id} class:hl={lit.has(p.id)}>
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         {#if p.kind === 'town'}
-          <rect x={x - 2.2} y={y - 2.2} width="4.4" height="4.4" rx="0.9" class="smk" role="button" tabindex={can(p) ? 0 : -1} aria-label={tip(p)} aria-disabled={!can(p)} onclick={() => pick(p)} onkeydown={(e) => keys(e, p)}><title>{tip(p)}</title></rect>
+          <rect x={x - 2.2} y={y - 2.2} width="4.4" height="4.4" class="smk" role="button" tabindex={can(p) ? 0 : -1} aria-label={tip(p)} aria-disabled={!can(p)} onclick={() => pick(p)} onkeydown={(e) => keys(e, p)}><title>{tip(p)}</title></rect>
         {:else if p.badge}
           <circle cx={x} cy={y} r="4" class="smk" role="button" tabindex={can(p) ? 0 : -1} aria-label={tip(p)} aria-disabled={!can(p)} onclick={() => pick(p)} onkeydown={(e) => keys(e, p)}><title>{tip(p)}</title></circle>
           <text x={x} y={y + 1.3} class="bd" text-anchor="middle" pointer-events="none">{p.badge}</text>
         {:else}
-          <circle cx={x} cy={y} r="1.7" class="smk" role="button" tabindex={can(p) ? 0 : -1} aria-label={tip(p)} aria-disabled={!can(p)} onclick={() => pick(p)} onkeydown={(e) => keys(e, p)}><title>{tip(p)}</title></circle>
+          <rect x={x - 1.6} y={y - 1.6} width="3.2" height="3.2" class="smk" role="button" tabindex={can(p) ? 0 : -1} aria-label={tip(p)} aria-disabled={!can(p)} onclick={() => pick(p)} onkeydown={(e) => keys(e, p)}><title>{tip(p)}</title></rect>
         {/if}
         {#if (p.kind === 'town' && !p.badge) || zoomedIn || selected === p.id || lit.has(p.id)}
           <text x={x + dx} y={y + dy} text-anchor={anchor} class="lb" pointer-events="none">{p.name}</text>
@@ -104,33 +109,46 @@
   .bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
   .bar .chip { min-width: 36px; }
   .hint { font-size: 12px; }
-  .wrap { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #0c1222; }
+  .wrap { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #1c8fb5; }
+  .wrap.city { background: #78c850; }
   svg { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
   svg.grab { cursor: grab; touch-action: none; }
-  .bg { fill: #10182c; }
-  .ln { fill: none; stroke: #33405f; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  .sea .ln { stroke: #2b5b8f; stroke-dasharray: 1.6 1.2; }
-  .rt.on .ln { stroke: #6f82b8; }
-  .sea.on .ln { stroke: #4f8fd6; }
+  /* the town-map palette (after the Let's Go Kanto map) */
+  .bg, .px .deep { fill: #1f97c4; }
+  .px .shallow { fill: #3fb9d8; }
+  .px .lane { fill: #7fd6ea; }
+  .px .coast { fill: #a8e070; }
+  .px .grass { fill: #78c850; }
+  .px .field { fill: #98d860; }
+  .px .forest { fill: #4f9e3e; }
+  .px .road { fill: #f8c060; }
+  .px .roadedge { fill: #e09840; }
+  .ln { fill: none; stroke: transparent; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
+  .sea .ln { stroke: transparent; }
   .hit { fill: none; stroke: transparent; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
   .rt.on .hit { cursor: pointer; }
-  .rt.hl .ln { stroke: var(--gold); stroke-width: 2; stroke-dasharray: none; }
-  .rt.sel .ln { stroke: var(--acc); stroke-width: 2.4; stroke-dasharray: none; }
-  .rn { font-size: 2.6px; font-weight: 700; fill: #cfd8f2; text-anchor: middle; paint-order: stroke; stroke: #10182c; stroke-width: 0.8px; }
-  .rt:not(.on) .rn { fill: #5d6a8c; }
-  .smk { fill: #2a3556; stroke: #5d6a8c; stroke-width: 0.5; }
-  .pt.on .smk { fill: #7c9cff33; stroke: #9db3ff; cursor: pointer; }
-  .pt.hl .smk { fill: var(--gold); stroke: #fff3c4; }
-  .pt.sel .smk { fill: var(--acc); stroke: #fff; stroke-width: 0.7; }
-  .lb { font-size: 2.6px; fill: #aab6d6; paint-order: stroke; stroke: #10182c; stroke-width: 0.8px; }
-  .town .lb { font-size: 3.1px; font-weight: 700; fill: #e8ecf6; }
-  .pt.hl .lb { fill: var(--gold); }
-  .pt.sel .lb { fill: #fff; }
-  .dc { fill: none; stroke: #26314f; stroke-width: 0.8; }
-  .dc.wall { fill: #141d33; stroke: #3a4870; stroke-width: 1.2; }
-  .dc.water { fill: #13284a; stroke: #2b5b8f; stroke-width: 0.6; }
-  .dl { font-size: 2.6px; fill: #6f7da3; font-weight: 700; letter-spacing: 0.05em; }
-  .bd { font-size: 3.8px; font-weight: 800; fill: #e8ecf6; }
+  .rt.on:hover .ln { stroke: #fff4; }
+  .rt.hl .ln { stroke: #ffd84a; stroke-width: 2.2; }
+  .rt.sel .ln { stroke: #5b7cff; stroke-width: 2.6; }
+  .rn { font-size: 2.6px; font-weight: 800; fill: #fff; text-anchor: middle; paint-order: stroke; stroke: #7a4a10; stroke-width: 0.7px; }
+  .sea .rn { stroke: #11577a; }
+  .rt:not(.on) .rn { fill: #ffffffaa; }
+  .smk { fill: #a8b0a0; stroke: #fff; stroke-width: 0.45; }
+  .town .smk { fill: #c86060; stroke: #f6c8c8; }
+  .place .smk { fill: #7aa070; stroke: #d8ecd0; }
+  .town.on .smk { fill: #e83838; stroke: #ffd0d0; cursor: pointer; }
+  .place.on .smk { fill: #30b040; stroke: #c8ffc8; cursor: pointer; }
+  .pt.hl .smk { fill: #ffd84a; stroke: #fff6c8; }
+  .pt.sel .smk { fill: #5b7cff; stroke: #fff; stroke-width: 0.7; }
+  .lb { font-size: 2.6px; font-weight: 700; fill: #fff; paint-order: stroke; stroke: #173a1a; stroke-width: 0.8px; }
+  .town .lb { font-size: 3.1px; font-weight: 800; }
+  .pt.hl .lb { fill: #ffe680; }
+  .pt.sel .lb { fill: #dfe6ff; }
+  .dc { fill: none; stroke: #2f6e2a; stroke-width: 0.8; }
+  .dc.wall { fill: #78c85066; stroke: #c9a46a; stroke-width: 1.2; }
+  .dc.water { fill: #3fb9d8; stroke: #1f97c4; stroke-width: 0.6; }
+  .dl { font-size: 2.8px; fill: #fff; font-weight: 800; letter-spacing: 0.05em; paint-order: stroke; stroke: #11577a; stroke-width: 0.8px; }
+  .bd { font-size: 3.8px; font-weight: 800; fill: #fff; }
   .pt.hl .bd, .pt.sel .bd { fill: #0b1020; }
   [role='button']:focus-visible { outline: none; stroke: #fff; stroke-width: 0.8; }
 </style>

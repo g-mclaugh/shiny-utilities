@@ -21,7 +21,7 @@ export interface SchemPlace {
 }
 /** Shapes drawn under the places for orientation only (city walls, rings, a tower); not clickable. */
 export interface Decor { circles?: { c: [number, number]; r: number; cls?: 'wall' | 'ring' | 'water' }[]; labels?: { at: [number, number]; text: string }[] }
-export interface SchematicSpec { name: string; w: number; h: number; places: SchemPlace[]; decor?: Decor }
+export interface SchematicSpec { name: string; w: number; h: number; places: SchemPlace[]; decor?: Decor; /** a city map: land everywhere, no sea */ city?: boolean }
 
 /** Label anchor for a route line: the middle of its longest segment. */
 export function lineMid(line: [number, number][]): [number, number] {
@@ -35,3 +35,48 @@ export function lineMid(line: [number, number][]): [number, number] {
 
 export const routeShort = (p: SchemPlace) => p.short ?? (/^Route\s+(\d+)/.exec(p.name)?.[1] ?? p.name);
 export const points = (line: [number, number][]) => line.map(([x, y]) => `${x},${y}`).join(' ');
+
+/**
+ * The pixel-art backdrop for a schematic map, in the style of the games' town maps (the Let's Go map):
+ * sea, a land mass grown around the towns, routes and places, land routes as road bands, sea routes as water lanes.
+ * One pixel per map unit; returned as horizontal runs [x, y, length] per colour class, so the SVG stays small.
+ */
+export type PixelClass = 'deep' | 'shallow' | 'lane' | 'coast' | 'grass' | 'field' | 'forest' | 'road' | 'roadedge';
+export function pixelTerrain(spec: SchematicSpec, landR = spec.city ? 1e9 : 6.5): Record<PixelClass, [number, number, number][]> {
+  const segs = (kind: 'route' | 'sea') => spec.places.filter((p) => p.kind === kind && p.line).flatMap((p) => p.line!.slice(1).map((b, i) => [p.line![i], b] as const));
+  const land = segs('route'), sea = segs('sea');
+  const pts = spec.places.filter((p) => p.at).map((p) => p.at!);
+  const dSeg = (x: number, y: number, [[ax, ay], [bx, by]]: readonly [[number, number], [number, number]]) => {
+    const vx = bx - ax, vy = by - ay, l2 = vx * vx + vy * vy;
+    const t = l2 ? Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / l2)) : 0;
+    return Math.hypot(x - ax - t * vx, y - ay - t * vy);
+  };
+  // a cheap fixed hash for terrain texture, so the same map always looks the same
+  const hash = (x: number, y: number) => { const h = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return h - Math.floor(h); };
+  const out = { deep: [], shallow: [], lane: [], coast: [], grass: [], field: [], forest: [], road: [], roadedge: [] } as Record<PixelClass, [number, number, number][]>;
+  for (let y = 0; y < spec.h; y++) {
+    let run: PixelClass | null = null, start = 0;
+    const flush = (x: number) => { if (run) out[run].push([start, y, x - start]); };
+    for (let x = 0; x < spec.w; x++) {
+      const cx = x + 0.5, cy = y + 0.5;
+      let dRoad = Infinity, dPt = Infinity, dLane = Infinity;
+      for (const s of land) dRoad = Math.min(dRoad, dSeg(cx, cy, s));
+      for (const p of pts) dPt = Math.min(dPt, Math.hypot(cx - p[0], cy - p[1]));
+      for (const s of sea) dLane = Math.min(dLane, dSeg(cx, cy, s));
+      const dLand = Math.min(dRoad, dPt);
+      // wobble the coast a little so it reads as a coastline, not a stroke
+      const r = landR + (hash(Math.floor(x / 3), Math.floor(y / 3)) - 0.5) * 2.2;
+      let c: PixelClass;
+      if (dRoad <= 1) c = 'road';
+      else if (dRoad <= 1.6) c = 'roadedge';
+      else if (dLand <= r) {
+        const n = hash(Math.floor(x / 5), Math.floor(y / 4));
+        c = dLand > r - 0.8 ? 'coast' : dLand > 3.5 && n > 0.62 ? 'forest' : dLand < 2.6 ? 'field' : 'grass';
+      } else if (dLane <= 1) c = 'lane';
+      else c = dLand <= r + 2 ? 'shallow' : 'deep';
+      if (c !== run) { flush(x); run = c; start = x; }
+    }
+    flush(spec.w);
+  }
+  return out;
+}
