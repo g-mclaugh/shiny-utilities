@@ -11,6 +11,7 @@
   import type { PlaData } from '#lib/arceus/logic';
   import type { WildData as PlaWildData } from '#lib/arceus/wild';
   import type { GuData } from '#lib/bdsp/logic';
+  import type { RegionalData } from '#lib/regional/wild';
   import SearchBox from './SearchBox.svelte';
   import VersionTag from './VersionTag.svelte';
   import { searchAll, type AllSources } from './allgames';
@@ -25,8 +26,9 @@
   onMount(() => {
     Promise.all([
       loadJSON<LgData>('data/lgpe_locations.json'), loadJSON<WildData>('data/swsh_wild.json'), loadJSON<DenData>('data/swsh_dens.json'),
-      loadJSON<PlaData>('data/pla_outbreaks.json'), loadJSON<PlaWildData>('data/pla_wild.json'), loadJSON<GuData>('data/bdsp_gu.json'), loadJSON<SvData>('data/sv_cells.json')
-    ]).then(([lgpe, wild, dens, pla, plaWild, gu, sv]) => (src = { lgpe, wild, dens, pla, plaWild, gu, sv }), () => (failed = true));
+      loadJSON<PlaData>('data/pla_outbreaks.json'), loadJSON<PlaWildData>('data/pla_wild.json'), loadJSON<GuData>('data/bdsp_gu.json'), loadJSON<SvData>('data/sv_cells.json'),
+      loadJSON<RegionalData>('data/bdsp_wild.json')
+    ]).then(([lgpe, wild, dens, pla, plaWild, gu, sv, bdsp]) => (src = { lgpe, wild, dens, pla, plaWild, gu, sv, regional: [{ title: 'Brilliant Diamond / Shining Pearl', data: bdsp }] }), () => (failed = true));
   });
 
   const results = $derived(src ? searchAll(src, query) : []);

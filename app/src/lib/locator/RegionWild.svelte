@@ -1,0 +1,142 @@
+<script lang="ts">
+  import { onMount, type Snippet } from 'svelte';
+  import LocatorLayout from './LocatorLayout.svelte';
+  import AreaChips from './AreaChips.svelte';
+  import VersionTag from './VersionTag.svelte';
+  import { takeQuery } from './games';
+  import { VERSION_NAME } from './versions';
+  import Sprite from '#lib/components/Sprite.svelte';
+  import MonPeek from '#lib/components/MonPeek.svelte';
+  import SchematicMap from '#lib/components/SchematicMap.svelte';
+  import type { PeekPlace } from '#lib/peek';
+  import { loadJSON } from '#lib/data';
+  import { persisted } from '#lib/persist';
+  import type { SchematicSpec } from '#lib/regional/schematic';
+  import { findSpecies, inVersion, levelText, methodIcon, placesOf, rateText, verOf, withSpawns, type Found, type RegionalData, type VerPick } from '#lib/regional/wild';
+
+  /**
+   * The Locator view for a game whose map is a region of routes, towns and dungeons, drawn by the site (SchematicMap)
+   * from the shared regional format (lib/regional/wild.ts). One instance per game.
+   */
+  let { game, file, spec, title, tag, blurb, start, more }: {
+    game: string; file: string; spec: SchematicSpec; title: string; tag: string; blurb: string;
+    /** the place opened first */
+    start: string; more?: Snippet;
+  } = $props();
+
+  let data = $state<RegionalData | null>(null);
+  let failed = $state(false);
+  let query = $state(takeQuery());
+  // svelte-ignore state_referenced_locally
+  const pickStore = persisted<VerPick>(`sv_locver_${game}`, 'both');
+  // svelte-ignore state_referenced_locally
+  let selected = $state(start);
+
+  onMount(() => { loadJSON<RegionalData>(file).then((d) => (data = d), () => (failed = true)); });
+
+  const pick = $derived($pickStore);
+  const found = $derived(data ? findSpecies(data, query, pick) : []);
+  const lit = $derived(placesOf(found));
+  const places = $derived(data ? withSpawns(data, pick) : []);
+  const active = $derived(new Set(places.map((p) => p.id)));
+  const place = $derived(data?.locs.find((l) => l.id === selected) ?? null);
+  const foundMons = $derived(new Set(found.map((f) => f.mon)));
+  const both = $derived(pick === 'both');
+  const open = (id: string) => (selected = id);
+
+  function peekPlaces(f: Found): PeekPlace[] {
+    const out: (PeekPlace & { n: number })[] = [];
+    for (const h of [...f.hits].sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1))) {
+      const p = out.find((x) => x.id === h.place.id);
+      if (p) { p.n++; continue; }
+      const v = verOf(data!, h.v);
+      out.push({ id: h.place.id, name: h.place.name + (h.part && h.part !== 'Main Area' ? ` (${h.part})` : ''), icon: methodIcon(h.method), rate: h.rate, side: h.method, n: 0,
+        sub: `${h.method} · Lv ${levelText(h.lo, h.hi)}`, tag: both && v ? { text: `${VERSION_NAME[v]} only`, cls: v } : undefined });
+    }
+    return out.map(({ n, ...p }) => ({ ...p, sub: p.sub + (n ? ` · +${n} more here` : '') }));
+  }
+  const foundFor = (mi: number) => (data ? findSpecies(data, String(data.mons[mi][0]), pick).find((f) => f.mon === mi) : undefined);
+</script>
+
+<LocatorLayout bind:query selKey={selected} {title} {tag} loading={!data} {failed} {blurb}>
+  {#snippet options()}
+    {#if data && data.versions.length > 1}
+      <div class="seg">
+        <button class:on={pick === 'both'} onclick={() => pickStore.set('both')}>Both games</button>
+        {#each data.versions as v (v)}<button class:on={pick === v} onclick={() => pickStore.set(v)}>{VERSION_NAME[v]}</button>{/each}
+      </div>
+    {/if}
+  {/snippet}
+
+  {#snippet results()}
+    {#if query.trim() && !found.length}<div class="mut">Not listed as a wild Pokémon in {both ? 'either game' : 'this game'}. It may be a gift, trade, evolution or Grand Underground spawn.</div>{/if}
+    {#each found as f (f.mon)}
+      <div class="hit">
+        <Sprite file={f.file} size={44} shiny={false} />
+        <div>
+          <MonPeek mon={{ d: f.d, n: f.name, file: f.file, fl: f.fl, noForms: !!f.fl }} places={() => peekPlaces(f)} note={both ? undefined : 'this game'} onplace={open}><b>{f.name}</b></MonPeek>
+          <span class="mut">{f.hits.length} spawn{f.hits.length === 1 ? '' : 's'}</span>
+          <ul>
+            {#each f.hits as h, i (i)}
+              {@const v = verOf(data!, h.v)}
+              <li>
+                <button class="lnk" onclick={() => open(h.place.id)}>{h.place.name}</button>{#if h.part && h.part !== 'Main Area'} <span class="mut">({h.part})</span>{/if}
+                · {h.method} · <b>{rateText(h.rate)}</b> · Lv {levelText(h.lo, h.hi)}{#if both && v} <VersionTag {v} only />{/if}
+              </li>
+            {/each}
+          </ul>
+        </div>
+      </div>
+    {/each}
+  {/snippet}
+
+  {#snippet map()}
+    <SchematicMap {spec} {selected} {lit} {active} onpick={open} />
+    <div class="mut" style="margin-top:6px">Lines are routes (dashed blue: at sea), squares towns, dots caves and other places. Gold has your search; grey has no wild Pokémon. Drawn by this site, not to scale.</div>
+  {/snippet}
+
+  {#snippet picker()}
+    <AreaChips items={places.map((p) => ({ id: p.id, name: p.name }))} {selected} {lit} onselect={open} />
+  {/snippet}
+
+  {#snippet detail()}
+    {#if place && data}
+      <h3>{place.name}</h3>
+      {#if !active.has(place.id)}<div class="mut">No wild Pokémon here{both ? '' : ' in this game'}.</div>{/if}
+      {#each place.parts as p, pi (pi)}
+        {@const groups = p.groups.map((g) => ({ g, rows: g.rows.filter((r) => inVersion(data!, r[4], pick)) })).filter((x) => x.rows.length)}
+        {#if groups.length}
+          {#if p.name && place.parts.length > 1}<h4>{p.name}</h4>{/if}
+          {#each groups as { g, rows } (g.m)}
+            <div class="lbl">{methodIcon(data.methods[g.m])} {data.methods[g.m]}</div>
+            <table class="mk">
+              <tbody>
+                {#each rows as r, ri (ri)}
+                  {@const [d, n, f, fl] = data.mons[r[0]]}
+                  {@const v = verOf(data, r[4])}
+                  <tr class:hl={query.trim() && foundMons.has(r[0])}>
+                    <td><MonPeek mon={{ d, n, file: f, fl, noForms: !!fl }} places={() => { const ff = foundFor(r[0]); return ff ? peekPlaces(ff) : []; }} note={both ? undefined : 'this game'} onplace={open}><Sprite file={f} size={32} shiny={false} /></MonPeek></td>
+                    <td>{n}{#if both && v} <VersionTag {v} />{/if}</td>
+                    <td class="r">{rateText(r[1])}</td>
+                    <td class="r">Lv {levelText(r[2], r[3])}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          {/each}
+        {/if}
+      {/each}
+    {/if}
+  {/snippet}
+
+  {#snippet more()}{#if more}{@render more()}{/if}{/snippet}
+
+  {#snippet credits()}
+    {#if data}Spawn tables: <a href={data.source.url} target="_blank" rel="noopener">{data.source.name}</a>. They come from that one source and are not yet cross-checked against a second. The map is drawn by this site.{/if}
+  {/snippet}
+</LocatorLayout>
+
+<style>
+  .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mut); margin-top: 10px; }
+  .hit ul { margin: 4px 0 0; }
+</style>

@@ -8,7 +8,7 @@ export const LOCATOR_GAMES: LocatorGame[] = [
   { id: 'all', name: 'All games', blurb: 'Search every game at once', modes: [{ id: 'search', name: 'Search' }] },
   { id: 'lgpe', name: "Let's Go", blurb: 'Kanto, Pikachu and Eevee', modes: [{ id: 'wild', name: 'Wild spawns' }] },
   { id: 'swsh', name: 'Sword / Shield', blurb: 'Galar, Isle of Armor and Crown Tundra', modes: [{ id: 'wild', name: 'Wild spawns' }, { id: 'dens', name: 'Raid dens' }] },
-  { id: 'bdsp', name: 'Brilliant Diamond / Shining Pearl', blurb: 'Sinnoh Grand Underground', modes: [{ id: 'gu', name: 'Grand Underground' }] },
+  { id: 'bdsp', name: 'Brilliant Diamond / Shining Pearl', blurb: 'Sinnoh routes and the Grand Underground', modes: [{ id: 'wild', name: 'Wild spawns' }, { id: 'gu', name: 'Grand Underground' }] },
   { id: 'sv', name: 'Scarlet / Violet', blurb: 'Paldea, Kitakami and Blueberry', modes: [{ id: 'wild', name: 'Wild spawns' }] },
   { id: 'pla', name: 'Legends: Arceus', blurb: 'Hisui', modes: [{ id: 'wild', name: 'Wild spawns' }, { id: 'outbreaks', name: 'Outbreaks & distortions' }] }
 ];
