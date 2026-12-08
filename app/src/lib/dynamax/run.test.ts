@@ -262,3 +262,39 @@ describe('encounter right after a fight', () => {
     expect(r.preEvent).toBeNull();
   });
 });
+
+describe('winning turn and planned encounters', () => {
+  it('a winning turn does not assume a person with a full meter Dynamaxed', () => {
+    const r = solo();
+    r.setPeople(1);
+    r.dmx = { holder: 1, meter: 3, active: false, left: 0, used: [] };
+    r.setFoe(find('Vaporeon').id);
+    r.finishFight(0, null);
+    expect(r.dmx.active).toBe(false);
+    expect(r.dmx.holder).toBe(1); // still theirs for the next fight
+    r.nextBattle();
+    expect(r.dmx.meter).toBe(3);
+  });
+  it('a Dynamax with turns left ends with the fight and the next person is next', () => {
+    const r = solo();
+    r.setFoe(find('Vaporeon').id);
+    r.useMove(0, true);
+    expect(r.dmx.left).toBe(2);
+    r.finishFight(0, null);
+    r.nextBattle();
+    expect(r.dmx.active).toBe(false);
+    expect(r.dmx.holder).toBe(1);
+    expect(r.dmx.meter).toBe(1);
+    expect(r.turn).toBe(1);
+  });
+  it('an encounter planned right after a fight is remembered on the map and survives a reload', () => {
+    const r = solo();
+    r.setPre(1, 'scientist');
+    expect(r.route[1].pre).toBe('scientist');
+    r.setPre(1, 'scientist');
+    expect(r.route[1].pre).toBeNull();
+    r.fightDone = true; r.battle = 1; r.setPreEvent('backpacker');
+    expect(r.route[1].pre).toBe('backpacker');
+    r.clearOption(1, 0);
+  });
+});

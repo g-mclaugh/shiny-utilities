@@ -9,13 +9,15 @@
   import After from '#lib/dynamax/After.svelte';
   import RouteMap from '#lib/dynamax/RouteMap.svelte';
   import StatusBar from '#lib/dynamax/StatusBar.svelte';
+  import RouteStrip from '#lib/dynamax/RouteStrip.svelte';
+  import BossCounters from '#lib/dynamax/BossCounters.svelte';
 
   const run = new Run();
   onMount(() => { run.init(); });
   $effect(() => { run.save(); });
   let confirmReset = $state(false);
   let setup = $state(false);
-  const tabs = [['start', 'Pick'], ['fight', 'Fight'], ['after', 'After'], ['route', 'Map']] as const;
+  const tabs = [['start', 'Pick'], ['route', 'Map'], ['fight', 'Fight'], ['after', 'After']] as const;
   // once a run is under way the setup card folds into one line, so the fight fits on a phone screen
   const started = $derived(!!run.me.mon && (run.tab !== 'start' || run.battle > 1));
   function reset() {
@@ -63,9 +65,11 @@
 
     {#if run.boss}
       {#if started}<StatusBar {run} />{/if}
+      <BossCounters {run} />
       <div class="dm-tabs" role="tablist" aria-label="Run step">
         {#each tabs as [k, l]}<button type="button" role="tab" aria-selected={run.tab === k} class="dm-btn" class:on={run.tab === k} onclick={() => (run.tab = k)}>{l}</button>{/each}
       </div>
+      {#if run.tab !== 'route'}<RouteStrip {run} />{/if}
       {#if run.tab === 'start'}<StartPick {run} />{:else if run.tab === 'fight'}<Fight {run} />{:else if run.tab === 'after'}<After {run} />{:else}<RouteMap {run} />{/if}
 
       {#if run.tab === 'start' || run.tab === 'route'}

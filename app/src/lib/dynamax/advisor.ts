@@ -1,4 +1,4 @@
-import { basePP, canSleep, displayName, hit, isSpread, maxMoveFor, statsAt, withStages, DYNAMAX_HP, multLabel } from './calc';
+import { basePP, canSleep, displayName, hit, isSpread, maxMoveFor, statsAt, typeMult, withStages, DYNAMAX_HP, multLabel } from './calc';
 import { withItem, ITEM_BY_NAME, POOL_NAMES } from './items';
 import { HP_FRAC, LIVES, isFilled, type RouteEvent, type RouteOption, type RouteStage, type DexData, type HpState, type Member, type Mon, type Move, type NextInfo, type Stages, type Status, type TypeName } from './types';
 
@@ -610,7 +610,7 @@ export class Advisor {
    * everyone the best of five random items from the pool. `score` is relative (higher is better), not a real win chance;
    * `survive` is the rough chance of not running out of hearts on that route.
    */
-  adviseMap(i: { stages: RouteStage[]; battle: number; fightDone: boolean; team: Member[]; plan: Plan; foe?: string | null; hearts?: number }) {
+  adviseMap(i: { stages: RouteStage[]; battle: number; fightDone: boolean; team: Member[]; plan: Plan; foe?: string | null; hearts?: number; preMet?: boolean }) {
     const c = { allies: i.plan.allies, humans: i.plan.humans };
     const boss = i.plan.boss;
     const hearts = i.hearts ?? i.plan.hearts ?? LIVES;
@@ -644,7 +644,8 @@ export class Advisor {
       const st = base.map((b) => ({ ...b, pp: b.pp.slice() }));
       const steps: Step[] = [];
       let lam = 0;
-      const round = (title: string, foe: string, ev: RouteEvent | null, o: RouteOption | null, isBoss: boolean) => {
+      const round = (title: string, foe: string, evs: (RouteEvent | null)[], o: RouteOption | null, isBoss: boolean) => {
+        for (const ev of evs) {
         if (ev === 'berries') for (const s of st) s.hp = Math.min(1, s.hp + 0.5);
         if (ev === 'scientist') {
           // one person trades, for a random rental: worth it for whoever is worst off against the boss
@@ -652,6 +653,7 @@ export class Advisor {
           if (cand && cand.v < likely) { cand.s.fresh = true; cand.s.hp = 1; cand.s.pp = []; }
         }
         if (ev === 'backpacker') for (const s of st) s.boost += s.itemGain;
+        }
         let num = 0, den = 0, faints = 0;
         for (const s of st) {
           const pp = s.fresh ? null : s.pp;
@@ -668,7 +670,7 @@ export class Advisor {
         }
         lam += faints;
         const strength = num / den;
-        steps.push({ title, foe, event: ev, strength, p: 1 / (1 + Math.exp(-(strength - 38) / 9)), faints });
+        steps.push({ title, foe, event: evs.find((e) => e) ?? null, strength, p: 1 / (1 + Math.exp(-(strength - 38) / 9)), faints });
       };
       for (let f = from; f < nStages; f++) {
         const o = picks[f] ?? null;
@@ -677,7 +679,9 @@ export class Advisor {
         // the encounter on a path already walked has happened; the fight in progress uses the foe on screen
         const ev = current && i.stages[f]?.chosen != null ? null : o?.event ?? null;
         const opp: RouteOption | null = current && i.foe && !isBoss ? { mon: i.foe } : o;
-        round(isBoss ? 'Final boss' : `Fight ${f + 1}`, isBoss ? boss.name : label(opp), ev, opp, isBoss);
+        // an encounter planned right after the previous fight (before the path was chosen); not counted once it has been met or the path is taken
+        const pre = current && i.stages[f]?.chosen != null ? null : f === from && i.fightDone && i.preMet ? null : i.stages[f]?.pre ?? null;
+        round(isBoss ? 'Final boss' : `Fight ${f + 1}`, isBoss ? boss.name : label(opp), [pre, ev], opp, isBoss);
       }
       const survive = poisson(lam, Math.max(0, hearts - 1));
       const ps = steps.map((s) => Math.max(0.01, s.p));
@@ -705,6 +709,16 @@ export class Advisor {
     const byOption = new Map<number, number>();
     if (f0 >= 0) for (const k of combos) byOption.set(k.pick[f0], Math.max(byOption.get(k.pick[f0]) ?? 0, k.score));
     return { best, combos, fork: f0, byOption, from };
+  }
+
+  /**
+   * For a final boss: the attacking types that hit it hardest, and the rentals that fare best against it.
+   * A zero-input glance for when the run is nearly there.
+   */
+  bossCounters(boss: Mon, c: { allies: number; humans: number }, n = 6) {
+    const types = this.d.types.map((t) => ({ type: t, mult: typeMult(this.d, t, boss.types) })).filter((x) => x.mult > 1).sort((a, b) => b.mult - a.mult);
+    const best = this.pool.filter((m) => m.id !== boss.id).map((m) => ({ mon: m, score: this.matchup(m, boss, c) })).sort((a, b) => b.score - a.score).slice(0, n);
+    return { types, best };
   }
 
   /** Every type ranked by how the whole team fares against its usual Pokémon: a zero-input glance for the next fork. */

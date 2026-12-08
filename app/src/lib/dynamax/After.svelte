@@ -14,7 +14,7 @@
   const foe = $derived(adv.mon(run.lastFoe));
   const final = $derived(run.battle >= 4 || run.lost);
   const claim = $derived(plan && foe && !final ? adv.adviseSwap(foe.id, run.members, plan, 'claim') : null);
-  const map = $derived(plan ? adv.adviseMap({ stages: run.route, battle: run.battle, fightDone: run.fightDone, team: run.members, plan, foe: run.foe, hearts: run.hearts }) : null);
+  const map = $derived(plan ? adv.adviseMap({ stages: run.route, battle: run.battle, fightDone: run.fightDone, team: run.members, plan, foe: run.foe, hearts: run.hearts, preMet: run.preEvent != null }) : null);
   const fork = $derived(Math.min(FORKS - 1, run.battle));
   const taken = $derived(run.route[fork]?.chosen != null);
   const ev = $derived(run.pathEvent());
@@ -54,9 +54,10 @@
   {#if !taken}
     <section class="dm-card" aria-live="polite">
       <div class="dm-row" style="justify-content:space-between;flex-wrap:nowrap"><b>Met someone right after the fight?</b><span class="dm-note">before the path</span></div>
+      {#if run.route[fork]?.pre && run.preEvent == null}<p class="dm-note" style="margin:4px 0 0">You planned {PRE.find((p) => p[0] === run.route[fork].pre)?.[1]} {PRE.find((p) => p[0] === run.route[fork].pre)?.[2]} here: tap it if it happened.</p>{/if}
       <div class="dm-row" style="gap:4px;margin-top:6px" role="group" aria-label="Encounter right after the fight">
         {#each PRE as [ev, icon, label]}
-          <button type="button" class="dm-btn sm" class:on={run.preEvent === ev} aria-pressed={run.preEvent === ev} onclick={() => run.setPreEvent(ev)}>{icon} {label}</button>
+          <button type="button" class="dm-btn sm" class:on={run.preEvent === ev} class:plan={run.preEvent == null && run.route[fork]?.pre === ev} aria-pressed={run.preEvent === ev} onclick={() => run.setPreEvent(ev)}>{icon} {label}</button>
         {/each}
       </div>
       {#if run.preEvent === 'berries'}
@@ -75,7 +76,7 @@
   <section class="dm-card">
     <h3>{fork === FORKS - 1 ? 'Path to the boss' : `Path to fight ${fork + 1}`}</h3>
     {#if fork < FORKS - 1 && !taken}<TypeRank {run} />{/if}
-    <Fork {run} f={fork} {map} canTake={true} />
+    <Fork {run} f={fork} {map} canTake={true} showPre={false} />
   </section>
 
   {#if taken && ev && ev !== 'berries' && !run.eventDone}
@@ -97,5 +98,6 @@
 {/if}
 
 <style>
+  .plan { border-style: dashed; border-color: #fde68a; }
   .go { width: 100%; margin-top: 12px; padding: 12px; font-size: 16px; }
 </style>

@@ -57,7 +57,8 @@
     if (!confirmLose) { confirmLose = true; setTimeout(() => (confirmLose = false), 4000); return; }
     confirmLose = false; run.loseRun();
   }
-  function won() { run.takeTurn(move, who); run.defeated(); }
+  // the winning turn only counts a Dynamax that was picked by hand: the fight may have ended before anyone used the energy
+  function won() { run.finishFight(move, whoPick === undefined ? null : whoPick); }
 </script>
 
 <section class="dm-card fight">
@@ -78,6 +79,10 @@
   {#if !me}
     <p class="dm-note" style="margin-top:10px">Set your Pokémon in “Your team” (or take one in step 1) to get advice.</p>
   {:else if advice && foe}
+    <button type="button" class="shock" class:hit={run.abilitiesOff} onclick={() => run.shockwave()} title="The foe sent out a shockwave that nullified stat changes and abilities">
+      <span class="ic">⚡</span>
+      <span class="tx"><b>{run.abilitiesOff ? 'Shockwave hit' : 'Shockwave hit you?'}</b><small>{run.abilitiesOff ? 'Stat changes wiped, abilities off. Tap again if it hit again.' : 'Tap when the foe’s shockwave clears stat changes and abilities.'}</small></span>
+    </button>
     <div class="step"><span class="n">1</span> Check HP and status <span class="dm-note">(tap only what changed)</span></div>
     <div class="team">
       {#each run.members as m, i (m.id)}
@@ -137,7 +142,6 @@
 
     <div class="dm-row acts">
       <button type="button" class="dm-btn won" onclick={won}>{final ? 'Boss defeated ✓' : 'Foe defeated ✓'}</button>
-      <button type="button" class="dm-btn sm" onclick={() => run.shockwave()} title="The foe sent out a shockwave that nullified stat changes and abilities">Shockwave hit</button>
     </div>
     <!-- ends the run: needs a second tap so a mis-tap can't end it, and Undo brings it back -->
     <button type="button" class="dm-btn sm lose" class:arm={confirmLose} onclick={lose}>{confirmLose ? 'Tap again: the run is over' : run.hearts <= 0 ? 'Out of hearts: end the run' : 'Lost all hearts / blown out of the den'}</button>
@@ -176,6 +180,13 @@
   .head.max { border-color: #b4549b; background: #3a1533; }
   .head b { font-size: 20px; display: block; }
   .warnline { color: #fde68a; margin-top: 4px; }
+  .shock { all: unset; cursor: pointer; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 10px; margin-top: 10px; min-height: 52px; padding: 8px 12px; border-radius: 12px; border: 2px solid #f59e0b; background: #3b2a08; color: #fde68a; }
+  .shock.hit { border-color: #b4549b; background: #3a1533; color: #f5d0fe; }
+  .shock .ic { font-size: 26px; line-height: 1; }
+  .shock .tx { display: flex; flex-direction: column; gap: 1px; }
+  .shock b { font-size: 16px; }
+  .shock small { font-size: 11px; opacity: 0.85; }
+  .shock:active { filter: brightness(1.25); }
   .step { margin-top: 12px; font-weight: 700; font-size: 13px; display: flex; gap: 6px; align-items: center; }
   .step .n { display: inline-flex; width: 20px; height: 20px; border-radius: 50%; background: var(--acc); color: #0b1020; align-items: center; justify-content: center; font-size: 12px; }
   .who { margin-top: 6px; gap: 4px; }

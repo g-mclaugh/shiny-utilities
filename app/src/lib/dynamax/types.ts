@@ -128,13 +128,21 @@ export type RouteEvent = 'berries' | 'scientist' | 'backpacker';
 /** One path on offer at a fork: what the next Pokémon is (type or species, if shown) and the encounter on the way, if any. */
 export interface RouteOption extends NextInfo { event?: RouteEvent | null }
 /** A fork in the route. `chosen` is the index you actually took. */
-export interface RouteStage { options: RouteOption[]; chosen: number | null }
+export interface RouteStage { options: RouteOption[]; chosen: number | null; /** an encounter planned (or met) right after the fight, before choosing a path */ pre?: RouteEvent | null }
 /**
  * The four forks of a run: before fight 1 (usually a choice of two types), after fight 1, after fight 2,
  * and after fight 3 (which leads to the boss, so only the encounter on the way matters).
  */
 export const FORKS = 4;
-export const emptyRoute = (): RouteStage[] => Array.from({ length: FORKS }, () => ({ options: [], chosen: null }));
+export const emptyRoute = (): RouteStage[] => Array.from({ length: FORKS }, () => ({ options: [], chosen: null, pre: null }));
 /** The fork that leads into fight `battle` (1-4). */
 export const forkBefore = (battle: number) => battle - 1;
 export const isFilled = (o: RouteOption) => !!(o.mon || o.type || o.event);
+
+/**
+ * Pokémon among the rentals whose female looks different from the male (so a shiny is easier to tell apart).
+ * Regional and special forms are left out: their sprite is already the form's own.
+ */
+export const FEMALE_DIFF = new Set([12, 26, 44, 45, 64, 112, 119, 123, 178, 185, 186, 195, 215, 221, 224, 315, 369, 405, 460, 521, 593]);
+/** The sprite file for the female look of a rental or boss, or null when male and female look the same. */
+export const femaleFile = (m: { id: string; dex: number }) => (!FORM_SPRITE[m.id] && FEMALE_DIFF.has(m.dex) ? `${m.dex}-f.png` : null);

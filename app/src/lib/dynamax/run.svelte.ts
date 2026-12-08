@@ -156,7 +156,7 @@ export class Run {
       this.battled = Array.isArray(s.battled) ? s.battled.filter((x: string) => a.mon(x)) : [];
       this.lost = !!s.lost;
       if (Array.isArray(s.route) && s.route.length === FORKS) {
-        this.route = s.route.map((st: RouteStage) => ({ options: (st.options ?? []).slice(0, 3).map((o) => ({ mon: o.mon && a.mon(o.mon) ? o.mon : null, type: o.type ?? null, event: o.event ?? null })), chosen: typeof st.chosen === 'number' && st.options?.[st.chosen] ? st.chosen : null }));
+        this.route = s.route.map((st: RouteStage) => ({ options: (st.options ?? []).slice(0, 3).map((o) => ({ mon: o.mon && a.mon(o.mon) ? o.mon : null, type: o.type ?? null, event: o.event ?? null })), chosen: typeof st.chosen === 'number' && st.options?.[st.chosen] ? st.chosen : null, pre: st.pre === 'berries' || st.pre === 'scientist' || st.pre === 'backpacker' ? st.pre : null }));
       }
       this.offeredItems = s.offeredItems ?? [];
     } catch { /* a damaged save is ignored */ }
@@ -215,8 +215,15 @@ export class Run {
     this.mark();
     if (this.preEvent === ev) ev = null;
     this.preEvent = ev;
+    this.route[this.nextFork].pre = ev;
     this.scientist = null; this.offeredItems = []; this.eventDone = false;
     if (ev === 'berries') { this.berry(); this.eventDone = true; }
+  }
+  /** Plan an encounter for right after a fight, before the path is chosen (fork `f` follows fight `f`). Tapping it again clears it. */
+  setPre(f: number, ev: RouteEvent | null) {
+    this.mark();
+    const st = this.route[f];
+    st.pre = st.pre === ev ? null : ev;
   }
   setStatus(i: number, st: Status | null) { this.mark(); this.members[i].status = st; }
   setFoeStatus(st: Status | null) { this.mark(); this.foeStatus = st; }
@@ -249,13 +256,13 @@ export class Run {
    * Commit the turn: you used move `k` (null if you couldn't move), and `who` Dynamaxed this turn (null = nobody new).
    * Naming someone overrides the meter, for when the app lost track of whose turn it was.
    */
-  takeTurn(k: number | null, who: number | null) {
+  takeTurn(k: number | null, who: number | null, last = false) {
     const a = this.advisor, me = this.members[0];
     const mon = a?.mon(me.mon);
     if (!a) return;
     this.mark();
     if (who != null && !(this.dmx.active && this.dmx.holder === who)) this.dmx = { holder: who, meter: 3, active: true, left: 3, used: [...new Set([...(this.dmx.used ?? []), who])] };
-    if (!mon || k == null) { this.tick(); return; }
+    if (!mon || k == null) { this.tick(last); return; }
     const asMax = this.dmx.active && this.dmx.holder === 0;
     const pp = me.pp ?? basePP(mon, a.d.moves);
     const left = pp.slice();
@@ -269,16 +276,18 @@ export class Run {
       this.stages = addStages(this.stages, fx.mine);
       this.foeStages = addStages(this.foeStages, fx.foe);
     }
-    this.tick();
+    this.tick(last);
   }
   /** Just move to the next turn (you fainted, cheered, or did something the app doesn't track). */
   skipTurn() { this.mark(); this.tick(); }
-  private tick() {
+  /** `last`: the winning turn. The fight is over, so the energy is not passed on here (defeated() settles a running Dynamax). */
+  private tick(last = false) {
     this.turn += 1;
     for (const m of this.members) {
       if (m.mon) m.turns = (m.turns ?? 0) + 1;
       if (m.hp === 'fainted') m.hp = 'full'; // a fainted Pokémon is back at full HP the turn after the cheer
     }
+    if (last) { if (!this.dmx.active && this.dmx.meter < 3) this.dmx = { ...this.dmx, meter: this.dmx.meter + 1 }; return; }
     const d = { ...this.dmx };
     const n = this.members.length;
     if (d.active) {
@@ -344,6 +353,13 @@ export class Run {
     while (st.options.length <= k) st.options.push({ mon: null, type: null, event: null });
     Object.assign(st.options[k], patch);
   }
+  /** Wipe one path back to blank (the others keep their letters). */
+  clearOption(f: number, k: number) {
+    const st = this.route[f];
+    if (!st.options[k]) return;
+    st.options[k] = { mon: null, type: null, event: null };
+    if (st.chosen === k) st.chosen = null;
+  }
   /** Commit to a path: remember it, carry what it says into the next fight, and handle berries at once (they are automatic). */
   take(f: number, k: number) {
     this.mark();
@@ -390,12 +406,21 @@ export class Run {
     this.foeStatus = null; this.twice = false;
     this.tab = 'after'; this.fightDone = true;
     // a new fight: everyone may Dynamax again, and the order carries on from where it stopped
-    if (this.dmx.active) this.dmx = { ...this.dmx, active: false, left: 0, meter: 0, holder: (this.dmx.holder + 1) % this.members.length };
+    // the Dynamax ends with the fight even with turns left: the meter empties and the energy goes to the next person
+    if (this.dmx.active) this.dmx = { ...this.dmx, active: false, left: 0, meter: 0, holder: passEnergy(this.dmx.holder, this.members.length, []) };
     this.dmx = { ...this.dmx, used: [] };
     this.turn = 1;
     this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
     this.scientist = null; this.offeredItems = []; this.claimed = null; this.eventDone = false; this.preEvent = null;
     for (const m of this.members) if (m.hp === 'fainted') m.hp = 'full';
+  }
+  /**
+   * The winning turn: record your move, then end the fight. Unlike an ordinary turn, nobody is *assumed* to have Dynamaxed
+   * on it (`who` is only set when it was picked by hand), because the fight ended before anyone may have used the energy.
+   */
+  finishFight(k: number | null, who: number | null) {
+    this.takeTurn(k, who, true);
+    this.defeated();
   }
   /** On to the next fight. The Dynamax meter carries over and charges a third on the way. */
   nextBattle() {
