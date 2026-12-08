@@ -6,7 +6,7 @@
   import ItemRank from './ItemRank.svelte';
   import ShinyCheck from './ShinyCheck.svelte';
   import { displayName } from './calc';
-  import { FORKS } from './types';
+  import { FORKS, type RouteEvent } from './types';
   import type { Run } from './run.svelte';
   let { run }: { run: Run } = $props();
   const adv = $derived(run.advisor!);
@@ -20,6 +20,7 @@
   const ev = $derived(run.pathEvent());
   const idx = (id: string) => run.members.findIndex((m) => m.id === id);
   const topIdx = $derived(claim?.top ? idx(claim.top.member.id) : -1);
+  const PRE: [RouteEvent, string, string][] = [['berries', '🍓', 'Berries'], ['scientist', '🧪', 'Scientist'], ['backpacker', '🎒', 'Backpacker']];
   function claimIt(i: number) { run.claimBy(i); }
 </script>
 
@@ -48,6 +49,27 @@
     </section>
   {:else if foe && run.claimed}
     <p class="dm-note" style="margin:10px 2px 0">{run.name(run.members.findIndex((m) => m.id === run.claimed))} took {displayName(foe)}.</p>
+  {/if}
+
+  {#if !taken}
+    <section class="dm-card" aria-live="polite">
+      <div class="dm-row" style="justify-content:space-between;flex-wrap:nowrap"><b>Met someone right after the fight?</b><span class="dm-note">before the path</span></div>
+      <div class="dm-row" style="gap:4px;margin-top:6px" role="group" aria-label="Encounter right after the fight">
+        {#each PRE as [ev, icon, label]}
+          <button type="button" class="dm-btn sm" class:on={run.preEvent === ev} aria-pressed={run.preEvent === ev} onclick={() => run.setPreEvent(ev)}>{icon} {label}</button>
+        {/each}
+      </div>
+      {#if run.preEvent === 'berries'}
+        <p class="dm-note" style="margin:8px 0 0">🍓 Berries eaten: everyone healed 50%.</p>
+      {:else if run.preEvent && !run.eventDone}
+        <div style="margin-top:8px">
+          {#if run.preEvent === 'scientist'}<Scientist {run} />{:else}<ItemRank {run} />{/if}
+          <button type="button" class="dm-btn sm" style="margin-top:8px" onclick={() => (run.eventDone = true)}>Done</button>
+        </div>
+      {:else if run.preEvent}
+        <p class="dm-note" style="margin:8px 0 0">Handled. Now pick the path.</p>
+      {/if}
+    </section>
   {/if}
 
   <section class="dm-card">

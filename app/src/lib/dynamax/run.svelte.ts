@@ -3,7 +3,7 @@ import { Advisor, type Plan } from './advisor';
 import { basePP } from './calc';
 import {
   FORKS, HP_FRAC, LIVES, emptyRoute, freshMeter, passEnergy,
-  type DexData, type DynamaxMeter, type HpState, type Member, type Mon, type NextInfo, type RouteOption, type RouteStage, type Stages, type Status
+  type DexData, type DynamaxMeter, type HpState, type Member, type Mon, type NextInfo, type RouteEvent, type RouteOption, type RouteStage, type Stages, type Status
 } from './types';
 
 const KEY = 'dmax.run.v2';
@@ -51,6 +51,8 @@ export class Run {
   offeredItems = $state<string[]>([]);
   /** what happened at the last path's encounter: 'done' hides the card once you've dealt with it */
   eventDone = $state(false);
+  /** an encounter that came right after the fight, before the next path was picked */
+  preEvent = $state<RouteEvent | null>(null);
   /** whether someone took the Pokémon just beaten (null = not decided yet) */
   claimed = $state<string | null>(null);
   /** the foe's status condition */
@@ -148,6 +150,7 @@ export class Run {
       this.scientist = s.scientist && a.mon(s.scientist) ? s.scientist : null;
       this.fightDone = !!s.fightDone;
       this.eventDone = !!s.eventDone;
+      this.preEvent = s.preEvent === 'berries' || s.preEvent === 'scientist' || s.preEvent === 'backpacker' ? s.preEvent : null;
       this.claimed = s.claimed ?? null;
       this.foeStatus = s.foeStatus ?? null; this.twice = !!s.twice;
       this.battled = Array.isArray(s.battled) ? s.battled.filter((x: string) => a.mon(x)) : [];
@@ -162,7 +165,7 @@ export class Run {
     return JSON.stringify({
       v: 2, target: this.target, members: this.members, tab: this.tab, battle: this.battle, startOptions: this.startOptions,
       next: this.next, foe: this.foe, turn: this.turn, dmx: this.dmx, hearts: this.hearts, stages: this.stages, foeStages: this.foeStages, abilitiesOff: this.abilitiesOff,
-      lastFoe: this.lastFoe, scientist: this.scientist, route: this.route, fightDone: this.fightDone, offeredItems: this.offeredItems, eventDone: this.eventDone, claimed: this.claimed,
+      lastFoe: this.lastFoe, scientist: this.scientist, route: this.route, fightDone: this.fightDone, offeredItems: this.offeredItems, eventDone: this.eventDone, preEvent: this.preEvent, claimed: this.claimed,
       foeStatus: this.foeStatus, twice: this.twice, battled: this.battled, lost: this.lost
     });
   }
@@ -206,6 +209,14 @@ export class Run {
   berry() {
     const up: Record<HpState, HpState> = { fainted: 'full', red: 'yellow', yellow: 'green', green: 'full', full: 'full' };
     for (const m of this.members) { m.hp = up[m.hp]; m.status = null; }
+  }
+  /** An encounter right after the fight, before the path choice. Tapping it again clears it. Berries heal at once. */
+  setPreEvent(ev: RouteEvent | null) {
+    this.mark();
+    if (this.preEvent === ev) ev = null;
+    this.preEvent = ev;
+    this.scientist = null; this.offeredItems = []; this.eventDone = false;
+    if (ev === 'berries') { this.berry(); this.eventDone = true; }
   }
   setStatus(i: number, st: Status | null) { this.mark(); this.members[i].status = st; }
   setFoeStatus(st: Status | null) { this.mark(); this.foeStatus = st; }
@@ -383,7 +394,7 @@ export class Run {
     this.dmx = { ...this.dmx, used: [] };
     this.turn = 1;
     this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
-    this.scientist = null; this.offeredItems = []; this.claimed = null; this.eventDone = false;
+    this.scientist = null; this.offeredItems = []; this.claimed = null; this.eventDone = false; this.preEvent = null;
     for (const m of this.members) if (m.hp === 'fainted') m.hp = 'full';
   }
   /** On to the next fight. The Dynamax meter carries over and charges a third on the way. */
@@ -414,7 +425,7 @@ export class Run {
     this.battle = 1; this.tab = 'start'; this.startOptions = [null, null, null]; this.next = {}; this.foe = null;
     this.turn = 1; this.dmx = freshMeter(); this.hearts = LIVES; this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
     this.lastFoe = null; this.scientist = null; this.route = emptyRoute(); this.fightDone = false; this.offeredItems = [];
-    this.eventDone = false; this.claimed = null; this.foeStatus = null; this.twice = false; this.battled = []; this.lost = false;
+    this.eventDone = false; this.preEvent = null; this.claimed = null; this.foeStatus = null; this.twice = false; this.battled = []; this.lost = false;
     this.history = []; this.canUndo = false;
   }
 }

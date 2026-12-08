@@ -244,3 +244,21 @@ describe('losing the run', () => {
     expect(r.lost).toBe(false);
   });
 });
+
+describe('encounter right after a fight', () => {
+  it('berries heal once, toggle off on a second tap, and clear on the next fight', () => {
+    const r = solo();
+    r.members[0].hp = 'yellow';
+    r.setPreEvent('berries');
+    expect(r.members[0].hp).toBe('green');
+    expect(r.preEvent).toBe('berries');
+    expect(r.eventDone).toBe(true);
+    r.setPreEvent('berries');
+    expect(r.preEvent).toBeNull();
+    r.setPreEvent('scientist');
+    expect(r.preEvent).toBe('scientist');
+    expect(r.eventDone).toBe(false);
+    r.defeated();
+    expect(r.preEvent).toBeNull();
+  });
+});
