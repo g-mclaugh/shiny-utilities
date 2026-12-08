@@ -1,5 +1,5 @@
 import { loadJSON } from '#lib/data';
-import { Advisor, type Plan } from './advisor';
+import { Advisor, RECHARGE, ppCostVs, TWO_TURN, type Plan } from './advisor';
 import { basePP } from './calc';
 import {
   FORKS, HP_FRAC, LIVES, emptyRoute, freshMeter, passEnergy,
@@ -63,6 +63,8 @@ export class Run {
   battled = $state<string[]>([]);
   /** the run ended early: all hearts gone, or blown out of the den */
   lost = $state(false);
+  /** a two-turn move in progress: `finish` = it charged last turn and hits now (no PP), `recharge` = it hit last turn and you must rest now */
+  pending = $state<{ k: number; kind: 'finish' | 'recharge' } | null>(null);
   private history: string[] = [];
   canUndo = $state(false);
 
@@ -155,8 +157,9 @@ export class Run {
       this.foeStatus = s.foeStatus ?? null; this.twice = !!s.twice;
       this.battled = Array.isArray(s.battled) ? s.battled.filter((x: string) => a.mon(x)) : [];
       this.lost = !!s.lost;
+      this.pending = s.pending && typeof s.pending.k === 'number' && (s.pending.kind === 'finish' || s.pending.kind === 'recharge') ? s.pending : null;
       if (Array.isArray(s.route) && s.route.length === FORKS) {
-        this.route = s.route.map((st: RouteStage) => ({ options: (st.options ?? []).slice(0, 4).map((o) => ({ mon: o.mon && a.mon(o.mon) ? o.mon : null, type: o.type ?? null, event: o.event ?? null, links: Array.isArray(o.links) ? o.links.filter((x) => Number.isInteger(x) && x >= 0 && x < 4) : [], linkEvents: Object.fromEntries(Object.entries(o.linkEvents ?? {}).filter(([, v]) => v === 'berries' || v === 'scientist' || v === 'backpacker')) })), chosen: typeof st.chosen === 'number' && st.options?.[st.chosen] ? st.chosen : null, pre: st.pre === 'berries' || st.pre === 'scientist' || st.pre === 'backpacker' ? st.pre : null }));
+        this.route = s.route.map((st: RouteStage) => ({ options: (st.options ?? []).slice(0, 4).map((o) => ({ mon: o.mon && a.mon(o.mon) ? o.mon : null, type: o.type ?? null, event: o.event ?? null, links: Array.isArray(o.links) ? o.links.filter((x) => Number.isInteger(x) && x >= 0 && x < 4) : [], linkEvents: Object.fromEntries(Object.entries(o.linkEvents ?? {}).filter(([, v]) => v === 'berries' || v === 'scientist' || v === 'backpacker')), cross: !!o.cross, post: o.post === 'berries' || o.post === 'scientist' || o.post === 'backpacker' ? o.post : null })), chosen: typeof st.chosen === 'number' && st.options?.[st.chosen] ? st.chosen : null, pre: st.pre === 'berries' || st.pre === 'scientist' || st.pre === 'backpacker' ? st.pre : null }));
       }
       this.offeredItems = s.offeredItems ?? [];
     } catch { /* a damaged save is ignored */ }
@@ -166,7 +169,7 @@ export class Run {
       v: 2, target: this.target, members: this.members, tab: this.tab, battle: this.battle, startOptions: this.startOptions,
       next: this.next, foe: this.foe, turn: this.turn, dmx: this.dmx, hearts: this.hearts, stages: this.stages, foeStages: this.foeStages, abilitiesOff: this.abilitiesOff,
       lastFoe: this.lastFoe, scientist: this.scientist, route: this.route, fightDone: this.fightDone, offeredItems: this.offeredItems, eventDone: this.eventDone, preEvent: this.preEvent, claimed: this.claimed,
-      foeStatus: this.foeStatus, twice: this.twice, battled: this.battled, lost: this.lost
+      foeStatus: this.foeStatus, twice: this.twice, battled: this.battled, lost: this.lost, pending: this.pending
     });
   }
   save() {
@@ -203,7 +206,7 @@ export class Run {
     this.mark();
     const m = this.members[i];
     m.mon = monId; m.hp = 'full'; m.item = null; m.pp = null; m.turns = 0; m.status = null;
-    if (i === 0) { this.stages = {}; }
+    if (i === 0) { this.stages = {}; this.pending = null; }
   }
   /** Berries restore 50% of max HP (and cure status): step each bar up. */
   berry() {
@@ -234,9 +237,9 @@ export class Run {
   ppCost(mon: Mon, k: number, asMax: boolean) {
     const foe = this.advisor?.mon(this.foe);
     const mv = this.advisor?.move(mon.moves[k]);
-    if (!foe || !mv || foe.ability !== 'Pressure') return 1;
-    if (mv.cat === 'status' && asMax) return 1;
-    return ['user', 'users-field', 'user-and-allies', 'ally', 'user-or-ally', 'entire-field'].includes(mv.target) ? 1 : 2;
+    if (!foe || !mv) return 1;
+    if (mv.cat === 'status' && asMax) return 1; // Max Guard
+    return ppCostVs(foe, mv);
   }
   /** Who would normally Dynamax this turn: a person holding a full meter. Your own call follows the advice, so it is left to the screen. */
   defaultDynamaxer(): number | null {
@@ -262,15 +265,22 @@ export class Run {
     if (!a) return;
     this.mark();
     if (who != null && !(this.dmx.active && this.dmx.holder === who)) this.dmx = { holder: who, meter: 3, active: true, left: 3, used: [...new Set([...(this.dmx.used ?? []), who])] };
+    const pend = this.pending;
+    this.pending = null;
     if (!mon || k == null) { this.tick(last); return; }
     const asMax = this.dmx.active && this.dmx.holder === 0;
     const pp = me.pp ?? basePP(mon, a.d.moves);
     const left = pp.slice();
     const n = mon.moves[k];
-    if (left[k] > 0) left[k] = Math.max(0, left[k] - this.ppCost(mon, k, asMax));
-    // a Leppa Berry gives 10 PP back to the first move that runs out, then it is gone
-    if (left[k] === 0 && me.item === 'Leppa Berry') { left[k] = 10; me.item = null; }
+    // the second turn of a charge move (Solar Beam, Dig...) costs no PP: only the turn it starts does
+    const finishing = !asMax && pend?.kind === 'finish' && pend.k === k;
+    if (!finishing && left[k] > 0) {
+      left[k] = Math.max(0, left[k] - this.ppCost(mon, k, asMax));
+      // a Leppa Berry gives 10 PP back to the first move that runs out (this turn), then it is gone
+      if (left[k] === 0 && me.item === 'Leppa Berry') { left[k] = 10; me.item = null; }
+    }
     me.pp = left;
+    if (!asMax && !finishing && n && TWO_TURN.has(n)) this.pending = { k, kind: RECHARGE.has(n) ? 'recharge' : 'finish' };
     if (n) {
       const fx = a.stageEffects(mon, n, asMax);
       this.stages = addStages(this.stages, fx.mine);
@@ -283,8 +293,10 @@ export class Run {
   /** `last`: the winning turn. The fight is over, so the energy is not passed on here (defeated() settles a running Dynamax). */
   private tick(last = false) {
     this.turn += 1;
+    // against Pressure every attack costs 2 PP, which is what the guess of a teammate's PP counts
+    const pressureTurn = this.advisor?.mon(this.foe)?.ability === 'Pressure' ? 2 : 1;
     for (const m of this.members) {
-      if (m.mon) m.turns = (m.turns ?? 0) + 1;
+      if (m.mon) m.turns = (m.turns ?? 0) + pressureTurn;
       if (m.hp === 'fainted') m.hp = 'full'; // a fainted Pokémon is back at full HP the turn after the cheer
     }
     if (last) { if (!this.dmx.active && this.dmx.meter < 3) this.dmx = { ...this.dmx, meter: this.dmx.meter + 1 }; return; }
@@ -434,6 +446,33 @@ export class Run {
     const o = st.options[k];
     o.linkEvents = { ...(o.linkEvents ?? {}), [j]: ev };
   }
+  /** A crossroads follows this fight (or not): you choose again there instead of going straight to a battle. */
+  setCross(f: number, k: number, on: boolean) {
+    this.mark();
+    this.setOption(f, k, { cross: on });
+  }
+  /** Set the encounter on the line from fight `k` of row `f` to its crossroads. */
+  setPost(f: number, k: number, ev: RouteEvent | null) {
+    this.mark();
+    this.setOption(f, k, { post: ev, cross: true });
+  }
+  /** Tap on the line into a crossroads: none, berries, scientist, backpacker, and round again. */
+  cyclePost(f: number, k: number) {
+    const order: (RouteEvent | null)[] = [null, 'berries', 'scientist', 'backpacker'];
+    this.setPost(f, k, order[(order.indexOf(this.route[f].options[k]?.post ?? null) + 1) % order.length]);
+  }
+  /**
+   * The encounter planned between the fight just won and the next path choice: the one picked for "right after the fight",
+   * or the one on the line from the fight you took into its crossroads.
+   */
+  plannedPre(): RouteEvent | null {
+    const f = this.nextFork;
+    const own = this.route[f]?.pre ?? null;
+    if (own) return own;
+    const prev = this.route[f - 1];
+    const src = prev && prev.chosen != null ? prev.options[prev.chosen] : null;
+    return src?.cross ? src.post ?? null : null;
+  }
   /** Tap on a connection: none, berries, scientist, backpacker, and round again. */
   cycleEdge(f: number, k: number, j: number) {
     const order: (RouteEvent | null)[] = [null, 'berries', 'scientist', 'backpacker'];
@@ -467,7 +506,7 @@ export class Run {
     // the Dynamax ends with the fight even with turns left: the meter empties and the energy goes to the next person
     if (this.dmx.active) this.dmx = { ...this.dmx, active: false, left: 0, meter: 0, holder: passEnergy(this.dmx.holder, this.members.length, []) };
     this.dmx = { ...this.dmx, used: [] };
-    this.turn = 1;
+    this.turn = 1; this.pending = null;
     this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
     this.scientist = null; this.offeredItems = []; this.claimed = null; this.eventDone = false; this.preEvent = null;
     for (const m of this.members) if (m.hp === 'fainted') m.hp = 'full';
@@ -490,7 +529,7 @@ export class Run {
     this.twice = this.startsTwice(this.foe); this.foeStatus = null;
     this.next = this.battle >= 4 ? {} : { mon: o?.mon ?? null, type: o?.mon ? null : o?.type ?? null };
     this.fightDone = false;
-    this.turn = 1;
+    this.turn = 1; this.pending = null;
     if (!this.dmx.active && this.dmx.meter < 3) this.dmx = { ...this.dmx, meter: this.dmx.meter + 1 };
     this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
     this.tab = 'fight';
@@ -508,7 +547,7 @@ export class Run {
     this.battle = 1; this.tab = 'start'; this.startOptions = [null, null, null]; this.next = {}; this.foe = null;
     this.turn = 1; this.dmx = freshMeter(); this.hearts = LIVES; this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
     this.lastFoe = null; this.scientist = null; this.route = emptyRoute(); this.fightDone = false; this.offeredItems = [];
-    this.eventDone = false; this.preEvent = null; this.claimed = null; this.foeStatus = null; this.twice = false; this.battled = []; this.lost = false;
+    this.eventDone = false; this.preEvent = null; this.claimed = null; this.foeStatus = null; this.twice = false; this.battled = []; this.lost = false; this.pending = null;
     this.history = []; this.canUndo = false;
   }
 }

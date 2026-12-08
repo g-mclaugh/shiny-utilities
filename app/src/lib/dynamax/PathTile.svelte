@@ -67,6 +67,7 @@
   {#if next && !typing}
     <div class="lk" role="group" aria-label={`Path ${letters[k]} leads up to`}>
       <span class="up">↑</span>
+      <button type="button" class="xr" class:on={!!o.cross} aria-pressed={!!o.cross} aria-label={`Crossroads after ${letters[k]}`} title="A crossroads follows this fight: you pick another path before the next battle" onclick={() => run.setCross(f, k, !o.cross)}>✚</button>
       {#each Array(next) as _, j}
         <button type="button" class:on={(o.links ?? []).includes(j)} aria-pressed={(o.links ?? []).includes(j)} aria-label={`Leads to ${letters[j]}`} onclick={() => run.toggleLink(f, k, j)}>{letters[j]}</button>
       {/each}
@@ -108,5 +109,6 @@
   .lk { display: flex; align-items: center; gap: 2px; justify-content: center; }
   .lk .up { font-size: 11px; color: var(--mut); margin-right: 1px; }
   .lk button { all: unset; cursor: pointer; box-sizing: border-box; width: 22px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid var(--line); font-size: 11px; font-weight: 700; color: var(--mut); background: #0f1626; }
+  .lk button.xr { width: 24px; }
   .lk button.on { background: var(--acc); color: #0b1020; border-color: transparent; }
 </style>

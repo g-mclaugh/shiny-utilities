@@ -9,7 +9,8 @@
   import { withItem } from './items';
   import { displayName } from './calc';
   import { spriteFile } from './types';
-  import { bossDynamaxTurn } from './dmaxPlan';
+  import { bossDynamaxTurn, resolveDynamax } from './dmaxPlan';
+  import { HP_FRAC } from './types';
   import { FIGHT_TURNS } from './advisor';
   import type { Run } from './run.svelte';
   let { run }: { run: Run } = $props();
@@ -22,26 +23,24 @@
   const common = $derived({
     hp: run.me.hp, turn: run.turn, allies: run.allies, humans: run.humans, lowestAllyHp: run.lowestAlly,
     pp: run.me.pp, hearts: run.hearts, stages: run.stages, foeStages: run.foeStages, boss: final ? null : run.boss,
-    status: run.me.status, foeStatus: run.foeStatus, twice: run.twice
+    status: run.me.status, foeStatus: run.foeStatus, twice: run.twice, pending: run.pending
   });
   const advice = $derived(me && foe ? adv.adviseBattle({ me, foe, dyn: run.dyn, dynTurn: run.dynTurn, dmaxIn: run.dmaxIn, dmaxUsed: (run.dmx.used ?? []).includes(0) && run.dyn !== 'active', holder: run.name(run.dmx.holder), ...common }) : null);
-  const call = $derived(advice?.dyn.call);
-  // the last regular fight: the Dynamax meter carries into the boss fight, so say when you could Dynamax there
-  const bossDmax = $derived.by(() => {
-    if (run.battle !== 3 || final || run.dmx.active) return null;
+  // the last regular fight: the Dynamax meter carries into the boss fight, so the call below also looks ahead to it
+  let whoPick = $state<number | null | undefined>(undefined);
+  const lookahead = $derived.by(() => {
+    if (run.battle !== 3 || final) return { use: null, hold: null };
     const kinds = run.members.map((m) => m.kind), left = Math.max(1, FIGHT_TURNS - run.turn + 1);
-    const hold = bossDynamaxTurn(run.dmx, kinds, left, false);
-    const use = run.dyn === 'available' ? bossDynamaxTurn(run.dmx, kinds, left, true) : null;
-    const nm = run.boss?.name ?? 'the boss';
-    const at = (t: number | null) => (t == null ? 'not for a long time' : t === 0 ? 'on turn 1' : `around turn ${t + 1}`);
-    if (use != null && hold != null && use > hold + 1) return `${nm} is next: Dynamaxing now would leave your next Dynamax ${at(use)} of that fight; holding off has it ${at(hold)}. Only worth holding if this fight is easy.`;
-    if (use == null && run.dyn !== 'available' && hold != null && hold > 1) return `${nm} is next: your Dynamax should be ready ${at(hold)} of that fight.`;
-    return null;
+    return { hold: bossDynamaxTurn(run.dmx, kinds, left, false), use: run.dyn === 'available' ? bossDynamaxTurn(run.dmx, kinds, left, true) : null };
   });
+  const verdict = $derived(advice ? resolveDynamax(advice.dyn, {
+    battle: run.battle, dyn: run.dyn, choosing: whoPick === 0, worst: advice.worst, hpFrac: HP_FRAC[run.me.hp], turn: run.turn,
+    use: lookahead.use, hold: lookahead.hold, left: run.dmx.left, boss: run.boss?.name ?? 'the boss'
+  }) : null);
+  const call = $derived(verdict?.call);
 
   // ---- this turn's draft: filled in with the advice, changed with a tap, committed with "Take turn"
   /** who Dynamaxes this turn: undefined = the default below */
-  let whoPick = $state<number | null | undefined>(undefined);
   /** the move you used: undefined = the best one; null = you couldn't move */
   let movePick = $state<number | null | undefined>(undefined);
   let setFor = $state<number | null>(null);
@@ -53,9 +52,18 @@
   const maxAdvice = $derived(me && foe && who === 0 && run.dyn !== 'active' ? adv.adviseBattle({ me, foe, dyn: 'active', dynTurn: 1, ...common }) : null);
   const rows = $derived(maxAdvice?.rows ?? advice?.rows ?? []);
   const best = $derived(rows.findIndex((r) => r.pick));
-  const move = $derived(movePick === undefined ? (best >= 0 ? best : null) : movePick);
+  const move = $derived(movePick === undefined ? (run.pending?.kind === 'recharge' ? null : best >= 0 ? best : null) : movePick);
   const pickRow = $derived(best >= 0 ? rows[best] : undefined);
   const headline = $derived(!advice ? '' : who === 0 && run.dyn !== 'active' && pickRow ? `Dynamax → ${pickRow.cat === 'status' ? 'Max Guard' : pickRow.maxName ?? pickRow.move}` : advice.headline.replace(/^Use /, ''));
+  // fights 1-3: win them while keeping something for the boss (PP of its best counter, hearts); the Dynamax side is in `verdict`
+  const reserveNote = $derived.by(() => {
+    const r = advice?.reserve;
+    if (final || !r) return '';
+    const out: string[] = [];
+    if (r.pp < r.need) out.push(`Keep ${r.move} for ${r.boss}: ${r.pp} PP left, about ${r.need} PP needed there.`);
+    if (r.hearts <= 2) out.push(`${r.hearts} heart${r.hearts === 1 ? '' : 's'} left: avoid faints now, ${r.boss} needs them.`);
+    return out.join(' ');
+  });
   const plan = $derived(run.plan());
   const claim = $derived(plan && foe && !final ? adv.adviseSwap(foe.id, run.members, { ...plan, legendNext: run.battle >= 3, next: {} }, 'claim') : null);
   const pct = (n: number) => (n >= 1 ? 'KO' : `${Math.round(n * 100)}%`);
@@ -137,8 +145,9 @@
     <div class="head" style="margin-top:6px" class:max={iMax} aria-live="polite">
       <b>{headline}</b>
       {#if advice.notes.length || advice.turnWarning}<div class="dm-note warnline">{[...advice.notes, advice.turnWarning].filter(Boolean).join(' ')}</div>{/if}
-      {#if call === 'soon' || call === 'first'}<div class="dm-note warnline">{advice.dyn.text}</div>{/if}
-      {#if bossDmax}<div class="dm-note warnline">{bossDmax}</div>{/if}
+      {#if call === 'soon' || call === 'first'}<div class="dm-note warnline">{verdict?.text}</div>{/if}
+      {#if reserveNote}<div class="dm-note warnline">{reserveNote}</div>{/if}
+      {#if verdict?.note}<div class="dm-note warnline">{verdict.note}</div>{/if}
     </div>
 
     <div class="moves" role="group" aria-label="The move you use">
@@ -168,7 +177,7 @@
 
     <details class="more">
       <summary>Why, and what {foe.name} can do</summary>
-      <div class="dm-banner" class:go={call === 'now' || call === 'first'}><b>Dynamax:</b> {advice.dyn.text}</div>
+      <div class="dm-banner" class:go={call === 'now' || call === 'first'}><b>Dynamax:</b> {verdict?.text ?? advice.dyn.text}</div>
       {#each rows as r (r.move)}
         <div class="dm-note" style="margin:3px 0"><b>{r.move}</b>{#if r.maxName && r.cat !== 'status'} ({r.maxName}: {r.maxText}){/if} · {r.support ? `${r.label}: ${r.support}` : r.tags.join(' · ')}</div>
       {/each}

@@ -362,3 +362,90 @@ describe('taking a path on the map', () => {
     expect(r.tab).toBe('after'); expect(r.battle).toBe(2);
   });
 });
+
+describe('PP accuracy', () => {
+  const press = () => d.bosses.find((m) => m.name === 'Articuno')!.id;
+  it('Pressure: moves aimed at the foe cost 2 PP, your own setup and Max Guard cost 1', () => {
+    const r = solo('Ivysaur');
+    r.setFoe(press());
+    const full = A.ppOf(find('Ivysaur'));
+    const mv = find('Ivysaur').moves;
+    const att = mv.indexOf('Sludge Bomb'), syn = mv.indexOf('Synthesis');
+    r.takeTurn(att, null);
+    r.takeTurn(syn, null);
+    expect(r.me.pp![att]).toBe(full[att] - 2);
+    expect(r.me.pp![syn]).toBe(full[syn] - 1);
+  });
+  it('no Pressure on the foe: 1 PP', () => {
+    const r = solo('Ivysaur');
+    r.setFoe(d.bosses.find((m) => m.name === 'Kyogre')!.id);
+    const k = find('Ivysaur').moves.indexOf('Sludge Bomb');
+    r.takeTurn(k, null);
+    expect(r.me.pp![k]).toBe(A.ppOf(find('Ivysaur'))[k] - 1);
+  });
+  it('a charge move (Solar Beam) costs PP on the first turn only', () => {
+    const r = solo('Ivysaur');
+    const k = find('Ivysaur').moves.indexOf('Solar Beam');
+    const full = A.ppOf(find('Ivysaur'))[k];
+    r.takeTurn(k, null);
+    expect(r.me.pp![k]).toBe(full - 1);
+    expect(r.pending).toEqual({ k, kind: 'finish' });
+    r.takeTurn(k, null);
+    expect(r.me.pp![k]).toBe(full - 1);
+    expect(r.pending).toBeNull();
+    r.takeTurn(k, null);
+    expect(r.me.pp![k]).toBe(full - 2);
+  });
+  it('Hyper Beam: PP once, then a rest turn that costs nothing', () => {
+    const r = solo('Porygon');
+    const k = find('Porygon').moves.indexOf('Hyper Beam');
+    if (k < 0) return;
+    const full = A.ppOf(find('Porygon'))[k];
+    r.takeTurn(k, null);
+    expect(r.pending?.kind).toBe('recharge');
+    r.takeTurn(null, null);
+    expect(r.pending).toBeNull();
+    expect(r.me.pp![k]).toBe(full - 1);
+  });
+  it('the advisor says a charge move finishes for free', () => {
+    const adv = A.adviseBattle({ me: find('Ivysaur'), hp: 'full', foe: find('Jolteon'), turn: 2, dyn: 'unavailable', allies: 3, humans: 0, pending: { k: 2, kind: 'finish' } });
+    expect(adv.rows[2].pick).toBe(true);
+    expect(adv.rows[2].tags[0]).toMatch(/no PP/);
+  });
+  it('undo restores PP and the charge', () => {
+    const r = solo('Ivysaur');
+    const k = find('Ivysaur').moves.indexOf('Solar Beam');
+    r.takeTurn(k, null);
+    r.undo();
+    expect(r.pending).toBeNull();
+    expect(r.me.pp).toBeNull();
+  });
+  it('Dynamax is exactly three turns, on any turn it starts', () => {
+    const r = solo();
+    r.takeTurn(0, null);
+    r.takeTurn(0, 0); // Dynamax on turn 2
+    expect(r.dmx.active).toBe(true);
+    r.takeTurn(0, null); expect(r.dmx.active).toBe(true);
+    r.takeTurn(0, null); expect(r.dmx.active).toBe(false);
+  });
+});
+
+describe('crossroads', () => {
+  it('stores a crossroads and the encounter on the line into it', () => {
+    const r = solo();
+    r.setCross(0, 0, true);
+    r.setPost(0, 0, 'scientist');
+    expect(r.route[0].options[0].cross).toBe(true);
+    expect(r.route[0].options[0].post).toBe('scientist');
+    r.cyclePost(0, 0);
+    expect(r.route[0].options[0].post).toBe('backpacker');
+  });
+  it('the planned encounter after a fight is the one on the line into the crossroads', () => {
+    const r = solo();
+    r.setOption(0, 0, { type: 'water' });
+    r.setPost(0, 0, 'berries');
+    r.route[0].chosen = 0;
+    r.fightDone = true; r.battle = 1;
+    expect(r.plannedPre()).toBe('berries');
+  });
+});

@@ -29,3 +29,29 @@ export function bossDynamaxTurn(dmx: DynamaxMeter, kinds: string[], turnsLeft: n
   }
   return null;
 }
+
+/** One Dynamax verdict for the screen: the call (what the headline and the "who Dynamaxes" default follow) and one consistent note. */
+export interface DmaxVerdict { call: 'now' | 'first' | 'hold' | 'na' | 'using' | 'soon'; text: string; note: string | null }
+const at = (t: number | null) => (t == null ? 'not for a long time' : t === 0 ? 'on turn 1' : `around turn ${t + 1}`);
+/**
+ * Combines this turn's Dynamax call with the look-ahead to the boss, so the two can never disagree.
+ * Only fight 3 (the boss is next) changes anything: Dynamaxing there delays your next Dynamax in the boss fight, so with a safe fight
+ * the call becomes "hold". Once you are Dynamaxed (or choose to Dynamax), the call is never "hold": the note just says when the next one comes.
+ * `use` / `hold` are bossDynamaxTurn() for using it now / not using it.
+ */
+export function resolveDynamax(a: { call: DmaxVerdict['call']; text: string }, o: {
+  battle: number; dyn: 'available' | 'active' | 'unavailable'; choosing: boolean; worst: number; hpFrac: number; turn: number;
+  use: number | null; hold: number | null; left: number; boss: string;
+}): DmaxVerdict {
+  if (o.battle !== 3) return { ...a, note: null };
+  if (o.dyn === 'active') return { ...a, note: `This Dynamax ends after ${o.left} more turn${o.left === 1 ? '' : 's'} (3 in all). In the ${o.boss} fight your next one should be ready ${at(o.hold)}.` };
+  if (o.dyn === 'unavailable') return { ...a, note: o.hold != null && o.hold > 0 ? `In the ${o.boss} fight your Dynamax should be ready ${at(o.hold)}.` : null };
+  const delays = o.hold != null && (o.use == null || o.use > o.hold + 1);
+  const safe = o.worst < 0.6 && o.hpFrac >= 0.7 && o.turn <= 4;
+  if (a.call === 'now' && !o.choosing && delays && safe) {
+    const text = `Hold your Dynamax: ${o.boss} is next. Using it here leaves your next Dynamax ${at(o.use)} of that fight; holding keeps it ready ${at(o.hold)}. Dynamax anyway if this fight turns dangerous (a hit that could knock you out, or low HP).`;
+    return { call: 'hold', text, note: text };
+  }
+  if (delays && (a.call === 'now' || o.choosing)) return { call: a.call === 'now' ? 'now' : a.call, text: a.text, note: `Dynamaxing here is worth it${o.worst >= 0.6 || o.hpFrac < 0.7 ? ' (this fight is dangerous)' : ''}; your next Dynamax in the ${o.boss} fight will then be ready ${at(o.use)}.` };
+  return { ...a, note: null };
+}

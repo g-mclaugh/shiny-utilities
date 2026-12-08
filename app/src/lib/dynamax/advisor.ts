@@ -29,7 +29,7 @@ export const STATUS_FACTOR: Record<Status, number> = { brn: 0.85, par: 0.85, psn
 export const statusFactor = (st?: Status | null) => (st ? STATUS_FACTOR[st] : 1);
 /** Moves aimed at a Pressure Pokémon cost 2 PP instead of 1 (moves on yourself or your side are unaffected). */
 const SELF_TARGETS = ['user', 'users-field', 'user-and-allies', 'ally', 'user-or-ally', 'entire-field'];
-export const ppCostVs = (foe: Mon | null | undefined, mv: Move) => (foe?.ability === 'Pressure' && !SELF_TARGETS.includes(mv.target) ? 2 : 1);
+export const ppCostVs = (foe: Mon | null | undefined, mv: Move) => (foe?.ability === 'Pressure' && (!SELF_TARGETS.includes(mv.target) || mv.name === 'Imprison' || mv.name === 'Snatch') ? 2 : 1);
 export const hpFactor = (hp: number, hearts?: number) => (hp <= 0 ? 0.1 : 1 - hpWeight(hearts) * (1 - hp));
 
 /** Who a matchup is judged for. `cpu` = a computer teammate: it never Dynamaxes and does not plan support moves. */
@@ -38,6 +38,8 @@ export type Ctx = { allies: number; humans: number; cpu?: boolean };
 export interface SupportOption { move: string; label: string; k: number; why: string }
 
 /** Moves that take two turns: charge first (Solar Beam, Dive…), or recharge after (Hyper Beam). */
+/** Moves that hit first and then make you rest a turn (the rest costs no PP and no move). */
+export const RECHARGE = new Set(['Hyper Beam', 'Giga Impact']);
 export const TWO_TURN = new Set(['Solar Beam', 'Skull Bash', 'Sky Attack', 'Meteor Beam', 'Hyper Beam', 'Giga Impact', 'Dive', 'Dig', 'Fly', 'Bounce', 'Solar Blade', 'Phantom Force', 'Shadow Force', 'Razor Wind', 'Sky Drop']);
 /** Two-turn moves that hide the user on the first turn, so the foe's attack that turn misses. */
 const SEMI_INVULNERABLE = new Set(['Dive', 'Dig', 'Fly', 'Bounce', 'Phantom Force', 'Shadow Force']);
@@ -412,6 +414,8 @@ export class Advisor {
     status?: Status | null; foeStatus?: Status | null;
     /** the foe acts twice this turn */
     twice?: boolean;
+    /** a two-turn move in progress (index into your moves) */
+    pending?: { k: number; kind: 'finish' | 'recharge' } | null;
   }) {
     const foe = withStages(i.foe, i.foeStages);
     const me = withStages(this.tf(i.me, i.foe), i.stages);
@@ -494,8 +498,12 @@ export class Advisor {
       }
       return { move: n, type: mv.type, cat: mv.cat, power: mv.power, label: n, maxName: mm.name, maxText: mm.text, score, mult: src.h.mult, tags, ...base };
     });
+    // a charge move started last turn finishes now, free of PP; after Hyper Beam you rest
+    const pend = i.pending && !maxed ? i.pending : null;
+    if (pend?.kind === 'finish' && rows[pend.k]) { rows[pend.k].tags.unshift('finishes now: no PP'); rows[pend.k].score = Math.max(...rows.map((r) => r.score), 0.0001) * 2; }
+    if (pend?.kind === 'recharge' && rows[pend.k]) rows[pend.k].tags.unshift('you must rest this turn');
     const top = rows.filter((r) => !r.out).sort((a, b) => b.score - a.score)[0];
-    if (top) top.pick = true;
+    if (top && pend?.kind !== 'recharge') top.pick = true;
     const scale = Math.max(...rows.map((r) => r.score), 0.0001);
     rows.forEach((r) => (r.score = r.score / scale));
 
@@ -526,8 +534,9 @@ export class Advisor {
     if (dyn.call === 'now' && maxBest && ratio < 0.9 && hpF > 0.6 && i.turn <= 2 && sup[0] && sup[0].k >= 0.5) {
       dyn = { call: 'first', text: `${sup[0].move} first (${sup[0].why}), then Dynamax. Dynamax would turn it into Max Guard.` };
     }
-    const struggle = !top || (top.cat !== 'status' && top.score <= 0) || rows.every((r) => r.out);
-    const headline = struggle ? 'Out of PP: you will Struggle'
+    const resting = pend?.kind === 'recharge';
+    const struggle = !resting && (!top || (top.cat !== 'status' && top.score <= 0) || rows.every((r) => r.out));
+    const headline = resting ? `Rest: you can’t move after ${rows[pend!.k]?.move ?? 'that move'}` : struggle ? 'Out of PP: you will Struggle'
       : maxed
         ? (top.cat === 'status' ? `Use Max Guard` : `Use ${top.maxName ?? top.move}`)
         : top.cat === 'status' ? `Use ${top.move} (${top.label.toLowerCase()})` : `Use ${top.move}`;
@@ -544,7 +553,9 @@ export class Advisor {
     return {
       headline, rows, threats, dyn, support: sup.filter((s) => s.k >= 0.3).slice(0, 3), notes,
       turnWarning: i.turn >= 10 ? 'This is the last turn. The run ends if the foe is still up after turn 10.' : i.turn >= 8 ? `Turn ${i.turn} of 10: the run ends at turn 10, so go for damage.` : '',
-      worst, spread: this.foeSpread(i.foe).map((m) => m.name)
+      worst, spread: this.foeSpread(i.foe).map((m) => m.name),
+      // what to keep for the boss while winning this fight: PP of the move that matters most there, and hearts
+      reserve: bossBest && i.boss ? { move: bossBest.n, pp: left(bossBest.n), need: BOSS_TURNS * ppCostVs(i.boss, this.move(bossBest.n)), boss: i.boss.name, hearts } : null
     };
   }
 
@@ -692,7 +703,9 @@ export class Advisor {
         const ev = current && i.stages[f]?.chosen != null ? null : edge ?? null;
         const opp: RouteOption | null = current && i.foe && !isBoss ? { mon: i.foe } : o;
         // an encounter planned right after the previous fight (before the path was chosen); not counted once it has been met or the path is taken
-        const pre = current && i.stages[f]?.chosen != null ? null : f === from && i.fightDone && i.preMet ? null : i.stages[f]?.pre ?? null;
+        // a crossroads after the previous fight: the line into it can hold an encounter too (same slot as the one met "right after the fight")
+        const met = (current && i.stages[f]?.chosen != null) || (f === from && i.fightDone && i.preMet);
+        const pre = met ? null : i.stages[f]?.pre ?? (f > 0 && src?.cross ? src.post ?? null : null);
         round(isBoss ? 'Final boss' : `Fight ${f + 1}`, isBoss ? boss.name : label(opp), [pre, ev], opp, isBoss);
       }
       const survive = poisson(lam, Math.max(0, hearts - 1));

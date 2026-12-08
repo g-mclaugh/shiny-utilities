@@ -199,6 +199,15 @@ describe('route map', () => {
   });
 });
 
+describe('crossroads on the route', () => {
+  it('an encounter on the line into a crossroads counts like one after the fight', () => {
+    const mk = (cross: boolean, post: any) => [0, 1, 2, 3].map((f) => ({ options: f === 1 ? [{ type: 'water', event: null }] : f === 0 ? [{ type: 'water', cross, post, links: [0] }] : [], chosen: f === 0 ? 0 : null as number | null }));
+    const base = A.adviseMap({ stages: mk(false, null) as never, battle: 1, fightDone: true, team: [{ id: 'a', kind: 'me', mon: find('Jolteon').id, hp: 'red' }], plan: plan('Kyogre') })!;
+    const withB = A.adviseMap({ stages: mk(true, 'berries') as never, battle: 1, fightDone: true, team: [{ id: 'a', kind: 'me', mon: find('Jolteon').id, hp: 'red' }], plan: plan('Kyogre') })!;
+    expect(withB.best.score).toBeGreaterThan(base.best.score);
+  });
+});
+
 describe('backpacker pool', () => {
   it('is the published 23-item pool, including the seeds and Normal Gem', async () => {
     const { BACKPACKER, POOL_NAMES } = await import('./items');
