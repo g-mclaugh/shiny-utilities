@@ -26,25 +26,25 @@ export const REGIONAL_GAMES: { id: string; title: string; file: string }[] = [
 
 const RATES = 'Rates are the encounter slot rates from the game data (PokeAPI).';
 /** The older games built from PokeAPI, shown by the generic RegionGame view: map, first place, and their "Good to know" notes. */
-export const POKEAPI_GAMES: Record<string, { spec: SchematicSpec; tag: string; start: string; notes: string[] }> = {
+export const POKEAPI_GAMES: Record<string, { spec: SchematicSpec; tag: string; start: string; notes: string[]; absent?: string[] }> = {
   frlg: { spec: KANTO_SEVII, tag: 'wild Pokémon across Kanto and the Sevii Islands', start: 'route1', notes: [
     RATES, 'The Sevii Islands open up after the main story; Tanoby Chambers hold the Unown.',
     'Roaming Raikou, Entei or Suicune (depending on your starter) are listed under "Roaming Kanto".'] },
   rse: { spec: HOENN, tag: 'wild Pokémon across Hoenn', start: 'route101', notes: [
     RATES, 'Feebas only bites on a few random tiles of Route 119.', 'Roaming Latias / Latios are listed under "Roaming Hoenn". Event islands (Faraway, Birth, Navel Rock) and Mirage Island are in the list only.'] },
-  gsc: { spec: JOHTO_KANTO, tag: 'wild Pokémon across Johto and Kanto', start: 'route29', notes: [
+  gsc: { spec: JOHTO_KANTO, tag: 'wild Pokémon across Johto and Kanto', start: 'route29', absent: ['route47', 'route48', 'safarizone', 'safarizonegate', 'embeddedtower', 'sinjohruins'], notes: [
     RATES, 'Routes that change with the time of day list morning, day and night separately. Swarms list only the Pokémon they add.',
     'Roaming Raikou, Entei (and Suicune in Gold / Silver) are listed under "Roaming Johto".'] },
-  bw: { spec: UNOVA, tag: 'wild Pokémon across Unova', start: 'route1', notes: [
+  bw: { spec: UNOVA, tag: 'wild Pokémon across Unova', start: 'route1', absent: ['route19', 'route20', 'aspertiacity', 'floccesytown', 'virbankcity', 'humilaucity', 'lentimastown', 'floccesyranch', 'virbankcomplex', 'casteliasewers', 'claytunnel'], notes: [
     RATES, 'Some routes change with the season (spring, summer, autumn, winter); those list each season separately.',
-    'Rustling grass, dust clouds, bridge shadows and rippling water are the shaking spots; they hold rarer Pokémon. Places only in Black 2 / White 2 show greyed.'] },
-  b2w2: { spec: UNOVA, tag: 'wild Pokémon across Unova', start: 'route19', notes: [
+    'Rustling grass, dust clouds, bridge shadows and rippling water are the shaking spots; they hold rarer Pokémon. Places only in Black 2 / White 2 are greyed out on the map.'] },
+  b2w2: { spec: UNOVA, tag: 'wild Pokémon across Unova', start: 'route19', absent: ['libertygarden', 'coldstorage', 'challengerscave', 'nscastle', 'trialchamber'], notes: [
     RATES, 'Some routes change with the season (spring, summer, autumn, winter); those list each season separately.',
-    'Hidden Grottoes hold one Pokémon at a time, picked from the listed ones. Places only in Black / White show greyed.'] },
+    'Hidden Grottoes hold one Pokémon at a time, picked from the listed ones. Places only in Black / White are greyed out on the map.'] },
   xy: { spec: KALOS, tag: 'wild Pokémon across Kalos', start: 'route2', notes: [
     RATES, 'Hordes are groups of five of the same Pokémon (Sweet Scent works on them); each one gets its own shiny roll.',
     'The Friend Safari in Kiloude City depends on your friends\' 3DS codes, so it shows no rates. The roaming bird (Articuno, Zapdos or Moltres, by your starter) is under "Roaming Kalos".'] },
-  oras: { spec: HOENN, tag: 'wild Pokémon across Hoenn', start: 'route101', notes: [
+  oras: { spec: HOENN, tag: 'wild Pokémon across Hoenn', start: 'route101', absent: ['battlefrontier'], notes: [
     RATES, 'The DexNav can also search for these Pokémon, and chaining it raises the shiny odds.',
     'Mirage Spots, Sea Mauville and other places reached by Soaring or diving are in the list only.'] },
   sm: { spec: ALOLA, tag: 'wild Pokémon across Alola', start: 'route1', notes: [

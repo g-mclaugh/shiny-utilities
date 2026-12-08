@@ -6,8 +6,8 @@
    * `active` places have spawns and can be picked; `lit` ones match the search (gold); `selected` is the open place.
    * Zoom with the buttons or Ctrl + scroll, drag to move once zoomed. Place names show when zoomed in, or for lit and selected places.
    */
-  let { spec, selected = null, lit = new Set<string>(), active, onpick }: {
-    spec: SchematicSpec; selected?: string | null; lit?: Set<string>; active: Set<string>; onpick: (id: string) => void;
+  let { spec, selected = null, lit = new Set<string>(), active, absent = new Set<string>(), onpick }: {
+    spec: SchematicSpec; selected?: string | null; lit?: Set<string>; active: Set<string>; /** places on the map that do not exist in this game: drawn as grey ghosts, not clickable */ absent?: Set<string>; onpick: (id: string) => void;
   } = $props();
 
   type Box = [number, number, number, number];
@@ -52,13 +52,14 @@
   $effect(() => { const el = svgEl; if (!el) return; el.addEventListener('wheel', onwheel, { passive: false }); return () => el.removeEventListener('wheel', onwheel); });
 
   const lines = $derived(spec.places.filter((p) => p.line));
-  const terrain = $derived(Object.entries(pixelTerrain(spec)));
+  const terrain = $derived(Object.entries(pixelTerrain(spec, undefined, absent)));
   const dots = $derived(spec.places.filter((p) => p.at));
-  const can = (p: SchemPlace) => active.has(p.id);
+  const gone = (p: SchemPlace) => absent.has(p.id);
+  const can = (p: SchemPlace) => active.has(p.id) && !gone(p);
   const pick = (p: SchemPlace) => { if (can(p)) onpick(p.id); };
   const keys = (e: KeyboardEvent, p: SchemPlace) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(p); } };
   const OFF: Record<string, [number, number, 'start' | 'middle' | 'end']> = { n: [0, -3.4, 'middle'], s: [0, 5.2, 'middle'], e: [3.6, 1, 'start'], w: [-3.6, 1, 'end'], ne: [2.8, -2.6, 'start'], nw: [-2.8, -2.6, 'end'], se: [2.8, 4.4, 'start'], sw: [-2.8, 4.4, 'end'] };
-  const tip = (p: SchemPlace) => (can(p) ? p.name : `${p.name} (no wild Pokémon)`);
+  const tip = (p: SchemPlace) => (gone(p) ? `${p.name} (not in this game)` : can(p) ? p.name : `${p.name} (no wild Pokémon)`);
 </script>
 
 <div class="bar">
@@ -78,7 +79,7 @@
     {#each spec.decor?.labels ?? [] as l, i (i)}<text x={l.at[0]} y={l.at[1]} class="dl" text-anchor="middle" pointer-events="none">{l.text}</text>{/each}
     {#each lines as p (p.id)}
       {@const [mx, my] = p.numAt ?? lineMid(p.line!)}
-      <g class="rt {p.kind}" class:on={can(p)} class:sel={selected === p.id} class:hl={lit.has(p.id)}>
+      <g class="rt {p.kind}" class:gone={gone(p)} class:on={can(p)} class:sel={selected === p.id} class:hl={lit.has(p.id)}>
         <polyline points={points(p.line!)} class="ln" />
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <polyline points={points(p.line!)} class="hit" role="button" tabindex={can(p) ? 0 : -1} aria-label={tip(p)} aria-disabled={!can(p)} onclick={() => pick(p)} onkeydown={(e) => keys(e, p)}><title>{tip(p)}</title></polyline>
@@ -88,7 +89,7 @@
     {#each dots as p (p.id)}
       {@const [x, y] = p.at!}
       {@const [dx, dy, anchor] = OFF[p.lab ?? 's']}
-      <g class="pt {p.kind}" class:on={can(p)} class:sel={selected === p.id} class:hl={lit.has(p.id)}>
+      <g class="pt {p.kind}" class:gone={gone(p)} class:on={can(p)} class:sel={selected === p.id} class:hl={lit.has(p.id)}>
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         {#if p.kind === 'town'}
           <rect x={x - 2.2} y={y - 2.2} width="4.4" height="4.4" class="smk" role="button" tabindex={can(p) ? 0 : -1} aria-label={tip(p)} aria-disabled={!can(p)} onclick={() => pick(p)} onkeydown={(e) => keys(e, p)}><title>{tip(p)}</title></rect>
@@ -124,6 +125,10 @@
   .px .forest { fill: #4f9e3e; }
   .px .road { fill: #f8c060; }
   .px .roadedge { fill: #e09840; }
+  /* places that are not in the game being shown: grey ghosts */
+  .px .gland { fill: #8f9aa0; }
+  .px .groad { fill: #c3cbd0; }
+  .px .groadedge { fill: #aab3b8; }
   .ln { fill: none; stroke: transparent; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
   .sea .ln { stroke: transparent; }
   .hit { fill: none; stroke: transparent; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
@@ -139,6 +144,9 @@
   .place .smk { fill: #7aa070; stroke: #d8ecd0; }
   .town.on .smk { fill: #e83838; stroke: #ffd0d0; cursor: pointer; }
   .place.on .smk { fill: #30b040; stroke: #c8ffc8; cursor: pointer; }
+  .pt.gone .smk, .town.gone .smk, .place.gone .smk { fill: #6f7a80; stroke: #cfd6da; stroke-dasharray: 0.9 0.7; cursor: not-allowed; }
+  .pt.gone .lb { fill: #d3dadd; stroke: #3b4549; }
+  .rt.gone .rn { fill: #e5eaec; stroke: #5d686d; }
   .pt.hl .smk { fill: #ffd84a; stroke: #fff6c8; }
   .pt.sel .smk { fill: #5b7cff; stroke: #fff; stroke-width: 0.7; }
   .lb { font-size: 2.6px; font-weight: 700; fill: #fff; paint-order: stroke; stroke: #173a1a; stroke-width: 0.8px; }

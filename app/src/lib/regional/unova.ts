@@ -21,7 +21,7 @@ const LAB: Record<string, SchemPlace['lab']> = {
  */
 export const UNOVA: SchematicSpec = {
   name: 'Unova region map',
-  w: 216, h: 132, roadW: 1.6, laneW: 1.7, landR: 6, laneOverLand: true,
+  w: 216, h: 132, roadW: 1.6, laneW: 1.7, landR: 6, closeR: 9, laneOverLand: true,
   places: [
     route(1, [1160, 790], [1162, 692]),
     route(2, [1162, 692], [1140, 590]),

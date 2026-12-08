@@ -11,7 +11,7 @@ const sea = (n: number, ...line: [number, number][]): SchemPlace => ({ id: `rout
  */
 export const HOENN: SchematicSpec = {
   name: 'Hoenn region map',
-  w: 212, h: 130, roadW: 2.2, laneW: 2.4, landR: 5.5,
+  w: 212, h: 130, roadW: 2.2, laneW: 2.4, landR: 5.5, closeR: 9, laneOverLand: true,
   places: [
     route(101, [43.1, 95.4], [43.1, 82.6]),
     route(102, [43.1, 82.6], [23.9, 82.6]),

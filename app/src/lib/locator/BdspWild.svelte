@@ -4,7 +4,7 @@
   import { SINNOH } from '#lib/regional/sinnoh';
 </script>
 
-<RegionWild game="bdsp" file="data/bdsp_wild.json" spec={SINNOH} start="route201" missing="It may be a gift, trade, evolution or Grand Underground spawn." title="Brilliant Diamond / Shining Pearl" tag="wild Pokémon across Sinnoh"
+<RegionWild game="bdsp" file="data/bdsp_wild.json" spec={SINNOH} absent={["fightarea", "survivalarea"]} start="route201" missing="It may be a gift, trade, evolution or Grand Underground spawn." title="Brilliant Diamond / Shining Pearl" tag="wild Pokémon across Sinnoh"
   blurb="Search a Pokémon to light up the routes and places where it appears, or pick one on the map or in the list to see everything there, most common first. Pick your game to hide the other version's exclusives.">
   {#snippet more()}
     <section class="card">

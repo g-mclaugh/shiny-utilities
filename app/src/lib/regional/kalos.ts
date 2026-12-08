@@ -8,7 +8,7 @@ const route = (n: number, ...line: [number, number][]): SchemPlace => ({ id: `ro
 /** Kalos as in X / Y, laid out after the in-game town map, not to scale. Ids are PokeAPI location names without punctuation. */
 export const KALOS: SchematicSpec = {
   name: 'Kalos region map',
-  w: 186, h: 108,
+  w: 186, h: 108, closeR: 8,
   places: [
     route(1, [106, 90], [106, 78]),
     route(2, [106, 78], [106, 67.5]),

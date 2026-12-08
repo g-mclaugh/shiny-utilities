@@ -3,8 +3,8 @@
   import { SINNOH } from '#lib/regional/sinnoh';
 </script>
 
-<RegionWild game="dppt" file="data/dppt_wild.json" spec={SINNOH} start="route201" title="Diamond / Pearl / Platinum" tag="wild Pokémon across Sinnoh"
-  mapNote="Brilliant Diamond / Shining Pearl's Ramanas Park and some later spots aren't in these games."
+<RegionWild game="dppt" file="data/dppt_wild.json" spec={SINNOH} absent={["ramanaspark"]} start="route201" title="Diamond / Pearl / Platinum" tag="wild Pokémon across Sinnoh"
+  mapNote="Ramanas Park is greyed out: it only exists in Brilliant Diamond / Shining Pearl."
   blurb="Search a Pokémon to light up the routes and places where it appears, or pick one on the map or in the list to see everything there, most common first. Pick your game to hide the other versions' exclusives.">
   {#snippet more()}
     <section class="card">

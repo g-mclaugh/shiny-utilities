@@ -136,7 +136,7 @@ const moved = (p: SchemPlace): SchemPlace => ({ ...p, at: p.at && nudge(p.at), l
 
 export const JOHTO_KANTO: SchematicSpec = {
   name: 'Johto and Kanto region map',
-  w: 244, h: 104, roadW: 1.6, laneW: 1.7, landR: 6, laneOverLand: true,
+  w: 244, h: 104, roadW: 1.6, laneW: 1.7, landR: 6, closeR: 9, laneOverLand: true,
   decor: {
     labels: [{ at: nudge([45, 7.2]), text: 'JOHTO' }, { at: nudge([163.3, 7.2]), text: 'KANTO' }],
     links: ([[[72.4, 47.1], [82.6, 47.1], [82.6, 38.9], [88.9, 38.9]], [[82.6, 47.1], [82.6, 57.7]], [[142.8, 29.8], [176.7, 49.1], [185.6, 54.9]]] as [number, number][][]).map((l) => l.map(nudge))

@@ -16,7 +16,7 @@
 {/snippet}
 
 {#key id}
-<RegionWild game={id} mapView={alola ? mapView : undefined} {...(alola ? { mapCredit: ALOLA_CREDIT, legend: ALOLA_LEGEND } : {})} file={meta.file} spec={g.spec} start={g.start} title={meta.title} tag={g.tag}
+<RegionWild game={id} mapView={alola ? mapView : undefined} {...(alola ? { mapCredit: ALOLA_CREDIT, legend: ALOLA_LEGEND } : {})} file={meta.file} spec={g.spec} absent={g.absent ?? []} start={g.start} title={meta.title} tag={g.tag}
   blurb="Search a Pokémon to light up the routes and places where it appears, or pick one on the map or in the list to see everything there, most common first. Pick your game to hide the other versions' exclusives.">
   {#snippet more()}
     <section class="card">

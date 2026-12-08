@@ -69,7 +69,7 @@ const KANTO_FRLG: SchemPlace[] = [
 /** Kanto and the Sevii Islands as in FireRed / LeafGreen (not to scale). Ids match data/frlg_wild.json. */
 export const KANTO_SEVII: SchematicSpec = {
   name: 'Kanto and Sevii Islands map',
-  w: 188, h: 122, roadW: 1.5, laneW: 1.6, landR: 5.5, laneOverLand: true,
+  w: 188, h: 122, roadW: 1.5, laneW: 1.6, landR: 5.5, closeR: 4, laneOverLand: true,
   decor: { labels: [{ at: [34, 3.5], text: 'SEVII ISLANDS' }, { at: [123, 117], text: 'KANTO' }] },
   places: [...SEVII, ...KANTO.filter((p) => p.id !== 'victoryroad1' && !p.nolab).map(shift), ...KANTO_FRLG].map((p) => ({ ...p, lab: FRLG_LAB[p.id] ?? p.lab }))
 };

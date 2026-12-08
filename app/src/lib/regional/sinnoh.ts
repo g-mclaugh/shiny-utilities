@@ -21,7 +21,7 @@ const LAB: Record<string, SchemPlace['lab']> = {
  */
 export const SINNOH: SchematicSpec = {
   name: 'Sinnoh region map',
-  w: 190, h: 138, roadW: 1.6, laneW: 1.7, landR: 6, laneOverLand: true,
+  w: 190, h: 138, roadW: 1.6, laneW: 1.7, landR: 6, closeR: 9, laneOverLand: true,
   places: [
     route(201, [104, 613], [104, 590], [160, 590]),
     route(202, [160, 589], [160, 517]),
