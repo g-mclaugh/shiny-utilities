@@ -65,6 +65,18 @@
       <button type="button" class="dm-btn sm" onclick={() => run.draftUnpick()}>Change</button>
     </div>
   </section>
+  {#if nextUp !== null}
+    <section class="dm-card">
+      <h3>{run.name(nextUp)} took… <span class="dm-sub">(optional)</span></h3>
+      <p class="dm-sub" style="margin:0 0 6px">Tap their Pokémon (or search) so the advice can count it. Do the same for each teammate in turn.</p>
+      <div class="tops">
+        {#each top as t (t.mon.id)}
+          <button type="button" class="tile" onclick={() => run.draftGive(nextUp, t.mon.id)} title={displayName(t.mon)}><Sprite file={spriteFile(t.mon)} size={40} shiny={false} /><span class="nm">{t.mon.form ? `${t.mon.form} ` : ''}{t.mon.name}</span></button>
+        {/each}
+      </div>
+      <div style="margin-top:8px"><MonPicker advisor={adv} value={null} onpick={(id) => id && run.draftGive(nextUp, id)} placeholder={`${run.name(nextUp)}’s Pokémon…`} /></div>
+    </section>
+  {/if}
   {#if nextUp !== null && anyOffer}
     <section class="dm-card">
       <h3>Next pick <span class="dm-sub">(optional)</span></h3>

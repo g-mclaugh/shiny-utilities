@@ -324,6 +324,12 @@ export class Run {
     m.mon = id; m.hp = 'full'; m.pp = null; m.turns = 0; m.status = null;
     this.startOptions[slot] = null;
   }
+  /** a teammate takes `id` (typed or tapped from the quick list): if it was on offer its slot empties, otherwise it is just set */
+  draftGive(who: number, id: string) {
+    const slot = this.startOptions.indexOf(id);
+    if (slot >= 0) this.draftTake(slot, who);
+    else { const m = this.members[who]; if (m) { m.mon = id; m.hp = 'full'; m.pp = null; m.turns = 0; m.status = null; } }
+  }
   /** you take a rental, from the offer or not; if it was on offer, its slot empties for the next person */
   draftMine(id: string) {
     const slot = this.startOptions.indexOf(id);
