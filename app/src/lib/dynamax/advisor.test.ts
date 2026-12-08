@@ -255,6 +255,33 @@ describe('PP', () => {
   });
 });
 
+describe('Max Moves share PP with the move they replace', () => {
+  const jol = find('Jolteon');
+  it('rows name the move whose PP they spend, and a Dynamax on the boss move reports its drain', () => {
+    const lugia = find('Lugia'), tauros = find('Tauros');
+    const top = A.adviseBattle({ me: jol, hp: 'full', foe: tauros, turn: 1, dyn: 'active', dynTurn: 1, allies: 0, humans: 0, boss: lugia }).rows.find((r) => r.pick)!;
+    const pp = A.ppOf(jol); pp[jol.moves.indexOf(top.move)] = 10;
+    const adv = A.adviseBattle({ me: jol, hp: 'full', foe: tauros, turn: 1, dyn: 'active', dynTurn: 1, allies: 0, humans: 0, boss: lugia, pp });
+    adv.rows.forEach((r) => expect(r.ppFrom).toBe(r.move));
+    const pick = adv.rows.find((r) => r.pick)!;
+    if (pick.move === adv.reserve!.move) {
+      expect(adv.reserve!.drain).toBe(3); // 3 Dynamax turns, 1 PP each (Tauros has no Pressure)
+      expect(adv.reserve!.maxName).toBe(pick.maxName);
+    }
+  });
+  it('drain doubles against Pressure and shrinks as the Dynamax runs out', () => {
+    const lugia = Object.assign({}, find('Lugia'), { boss: false }), ky = find('Kyogre');
+    const a1 = A.adviseBattle({ me: jol, hp: 'full', foe: lugia, turn: 1, dyn: 'active', dynTurn: 1, allies: 0, humans: 0, boss: ky });
+    const a3 = A.adviseBattle({ me: jol, hp: 'full', foe: lugia, turn: 3, dyn: 'active', dynTurn: 3, allies: 0, humans: 0, boss: ky });
+    expect(a1.reserve!.drain).toBe(a1.reserve!.move === a1.rows.find((r) => r.pick)!.move ? 6 : 0);
+    expect(a3.reserve!.drain).toBeLessThanOrEqual(a1.reserve!.drain);
+  });
+  it('no drain when not Dynamaxed', () => {
+    const adv = A.adviseBattle({ me: jol, hp: 'full', foe: find('Tauros'), turn: 1, dyn: 'unavailable', allies: 0, humans: 0, boss: find('Kyogre') });
+    expect(adv.reserve!.drain).toBe(0);
+  });
+});
+
 describe('hearts and the shockwave', () => {
   it('a hurt Pokémon is worth less when hearts are short', () => {
     const p = plan('Kyogre');

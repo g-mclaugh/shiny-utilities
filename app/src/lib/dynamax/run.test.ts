@@ -376,6 +376,17 @@ describe('PP accuracy', () => {
     expect(r.me.pp![att]).toBe(full[att] - 2);
     expect(r.me.pp![syn]).toBe(full[syn] - 1);
   });
+  it('Max Moves spend the PP of the move they replaced (2 against Pressure)', () => {
+    const r = solo('Ivysaur');
+    r.setFoe(press());
+    const k = find('Ivysaur').moves.indexOf('Sludge Bomb');
+    const full = A.ppOf(find('Ivysaur'))[k];
+    r.takeTurn(k, 0); // Dynamax: Sludge Bomb becomes Max Ooze
+    expect(r.dmx.active && r.dmx.holder === 0).toBe(true);
+    expect(r.me.pp![k]).toBe(full - 2);
+    r.takeTurn(k, null);
+    expect(r.me.pp![k]).toBe(full - 4);
+  });
   it('no Pressure on the foe: 1 PP', () => {
     const r = solo('Ivysaur');
     r.setFoe(d.bosses.find((m) => m.name === 'Kyogre')!.id);

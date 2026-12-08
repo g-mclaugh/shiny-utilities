@@ -57,10 +57,12 @@
   const headline = $derived(!advice ? '' : who === 0 && run.dyn !== 'active' && pickRow ? `Dynamax → ${pickRow.cat === 'status' ? 'Max Guard' : pickRow.maxName ?? pickRow.move}` : advice.headline.replace(/^Use /, ''));
   // fights 1-3: win them while keeping something for the boss (PP of its best counter, hearts); the Dynamax side is in `verdict`
   const reserveNote = $derived.by(() => {
-    const r = advice?.reserve;
+    const r = (maxAdvice ?? advice)?.reserve;
     if (final || !r) return '';
     const out: string[] = [];
-    if (r.pp < r.need) out.push(`Keep ${r.move} for ${r.boss}: ${r.pp} PP left, about ${r.need} PP needed there.`);
+    if (r.pp - r.drain < r.need) out.push(`Keep ${r.move} for ${r.boss}: ${r.pp} PP left, about ${r.need} PP needed there.`);
+    // a Max Move spends the PP of the move it replaced
+    if (r.drain > 0) out.push(`${r.maxName ?? 'Max Move'} runs on ${r.move}’s PP: this Dynamax spends about ${r.drain} of it, leaving ${r.pp - r.drain}.`);
     if (r.hearts <= 2) out.push(`${r.hearts} heart${r.hearts === 1 ? '' : 's'} left: avoid faints now, ${r.boss} needs them.`);
     return out.join(' ');
   });
@@ -155,7 +157,7 @@
         <button type="button" class="mv" class:pick={r.pick} class:sel={move === k} class:out={r.out} aria-pressed={move === k} onclick={() => (movePick = k)}>
           <span class="top"><TypeChip t={r.type} icon />{#if !iMax && r.tags.some((x) => x.startsWith('two-turn'))}<span class="two">2-TURN</span>{/if}{#if r.pick}<span class="best">BEST</span>{/if}</span>
           <span class="nm">{iMax ? (r.cat === 'status' ? 'Max Guard' : r.maxName ?? r.move) : r.move}</span>
-          <span class="sub"><span class:low={r.pp <= 2}>{r.pp}/{r.ppMax} PP</span>{#if short(r.tags)} · {short(r.tags)}{/if}</span>
+          <span class="sub"><span class:low={r.pp <= 2}>{#if iMax}{r.ppFrom}: {/if}{r.pp}/{r.ppMax} PP</span>{#if short(r.tags)} · {short(r.tags)}{/if}</span>
         </button>
       {/each}
     </div>

@@ -458,12 +458,14 @@ export class Advisor {
     type Row = {
       move: string; type: string; cat: string; power: number; label: string; maxName?: string; maxText?: string;
       score: number; mult?: number; tags: string[]; support?: string; pick?: boolean; pp: number; ppMax: number; out?: boolean;
+      /** the move whose PP this row spends (a Max Move draws on the move it replaced) */
+      ppFrom: string;
     };
     const rows: Row[] = me.moves.map((n) => {
       const mv = this.move(n);
       const tags: string[] = [];
       const k = idx.get(n) ?? 0;
-      const base = { pp: left(n), ppMax: ppMax[k] ?? mv.pp };
+      const base = { pp: left(n), ppMax: ppMax[k] ?? mv.pp, ppFrom: n };
       if (base.pp <= 0) return { move: n, type: mv.type, cat: mv.cat, power: mv.power, label: n, score: 0, tags: ['no PP left'], out: true, ...base };
       if (mv.cat === 'status') {
         if (maxed) {
@@ -555,10 +557,19 @@ export class Advisor {
       turnWarning: i.turn >= 10 ? 'This is the last turn. The run ends if the foe is still up after turn 10.' : i.turn >= 8 ? `Turn ${i.turn} of 10: the run ends at turn 10, so go for damage.` : '',
       worst, spread: this.foeSpread(i.foe).map((m) => m.name),
       // what to keep for the boss while winning this fight: PP of the move that matters most there, and hearts
-      reserve: bossBest && i.boss ? { move: bossBest.n, pp: left(bossBest.n), need: BOSS_TURNS * ppCostVs(i.boss, this.move(bossBest.n)), boss: i.boss.name, hearts } : null
+      reserve: bossBest && i.boss ? { move: bossBest.n, pp: left(bossBest.n), need: BOSS_TURNS * ppCostVs(i.boss, this.move(bossBest.n)), boss: i.boss.name, hearts, ...this.dmaxDrain(i, maxed, top, bossBest.n, left(bossBest.n)) } : null
     };
   }
 
+  /**
+   * Max Moves have no PP of their own: every use spends PP from the move they replaced. If this turn's pick is the move to keep for the boss,
+   * the rest of the Dynamax (this turn included, 3 turns in all) keeps draining it. `drain` is that PP, `maxName` the Max Move it runs through.
+   */
+  private dmaxDrain(i: { foe: Mon; dynTurn?: number }, maxed: boolean, top: { move: string; maxName?: string; cat: string } | undefined, bossMove: string, pp: number) {
+    if (!maxed || !top || top.cat === 'status' || top.move !== bossMove) return { drain: 0, maxName: undefined as string | undefined };
+    const turns = Math.max(1, 4 - (i.dynTurn ?? 1));
+    return { drain: Math.min(pp, turns * ppCostVs(i.foe, this.move(bossMove))), maxName: top.maxName };
+  }
   /** Stat stage changes from using a move: your own setup, drops on the foe, and Max Move side effects (team buffs reach every ally). */
   stageEffects(me: Mon, moveName: string, asMax: boolean): { mine: Stages; foe: Stages } {
     const mv = this.move(moveName);
