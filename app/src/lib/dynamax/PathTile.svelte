@@ -1,55 +1,106 @@
 <script lang="ts">
   import Sprite from '#lib/components/Sprite.svelte';
-  import { TCOL } from '#lib/types';
+  import MonPicker from './MonPicker.svelte';
+  import { TCOL, TYPE_LIST as ALL_TYPES } from '#lib/types';
   import { asset } from '#lib/config';
   import { displayName } from './calc';
-  import { FORKS, isFilled, spriteFile } from './types';
+  import { FORKS, ROW_SIZES, isFilled, spriteFile } from './types';
   import type { Run } from './run.svelte';
   import type { Advisor } from './advisor';
-  let { run, f, k, map, selected = false, onclick }: { run: Run; f: number; k: number; map: ReturnType<Advisor['adviseMap']>; selected?: boolean; onclick: () => void } = $props();
+  /**
+   * One path of the lair, edited in place: tap a type, optionally a species, and (for the first two rows) which paths above it leads to.
+   * Everything is one tap except typing a species name.
+   */
+  let { run, f, k, map, canTake = false }: { run: Run; f: number; k: number; map: ReturnType<Advisor['adviseMap']>; canTake?: boolean } = $props();
   const adv = $derived(run.advisor!);
   const st = $derived(run.route[f]);
   const o = $derived(st.options[k] ?? { mon: null, type: null, event: null });
   const toBoss = $derived(f === FORKS - 1);
   const m = $derived(toBoss ? adv.mon(run.target) : adv.mon(o.mon));
-  const has = $derived(toBoss || isFilled(o));
   const letters = ['A', 'B', 'C', 'D'];
-  const EV_ICON = { berries: '🍓', scientist: '🧪', backpacker: '🎒' } as const;
+  const TYPES = [...ALL_TYPES].sort();
   const filled = $derived(st.options.filter(isFilled).length);
   const bestK = $derived(map && filled > 1 ? map.best.pick[f] ?? -1 : -1);
-  const score = $derived(has && map && filled > 1 && st.chosen == null ? map.combos.find((x) => x.pick[f] === k)?.score : undefined);
+  const score = $derived(isFilled(o) && map && filled > 1 && st.chosen == null ? map.combos.find((x) => x.pick[f] === k)?.score : undefined);
+  const next = $derived(f < FORKS - 2 ? ROW_SIZES[f + 1] : 0);
+  let typing = $state(false);
+  const typed = $derived(!!o.type || !!o.mon);
+  function pickSpecies(id: string | null) {
+    if (!id) return;
+    run.setOption(f, k, { mon: id, type: o.type ?? adv.mon(id)?.types[0] ?? null });
+    typing = false;
+  }
 </script>
 
-<button type="button" class="tile" class:sel={selected} class:taken={st.chosen === k} class:best={st.chosen == null && bestK === k} class:empty={!has} class:ghost={!run.reachable(f, k)}
-  style={o.type ? `--tc:${TCOL[o.type]}` : ''} aria-pressed={selected} aria-label={`Path ${letters[k]}${o.type ? ', ' + o.type : ''}${m ? ', ' + displayName(m) : ''}`} {onclick}>
-  <span class="top"><b class="ltr">{letters[k]}</b>
+<div class="tile" class:wide={typing} class:taken={st.chosen === k} class:best={st.chosen == null && bestK === k} class:ghost={!run.reachable(f, k)}
+  style={o.type ? `--tc:${TCOL[o.type]}` : ''} role="group" aria-label={`Path ${letters[k]}${o.type ? ', ' + o.type : ''}${m ? ', ' + displayName(m) : ''}`}>
+  <div class="top"><b class="ltr">{letters[k]}</b>
     {#if st.chosen === k}<i class="tag taken">TAKEN</i>{:else if st.chosen == null && bestK === k}<i class="tag best">BEST</i>{:else if score !== undefined}<i class="tag">{Math.round(score)}</i>{/if}
-  </span>
-  <span class="body">
-    {#if m}<Sprite file={spriteFile(m)} size={44} shiny={false} /><span class="nm">{toBoss ? 'Boss' : m.name}</span>
-    {:else if o.type && !toBoss}<img src={asset(`types/${o.type.toLowerCase()}.png`)} alt="" width="32" height="32" /><span class="nm">{o.type}</span>
-    {:else}<span class="big q">{has ? '' : '+'}</span><span class="nm dim">{toBoss ? 'boss' : 'type?'}</span>{/if}
-  </span>
-  <span class="ev">{f === 0 && o.event ? EV_ICON[o.event] : ''}</span>
-</button>
+  </div>
+
+  {#if toBoss}
+    {#if m}<div class="body"><Sprite file={spriteFile(m)} size={44} shiny={false} /><span class="nm">Boss</span></div>{/if}
+  {:else if typing}
+    <MonPicker advisor={adv} value={null} onpick={pickSpecies} placeholder="Species…" autofocus />
+    <button type="button" class="mini" onclick={() => (typing = false)}>Cancel</button>
+  {:else if !typed}
+    <div class="types" role="group" aria-label={`Path ${letters[k]} type`}>
+      {#each TYPES as ty (ty)}
+        <button type="button" class="tb" style={`background:${TCOL[ty]}`} aria-label={ty} title={ty} onclick={() => run.setOption(f, k, { type: ty as never })}><img src={asset(`types/${ty}.png`)} alt="" width="18" height="18" /></button>
+      {/each}
+    </div>
+    <button type="button" class="mini" onclick={() => (typing = true)}>Species</button>
+  {:else}
+    <div class="body">
+      {#if m}<Sprite file={spriteFile(m)} size={44} shiny={false} /><span class="nm">{m.name}</span>{#if o.type}<span class="sub">{o.type}</span>{/if}
+      {:else if o.type}<img src={asset(`types/${o.type}.png`)} alt="" width="32" height="32" /><span class="nm">{o.type}</span>{/if}
+    </div>
+    <div class="btns">
+      <button type="button" class="mini" onclick={() => (typing = true)}>{o.mon ? 'Change species' : 'Species'}</button>
+      <button type="button" class="mini" onclick={() => run.clearOption(f, k)}>Clear</button>
+    </div>
+  {/if}
+
+  {#if next && !typing}
+    <div class="lk" role="group" aria-label={`Path ${letters[k]} leads up to`}>
+      <span class="up">↑</span>
+      {#each Array(next) as _, j}
+        <button type="button" class:on={(o.links ?? []).includes(j)} aria-pressed={(o.links ?? []).includes(j)} aria-label={`Leads to ${letters[j]}`} onclick={() => run.toggleLink(f, k, j)}>{letters[j]}</button>
+      {/each}
+    </div>
+  {/if}
+  {#if canTake && !typing && (isFilled(o) || toBoss) && st.chosen == null && run.reachable(f, k)}
+    <button type="button" class="take {bestK === k ? 'pri' : ''}" onclick={() => run.take(f, k)}>Take {letters[k]}</button>
+  {:else if canTake && st.chosen === k}
+    <button type="button" class="mini" onclick={() => run.untake(f)}>Undo choice</button>
+  {/if}
+</div>
 
 <style>
-  .tile { all: unset; cursor: pointer; box-sizing: border-box; position: relative; display: flex; flex-direction: column; gap: 2px; min-height: 92px; padding: 5px 4px 8px; border-radius: 12px; border: 2px solid var(--line); background: linear-gradient(160deg, color-mix(in srgb, var(--tc, #26324f) 38%, #0f1626) 0%, #0f1626 78%); min-width: 0; }
-  .tile.empty { background: #121a2c; border-style: dashed; }
-  .tile.ghost { opacity: 0.4; }
+  .tile { box-sizing: border-box; position: relative; display: flex; flex-direction: column; gap: 4px; padding: 5px 4px 6px; border-radius: 12px; border: 2px solid var(--line); min-width: 0; background: linear-gradient(160deg, color-mix(in srgb, var(--tc, #26324f) 34%, #0f1626) 0%, #0f1626 80%); }
+  .tile.wide { grid-column: 1 / -1; }
+  .tile.ghost { opacity: 0.45; }
   .tile.best { border-color: #2f7d4f; }
   .tile.taken { border-color: var(--acc); }
-  .tile.sel { box-shadow: 0 0 0 2px #fff inset; }
   .top { display: flex; justify-content: space-between; align-items: center; min-height: 18px; }
   .ltr { font-size: 12px; width: 18px; height: 18px; border-radius: 50%; background: #0b1020aa; display: inline-flex; align-items: center; justify-content: center; }
   .tag { font-style: normal; font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 6px; background: #26324f; color: var(--txt); }
   .tag.best { background: #14532d; color: #bbf7d0; }
   .tag.taken { background: var(--acc); color: #0b1020; }
-  .body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; }
+  .types { display: grid; grid-template-columns: repeat(auto-fill, minmax(18px, 1fr)); gap: 2px; }
+  .tb { all: unset; cursor: pointer; box-sizing: border-box; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 7px; }
+  .tb img { max-width: none; }
+  .tb:active { outline: 2px solid #fff; }
+  .body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 2px 0; }
   .body img { max-width: none; }
   .nm { font-size: 11px; font-weight: 700; text-align: center; line-height: 1.1; max-width: 100%; overflow-wrap: anywhere; }
-  .nm.dim { color: var(--mut); font-weight: 600; }
-  .big { font-size: 26px; line-height: 1; }
-  .big.q { color: var(--mut); }
-  .ev { position: absolute; right: 4px; bottom: 3px; font-size: 15px; line-height: 1; }
+  .sub { font-size: 10px; color: var(--mut); }
+  .btns { display: flex; flex-direction: column; gap: 3px; }
+  .mini { all: unset; cursor: pointer; box-sizing: border-box; text-align: center; min-height: 28px; display: flex; align-items: center; justify-content: center; padding: 0 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); font-size: 11px; font-weight: 700; color: var(--txt); }
+  .take { all: unset; cursor: pointer; box-sizing: border-box; text-align: center; min-height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--panel2); font-size: 13px; font-weight: 700; color: var(--txt); }
+  .take.pri { background: var(--acc); color: #0b1020; border-color: transparent; }
+  .lk { display: flex; align-items: center; gap: 2px; justify-content: center; }
+  .lk .up { font-size: 11px; color: var(--mut); margin-right: 1px; }
+  .lk button { all: unset; cursor: pointer; box-sizing: border-box; width: 22px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid var(--line); font-size: 11px; font-weight: 700; color: var(--mut); background: #0f1626; }
+  .lk button.on { background: var(--acc); color: #0b1020; border-color: transparent; }
 </style>

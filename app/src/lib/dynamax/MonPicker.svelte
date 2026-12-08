@@ -5,9 +5,11 @@
   import type { Advisor } from './advisor';
   import type { Mon } from './types';
 
-  let { advisor, value, onpick, placeholder = 'Search a Pokémon…', pool = 'rentals' }: {
-    advisor: Advisor; value: string | null; onpick: (id: string | null) => void; placeholder?: string; pool?: 'rentals' | 'bosses' | 'all';
+  let { advisor, value, onpick, placeholder = 'Search a Pokémon…', pool = 'rentals', autofocus = false }: {
+    advisor: Advisor; value: string | null; onpick: (id: string | null) => void; placeholder?: string; pool?: 'rentals' | 'bosses' | 'all'; autofocus?: boolean;
   } = $props();
+  let inp = $state<HTMLInputElement | undefined>();
+  $effect(() => { if (autofocus && inp) { inp.focus(); open = true; } });
   let q = $state('');
   let open = $state(false);
   const list = $derived<Mon[]>(pool === 'bosses' ? advisor.d.bosses : pool === 'all' ? [...advisor.d.rentals, ...advisor.d.bosses] : advisor.d.rentals);
@@ -26,7 +28,7 @@
   </div>
 {:else}
   <div class="pk">
-    <input type="search" bind:value={q} {placeholder} autocomplete="off" aria-label={placeholder}
+    <input type="search" bind:this={inp} bind:value={q} {placeholder} autocomplete="off" aria-label={placeholder}
       onfocus={() => (open = true)} oninput={() => (open = true)} onblur={() => setTimeout(() => (open = false), 150)}
       onkeydown={(e) => e.key === 'Enter' && hits[0] && pick(hits[0])} />
     {#if open && hits.length}

@@ -1,6 +1,5 @@
 <script lang="ts">
   import PathTile from './PathTile.svelte';
-  import PathEditor from './PathEditor.svelte';
   import { FORKS, ROW_SIZES, isFilled, type RouteEvent } from './types';
   import type { Run } from './run.svelte';
   import type { Advisor } from './advisor';
@@ -11,7 +10,6 @@
   const EVENTS: [RouteEvent | null, string, string][] = [[null, '—', 'Nothing'], ['berries', '🍓', 'Berries'], ['scientist', '🧪', 'Scientist'], ['backpacker', '🎒', 'Backpacker']];
   const SLOTS = $derived(Array.from({ length: ROW_SIZES[f] }, (_, i) => i));
   const filled = $derived(st.options.filter(isFilled).length);
-  let sel = $state<number | null>(null);
   const bestK = $derived(map && filled > 1 ? map.best.pick[f] ?? -1 : -1);
   const title = $derived(['Before fight 1', 'After fight 1', 'After fight 2', 'After fight 3'][f]);
   const leads = $derived(['leads to fight 1', 'leads to fight 2', 'leads to fight 3', 'leads to the final boss'][f]);
@@ -29,16 +27,10 @@
     </div>
   {/if}
   <div class="tiles" style={`--n:${ROW_SIZES[f]}`} role="group" aria-label="Paths">
-    {#each SLOTS as k (k)}<PathTile {run} {f} {k} {map} selected={sel === k} onclick={() => (sel = sel === k ? null : k)} />{/each}
+    {#each SLOTS as k (k)}<PathTile {run} {f} {k} {map} {canTake} />{/each}
   </div>
-  {#if sel !== null}
-    <div style="margin-top:8px"><PathEditor {run} {f} k={sel} {canTake} {bestK} onclose={() => (sel = null)} /></div>
-  {:else if canTake && st.chosen == null && (filled > 0 || f === FORKS - 1)}
-    <div class="dm-row acts">
-      {#each SLOTS as k (k)}{#if (f === FORKS - 1 || isFilled(st.options[k] ?? {})) && run.reachable(f, k)}<button type="button" class="dm-btn take {bestK === k ? 'pri' : ''}" onclick={() => run.take(f, k)}>Take {letters[k]}</button>{/if}{/each}
-    </div>
-  {:else if canTake && st.chosen != null}
-    <div class="dm-row acts"><span class="dm-note">Took path {letters[st.chosen]}.</span><button type="button" class="dm-btn sm" onclick={() => run.untake(f)}>Undo choice</button></div>
+  {#if canTake && st.chosen != null}
+    <div class="dm-row acts"><span class="dm-note">Took path {letters[st.chosen]}.</span></div>
   {/if}
 </div>
 
@@ -51,5 +43,4 @@
   .chip.on { background: var(--acc); color: #0b1020; border-color: transparent; }
   .tiles { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
   .acts { margin-top: 10px; gap: 6px; }
-  .take { flex: 1; padding: 10px; }
 </style>
