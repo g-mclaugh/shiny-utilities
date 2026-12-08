@@ -1,0 +1,298 @@
+#Mossdeep City
+=Generation VI
+072~~Surf~25~50%~
+073~~Surf~30~15%~
+279~~Surf~25, 30, 35~35%~
+@Fishing
+072~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+072~~Fish Good~25~35%~
+129~~Fish Good~25~60%~
+320~~Fish Good~25~5%~
+320~~Fish Super~25, 30, 40~100%~
+#New Mauville
+=Generation VI
+081~~Cave~22-25~50%~
+100~~Cave~22-25~50%~
+@Horde
+081~~Horde Encounter~12~35%~
+100~~Horde Encounter~12~65%~
+#Mt. Pyre
+=Interior
+353~~1F-4F~28-31~65%~
+355~~1F-4F~28-31~35%~
+@Horde
+353~~Horde Encounter~15~100%~
+=Exterior
+037~~Grass~29, 31~15%~
+278~~Grass~30~5%~
+307~~Grass~28-31~40%~
+353~~Grass~28-31~40%~
+@Horde
+037~~Horde Encounter~15~5%~
+307~~Horde Encounter~15~35%~
+353~~Horde Encounter~15~60%~
+@DexNav hidden Pokémon
+058~~Grass~31~??%~
+436~~Grass~31~??%~
+605~~Grass~31~??%~
+=Summit
+037~~Grass~29, 31~15%~
+307~~Grass~28-31~40%~
+353~~Grass~28-31~40%~
+358~~Grass~30~5%~
+@Horde
+037~~Horde Encounter~15~5%~
+307~~Horde Encounter~15~35%~
+353~~Horde Encounter~15~60%~
+@DexNav hidden Pokémon
+058~~Grass~31~??%~
+436~~Grass~31~??%~
+605~~Grass~31~??%~
+#Petalburg Woods
+=Generation VI
+263~~Grass~4-6~30%~
+265~~Grass~4-6~30%~
+266~~Grass~6~10%~
+268~~Grass~6~10%~
+276~~Grass~5~5%~
+285~~Grass~5~10%~
+287~~Grass~5~5%~
+@Horde
+263~~Horde Encounter~3~35%~
+265~~Horde Encounter~3~60%~
+285~~Horde Encounter~3~5%~
+@DexNav hidden Pokémon
+046~~Grass~6~??%~
+546~~Grass~6~??%~
+708~~Grass~6~??%~
+#Pacifidlog Town
+=Generation VI
+072~~Surf~25~50%~
+073~~Surf~30~15%~
+279~~Surf~25, 30, 35~35%~
+@Fishing
+129~~Fish Old~10, 15~65%~
+072~~Fish Old~5~35%~
+129~~Fish Good~25~60%~
+072~~Fish Good~25~35%~
+320~~Fish Good~25~5%~
+320~~Fish Super~30, 35, 40~100%~
+#Petalburg City
+=Generation VI
+183~~Surf~15~50%~
+184~~Surf~20, 25~31%~
+283~~Surf~15~15%~
+284~~Surf~25~4%~
+@Fishing
+118~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+118~~Fish Good~25~35%~
+129~~Fish Good~25~60%~
+341~~Fish Good~25~5%~
+341~~Fish Super~30, 35, 40~100%~
+#Route 101
+=Generation VI
+261~~Grass~2~20%~
+263~~Grass~2~40%~
+265~~Grass~2~40%~
+@Horde
+261~~Horde Encounter~2~5%~
+263~~Horde Encounter~2~95%~
+@DexNav hidden Pokémon
+506~~Grass~2~??%~
+540~~Grass~2~??%~
+570~~Grass~2~??%~
+#Route 102
+=Generation VI
+261~~Grass~2-3~20%~
+263~~Grass~2-3~30%~
+265~~Grass~2-3~30%~
+270~S~Grass~2-3~15%~
+273~R~Grass~2-3~15%~
+280~~Grass~3~4%~
+283~~Grass~3~1%~
+@Horde
+263~~Horde Encounter~2~60%~
+270~S~Horde Encounter~2~35%~
+273~R~Horde Encounter~2~35%~
+280~~Horde Encounter~2~5%~
+@DexNav hidden Pokémon
+506~~Grass~3~??%~
+535~~Grass~3~??%~
+574~~Grass~3~??%~
+@Surfing
+183~~Surf~15~50%~
+184~~Surf~20, 25~31%~
+283~~Surf~20~15%~
+284~~Surf~25~4%~
+@Fishing
+118~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+118~~Fish Good~25~35%~
+129~~Fish Good~25~60%~
+341~~Fish Good~25~5%~
+341~~Fish Super~30, 35, 40~100%~
+#Route 103
+=Generation VI
+261~~Grass~2-3~40%~
+263~~Grass~2-3~40%~
+278~~Grass~2-3~20%~
+@Horde
+261~~Horde Encounter~2~35%~
+263~~Horde Encounter~2~60%~
+278~~Horde Encounter~2~5%~
+@DexNav hidden Pokémon
+422~R~Grass~3~??%~West Sea
+441~~Grass~3~??%~
+506~~Grass~3~??%~
+@Surfing
+072~~Surf~20, 25~65%~
+278~~Surf~20~30%~
+279~~Surf~25, 30~5%~
+@Fishing
+072~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+072~~Fish Good~25~35%~
+129~~Fish Good~25~60%~
+320~~Fish Good~25~5%~
+320~~Fish Super~30, 35, 40~100%~
+#Route 104
+=South section
+263~~Grass~2-5~40%~
+265~~Grass~2-5~40%~
+276~~Grass~3, 5~5%~
+278~~Grass~3, 5~15%~
+@Horde
+263~~Horde Encounter~2~95%~
+278~~Horde Encounter~2~5%~
+@DexNav hidden Pokémon
+441~~Grass~5~??%~
+519~~Grass~5~??%~
+540~~Grass~5~??%~
+@Surfing
+278~~Surf~15, 20~95%~
+279~~Surf~25~5%~
+@Fishing
+129~~Fish Old~5, 10, 15~100%~
+129~~Fish Good~25~100%~
+129~~Fish Super~30, 35, 40~100%~
+=North section
+263~~Grass~4-7~40%~
+265~~Grass~4-7~40%~
+276~~Grass~5, 7~15%~
+278~~Grass~5, 7~5%~
+@Horde
+263~~Horde Encounter~3~95%~
+276~~Horde Encounter~3~5%~
+@DexNav hidden Pokémon
+441~~Grass~7~??%~
+519~~Grass~7~??%~
+540~~Grass~7~??%~
+@Surfing
+278~~Surf~15, 20~95%~
+279~~Surf~25~5%~
+@Fishing
+129~~Fish Old~5, 10, 15~100%~
+129~~Fish Good~25~100%~
+129~~Fish Super~30, 35, 40~100%~
+#Route 105
+=Generation VI
+072~~Surf~20, 25~65%~
+278~~Surf~20~30%~
+279~~Surf~25, 30~5%~
+@DexNav hidden Pokémon
+098~~Surf~25~??%~
+690~R~Surf~25~??%~
+692~S~Surf~25~??%~
+@Fishing
+072~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+072~~Fish Good~25~35%~
+129~~Fish Good~25~60%~
+320~~Fish Good~25~5%~
+320~~Fish Super~30, 35, 40~100%~
+#Route 106
+=Generation VI
+072~~Surf~20, 25~65%~
+278~~Surf~20~30%~
+279~~Surf~25, 30~5%~
+@DexNav hidden Pokémon
+098~~Surf~25~??%~
+690~R~Surf~25~??%~
+692~S~Surf~25~??%~
+@Fishing
+072~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+072~~Fish Good~25~35%~
+129~~Fish Good~25~60%~
+320~~Fish Good~25~5%~
+320~~Fish Super~30, 35, 40~100%~
+#Route 107
+=Generation VI
+072~~Surf~20, 25~65%~
+278~~Surf~20~30%~
+279~~Surf~25, 30~5%~
+@DexNav hidden Pokémon
+098~~Surf~25~??%~
+690~R~Surf~25~??%~
+692~S~Surf~25~??%~
+@Fishing
+072~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+072~~Fish Good~25~35%~
+129~~Fish Good~25~60%~
+320~~Fish Good~25~5%~
+320~~Fish Super~30, 35, 40~100%~
+@Underwater
+170~~Dive~25~50%~
+171~~Dive~30~15%~
+366~~Dive~30~30%~
+369~~Dive~30, 35~5%~
+#Route 109
+=Generation VI
+072~~Surf~20, 25~65%~
+278~~Surf~20~30%~
+279~~Surf~25, 30~5%~
+@DexNav hidden Pokémon
+098~~Surf~25~??%~
+690~R~Surf~25~??%~
+692~S~Surf~25~??%~
+@Fishing
+072~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+072~~Fish Good~25~35%~
+129~~Fish Good~25~60%~
+320~~Fish Good~25~5%~
+320~~Fish Super~30, 35, 40~100%~
+#Route 110
+=Generation VI
+309~~Grass~10-13~40%~
+263~~Grass~13~10%~
+316~~Grass~13~10%~
+043~~Grass~13~10%~
+278~~Grass~13~10%~
+312~R~Grass~11-13~16%~
+311~S~Grass~11-13~16%~
+100~~Grass~13~4%~
+@Horde
+081~~Horde Encounter~6~60%~
+311~S~Horde Encounter~6~35%~
+311~~Horde Encounter~6~5%~
+312~R~Horde Encounter~6~35%~
+312~~Horde Encounter~6~5%~
+@DexNav hidden Pokémon
+422~R~Grass~13~??%~West Sea
+568~~Grass~13~??%~
+441~~Grass~13~??%~
+@Surfing
+072~~Surf~20, 25~60%~
+278~~Surf~20~35%~
+279~~Surf~25, 30~5%~
+@Fishing
+072~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+072~~Fish Good~25~35%~
+129~~Fish Good~25~60%~
+320~~Fish Good~25~5%~
+320~~Fish Super~30, 35, 40~100%~

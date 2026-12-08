@@ -1,0 +1,610 @@
+#Route 108
+=Generation VI
+!SURF1
+@DexNav hidden Pokémon
+098~~Surf~25~??%~
+690~R~Surf~25~??%~
+692~S~Surf~25~??%~
+@Fishing
+!FISH1
+#Route 111
+=Southern segment
+074~~Rock Smash~13-16~100%~
+@Surfing
+!SURF3
+@Fishing
+!FISH3
+=Desert
+027~~Sand~20-23~40%~
+328~~Sand~20, 22~20%~
+331~~Sand~21, 23~20%~
+343~~Sand~21, 23~20%~
+@Horde
+027~~Horde Encounter~11~100%~
+@DexNav hidden Pokémon
+443~~Sand~23~??%~
+551~~Sand~23~??%~
+557~~Sand~23~??%~
+#Route 112
+=South section
+066~~Grass~13-16~40%~
+322~~Grass~13-16~60%~
+@Horde
+066~~Horde Encounter~8~35%~
+322~~Horde Encounter~8~65%~
+@DexNav hidden Pokémon
+077~~Grass~16~??%~
+236~~Grass~16~??%~
+539~S~Grass~16~??%~
+538~R~Grass~16~??%~
+=North section
+066~~Grass~14-17~35%~
+322~~Grass~14-17~65%~
+@Horde
+066~~Horde Encounter~8~35%~
+322~~Horde Encounter~8~65%~
+@DexNav hidden Pokémon
+077~~Grass~17~??%~
+236~~Grass~17~??%~
+539~S~Grass~17~??%~
+538~R~Grass~17~??%~
+#Route 113
+=Generation VI
+327~~Grass~15-18~60%~
+027~~Grass~15-18~35%~
+227~~Grass~16, 18~5%~
+@Horde
+227~~Horde Encounter~9~5%~
+327~~Horde Encounter~9~95%~
+@DexNav hidden Pokémon
+559~~Grass~18~??%~
+626~~Grass~18~??%~
+707~~Grass~18~??%~
+#Route 114
+=Generation VI
+271~S~Grass~16-19~40%~
+274~R~Grass~16-19~40%~
+283~~Grass~19~1%~
+333~~Grass~16-19~40%~
+335~R~Grass~17, 19~19%~
+336~S~Grass~17, 19~19%~
+@Horde
+270~S~Horde Encounter~9~35%~
+273~R~Horde Encounter~9~35%~
+333~S~Horde Encounter~9~35%~
+333~~Horde Encounter~9~65%~
+@DexNav hidden Pokémon
+200~~Grass~19~??%~
+451~~Grass~19~??%~
+535~~Grass~19~??%~
+@Surfing
+!SURF3
+@Fishing
+!FISH3
+@Rock Smash
+074~~Rock Smash~5, 10, 15, 20~100%~
+#Route 115
+=Generation VI
+039~~Grass~18, 20~10%~
+276~~Grass~17-20~40%~
+278~~Grass~20~10%~
+333~~Grass~17-20~40%~
+@Horde
+333~~Horde Encounter~10~100%~
+@DexNav hidden Pokémon
+519~~Grass~20~??%~
+200~~Grass~20~??%~
+035~~Grass~20~??%~
+@Surfing
+!SURF1
+@Fishing
+!FISH1
+#Route 116
+=Generation VI
+263~~Grass~6-8~30%~
+276~~Grass~6, 8~15%~
+290~~Grass~6, 8~20%~
+293~~Grass~5-7~30%~
+300~~Grass~8~5%~
+@Horde
+263~~Horde Encounter~4~60%~
+290~~Horde Encounter~4~35%~
+300~~Horde Encounter~4~5%~
+@DexNav hidden Pokémon
+133~~Grass~8~??%~
+519~~Grass~8~??%~
+595~~Grass~8~??%~
+#Route 117
+=Generation VI
+043~~Grass~14~10%~
+183~~Grass~11, 13~15%~
+263~~Grass~12-14~30%~
+283~~Grass~14~1%~
+313~R~Grass~14~4%~
+313~S~Grass~11, 13~20%~
+314~R~Grass~11, 13~20%~
+314~S~Grass~14~4%~
+315~~Grass~12, 14~20%~
+@Horde
+043~~Horde Encounter~7~60%~
+183~~Horde Encounter~7~5%~
+263~~Horde Encounter~7~60%~
+315~~Horde Encounter~7~35%~
+@DexNav hidden Pokémon
+019~~Grass~14~??%~
+535~~Grass~14~??%~
+585~~Grass~14~??%~Spring Form
+@Surfing
+!SURF3
+@Fishing
+118~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+118~~Fish Good~25~35%~
+129~~Fish Good~25~60%~
+341~~Fish Good~25~5%~
+341~~Fish Super~30, 35~95%~
+342~~Fish Super~40~5%~
+#Route 118
+=Generation VI
+264~~Grass~21-24~40%~
+278~~Grass~22, 24~15%~
+309~~Grass~21-24~40%~
+352~~Grass~24~5%~
+@Long grass
+264~~Tall grass~21-23~40%~
+279~~Tall grass~22, 24~15%~
+309~~Tall grass~21, 22, 24~40%~
+352~~Tall grass~24~5%~
+@Horde
+278~~Grass~12~35%~
+309~~Grass~12~60%~
+352~~Grass~12~5%~
+278~~Tall grass~12~35%~
+309~~Tall grass~12~60%~
+352~~Tall grass~12~5%~
+@DexNav hidden Pokémon
+020~~Grass~24~??%~
+190~~Grass~24~??%~
+404~~Grass~24~??%~
+020~~Tall grass~24~??%~
+190~~Tall grass~24~??%~
+404~~Tall grass~24~??%~
+@Surfing
+!SURF1
+@Fishing
+072~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+072~~Fish Good~25~35%~
+129~~Fish Good~25~60%~
+318~~Fish Good~25~5%~
+318~~Fish Super~30, 35~95%~
+319~~Fish Super~40~5%~
+#Route 119
+=Generation VI
+044~~Tall grass~22-25~40%~
+264~~Tall grass~22-25~40%~
+352~~Tall grass~25~5%~
+357~~Tall grass~23, 25~15%~
+@Horde
+043~~Horde Encounter~12~100%~
+@Surfing
+!SURF1
+@Fishing
+072~~Fish Old~5~35%~
+129~~Fish Old~10~60%~
+349~~Fish Old~15~5%~
+129~~Fish Good~25~60%~
+318~~Fish Good~25~35%~
+349~~Fish Good~25~5%~
+318~~Fish Super~35~60%~
+319~~Fish Super~40~35%~
+349~~Fish Super~35~5%~
+#Route 120
+=Eastern part
+044~~Tall grass~24-27~40%~
+264~~Tall grass~24-27~40%~
+352~~Tall grass~27~5%~
+357~~Tall grass~27~10%~
+359~~Tall grass~27~5%~
+@Horde
+043~~Horde Encounter~13~60%~
+183~~Horde Encounter~13~35%~
+352~~Horde Encounter~13~5%~
+@Surfing
+184~~Surf~20, 25, 30~66%~
+283~~Surf~20~30%~
+284~~Surf~25~4%~
+@Fishing
+!FISH3
+=Western part
+044~~Tall grass~24-27~40%~
+264~~Tall grass~24-27~40%~
+352~~Tall grass~27~5%~
+357~~Tall grass~27~10%~
+359~~Tall grass~27~5%~
+@Horde
+043~~Horde Encounter~13~60%~
+183~~Horde Encounter~13~35%~
+352~~Horde Encounter~13~5%~
+@Surfing
+184~~Surf~20, 25, 30~66%~
+283~~Surf~20~30%~
+284~~Surf~25~4%~
+@Fishing
+!FISH3
+#Route 121
+=Generation VI
+044~~Grass~28-30~30%~
+264~~Grass~28-30~30%~
+279~~Grass~30~5%~
+352~~Grass~30~5%~
+353~~Grass~27-29~30%~
+@Long grass
+044~~Tall grass~28-30~30%~
+264~~Tall grass~28-30~30%~
+279~~Tall grass~30~5%~
+352~~Tall grass~30~5%~
+353~~Tall grass~27-29~30%~
+@Horde
+278~~Grass~15~35%~
+352~~Grass~15~5%~
+353~~Grass~15~60%~
+278~~Tall grass~15~35%~
+352~~Tall grass~15~5%~
+353~~Tall grass~15~60%~
+@DexNav hidden Pokémon
+097~~Grass~30~??%~
+190~~Grass~30~??%~
+605~~Grass~30~??%~
+#Route 122
+=Generation VI
+!SURF1
+@DexNav hidden Pokémon
+456~~Surf~25~??%~
+594~~Surf~25~??%~
+@Fishing
+!FISH1
+#Route 123
+=Generation VI
+044~~Tall grass~29-31~30%~
+264~~Tall grass~29-31~30%~
+279~~Tall grass~31~5%~
+352~~Tall grass~31~5%~
+353~~Tall grass~28-30~30%~
+@Horde
+278~~Horde Encounter~15~35%~
+352~~Horde Encounter~15~5%~
+353~~Horde Encounter~15~60%~
+@Surfing
+183~~Surf~20~50%~
+184~~Surf~25, 30~16%~
+283~~Surf~20~30%~
+284~~Surf~25~4%~
+@Fishing
+118~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+118~~Fish Good~25~35%~
+129~~Fish Good~25~60%~
+341~~Fish Good~25~5%~
+341~~Fish Super~30, 35~95%~
+342~~Fish Super~40~5%~
+#Route 124
+=Generation VI
+!SURF2
+@DexNav hidden Pokémon
+456~~Surf~30~??%~
+592~~Surf~30~??%~
+594~~Surf~30~??%~
+@Fishing
+!FISH1
+@Underwater
+170~~Seaweed~25~50%~
+171~~Seaweed~30~15%~
+366~~Seaweed~30~30%~
+369~~Seaweed~30, 35~5%~
+#Route 125
+=Generation VI
+!SURF2
+@DexNav hidden Pokémon
+086~~Surf~30~??%~
+456~~Surf~30~??%~
+@Fishing
+!FISH1
+#Route 126
+=Generation VI
+!SURF2
+@DexNav hidden Pokémon
+456~~Surf~30~??%~
+594~~Surf~30~??%~
+@Fishing
+!FISH1
+@Underwater
+170~~Seaweed~25~50%~
+171~~Seaweed~30~15%~
+366~~Seaweed~30~30%~
+369~~Seaweed~30, 35~5%~
+#Route 127
+=Generation VI
+!SURF2
+@DexNav hidden Pokémon
+456~~Surf~30~??%~
+594~~Surf~30~??%~
+@Fishing
+!FISH1
+#Route 128
+=Generation VI
+!SURF2
+@DexNav hidden Pokémon
+456~~Surf~30~??%~
+594~~Surf~30~??%~
+@Fishing
+072~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+129~~Fish Good~25~60%~
+320~~Fish Good~25~5%~
+370~~Fish Good~25~35%~
+222~~Fish Super~40~5%~
+320~~Fish Super~30~35%~
+370~~Fish Super~35~60%~
+@Underwater
+170~~Seaweed~25~50%~
+171~~Seaweed~30~15%~
+222~~Seaweed~30~4%~
+366~~Seaweed~30~30%~
+369~~Seaweed~35~1%~
+#Route 129
+=Generation VI
+!SURF2
+@DexNav hidden Pokémon
+456~~Surf~30~??%~
+594~~Surf~30~??%~
+@Fishing
+!FISH1
+@Underwater
+170~~Seaweed~25~50%~
+171~~Seaweed~30~15%~
+366~~Seaweed~30~30%~
+369~~Seaweed~30, 35~5%~
+#Route 130
+=Generation VI
+!SURF2
+@DexNav hidden Pokémon
+456~~Surf~30~??%~
+594~~Surf~30~??%~
+@Fishing
+!FISHD
+@Underwater
+170~~Seaweed~25~50%~
+171~~Seaweed~30~15%~
+366~~Seaweed~30~30%~
+369~~Seaweed~30, 35~5%~
+#Route 131
+=Generation VI
+!SURF2
+@DexNav hidden Pokémon
+456~~Surf~30~??%~
+594~~Surf~30~??%~
+@Fishing
+!FISHD
+#Route 132
+=Generation VI
+!SURF2
+@DexNav hidden Pokémon
+456~~Surf~30~??%~
+594~~Surf~30~??%~
+@Fishing
+!FISHD
+#Route 133
+=Generation VI
+!SURF2
+@DexNav hidden Pokémon
+456~~Surf~30~??%~
+594~~Surf~30~??%~
+@Fishing
+!FISHD
+#Route 134
+=Generation VI
+!SURF1
+@DexNav hidden Pokémon
+456~~Surf~30~??%~
+594~~Surf~30~??%~
+@Fishing
+!FISHD
+#Rusturf Tunnel
+=Generation VI
+293~~Cave~7-10~100%~
+@Horde
+293~~Horde Encounter~5~100%~
+@Rock Smash
+074~~Rock Smash~14-17~100%~
+#Sea Mauville
+=Outside
+072~~Surf~15, 20~65%~
+278~~Surf~15, 20~34%~
+279~~Surf~25~1%~
+@Fishing
+!FISH1
+=Inside
+072~~Surf~15, 20, 25~100%~
+@Fishing
+!FISH1
+#Scorched Slab
+=1F
+042~~Cave~26-29~100%~
+@Surfing
+041~~Surf~20~50%~
+042~~Surf~25, 30~50%~
+@Fishing
+!FISH3
+=B1F
+042~~Cave~26-29~100%~
+@Horde
+041~~Horde Encounter~14~100%~
+@Surfing
+041~~Surf~20~50%~
+042~~Surf~25, 30~50%~
+@Fishing
+!FISH3
+=B2F-BF3
+042~~Cave~26-29~100%~
+@Horde
+041~~Horde Encounter~14~100%~
+#Shoal Cave
+=High tide
+042~~Cave~31-34~40%~
+363~~Cave~31~20%~
+364~~Cave~32-34~40%~
+@Horde
+041~~Horde Encounter~17~40%~
+363~~Horde Encounter~17~60%~
+@DexNav hidden Pokémon
+087~~Cave~34~??%~
+225~~Cave~34~??%~
+613~~Cave~34~??%~
+@Surfing
+042~~Surf~25, 30, 35~35%~
+072~~Surf~25~50%~
+073~~Surf~30~15%~
+@Fishing
+!FISH1
+=Low tide
+042~~Cave~31-34~40%~
+361~~Cave~34~5%~
+363~~Cave~31~20%~
+364~~Cave~32-34~35%~
+@Horde
+041~~Horde Encounter~17~60%~
+363~~Horde Encounter~17~40%~
+@DexNav hidden Pokémon
+087~~Cave~34~??%~
+225~~Cave~34~??%~
+613~~Cave~34~??%~
+@Rock Smash
+075~~Rock Smash~31-34~100%~
+=Ice room
+042~~Cave~31-34~20%~
+361~~Cave~31-34~40%~
+363~~Cave~31~10%~
+364~~Cave~32-34~30%~
+@Horde
+041~~Horde Encounter~17~60%~
+361~~Horde Encounter~17~5%~
+363~~Horde Encounter~17~35%~
+#Seafloor Cavern
+=Entrance
+042~~Surf~25, 30, 35~55%~
+073~~Surf~30, 35~45%~
+@Fishing
+072~~Fish Old~10~35%~
+129~~Fish Old~5, 10~65%~
+072~~Fish Good~30~35%~
+129~~Fish Good~30~60%~
+320~~Fish Good~30~5%~
+320~~Fish Super~30, 35, 40~100%~
+=Room 1, room 2, and room 4
+042~~Cave~33-36~100%~
+@Horde
+041~~Horde Encounter~18~100%~
+@Rock Smash
+075~~Rock Smash~33-36~100%~
+=Room 5 and room 6
+042~~Cave~33-36~100%~
+@Horde
+041~~Horde Encounter~18~100%~
+@Surfing
+042~~Surf~25, 30, 35~35%~
+073~~Surf~25, 30~65%~
+@Fishing
+!FISH1
+=Room 3, room 7, room 8, and room 9
+042~~Cave~33-36~100%~
+@Horde
+041~~Horde Encounter~18~100%~
+#Sealed Chamber
+=Generation VI
+041~~Surf~20~30%~
+042~~Surf~25, 30~5%~
+072~~Surf~20, 25~65%~
+@Fishing
+072~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+072~~Fish Good~25~35%~
+129~~Fish Good~25~60%~
+320~~Fish Good~25~5%~
+116~~Fish Super~30, 40~40%~
+320~~Fish Super~35~60%~
+#Sky Pillar
+=Generation VI
+042~~1F-5F~44-46~30%~
+168~~1F-5F~44-46~30%~
+302~S~1F-5F~44-46~10%~
+303~R~1F-5F~44-46~10%~
+344~~1F-5F~44-46~30%~
+@Horde
+042~~Horde Encounter~23~60%~
+168~~Horde Encounter~23~35%~
+333~~Horde Encounter~23~5%~
+#Slateport City
+=Generation VI
+!SURF1
+@Fishing
+!FISH1
+#Sootopolis City
+=Generation VI
+129~~Surf~25, 30, 35~100%~
+@Fishing
+129~~Fish Old~5, 10, 15~100%~
+129~~Fish Good~25~100%~
+129~~Fish Super~30, 35~95%~
+130~~Fish Super~40~5%~
+#Team Aqua Hideout
+=Generation VI
+072~S~Surf~20, 25, 30~100%~
+@Fishing
+072~S~Fish Old~5~35%~
+129~S~Fish Old~10, 15~65%~
+072~S~Fish Good~25~35%~
+129~S~Fish Good~25~60%~
+320~S~Fish Good~25~5%~
+120~S~Fish Super~40~5%~
+320~S~Fish Super~30, 35~95%~
+#Team Magma Hideout
+=Generation VI
+072~R~Surf~20, 25, 30~100%~
+@Fishing
+072~R~Fish Old~5~35%~
+129~R~Fish Old~10, 15~65%~
+072~R~Fish Good~25~35%~
+129~R~Fish Good~25~60%~
+320~R~Fish Good~25~5%~
+120~R~Fish Super~40~5%~
+320~R~Fish Super~30, 35~95%~
+#Victory Road
+=Entrance, 1F, and B1F
+042~~Cave~37, 39~20%~
+294~~Cave~37, 39~20%~
+297~~Cave~38, 40~15%~
+302~S~Cave~40~10%~
+303~R~Cave~40~10%~
+305~~Cave~37, 39~20%~
+308~~Cave~38, 40~15%~
+@Horde
+041~~Horde Encounter~20~60%~
+294~~Horde Encounter~20~5%~
+304~~Horde Encounter~20~35%~
+@Surfing
+042~~Surf~30, 40~35%~
+072~~Surf~25~50%~
+073~~Surf~35~15%~
+@Fishing
+072~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+129~~Fish Good~25~60%~
+320~~Fish Good~25~5%~
+370~~Fish Good~25~35%~
+320~~Fish Super~30, 40~40%~
+370~~Fish Super~35~60%~
+=2F
+042~~Surf~25, 30, 35, 40~100%~
+@Fishing
+!FISH3

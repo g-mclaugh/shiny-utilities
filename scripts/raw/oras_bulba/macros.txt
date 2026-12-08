@@ -1,0 +1,48 @@
+SURF1
+072~~Surf~20, 25~65%~
+278~~Surf~20~30%~
+279~~Surf~25, 30~5%~
+SURF2
+072~~Surf~25~50%~
+073~~Surf~30~15%~
+279~~Surf~25, 30, 35~35%~
+SURF3
+183~~Surf~15~50%~
+184~~Surf~20, 25~31%~
+283~~Surf~20~15%~
+284~~Surf~25~4%~
+FISH1
+072~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+072~~Fish Good~25~35%~
+129~~Fish Good~25~60%~
+320~~Fish Good~25~5%~
+320~~Fish Super~30, 35, 40~100%~
+FISH2
+118~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+118~~Fish Good~25~35%~
+129~~Fish Good~25~60%~
+341~~Fish Good~25~5%~
+341~~Fish Super~30, 35, 40~100%~
+FISH3
+118~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+118~~Fish Good~25~35%~
+129~~Fish Good~25~60%~
+339~~Fish Good~25~5%~
+339~~Fish Super~30, 35, 40~100%~
+FISHD
+072~~Fish Old~5~35%~
+129~~Fish Old~10, 15~65%~
+072~~Fish Good~25~35%~
+129~~Fish Good~25~60%~
+320~~Fish Good~25~5%~
+116~~Fish Super~30~35%~
+117~~Fish Super~40~5%~
+320~~Fish Super~35~60%~
+DIVE
+170~~Dive~25~50%~
+171~~Dive~30~15%~
+366~~Dive~30~30%~
+369~~Dive~30, 35~5%~
