@@ -156,7 +156,7 @@ export class Run {
       this.battled = Array.isArray(s.battled) ? s.battled.filter((x: string) => a.mon(x)) : [];
       this.lost = !!s.lost;
       if (Array.isArray(s.route) && s.route.length === FORKS) {
-        this.route = s.route.map((st: RouteStage) => ({ options: (st.options ?? []).slice(0, 4).map((o) => ({ mon: o.mon && a.mon(o.mon) ? o.mon : null, type: o.type ?? null, event: o.event ?? null, links: Array.isArray(o.links) ? o.links.filter((x) => Number.isInteger(x) && x >= 0 && x < 4) : [] })), chosen: typeof st.chosen === 'number' && st.options?.[st.chosen] ? st.chosen : null, pre: st.pre === 'berries' || st.pre === 'scientist' || st.pre === 'backpacker' ? st.pre : null }));
+        this.route = s.route.map((st: RouteStage) => ({ options: (st.options ?? []).slice(0, 4).map((o) => ({ mon: o.mon && a.mon(o.mon) ? o.mon : null, type: o.type ?? null, event: o.event ?? null, links: Array.isArray(o.links) ? o.links.filter((x) => Number.isInteger(x) && x >= 0 && x < 4) : [], linkEvents: Object.fromEntries(Object.entries(o.linkEvents ?? {}).filter(([, v]) => v === 'berries' || v === 'scientist' || v === 'backpacker')) })), chosen: typeof st.chosen === 'number' && st.options?.[st.chosen] ? st.chosen : null, pre: st.pre === 'berries' || st.pre === 'scientist' || st.pre === 'backpacker' ? st.pre : null }));
       }
       this.offeredItems = s.offeredItems ?? [];
     } catch { /* a damaged save is ignored */ }
@@ -385,12 +385,13 @@ export class Run {
   take(f: number, k: number) {
     this.mark();
     const st = this.route[f];
+    const ev = this.edgeEv(f, k);
     st.chosen = k;
-    const o = st.options[k];
+    const o = st.options[k] ?? { mon: null, type: null };
     this.next = f < FORKS - 1 ? { mon: o.mon ?? null, type: o.mon ? null : o.type ?? null } : {};
     this.eventDone = false;
     this.scientist = null; this.offeredItems = [];
-    if (o.event === 'berries') { this.berry(); this.eventDone = true; }
+    if (ev === 'berries') { this.berry(); this.eventDone = true; }
   }
   untake(f: number) {
     this.mark();
@@ -401,7 +402,33 @@ export class Run {
   pathEvent(): RouteOption['event'] {
     const f = this.nextFork;
     const st = this.route[f];
-    return st?.chosen != null ? st.options[st.chosen]?.event ?? null : null;
+    return st?.chosen != null ? this.edgeEv(f, st.chosen) : null;
+  }
+  /**
+   * The encounter on the connection leading into path `k` of row `f`. Into the first row it hangs on that path itself (the only way in
+   * is from the start); after that it belongs to the connection from the path taken in the row before (the boss row is path 0).
+   */
+  edgeEv(f: number, k: number): RouteEvent | null {
+    const o = this.route[f]?.options[k];
+    if (f === 0) return o?.event ?? null;
+    const prev = this.route[f - 1];
+    const src = prev && prev.chosen != null ? prev.options[prev.chosen] : null;
+    return src?.linkEvents?.[f === FORKS - 1 ? 0 : k] ?? o?.event ?? null;
+  }
+  /** Set the encounter on one connection: `f` = the row it leaves (-1 = the start), `k` = that path, `j` = the path it enters. */
+  setEdge(f: number, k: number, j: number, ev: RouteEvent | null) {
+    this.mark();
+    if (f < 0) { this.setOption(0, j, { event: ev }); return; }
+    const st = this.route[f];
+    while (st.options.length <= k) st.options.push({ mon: null, type: null, event: null });
+    const o = st.options[k];
+    o.linkEvents = { ...(o.linkEvents ?? {}), [j]: ev };
+  }
+  /** Tap on a connection: none, berries, scientist, backpacker, and round again. */
+  cycleEdge(f: number, k: number, j: number) {
+    const order: (RouteEvent | null)[] = [null, 'berries', 'scientist', 'backpacker'];
+    const cur = f < 0 ? this.route[0].options[j]?.event ?? null : this.route[f].options[k]?.linkEvents?.[j] ?? null;
+    this.setEdge(f, k, j, order[(order.indexOf(cur) + 1) % order.length]);
   }
 
   /**

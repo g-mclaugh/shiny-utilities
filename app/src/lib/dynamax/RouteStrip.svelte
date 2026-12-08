@@ -19,7 +19,7 @@
         {#each [0, 1, 2] as k}
           {@const o = st.options[k]}
           {#if o && isFilled(o) && (st.chosen == null || st.chosen === k)}
-            <span class="p" class:ch={st.chosen === k} style={o.type ? `background:${TCOL[o.type]}` : ''}>{#if o.type}<img src={asset(`types/${o.type.toLowerCase()}.png`)} alt={o.type} width="16" height="16" />{:else}?{/if}{#if o.event}<sup>{EV[o.event]}</sup>{/if}</span>
+            <span class="p" class:ch={st.chosen === k} style={o.type ? `background:${TCOL[o.type]}` : ''}>{#if o.type}<img src={asset(`types/${o.type.toLowerCase()}.png`)} alt={o.type} width="16" height="16" />{:else}?{/if}{#if o.event ?? Object.values(o.linkEvents ?? {}).find(Boolean)}<sup>{EV[(o.event ?? Object.values(o.linkEvents ?? {}).find(Boolean))!]}</sup>{/if}</span>
           {/if}
         {/each}
         {#if !st.options.some(isFilled)}<span class="dm-note">{taken ? '' : '–'}</span>{/if}

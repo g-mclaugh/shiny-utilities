@@ -126,7 +126,7 @@ export interface NextInfo { mon?: string | null; type?: TypeName | null }
 /** What can be waiting on a path between two fights. */
 export type RouteEvent = 'berries' | 'scientist' | 'backpacker';
 /** One path on offer at a fork: what the next Pokémon is (type or species, if shown) and the encounter on the way, if any. */
-export interface RouteOption extends NextInfo { event?: RouteEvent | null; /** which paths of the next row this one can lead to (1 to 3); empty = not filled in yet, so any */ links?: number[] }
+export interface RouteOption extends NextInfo { event?: RouteEvent | null; /** which paths of the next row this one can lead to (1 to 3); empty = not filled in yet, so any */ links?: number[]; /** an encounter on the way to path j of the next row (keyed by j); the boss row counts as path 0 */ linkEvents?: Record<number, RouteEvent | null> }
 /** A fork in the route. `chosen` is the index you actually took. */
 export interface RouteStage { options: RouteOption[]; chosen: number | null; /** an encounter planned (or met) right after the fight, before choosing a path */ pre?: RouteEvent | null }
 /**

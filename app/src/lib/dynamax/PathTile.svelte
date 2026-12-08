@@ -10,9 +10,9 @@
   const adv = $derived(run.advisor!);
   const st = $derived(run.route[f]);
   const o = $derived(st.options[k] ?? { mon: null, type: null, event: null });
-  const m = $derived(adv.mon(o.mon));
-  const has = $derived(isFilled(o));
   const toBoss = $derived(f === FORKS - 1);
+  const m = $derived(toBoss ? adv.mon(run.target) : adv.mon(o.mon));
+  const has = $derived(toBoss || isFilled(o));
   const letters = ['A', 'B', 'C', 'D'];
   const EV_ICON = { berries: '🍓', scientist: '🧪', backpacker: '🎒' } as const;
   const filled = $derived(st.options.filter(isFilled).length);
@@ -26,12 +26,11 @@
     {#if st.chosen === k}<i class="tag taken">TAKEN</i>{:else if st.chosen == null && bestK === k}<i class="tag best">BEST</i>{:else if score !== undefined}<i class="tag">{Math.round(score)}</i>{/if}
   </span>
   <span class="body">
-    {#if m}<Sprite file={spriteFile(m)} size={44} shiny={false} /><span class="nm">{m.name}</span>
+    {#if m}<Sprite file={spriteFile(m)} size={44} shiny={false} /><span class="nm">{toBoss ? 'Boss' : m.name}</span>
     {:else if o.type && !toBoss}<img src={asset(`types/${o.type.toLowerCase()}.png`)} alt="" width="32" height="32" /><span class="nm">{o.type}</span>
-    {:else if toBoss && o.event}<span class="big">{EV_ICON[o.event]}</span>
     {:else}<span class="big q">{has ? '' : '+'}</span><span class="nm dim">{toBoss ? 'boss' : 'type?'}</span>{/if}
   </span>
-  <span class="ev">{o.event ? EV_ICON[o.event] : ''}</span>
+  <span class="ev">{f === 0 && o.event ? EV_ICON[o.event] : ''}</span>
 </button>
 
 <style>

@@ -314,3 +314,26 @@ describe('2-4-4-1 lair links', () => {
     expect(m.best.pick[1]).toBe(2);
   });
 });
+
+describe('encounters on paths', () => {
+  it('an encounter belongs to the connection, so the same node can differ by where you came from', () => {
+    const r = solo();
+    r.setOption(0, 0, { type: 'water' as never, links: [0] });
+    r.setOption(0, 1, { type: 'fire' as never, links: [0] });
+    r.setOption(1, 0, { type: 'grass' as never });
+    r.cycleEdge(0, 0, 0); // berries on A -> A
+    expect(r.route[0].options[0].linkEvents?.[0]).toBe('berries');
+    expect(r.route[0].options[1].linkEvents?.[0] ?? null).toBeNull();
+    r.cycleEdge(0, 0, 0); expect(r.route[0].options[0].linkEvents?.[0]).toBe('scientist');
+    r.cycleEdge(0, 0, 0); r.cycleEdge(0, 0, 0); expect(r.route[0].options[0].linkEvents?.[0] ?? null).toBeNull();
+    r.cycleEdge(-1, 0, 1); expect(r.route[0].options[1].event).toBe('berries');
+    r.cycleEdge(0, 1, 0);
+    r.route[0].chosen = 1;
+    expect(r.edgeEv(1, 0)).toBe('berries');
+    r.route[0].chosen = 0;
+    expect(r.edgeEv(1, 0)).toBeNull();
+    r.cycleEdge(2, 0, 0);
+    r.route[2].chosen = 0;
+    expect(r.edgeEv(3, 0)).toBe('berries');
+  });
+});

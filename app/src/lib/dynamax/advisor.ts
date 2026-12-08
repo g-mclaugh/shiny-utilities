@@ -640,7 +640,7 @@ export class Advisor {
     type Step = { title: string; foe: string; event: RouteEvent | null; strength: number; p: number; faints: number };
     const poisson = (lam: number, k: number) => { let t = Math.exp(-lam), s2 = t; for (let j = 1; j <= k; j++) { t *= lam / j; s2 += t; } return s2; };
 
-    const run = (picks: (RouteOption | null)[]): { score: number; steps: Step[]; survive: number } => {
+    const run = (picks: (RouteOption | null)[], idx: number[]): { score: number; steps: Step[]; survive: number } => {
       const st = base.map((b) => ({ ...b, pp: b.pp.slice() }));
       const steps: Step[] = [];
       let lam = 0;
@@ -677,7 +677,10 @@ export class Advisor {
         const current = !i.fightDone && f === i.battle - 1;
         const isBoss = f === nStages - 1;
         // the encounter on a path already walked has happened; the fight in progress uses the foe on screen
-        const ev = current && i.stages[f]?.chosen != null ? null : o?.event ?? null;
+        // the encounter on the connection into this path: it hangs on the path itself for the first row, otherwise on the connection from the path before
+        const src = f > 0 && idx[f - 1] >= 0 ? i.stages[f - 1].options[idx[f - 1]] : null;
+        const edge = f === 0 ? o?.event : src?.linkEvents?.[isBoss ? 0 : idx[f]] ?? o?.event;
+        const ev = current && i.stages[f]?.chosen != null ? null : edge ?? null;
         const opp: RouteOption | null = current && i.foe && !isBoss ? { mon: i.foe } : o;
         // an encounter planned right after the previous fight (before the path was chosen); not counted once it has been met or the path is taken
         const pre = current && i.stages[f]?.chosen != null ? null : f === from && i.fightDone && i.preMet ? null : i.stages[f]?.pre ?? null;
@@ -704,7 +707,7 @@ export class Advisor {
       return !l || !l.length || k < 0 || l.includes(k);
     };
     const walk = (f: number, pick: number[]) => {
-      if (f === nStages) { combos.push({ pick, ...run(pick.map((k, g) => (k >= 0 ? i.stages[g].options[k] : null))) }); return; }
+      if (f === nStages) { combos.push({ pick, ...run(pick.map((k, g) => (k >= 0 ? i.stages[g].options[k] : null)), pick) }); return; }
       const cand = open[f].filter((k) => ok(f, pick, k));
       for (const k of cand.length ? cand : open[f]) walk(f + 1, [...pick, k]);
     };

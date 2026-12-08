@@ -5,7 +5,7 @@
   import type { Run } from './run.svelte';
   import type { Advisor } from './advisor';
   /** one row of the lair (the paths on offer right now), for the Pick and After screens; the Map tab draws the whole lair */
-  let { run, f, map, canTake = false, showPre = true }: { run: Run; f: number; map: ReturnType<Advisor['adviseMap']>; canTake?: boolean; showPre?: boolean } = $props();
+  let { run, f, map, canTake = false, showPre = false }: { run: Run; f: number; map: ReturnType<Advisor['adviseMap']>; canTake?: boolean; showPre?: boolean } = $props();
   const st = $derived(run.route[f]);
   const letters = ['A', 'B', 'C', 'D'];
   const EVENTS: [RouteEvent | null, string, string][] = [[null, '—', 'Nothing'], ['berries', '🍓', 'Berries'], ['scientist', '🧪', 'Scientist'], ['backpacker', '🎒', 'Backpacker']];
@@ -33,9 +33,9 @@
   </div>
   {#if sel !== null}
     <div style="margin-top:8px"><PathEditor {run} {f} k={sel} {canTake} {bestK} onclose={() => (sel = null)} /></div>
-  {:else if canTake && st.chosen == null && filled > 0}
+  {:else if canTake && st.chosen == null && (filled > 0 || f === FORKS - 1)}
     <div class="dm-row acts">
-      {#each SLOTS as k (k)}{#if isFilled(st.options[k] ?? {}) && run.reachable(f, k)}<button type="button" class="dm-btn take {bestK === k ? 'pri' : ''}" onclick={() => run.take(f, k)}>Take {letters[k]}</button>{/if}{/each}
+      {#each SLOTS as k (k)}{#if (f === FORKS - 1 || isFilled(st.options[k] ?? {})) && run.reachable(f, k)}<button type="button" class="dm-btn take {bestK === k ? 'pri' : ''}" onclick={() => run.take(f, k)}>Take {letters[k]}</button>{/if}{/each}
     </div>
   {:else if canTake && st.chosen != null}
     <div class="dm-row acts"><span class="dm-note">Took path {letters[st.chosen]}.</span><button type="button" class="dm-btn sm" onclick={() => run.untake(f)}>Undo choice</button></div>

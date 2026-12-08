@@ -24,7 +24,7 @@
 
 <section class="dm-card">
   <h3>Route map</h3>
-  <p class="dm-sub">Built from the bottom up, like the lair: you start at the bottom, there are 2 paths into fight 1, then 4, then 4, then the boss, and each path leads up to 1-3 of the next row. Tap a path to set its type, encounter, and which paths above it leads to. Tap the 🍓 🧪 🎒 between rows for an encounter right after a fight.</p>
+  <p class="dm-sub">Built from the bottom up, like the lair: you start at the bottom, there are 2 paths into fight 1, then 4, then 4, then the boss, and each path leads up to 1-3 of the next row. Tap a path to set its type, encounter, and which paths above it leads to. Each line between rows is a path you walk: tap the ＋ on it to mark a berries 🍓, scientist 🧪 or backpacker 🎒 encounter on that path.</p>
   {#if !run.members.some((m) => m.mon)}
     <div class="dm-banner no">Pick your Pokémon first (step 1). The route is judged on your team.</div>
   {/if}
