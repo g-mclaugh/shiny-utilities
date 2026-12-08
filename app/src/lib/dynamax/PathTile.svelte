@@ -12,7 +12,7 @@
    * One path of the lair, edited in place: tap a type, optionally a species, and (for the first two rows) which paths above it leads to.
    * Everything is one tap except typing a species name.
    */
-  let { run, f, k, map, canTake = false }: { run: Run; f: number; k: number; map: ReturnType<Advisor['adviseMap']>; canTake?: boolean } = $props();
+  let { run, f, k, map, canTake = false, go = false }: { run: Run; f: number; k: number; map: ReturnType<Advisor['adviseMap']>; canTake?: boolean; go?: boolean } = $props();
   const adv = $derived(run.advisor!);
   const st = $derived(run.route[f]);
   const o = $derived(st.options[k] ?? { mon: null, type: null, event: null });
@@ -73,7 +73,7 @@
     </div>
   {/if}
   {#if canTake && !typing && (isFilled(o) || toBoss) && st.chosen == null && run.reachable(f, k)}
-    <button type="button" class="take {bestK === k ? 'pri' : ''}" onclick={() => run.take(f, k)}>Take {letters[k]}</button>
+    <button type="button" class="take {bestK === k ? 'pri' : ''}" onclick={() => (go ? run.takeOnMap(f, k) : run.take(f, k))}>{go ? `Take ${letters[k]} → fight` : `Take ${letters[k]}`}</button>
   {:else if canTake && st.chosen === k}
     <button type="button" class="mini" onclick={() => run.untake(f)}>Undo choice</button>
   {/if}

@@ -337,3 +337,28 @@ describe('encounters on paths', () => {
     expect(r.edgeEv(3, 0)).toBe('berries');
   });
 });
+
+describe('taking a path on the map', () => {
+  it('goes straight to the fight', () => {
+    const r = solo();
+    r.tab = 'route';
+    r.setOption(0, 0, { mon: find('Vaporeon').id, type: 'water' as never });
+    r.takeOnMap(0, 0);
+    expect(r.tab).toBe('fight');
+    expect(r.foe).toBe(find('Vaporeon').id);
+  });
+  it('after a fight it starts the next one, unless a scientist is waiting', () => {
+    const r = solo();
+    r.setFoe(find('Vaporeon').id); r.defeated();
+    r.tab = 'route';
+    r.setOption(1, 0, { type: 'grass' as never });
+    r.takeOnMap(1, 0);
+    expect(r.tab).toBe('fight'); expect(r.battle).toBe(2);
+    r.setFoe(find('Ivysaur').id); r.defeated(); r.tab = 'route';
+    r.setOption(2, 0, { type: 'ice' as never });
+    r.route[1].options[0].linkEvents = { 0: 'scientist' };
+    r.takeOnMap(2, 0);
+    expect(r.edgeEv(2, 0)).toBe('scientist');
+    expect(r.tab).toBe('after'); expect(r.battle).toBe(2);
+  });
+});

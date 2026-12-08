@@ -41,7 +41,7 @@
       <div class="rl"><b>{rowName[f]}</b><span>{rowHint[f]}</span></div>
       <div class="tiles" class:boss={f === 3} style={`--n:${ROW_SIZES[f]}`} role="group" aria-label={`${rowName[f]} paths`}>
         {#each Array(ROW_SIZES[f]) as _, k (k)}
-          <PathTile {run} {f} {k} {map} canTake={f === run.nextFork} />
+          <PathTile {run} {f} {k} {map} canTake={f === run.nextFork} go />
         {/each}
       </div>
       <Links {run} f={f - 1} {map} />

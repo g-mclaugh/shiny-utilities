@@ -393,6 +393,16 @@ export class Run {
     this.scientist = null; this.offeredItems = [];
     if (ev === 'berries') { this.berry(); this.eventDone = true; }
   }
+  /**
+   * Take a path from the Map tab and carry on: to the next fight, or to the After tab when the path has a scientist or backpacker
+   * to deal with first (berries are automatic).
+   */
+  takeOnMap(f: number, k: number) {
+    this.take(f, k);
+    const ev = this.edgeEv(f, k);
+    if (this.fightDone) { if (ev === 'scientist' || ev === 'backpacker') this.tab = 'after'; else this.nextBattle(); }
+    else if (this.battle === 1 && f === 0 && this.tab !== 'fight') this.startFight();
+  }
   untake(f: number) {
     this.mark();
     this.route[f].chosen = null;
