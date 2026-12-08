@@ -6,19 +6,21 @@
   import { TYPE_LIST as ALL_TYPES, TCOL } from '#lib/types';
   import { asset } from '#lib/config';
   import { displayName } from './calc';
-  import { FORKS, isFilled, spriteFile, type RouteEvent } from './types';
+  import { FORKS, ROW_SIZES, isFilled, spriteFile, type RouteEvent } from './types';
   import type { Run } from './run.svelte';
   import type { Advisor } from './advisor';
   let { run, f, map, canTake = false, showPre = true }: { run: Run; f: number; map: ReturnType<Advisor['adviseMap']>; canTake?: boolean; showPre?: boolean } = $props();
   const adv = $derived(run.advisor!);
   const st = $derived(run.route[f]);
   const toBoss = $derived(f === FORKS - 1);
-  const letters = ['A', 'B', 'C'];
+  const letters = ['A', 'B', 'C', 'D'];
   // alphabetical, so a type is quick to find at a glance
   const TYPE_LIST = [...ALL_TYPES].sort();
   const EVENTS: [RouteEvent | null, string, string][] = [[null, '—', 'Nothing'], ['berries', '🍓', 'Berries'], ['scientist', '🧪', 'Scientist'], ['backpacker', '🎒', 'Backpacker']];
   const EV_ICON = { berries: '🍓', scientist: '🧪', backpacker: '🎒' } as const;
-  const SLOTS = [0, 1, 2];
+  /** the lair is 2 - 4 - 4 - 1: this many paths in this row */
+  const SLOTS = $derived(Array.from({ length: ROW_SIZES[f] }, (_, i) => i));
+  const next = $derived(f < FORKS - 2 ? ROW_SIZES[f + 1] : 0);
   const filled = $derived(st.options.filter(isFilled).length);
   /** the path whose editor is open */
   let sel = $state<number | null>(null);
@@ -51,13 +53,13 @@
     </div>
   {/if}
 
-  <div class="tiles" role="group" aria-label="Paths">
+  <div class="tiles" style={`--n:${ROW_SIZES[f]}`} role="group" aria-label="Paths">
     {#each SLOTS as k (k)}
       {@const o = opt(k)}
       {@const m = adv.mon(o.mon)}
       {@const has = isFilled(o)}
       {@const t = has ? through(k) : null}
-      <button type="button" class="tile" class:sel={sel === k} class:taken={st.chosen === k} class:best={st.chosen == null && bestK === k} class:empty={!has} class:ghost={!has && k === 2 && !st.options[1]}
+      <button type="button" class="tile" class:sel={sel === k} class:taken={st.chosen === k} class:best={st.chosen == null && bestK === k} class:empty={!has} class:ghost={!run.reachable(f, k)}
         style={o.type ? `--tc:${TCOL[o.type]}` : ''} aria-pressed={sel === k} aria-label={`Path ${letters[k]}${o.type ? ', ' + o.type : ''}${m ? ', ' + displayName(m) : ''}`} onclick={() => (sel = sel === k ? null : k)}>
         <span class="top"><b class="ltr">{letters[k]}</b>
           {#if st.chosen === k}<i class="tag taken">TAKEN</i>{:else if st.chosen == null && bestK === k}<i class="tag best">BEST</i>{:else if t && filled > 1 && st.chosen == null}<i class="tag">{Math.round(t.score)}</i>{/if}
@@ -86,6 +88,15 @@
           {/each}
         </div>
       {/if}
+      {#if next}
+        <div class="dm-note lab">Leads to <span>(1 to 3 paths of the next row)</span></div>
+        <div class="dm-row" style="gap:4px" role="group" aria-label={`Path ${letters[k]} leads to`}>
+          {#each Array(next) as _, j}
+            {@const t = run.route[f + 1]?.options[j]}
+            <button type="button" class="dm-btn sm" class:on={(o.links ?? []).includes(j)} aria-pressed={(o.links ?? []).includes(j)} onclick={() => run.toggleLink(f, k, j)}>{letters[j]}{t?.type ? ' ' : ''}{#if t?.type}<img class="li" src={asset(`types/${t.type.toLowerCase()}.png`)} alt={t.type} width="14" height="14" />{/if}</button>
+          {/each}
+        </div>
+      {/if}
       <div class="dm-note lab">Encounter on this path</div>
       <div class="dm-row" style="gap:4px" role="group" aria-label={`Path ${letters[k]} encounter`}>
         {#each EVENTS as [ev, icon, label]}
@@ -103,7 +114,7 @@
         {/if}
       {/if}
       <div class="dm-row acts">
-        {#if canTake && isFilled(o) && st.chosen == null}
+        {#if canTake && isFilled(o) && st.chosen == null && run.reachable(f, k)}
           <button type="button" class="dm-btn take {bestK === k ? 'pri' : ''}" onclick={() => { run.take(f, k); sel = null; }}>Take {letters[k]}</button>
         {:else if canTake && st.chosen === k}
           <button type="button" class="dm-btn" onclick={() => run.untake(f)}>Undo choice</button>
@@ -113,7 +124,7 @@
     </div>
   {:else if canTake && st.chosen == null && filled > 0}
     <div class="dm-row acts">
-      {#each SLOTS as k (k)}{#if isFilled(opt(k))}<button type="button" class="dm-btn take {bestK === k ? 'pri' : ''}" onclick={() => run.take(f, k)}>Take {letters[k]}</button>{/if}{/each}
+      {#each SLOTS as k (k)}{#if isFilled(opt(k)) && run.reachable(f, k)}<button type="button" class="dm-btn take {bestK === k ? 'pri' : ''}" onclick={() => run.take(f, k)}>Take {letters[k]}</button>{/if}{/each}
     </div>
   {:else if canTake && st.chosen != null}
     <div class="dm-row acts"><span class="dm-note">Took path {letters[st.chosen]}.</span><button type="button" class="dm-btn sm" onclick={() => run.untake(f)}>Undo choice</button></div>
@@ -127,10 +138,11 @@
   .pre { display: flex; align-items: center; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
   .chip { all: unset; cursor: pointer; min-width: 34px; height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--panel2); font-size: 15px; color: var(--mut); }
   .chip.on { background: var(--acc); color: #0b1020; border-color: transparent; }
-  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-  .tile { all: unset; cursor: pointer; box-sizing: border-box; position: relative; display: flex; flex-direction: column; gap: 2px; min-height: 104px; padding: 6px 6px 8px; border-radius: 12px; border: 2px solid var(--line); background: linear-gradient(160deg, color-mix(in srgb, var(--tc, #26324f) 38%, #0f1626) 0%, #0f1626 78%); }
+  .tiles { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .tile { all: unset; cursor: pointer; box-sizing: border-box; position: relative; display: flex; flex-direction: column; gap: 2px; min-height: 96px; padding: 5px 4px 8px; border-radius: 12px; border: 2px solid var(--line); background: linear-gradient(160deg, color-mix(in srgb, var(--tc, #26324f) 38%, #0f1626) 0%, #0f1626 78%); }
   .tile.empty { background: #121a2c; border-style: dashed; }
-  .tile.ghost { opacity: 0.55; }
+  .tile.ghost { opacity: 0.4; }
+  .li { vertical-align: middle; max-width: none; }
   .tile.best { border-color: #2f7d4f; }
   .tile.taken { border-color: var(--acc); }
   .tile.sel { box-shadow: 0 0 0 2px #fff inset; }

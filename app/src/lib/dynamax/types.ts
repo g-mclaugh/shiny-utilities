@@ -126,7 +126,7 @@ export interface NextInfo { mon?: string | null; type?: TypeName | null }
 /** What can be waiting on a path between two fights. */
 export type RouteEvent = 'berries' | 'scientist' | 'backpacker';
 /** One path on offer at a fork: what the next Pokémon is (type or species, if shown) and the encounter on the way, if any. */
-export interface RouteOption extends NextInfo { event?: RouteEvent | null }
+export interface RouteOption extends NextInfo { event?: RouteEvent | null; /** which paths of the next row this one can lead to (1 to 3); empty = not filled in yet, so any */ links?: number[] }
 /** A fork in the route. `chosen` is the index you actually took. */
 export interface RouteStage { options: RouteOption[]; chosen: number | null; /** an encounter planned (or met) right after the fight, before choosing a path */ pre?: RouteEvent | null }
 /**
@@ -134,6 +134,8 @@ export interface RouteStage { options: RouteOption[]; chosen: number | null; /**
  * and after fight 3 (which leads to the boss, so only the encounter on the way matters).
  */
 export const FORKS = 4;
+/** The lair is always laid out 2 - 4 - 4 - 1: two paths into fight 1, four into fight 2, four into fight 3, and the boss. Each path leads on to 1-3 paths of the next row. */
+export const ROW_SIZES = [2, 4, 4, 1];
 export const emptyRoute = (): RouteStage[] => Array.from({ length: FORKS }, () => ({ options: [], chosen: null, pre: null }));
 /** The fork that leads into fight `battle` (1-4). */
 export const forkBefore = (battle: number) => battle - 1;

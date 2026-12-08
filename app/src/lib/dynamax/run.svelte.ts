@@ -156,7 +156,7 @@ export class Run {
       this.battled = Array.isArray(s.battled) ? s.battled.filter((x: string) => a.mon(x)) : [];
       this.lost = !!s.lost;
       if (Array.isArray(s.route) && s.route.length === FORKS) {
-        this.route = s.route.map((st: RouteStage) => ({ options: (st.options ?? []).slice(0, 3).map((o) => ({ mon: o.mon && a.mon(o.mon) ? o.mon : null, type: o.type ?? null, event: o.event ?? null })), chosen: typeof st.chosen === 'number' && st.options?.[st.chosen] ? st.chosen : null, pre: st.pre === 'berries' || st.pre === 'scientist' || st.pre === 'backpacker' ? st.pre : null }));
+        this.route = s.route.map((st: RouteStage) => ({ options: (st.options ?? []).slice(0, 4).map((o) => ({ mon: o.mon && a.mon(o.mon) ? o.mon : null, type: o.type ?? null, event: o.event ?? null, links: Array.isArray(o.links) ? o.links.filter((x) => Number.isInteger(x) && x >= 0 && x < 4) : [] })), chosen: typeof st.chosen === 'number' && st.options?.[st.chosen] ? st.chosen : null, pre: st.pre === 'berries' || st.pre === 'scientist' || st.pre === 'backpacker' ? st.pre : null }));
       }
       this.offeredItems = s.offeredItems ?? [];
     } catch { /* a damaged save is ignored */ }
@@ -342,7 +342,7 @@ export class Run {
   claimBy(i: number) { if (this.lastFoe) { this.swapIn(i, this.lastFoe); this.claimed = this.members[i].id; } }
 
   // ---- the route map
-  addOption(f: number) { const st = this.route[f]; if (st.options.length < 3) st.options.push({ mon: null, type: null, event: null }); }
+  addOption(f: number) { const st = this.route[f]; if (st.options.length < 4) st.options.push({ mon: null, type: null, event: null }); }
   removeOption(f: number, k: number) {
     const st = this.route[f];
     st.options.splice(k, 1);
@@ -353,11 +353,26 @@ export class Run {
     while (st.options.length <= k) st.options.push({ mon: null, type: null, event: null });
     Object.assign(st.options[k], patch);
   }
+  /** Toggle whether path `k` of fork `f` leads to path `j` of the next row (a path leads to at most 3). */
+  toggleLink(f: number, k: number, j: number) {
+    const st = this.route[f];
+    while (st.options.length <= k) st.options.push({ mon: null, type: null, event: null });
+    const o = st.options[k];
+    const l = o.links ?? [];
+    o.links = l.includes(j) ? l.filter((x) => x !== j) : l.length < 3 ? [...l, j].sort() : l;
+  }
+  /** Whether path `k` of fork `f` can be reached from the path already taken in the previous row (true when that is unknown). */
+  reachable(f: number, k: number): boolean {
+    const prev = f > 0 ? this.route[f - 1] : null;
+    if (!prev || prev.chosen == null) return true;
+    const l = prev.options[prev.chosen]?.links;
+    return !l || !l.length || l.includes(k);
+  }
   /** Wipe one path back to blank (the others keep their letters). */
   clearOption(f: number, k: number) {
     const st = this.route[f];
     if (!st.options[k]) return;
-    st.options[k] = { mon: null, type: null, event: null };
+    st.options[k] = { mon: null, type: null, event: null, links: [] };
     if (st.chosen === k) st.chosen = null;
   }
   /** Commit to a path: remember it, carry what it says into the next fight, and handle berries at once (they are automatic). */

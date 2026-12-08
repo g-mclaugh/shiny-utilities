@@ -1,5 +1,6 @@
 <script lang="ts">
   import Fork from './Fork.svelte';
+  import Links from './Links.svelte';
   import TypeRank from './TypeRank.svelte';
   import type { Run } from './run.svelte';
   let { run }: { run: Run } = $props();
@@ -25,7 +26,7 @@
 
 <section class="dm-card">
   <h3>Route map</h3>
-  <p class="dm-sub">Fill in the whole map before the first fight if there is time: tap a path to set its type (and species once you can tell), and mark berries, scientists or backpackers anywhere, including right after a fight before the path is chosen. The best way through updates as you go.</p>
+  <p class="dm-sub">The lair is always 2 paths, then 4, then 4, then the boss, and each path leads to 1-3 of the next row. Fill in the whole map before the first fight if there is time: tap a path to set its type, and which paths it leads to (and species once you can tell), and mark berries, scientists or backpackers anywhere, including right after a fight before the path is chosen. The best way through updates as you go.</p>
   {#if !run.members.some((m) => m.mon)}
     <div class="dm-banner no">Pick your Pokémon first (step 1). The route is judged on your team.</div>
   {/if}
@@ -41,7 +42,7 @@
   {/if}
   <TypeRank {run} />
   {#each [0, 1, 2, 3] as f}
-    {#if f > 0}<div class="link" aria-hidden="true"><i></i><span>{fights[f - 1]}{foeOf(f - 1) ? ` · ${foeOf(f - 1)}` : ''}</span><i></i></div>{/if}
+    {#if f > 0}<div class="link" aria-hidden="true"><i></i><span>{fights[f - 1]}{foeOf(f - 1) ? ` · ${foeOf(f - 1)}` : ''}</span><i></i></div>{#if f < 3}<Links {run} f={f - 1} {map} />{/if}{/if}
     <Fork {run} {f} {map} canTake={f === run.nextFork} />
   {/each}
   <div class="link" aria-hidden="true"><i></i><span>{fights[3]}</span><i></i></div>

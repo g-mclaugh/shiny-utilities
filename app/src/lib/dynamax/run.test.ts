@@ -298,3 +298,19 @@ describe('winning turn and planned encounters', () => {
     r.clearOption(1, 0);
   });
 });
+
+describe('2-4-4-1 lair links', () => {
+  it('only paths linked from the path taken are reachable, and the best route respects the links', () => {
+    const r = solo();
+    r.setOption(0, 0, { type: 'water' as never, links: [0, 1] });
+    r.setOption(0, 1, { type: 'fire' as never, links: [2] });
+    for (let k = 0; k < 4; k++) r.setOption(1, k, { type: (['grass', 'ice', 'fire', 'ghost'] as never[])[k] });
+    r.route[0].chosen = 1;
+    expect(r.reachable(1, 2)).toBe(true);
+    expect(r.reachable(1, 0)).toBe(false);
+    r.toggleLink(1, 0, 0); r.toggleLink(1, 0, 1); r.toggleLink(1, 0, 2); r.toggleLink(1, 0, 3);
+    expect(r.route[1].options[0].links).toEqual([0, 1, 2]);
+    const m = A.adviseMap({ stages: r.route, battle: 1, fightDone: false, team: r.members, plan: r.plan()!, hearts: r.hearts })!;
+    expect(m.best.pick[1]).toBe(2);
+  });
+});

@@ -691,15 +691,22 @@ export class Advisor {
 
     // every combination of the options still open
     const open = i.stages.map((s, f) => {
-      if (f < from) return [-1];
+      if (f < from) return [s.chosen != null && s.options[s.chosen] ? s.chosen : -1];
       if (s.chosen != null && s.options[s.chosen]) return [s.chosen];
       const ids = s.options.map((o, k) => (isFilled(o) ? k : -1)).filter((k) => k >= 0);
       return ids.length ? ids : [-1];
     });
     const combos: { pick: number[]; score: number; steps: Step[]; survive: number }[] = [];
+    // a path only leads on to the paths it is linked to (when its links are filled in)
+    const ok = (f: number, pick: number[], k: number) => {
+      const pk = f > 0 ? pick[f - 1] : -1;
+      const l = pk >= 0 ? i.stages[f - 1].options[pk]?.links : undefined;
+      return !l || !l.length || k < 0 || l.includes(k);
+    };
     const walk = (f: number, pick: number[]) => {
       if (f === nStages) { combos.push({ pick, ...run(pick.map((k, g) => (k >= 0 ? i.stages[g].options[k] : null))) }); return; }
-      for (const k of open[f]) walk(f + 1, [...pick, k]);
+      const cand = open[f].filter((k) => ok(f, pick, k));
+      for (const k of cand.length ? cand : open[f]) walk(f + 1, [...pick, k]);
     };
     walk(0, []);
     combos.sort((x, y) => y.score - x.score);
