@@ -1,6 +1,7 @@
 <script lang="ts">
   import Sprite from '#lib/components/Sprite.svelte';
   import MonPicker from './MonPicker.svelte';
+  import TypeChip from '#lib/components/TypeChip.svelte';
   import { TCOL, TYPE_LIST as ALL_TYPES } from '#lib/types';
   import { asset } from '#lib/config';
   import { displayName } from './calc';
@@ -34,14 +35,14 @@
   }
 </script>
 
-<div class="tile" class:wide={typing} style:grid-column={typing ? '1 / -1' : `${k * span + 1} / span ${span}`} style:width={typing ? '100%' : span === 1 ? '100%' : `calc((100% - ${(span - 1) * 6}px) / ${span})`} class:taken={st.chosen === k} class:best={st.chosen == null && bestK === k} class:ghost={!run.reachable(f, k)}
+<div class="tile" class:wide={typing} class:bossy={toBoss} style:grid-column={typing || toBoss ? '1 / -1' : `${k * span + 1} / span ${span}`} style:width={typing || toBoss ? '100%' : span === 1 ? '100%' : `calc((100% - ${(span - 1) * 6}px) / ${span})`} class:taken={st.chosen === k} class:best={st.chosen == null && bestK === k} class:ghost={!run.reachable(f, k)}
   style:--tc={o.type ? TCOL[o.type] : undefined} role="group" aria-label={`Path ${letters[k]}${o.type ? ', ' + o.type : ''}${m ? ', ' + displayName(m) : ''}`}>
-  <div class="top"><b class="ltr">{letters[k]}</b>
+  <div class="top">{#if !toBoss}<b class="ltr">{letters[k]}</b>{/if}
     {#if st.chosen === k}<i class="tag taken">TAKEN</i>{:else if st.chosen == null && bestK === k}<i class="tag best">BEST</i>{:else if score !== undefined}<i class="tag">{Math.round(score)}</i>{/if}
   </div>
 
   {#if toBoss}
-    {#if m}<div class="body"><Sprite file={spriteFile(m)} size={44} shiny={false} /><span class="nm">Boss</span></div>{/if}
+    {#if m}<div class="body"><Sprite file={spriteFile(m)} size={96} shiny={false} /><span class="nm big">{displayName(m)}</span><span class="tps">{#each m.types as t}<TypeChip {t} icon />{/each}</span></div>{/if}
   {:else if typing}
     <MonPicker advisor={adv} value={null} onpick={pickSpecies} placeholder="Species…" autofocus />
     <button type="button" class="mini" onclick={() => (typing = false)}>Cancel</button>
@@ -54,8 +55,8 @@
     <button type="button" class="mini" onclick={() => (typing = true)}>Species</button>
   {:else}
     <div class="body">
-      {#if m}<Sprite file={spriteFile(m)} size={44} shiny={false} /><span class="nm">{m.name}</span>{#if o.type}<span class="sub">{o.type}</span>{/if}
-      {:else if o.type}<img src={asset(`types/${o.type}.png`)} alt="" width="32" height="32" /><span class="nm">{o.type}</span>{/if}
+      {#if m}<Sprite file={spriteFile(m)} size={44} shiny={false} /><span class="nm">{m.name}</span><span class="tps">{#each m.types as t}<TypeChip {t} icon />{/each}</span>
+      {:else if o.type}<span class="tps"><TypeChip t={o.type} icon /></span>{/if}
     </div>
     <div class="btns">
       <button type="button" class="mini" onclick={() => (typing = true)}>{o.mon ? 'Change species' : 'Species'}</button>
@@ -80,8 +81,10 @@
 
 <style>
   .tile { box-sizing: border-box; position: relative; display: flex; flex-direction: column; gap: 4px; padding: 5px 4px 6px; border-radius: 12px; border: 2px solid var(--line); min-width: 0; background: linear-gradient(160deg, color-mix(in srgb, var(--tc, #26324f) 34%, #0f1626) 0%, #0f1626 80%); }
-  .tile { justify-self: center; min-height: 262px; }
-  @media (min-width: 700px) { .tile { min-height: 196px; } }
+  .tile { justify-self: center; }
+  .tile.bossy { padding: 10px; }
+  .nm.big { font-size: 18px; }
+  .tps { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; font-size: 11px; }
   .tile.ghost { opacity: 0.45; }
   .tile.best { border-color: #2f7d4f; }
   .tile.taken { border-color: var(--acc); }
@@ -97,9 +100,7 @@
   .tb img { max-width: none; }
   .tb:active { outline: 2px solid #fff; }
   .body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 2px 0; }
-  .body img { max-width: none; }
   .nm { font-size: 11px; font-weight: 700; text-align: center; line-height: 1.1; max-width: 100%; overflow-wrap: anywhere; }
-  .sub { font-size: 10px; color: var(--mut); }
   .btns { display: flex; flex-direction: column; gap: 3px; }
   .mini { all: unset; cursor: pointer; box-sizing: border-box; text-align: center; min-height: 28px; display: flex; align-items: center; justify-content: center; padding: 0 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); font-size: 11px; font-weight: 700; color: var(--txt); }
   .take { all: unset; cursor: pointer; box-sizing: border-box; text-align: center; min-height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--panel2); font-size: 13px; font-weight: 700; color: var(--txt); }
