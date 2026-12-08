@@ -18,6 +18,8 @@ export interface Plan {
 
 /** Turns of a typical fight, used to judge whether PP will last. */
 export const FIGHT_TURNS = 5;
+/** Turns a boss fight can take (the run ends at turn 10): the PP to keep back for it. */
+export const BOSS_TURNS = 8;
 /** How likely the shockwave is to wipe stat changes before a setup move pays off (estimates: the legendary does it more). */
 export const WIPE_KEEP = { regular: 0.85, boss: 0.6 };
 /** How much of a 0 to 1 HP shortfall counts against a Pokémon, by hearts left: fainting revives at full HP but costs a heart. */
@@ -29,6 +31,9 @@ export const statusFactor = (st?: Status | null) => (st ? STATUS_FACTOR[st] : 1)
 const SELF_TARGETS = ['user', 'users-field', 'user-and-allies', 'ally', 'user-or-ally', 'entire-field'];
 export const ppCostVs = (foe: Mon | null | undefined, mv: Move) => (foe?.ability === 'Pressure' && !SELF_TARGETS.includes(mv.target) ? 2 : 1);
 export const hpFactor = (hp: number, hearts?: number) => (hp <= 0 ? 0.1 : 1 - hpWeight(hearts) * (1 - hp));
+
+/** Who a matchup is judged for. `cpu` = a computer teammate: it never Dynamaxes and does not plan support moves. */
+export type Ctx = { allies: number; humans: number; cpu?: boolean };
 
 export interface SupportOption { move: string; label: string; k: number; why: string }
 
@@ -144,17 +149,18 @@ export class Advisor {
 
   // ---------------------------------------------------------------- matchups
   /** How well `me` does against `foe` over a fight, 0 to 100 (50 is even). Offense is a mix of normal and Max Moves; danger is the foe's Max Moves landing on you. */
-  matchup(me: Mon, foe: Mon, c = { allies: 0, humans: 0 }, pp?: number[] | null): number {
+  matchup(me: Mon, foe: Mon, c: Ctx = { allies: 0, humans: 0 }, pp?: number[] | null): number {
     me = this.tf(me, foe);
     const ppKey = pp ? pp.join(',') : '';
-    const key = `${me.id}|${me.item ?? ''}|${foe.id}|${c.allies}|${c.humans}|${ppKey}`;
+    const key = `${me.id}|${me.item ?? ''}|${foe.id}|${c.allies}|${c.humans}|${c.cpu ? 1 : 0}|${ppKey}`;
     const got = this.mc.get(key);
     if (got !== undefined) return got;
-    const off = this.offense(me, foe, pp) * (me.lock ? 0.88 : 1);
+    const off = this.offense(me, foe, pp, !!c.cpu) * (me.lock ? 0.88 : 1);
     const dm = this.damaging(foe).map((mv) => hit(this.d, foe, mv, me, { asMax: true }).frac);
     let danger = dm.length ? 0.5 * mean(dm) + 0.5 * Math.max(...dm) : 0.3;
     if (me.sash && dm.length && Math.max(...dm) >= 1) danger *= 0.75;
-    const sup = this.supportOptions(me, foe, c);
+    // a CPU teammate picks its own moves and never Dynamaxes, so it earns no credit for planned support moves
+    const sup = c.cpu ? [] : this.supportOptions(me, foe, c);
     const bonus = 0.4 * (sup[0]?.k ?? 0) + 0.15 * (sup[1]?.k ?? 0);
     const faster = statsAt(me)[5] > statsAt(foe)[5] ? 0.1 : 0;
     const score = sigmoid(Math.log2((off + 0.05) / (danger + 0.05)) * 1.1 + faster + bonus);
@@ -165,21 +171,23 @@ export class Advisor {
    * Damage output over a fight, as a fraction of the foe's HP per turn: a mix of normal moves and Max Moves.
    * With `pp`, turns are spent on the best moves only while they have PP left (Max Moves use the same PP), then on weaker ones, then Struggle.
    */
-  offense(me: Mon, foe: Mon, pp?: number[] | null) {
+  offense(me: Mon, foe: Mon, pp?: number[] | null, noMax = false) {
+    // Max Moves only count for someone who can Dynamax (CPUs never do)
+    const wm = noMax ? 0 : 0.35, wn = 1 - wm;
     const rows = me.moves.map((n, i) => ({ mv: this.move(n), i })).filter((x) => x.mv && x.mv.cat !== 'status').map(({ mv, i }) => {
       const vn = this.attackValue(me, mv, foe).v, vm = this.attackValue(me, mv, foe, true).v;
       // against Pressure each use costs 2 PP, so the same PP buys half as many turns
-      return { vn, vm, v: 0.65 * vn + 0.35 * vm, left: pp ? Math.ceil(Math.max(0, pp[i] ?? mv.pp) / ppCostVs(foe, mv)) : Infinity };
+      return { vn, vm, v: wn * vn + wm * vm, left: pp ? Math.ceil(Math.max(0, pp[i] ?? mv.pp) / ppCostVs(foe, mv)) : Infinity };
     });
     if (!rows.length) return 0;
-    if (!pp) return 0.65 * Math.max(...rows.map((r) => r.vn)) + 0.35 * Math.max(...rows.map((r) => r.vm));
+    if (!pp) return wn * Math.max(...rows.map((r) => r.vn)) + wm * Math.max(...rows.map((r) => r.vm));
     rows.sort((a, b) => b.v - a.v);
     if (me.leppa) { const dry = rows.find((r) => r.left < FIGHT_TURNS); if (dry) dry.left += 10; }
     let turns = FIGHT_TURNS, sum = 0;
     for (const r of rows) { const t = Math.min(turns, r.left); sum += t * r.v; turns -= t; if (!turns) break; }
     sum += turns * 0.02; // Struggle
     // the ideal (every turn on the best move) is the same blend the full-PP path uses
-    const ideal = 0.65 * Math.max(...rows.map((r) => r.vn)) + 0.35 * Math.max(...rows.map((r) => r.vm));
+    const ideal = wn * Math.max(...rows.map((r) => r.vn)) + wm * Math.max(...rows.map((r) => r.vm));
     return Math.min(ideal, sum / FIGHT_TURNS);
   }
   /** PP left for each move: the stored list, or full PP. */
@@ -203,13 +211,13 @@ export class Advisor {
     return out;
   }
   typePool(t: TypeName) { return this.pool.filter((m) => m.types.includes(t)); }
-  matchVsType(me: Mon, t: TypeName, c: { allies: number; humans: number }) {
+  matchVsType(me: Mon, t: TypeName, c: Ctx, pp?: number[] | null) {
     const p = this.typePool(t);
-    return p.length ? mean(p.map((f) => this.matchup(me, f, c))) : 50;
+    return p.length ? mean(p.map((f) => this.matchup(me, f, c, pp))) : 50;
   }
   /** The average over everything it might meet in the three regular fights. */
-  generic(me: Mon, c = { allies: 0, humans: 0 }): number {
-    const key = `${me.id}|${me.item ?? ''}|${c.allies}|${c.humans}`;
+  generic(me: Mon, c: Ctx = { allies: 0, humans: 0 }): number {
+    const key = `${me.id}|${me.item ?? ''}|${c.allies}|${c.humans}|${c.cpu ? 1 : 0}`;
     const got = this.gc.get(key);
     if (got !== undefined) return got;
     const v = mean(this.pool.filter((f) => f.id !== me.id).map((f) => this.matchup(me, f, c)));
@@ -217,7 +225,7 @@ export class Advisor {
     return v;
   }
   /** Share of possible opponents it is ahead against. */
-  ahead(me: Mon, c = { allies: 0, humans: 0 }) {
+  ahead(me: Mon, c: Ctx = { allies: 0, humans: 0 }) {
     const p = this.pool.filter((f) => f.id !== me.id);
     return p.filter((f) => this.matchup(me, f, c) >= 55).length / p.length;
   }
@@ -480,7 +488,7 @@ export class Advisor {
         tags.push(twoTurnLabel(n));
       }
       if (mv.acc && mv.acc < 100 && !maxed) tags.push(`${Math.min(100, Math.round(mv.acc * (me.accMult ?? 1)))}% accurate`);
-      if (bossBest && bossBest.n === n && base.pp <= FIGHT_TURNS * ppCostVs(i.boss, mv)) {
+      if (bossBest && bossBest.n === n && base.pp <= BOSS_TURNS * ppCostVs(i.boss, mv)) {
         const alt = usable.filter((x) => x.mv.name !== n).map((x) => (maxed ? x.mx.v : x.n.v));
         if (alt.length && Math.max(...alt) >= 0.7 * score) { score *= 0.75; tags.push(`save PP for ${i.boss!.name} (${base.pp} left)`); }
       }
@@ -617,6 +625,7 @@ export class Advisor {
     const people = i.team.filter((m) => m.mon);
     if (!people.length) return null;
     const pool = this.poolValues({ ...i.plan, legendNext: true, next: undefined });
+    const cpuC: Ctx = { ...c, cpu: true };
     const poolBoss = pool.map((p) => this.matchup(this.mon(p.id)!, boss, c));
     const likely = mean(poolBoss);
     const base = people.map((m) => {
@@ -627,11 +636,11 @@ export class Advisor {
         // a CPU takes a random item; a person takes the best of the five shown
         itemGain: m.kind === 'cpu' ? mean(gains.map((g) => Math.max(0, g))) : this.expectedItemGain(gains) };
     });
-    const vs = (mon: Mon, o: RouteOption | null, pp: number[] | null) => {
+    const vs = (mon: Mon, o: RouteOption | null, pp: number[] | null, cc: Ctx) => {
       const sp = o?.mon ? this.mon(o.mon) : undefined;
-      if (sp) return this.matchup(mon, sp, c, pp);
-      if (o?.type) return this.matchVsType(mon, o.type, c);
-      return this.generic(mon, c);
+      if (sp) return this.matchup(mon, sp, cc, pp);
+      if (o?.type) return this.matchVsType(mon, o.type, cc, pp);
+      return this.generic(mon, cc);
     };
     const label = (o: RouteOption | null) => (o?.mon ? displayName(this.mon(o.mon)!) : o?.type ? `${o.type}-type` : 'an unknown Pokémon');
     const nStages = i.stages.length;
@@ -657,7 +666,7 @@ export class Advisor {
         let num = 0, den = 0, faints = 0;
         for (const s of st) {
           const pp = s.fresh ? null : s.pp;
-          let raw = s.fresh ? (isBoss ? likely : 50) : isBoss ? this.matchup(s.mon, boss, c, pp) : vs(s.mon, o, pp);
+          let raw = s.fresh ? (isBoss ? likely : 50) : isBoss ? this.matchup(s.mon, boss, s.person ? c : cpuC, pp) : vs(s.mon, o, pp, s.person ? c : cpuC);
           raw = Math.min(100, raw + s.boost);
           const eff = Math.min(100, raw * hpFactor(s.hp, hearts));
           num += s.w * eff; den += s.w;
@@ -732,12 +741,12 @@ export class Advisor {
   }
 
   /** Every type ranked by how the whole team fares against its usual Pokémon: a zero-input glance for the next fork. */
-  rankTypes(team: Member[], c: { allies: number; humans: number }, types: TypeName[], hearts?: number) {
-    const ms = team.filter((m) => m.mon).map((m) => ({ mon: withItem(this.mon(m.mon)!, m.item), w: m.kind === 'cpu' ? 0.6 : 1, hp: HP_FRAC[m.hp] }));
+  rankTypes(team: Member[], c: Ctx, types: TypeName[], hearts?: number) {
+    const ms = team.filter((m) => m.mon).map((m) => ({ mon: withItem(this.mon(m.mon)!, m.item), w: m.kind === 'cpu' ? 0.6 : 1, hp: HP_FRAC[m.hp], cpu: m.kind === 'cpu', pp: this.memberPP(m) }));
     if (!ms.length) return [];
     return types.map((t) => {
       let n = 0, d2 = 0;
-      for (const m of ms) { n += m.w * this.matchVsType(m.mon, t, c) * hpFactor(m.hp, hearts); d2 += m.w; }
+      for (const m of ms) { n += m.w * this.matchVsType(m.mon, t, m.cpu ? { ...c, cpu: true } : c, m.pp) * hpFactor(m.hp, hearts); d2 += m.w; }
       return { type: t, score: n / d2 };
     }).sort((a, b) => b.score - a.score);
   }

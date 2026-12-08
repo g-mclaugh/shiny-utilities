@@ -359,3 +359,11 @@ describe('two-turn moves', () => {
     expect(adv.dyn.text).toMatch(/Dive/);
   });
 });
+
+describe('CPU teammates', () => {
+  it('earn no Max Move credit, since CPUs never Dynamax', () => {
+    const me = find('Jolteon'), foe = find('Kyogre');
+    expect(A.offense(me, foe, null, true)).toBeLessThanOrEqual(A.offense(me, foe, null, false) + 1e-9);
+    expect(A.matchup(me, foe, { allies: 3, humans: 0, cpu: true })).not.toBe(A.matchup(me, foe, { allies: 3, humans: 0 }));
+  });
+});

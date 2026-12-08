@@ -9,6 +9,8 @@
   import { withItem } from './items';
   import { displayName } from './calc';
   import { spriteFile } from './types';
+  import { bossDynamaxTurn } from './dmaxPlan';
+  import { FIGHT_TURNS } from './advisor';
   import type { Run } from './run.svelte';
   let { run }: { run: Run } = $props();
   const adv = $derived(run.advisor!);
@@ -24,6 +26,18 @@
   });
   const advice = $derived(me && foe ? adv.adviseBattle({ me, foe, dyn: run.dyn, dynTurn: run.dynTurn, dmaxIn: run.dmaxIn, dmaxUsed: (run.dmx.used ?? []).includes(0) && run.dyn !== 'active', holder: run.name(run.dmx.holder), ...common }) : null);
   const call = $derived(advice?.dyn.call);
+  // the last regular fight: the Dynamax meter carries into the boss fight, so say when you could Dynamax there
+  const bossDmax = $derived.by(() => {
+    if (run.battle !== 3 || final || run.dmx.active) return null;
+    const kinds = run.members.map((m) => m.kind), left = Math.max(1, FIGHT_TURNS - run.turn + 1);
+    const hold = bossDynamaxTurn(run.dmx, kinds, left, false);
+    const use = run.dyn === 'available' ? bossDynamaxTurn(run.dmx, kinds, left, true) : null;
+    const nm = run.boss?.name ?? 'the boss';
+    const at = (t: number | null) => (t == null ? 'not for a long time' : t === 0 ? 'on turn 1' : `around turn ${t + 1}`);
+    if (use != null && hold != null && use > hold + 1) return `${nm} is next: Dynamaxing now would leave your next Dynamax ${at(use)} of that fight; holding off has it ${at(hold)}. Only worth holding if this fight is easy.`;
+    if (use == null && run.dyn !== 'available' && hold != null && hold > 1) return `${nm} is next: your Dynamax should be ready ${at(hold)} of that fight.`;
+    return null;
+  });
 
   // ---- this turn's draft: filled in with the advice, changed with a tap, committed with "Take turn"
   /** who Dynamaxes this turn: undefined = the default below */
@@ -124,6 +138,7 @@
       <b>{headline}</b>
       {#if advice.notes.length || advice.turnWarning}<div class="dm-note warnline">{[...advice.notes, advice.turnWarning].filter(Boolean).join(' ')}</div>{/if}
       {#if call === 'soon' || call === 'first'}<div class="dm-note warnline">{advice.dyn.text}</div>{/if}
+      {#if bossDmax}<div class="dm-note warnline">{bossDmax}</div>{/if}
     </div>
 
     <div class="moves" role="group" aria-label="The move you use">
