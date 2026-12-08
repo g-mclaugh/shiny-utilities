@@ -24,26 +24,17 @@
     return st.chosen === l.k && run.route[f + 1]?.chosen === l.j ? 'taken' : st.chosen === l.k ? 'open' : st.chosen != null ? 'off' : best && best[0] === l.k && best[1] === l.j ? 'best' : '';
   };
   const EVS: [RouteEvent | null, string, string][] = [[null, '—', 'Nothing'], ['berries', '🍓', 'Berries'], ['scientist', '🧪', 'Scientist'], ['backpacker', '🎒', 'Backpacker']];
-  // the selector on each line is four buttons wide, so selectors are spread over several heights to keep them apart
-  const CW = 100, CH = 26;
+  // the selector on each line is a vertical stack of four buttons, at the middle of the line; a selector that would land on top of another is nudged sideways
+  const CW = 30;
   let W = $state(340);
-  const H = $derived(lines.length <= 2 ? 70 : lines.length <= 5 ? 112 : 158);
+  const H = $derived(lines.length ? 132 : 36);
   const spots = $derived.by(() => {
-    const L = Math.max(2, Math.floor(H / (CH + 4)));
-    const order = Array.from({ length: L }, (_, i) => i).sort((p, q) => Math.abs(p - (L - 1) / 2) - Math.abs(q - (L - 1) / 2));
-    const placed: { x: number; y: number }[] = [];
+    const placed: number[] = [];
     return lines.map((l) => {
-      const x1 = (x(l.k, a) / 100) * W, x2 = (x(l.j, b) / 100) * W;
-      let pick = { x: 0, y: 0 }, bestGap = -1;
-      for (const lvl of order) {
-        const t = (lvl + 0.5) / L;
-        const c = { x: Math.min(W - CW / 2, Math.max(CW / 2, x1 + t * (x2 - x1))), y: (1 - t) * H };
-        const gap = placed.length ? Math.min(...placed.map((p) => Math.max(Math.abs(p.x - c.x) - CW, Math.abs(p.y - c.y) - CH))) : 99;
-        if (gap > bestGap) { bestGap = gap; pick = c; }
-        if (gap >= 2) break;
-      }
-      placed.push(pick);
-      return pick;
+      let cx = (((x(l.k, a) + x(l.j, b)) / 2) / 100) * W;
+      for (let n = 0; n < 6 && placed.some((p) => Math.abs(p - cx) < CW); n++) cx += CW + 2;
+      placed.push(cx);
+      return { x: Math.min(W - CW / 2, cx), y: H / 2 };
     });
   });
 </script>
@@ -73,9 +64,9 @@
   line.open { stroke: #8aa4ff; }
   line.taken { stroke: var(--acc); stroke-width: 3; }
   line.off { stroke: #222c47; stroke-dasharray: 3 3; }
-  .ed { position: absolute; transform: translate(-50%, -50%); display: flex; gap: 1px; padding: 1px; border-radius: 9px; background: #0f1626; border: 1px solid var(--line); z-index: 1; }
+  .ed { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; gap: 1px; padding: 1px; border-radius: 9px; background: #0f1626; border: 1px solid var(--line); z-index: 1; }
   .ed.off { opacity: 0.45; }
-  .ed button { all: unset; cursor: pointer; box-sizing: border-box; width: 23px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; font-size: 13px; color: var(--mut); }
+  .ed button { all: unset; cursor: pointer; box-sizing: border-box; width: 26px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; font-size: 13px; color: var(--mut); }
   .ed button.on { background: var(--acc); color: #0b1020; }
   .ed button:first-child.on { background: #26324f; color: var(--txt); }
 </style>

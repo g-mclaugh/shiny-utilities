@@ -25,6 +25,8 @@
   const next = $derived(f < FORKS - 2 ? ROW_SIZES[f + 1] : 0);
   let typing = $state(false);
   const typed = $derived(!!o.type || !!o.mon);
+  /** every card is the same size: a row of 2 or 1 cards keeps the width of a card in a row of 4 */
+  const span = $derived(4 / ROW_SIZES[f]);
   function pickSpecies(id: string | null) {
     if (!id) return;
     run.setOption(f, k, { mon: id, type: o.type ?? adv.mon(id)?.types[0] ?? null });
@@ -32,8 +34,8 @@
   }
 </script>
 
-<div class="tile" class:wide={typing} class:taken={st.chosen === k} class:best={st.chosen == null && bestK === k} class:ghost={!run.reachable(f, k)}
-  style={o.type ? `--tc:${TCOL[o.type]}` : ''} role="group" aria-label={`Path ${letters[k]}${o.type ? ', ' + o.type : ''}${m ? ', ' + displayName(m) : ''}`}>
+<div class="tile" class:wide={typing} style:grid-column={typing ? '1 / -1' : `${k * span + 1} / span ${span}`} style:width={typing ? '100%' : span === 1 ? '100%' : `calc((100% - ${(span - 1) * 6}px) / ${span})`} class:taken={st.chosen === k} class:best={st.chosen == null && bestK === k} class:ghost={!run.reachable(f, k)}
+  style:--tc={o.type ? TCOL[o.type] : undefined} role="group" aria-label={`Path ${letters[k]}${o.type ? ', ' + o.type : ''}${m ? ', ' + displayName(m) : ''}`}>
   <div class="top"><b class="ltr">{letters[k]}</b>
     {#if st.chosen === k}<i class="tag taken">TAKEN</i>{:else if st.chosen == null && bestK === k}<i class="tag best">BEST</i>{:else if score !== undefined}<i class="tag">{Math.round(score)}</i>{/if}
   </div>
@@ -78,7 +80,8 @@
 
 <style>
   .tile { box-sizing: border-box; position: relative; display: flex; flex-direction: column; gap: 4px; padding: 5px 4px 6px; border-radius: 12px; border: 2px solid var(--line); min-width: 0; background: linear-gradient(160deg, color-mix(in srgb, var(--tc, #26324f) 34%, #0f1626) 0%, #0f1626 80%); }
-  .tile.wide { grid-column: 1 / -1; }
+  .tile { justify-self: center; min-height: 262px; }
+  @media (min-width: 700px) { .tile { min-height: 196px; } }
   .tile.ghost { opacity: 0.45; }
   .tile.best { border-color: #2f7d4f; }
   .tile.taken { border-color: var(--acc); }
@@ -87,7 +90,9 @@
   .tag { font-style: normal; font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 6px; background: #26324f; color: var(--txt); }
   .tag.best { background: #14532d; color: #bbf7d0; }
   .tag.taken { background: var(--acc); color: #0b1020; }
-  .types { display: grid; grid-template-columns: repeat(auto-fill, minmax(18px, 1fr)); gap: 2px; }
+  /* narrow cards: 3 columns of big targets; wide cards: two rows of 9 */
+  .types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+  @media (min-width: 700px) { .types { grid-template-columns: repeat(9, minmax(0, 1fr)); } .tb { height: auto !important; aspect-ratio: 1; } }
   .tb { all: unset; cursor: pointer; box-sizing: border-box; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 7px; }
   .tb img { max-width: none; }
   .tb:active { outline: 2px solid #fff; }

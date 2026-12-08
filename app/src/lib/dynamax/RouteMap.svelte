@@ -59,7 +59,6 @@
   .lair { margin-top: 10px; }
   .rl { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--mut); margin-top: 2px; }
   .rl b { color: var(--txt); }
-  .tiles { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
-  .tiles.boss { grid-template-columns: minmax(0, 1fr); width: 50%; margin-left: auto; margin-right: auto; }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
   .start { text-align: center; font-size: 12px; font-weight: 700; color: var(--mut); padding: 4px 0; }
 </style>
