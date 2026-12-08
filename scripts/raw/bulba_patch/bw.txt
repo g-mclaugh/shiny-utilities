@@ -1,0 +1,21 @@
+Route 3|Grass / cave · Swarm|313|1|15-55|40
+Route 3|Grass / cave · Swarm|314|2|15-55|40
+Route 2|Grass / cave · Swarm|360|3|15-55|40
+Route 1|Grass / cave · Swarm|83|3|15-55|40
+Route 6|Grass / cave · Swarm|311|1|15-55|40
+Route 6|Grass / cave · Swarm|312|2|15-55|40
+Route 5|Grass / cave · Swarm|235|3|15-55|40
+Route 11|Grass / cave · Swarm|46|2|15-55|40
+Route 11|Grass / cave · Swarm|285|1|15-55|40
+Route 8|Puddle · Swarm|453|3|15-55|40
+Route 4|Sand · Swarm|449|3|15-55|40
+Route 10|Grass / cave · Swarm|236|3|15-55|40
+Route 7|Grass / cave · Swarm|161|3|15-55|40
+Route 9|Grass / cave · Swarm|228|1|15-55|40
+Route 9|Grass / cave · Swarm|261|2|15-55|40
+Route 15|Grass / cave · Swarm|56|3|15-55|40
+Route 13|Grass / cave · Swarm|353|3|15-55|40
+Route 14|Grass / cave · Swarm|193|3|15-55|40
+Route 12|Grass / cave · Swarm|84|3|15-55|40
+Route 16|Grass / cave · Swarm|204|3|15-55|40
+Route 18|Grass / cave · Swarm|102|3|15-55|40

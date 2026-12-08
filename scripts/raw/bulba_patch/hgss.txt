@@ -1,0 +1,26 @@
+Mt. Moon Square|Surfing|60|3|35-35|60
+Mt. Moon Square|Surfing|129|3|30-35|40
+Mt. Moon Square|Old Rod|129|3|10-10|100
+Mt. Moon Square|Good Rod|129|3|20-20|90
+Mt. Moon Square|Good Rod|60|3|20-20|10
+Mt. Moon Square|Super Rod|60|3|40-40|100
+Cliff Cave|Grass / cave|42|3|22-22|20
+Cliff Cave|Grass / cave|66|3|19-19|10
+Cliff Cave|Grass / cave|67|3|22-22|4
+Cliff Cave|Grass / cave|74|3|19-19|20
+Cliff Cave|Grass / cave|75|3|20-20|4
+Cliff Cave|Grass / cave|95|3|20-20|10
+Cliff Cave|Grass / cave|98|3|20-20|10
+Cliff Cave|Grass / cave|99|3|22-22|10
+Cliff Cave|Grass / cave|194|3|18-18|5
+Cliff Cave|Grass / cave|195|3|20-20|5
+Cliff Cave|Grass / cave|208|3|23-23|2
+Cliff Cave|Rock Smash|98|3|20-26|80
+Cliff Cave|Rock Smash|99|3|28-31|20
+Cliff Edge Gate|Surfing|194|3|20-30|90
+Cliff Edge Gate|Surfing|195|3|30-40|10
+Cliff Edge Gate|Old Rod|129|3|10-10|100
+Cliff Edge Gate|Good Rod|60|3|20-20|15
+Cliff Edge Gate|Good Rod|129|3|20-20|85
+Cliff Edge Gate|Super Rod|60|3|40-40|30
+Cliff Edge Gate|Super Rod|129|3|40-40|70

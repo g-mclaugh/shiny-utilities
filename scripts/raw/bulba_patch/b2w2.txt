@@ -1,0 +1,86 @@
+Abundant Shrine|Grass / cave · Swarm|79|3|40-55|40
+Dreamyard|Grass / cave · Swarm|97|3|40-55|40
+Desert Resort|Sand · Swarm|450|3|40-55|40
+Reversal Mountain|Grass / cave · Swarm|332|3|40-55|40
+Route 3|Grass / cave · Swarm|313|1|40-55|40
+Route 3|Grass / cave · Swarm|314|2|40-55|40
+Route 1|Grass / cave · Swarm|83|3|40-55|40
+Route 6|Grass / cave · Swarm|311|1|40-55|40
+Route 6|Grass / cave · Swarm|312|2|40-55|40
+Route 5|Grass / cave · Swarm|177|3|40-55|40
+Route 11|Grass / cave · Swarm|284|3|40-55|40
+Route 8|Puddle · Swarm|195|3|40-55|40
+Route 7|Grass / cave · Swarm|162|3|40-55|40
+Route 9|Grass / cave · Swarm|317|3|40-55|40
+Route 15|Grass / cave · Swarm|22|3|40-55|40
+Route 13|Grass / cave · Swarm|277|3|40-55|40
+Route 12|Grass / cave · Swarm|84|3|40-55|40
+Route 16|Grass / cave · Swarm|204|3|40-55|40
+Route 18|Grass / cave · Swarm|187|3|40-55|40
+Route 20|Grass / cave · Swarm|122|2|40-55|40
+Route 20|Grass / cave · Swarm|185|1|40-55|40
+Route 22|Grass / cave · Swarm|166|2|40-55|40
+Route 22|Grass / cave · Swarm|168|1|40-55|40
+Route 2|Hidden Grotto|29|3|55-59|2
+Route 2|Hidden Grotto|32|3|55-59|2
+Route 2|Hidden Grotto|210|3|55-59|1
+Route 2|Hidden Grotto|505|3|55-59|15
+Route 3|Hidden Grotto · Dark grass|310|3|55-59|4
+Route 3|Hidden Grotto · Dark grass|417|3|55-59|15
+Route 3|Hidden Grotto · Dark grass|523|3|55-59|1
+Route 3|Hidden Grotto · Pond|48|3|55-59|4
+Route 3|Hidden Grotto · Pond|271|3|55-59|1
+Route 3|Hidden Grotto · Pond|400|3|55-59|15
+Route 5|Hidden Grotto|510|3|20-24|4
+Route 5|Hidden Grotto|572|3|20-24|1
+Route 5|Hidden Grotto|590|3|20-24|15
+Route 6|Hidden Grotto · Near Pokémon Breeder|206|3|25-29|1
+Route 6|Hidden Grotto · Near Pokémon Breeder|527|3|25-29|4
+Route 6|Hidden Grotto · Near Pokémon Breeder|590|3|25-29|15
+Route 6|Hidden Grotto · Mistralton Cave|299|3|25-29|1
+Route 6|Hidden Grotto · Mistralton Cave|527|3|25-29|4
+Route 6|Hidden Grotto · Mistralton Cave|590|3|25-29|15
+Route 7|Hidden Grotto|505|3|30-34|4
+Route 7|Hidden Grotto|613|3|30-34|1
+Route 9|Hidden Grotto|89|3|35-39|2
+Route 9|Hidden Grotto|510|3|35-39|15
+Route 9|Hidden Grotto|569|3|35-39|2
+Route 9|Hidden Grotto|626|3|35-39|1
+Route 13|Hidden Grotto · Giant Chasm|363|3|35-39|1
+Route 13|Hidden Grotto · Giant Chasm|425|3|35-39|4
+Route 13|Hidden Grotto · Giant Chasm|590|3|35-39|15
+Route 13|Hidden Grotto · Stairs|114|3|35-39|4
+Route 13|Hidden Grotto · Stairs|451|3|35-39|1
+Route 13|Hidden Grotto · Stairs|590|3|35-39|15
+Route 18|Hidden Grotto|149|3|55-59|1
+Route 18|Hidden Grotto|441|3|55-59|4
+Route 22|Hidden Grotto|279|3|40-44|4
+Route 22|Hidden Grotto|591|3|40-44|15
+Route 22|Hidden Grotto|619|3|40-44|1
+Route 23|Hidden Grotto|55|3|50-54|2
+Route 23|Hidden Grotto|207|3|50-54|1
+Route 23|Hidden Grotto|359|3|50-54|2
+Abundant Shrine|Hidden Grotto · Near Youngster|37|3|35-39|1
+Abundant Shrine|Hidden Grotto · Near Youngster|436|3|35-39|4
+Abundant Shrine|Hidden Grotto · Near Youngster|591|3|35-39|15
+Abundant Shrine|Hidden Grotto · Shrine|55|3|35-39|4
+Abundant Shrine|Hidden Grotto · Shrine|333|3|35-39|1
+Abundant Shrine|Hidden Grotto · Shrine|591|3|35-39|15
+Giant Chasm|Hidden Grotto|35|3|45-49|15
+Giant Chasm|Hidden Grotto|132|3|45-49|1
+Giant Chasm|Hidden Grotto|215|3|45-49|2
+Giant Chasm|Hidden Grotto|375|3|45-49|2
+Lostlorn Forest|Hidden Grotto|415|3|20-24|15
+Lostlorn Forest|Hidden Grotto|542|3|20-24|4
+Pinwheel Forest|Hidden Grotto · Outer area|61|3|55-59|1
+Pinwheel Forest|Hidden Grotto · Outer area|297|1|55-59|15
+Pinwheel Forest|Hidden Grotto · Outer area|297|2|55-59|1
+Pinwheel Forest|Hidden Grotto · Outer area|308|1|55-59|1
+Pinwheel Forest|Hidden Grotto · Outer area|308|2|55-59|15
+Pinwheel Forest|Hidden Grotto · Outer area|371|3|55-59|3
+Pinwheel Forest|Hidden Grotto · Inner area|12|2|55-59|4
+Pinwheel Forest|Hidden Grotto · Inner area|15|1|55-59|4
+Pinwheel Forest|Hidden Grotto · Inner area|198|3|55-59|1
+Floccesy Ranch|Hidden Grotto|183|3|10-14|15
+Floccesy Ranch|Hidden Grotto|206|3|10-14|1
+Floccesy Ranch|Hidden Grotto|507|3|10-14|4

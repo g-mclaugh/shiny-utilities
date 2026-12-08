@@ -1,0 +1,30 @@
+Cerulean City|Old Rod · Gym|98|7|10-10|15
+Cerulean City|Good Rod · Gym|98|7|20-20|55
+Cerulean City|Good Rod · Gym|222|3|20-20|10
+Cerulean City|Super Rod · Gym|98|7|40-40|60
+Cerulean City|Super Rod · Gym|99|7|40-40|10
+Cerulean City|Super Rod · Gym|222|3|40-40|30
+Route 14|Old Rod|98|7|10-10|15
+Route 14|Old Rod|129|7|10-10|85
+Route 14|Good Rod|98|7|20-20|55
+Route 14|Good Rod|120|4|20-20|10
+Route 14|Good Rod|129|7|20-20|35
+Route 14|Good Rod|222|3|20-20|10
+Route 14|Super Rod|98|7|40-40|60
+Route 14|Super Rod|99|7|40-40|10
+Route 14|Super Rod|120|4|40-40|30
+Route 14|Super Rod|222|3|40-40|30
+Viridian City|Old Rod|129|7|10-10|85
+Viridian City|Good Rod|129|7|20-20|35
+Viridian City|Super Rod|129|7|40-40|20
+National Park|Grass / cave · Bug-Catching Contest|12|7|12-15|5
+National Park|Grass / cave · Bug-Catching Contest|15|7|12-15|5
+National Park|Grass / cave · Bug-Catching Contest|46|7|10-17|10
+National Park|Grass / cave · Bug-Catching Contest|123|7|13-14|5
+National Park|Grass / cave · Bug-Catching Contest|127|7|13-14|5
+National Park|Super Rod|98|7|40-40|100
+Olivine City|Good Rod|90|7|20-20|10
+Olivine City|Good Rod|170|7|20-20|20
+Olivine City|Super Rod|90|7|40-40|30
+Olivine City|Super Rod|170|7|40-40|40
+Olivine City|Super Rod|171|7|40-40|10
