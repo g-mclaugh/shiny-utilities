@@ -254,24 +254,27 @@ def analyse(pic, sizes=(2, 4, 4), tol=12, zone=22):
     for (sid, tid), px in paths.items():
         for p in px:
             if zmask[p] < 0:
-                on_path.setdefault(p, set()).add(sid)
+                on_path.setdefault(p, set()).add((sid, tid))
     cross = []
     for p in sorted(on_path):
-        if len(on_path[p]) >= 2 and sum(1 for _ in nbrs(p)) >= 3:
+        srcs = {x[0] for x in on_path[p]}; tgts = {x[1] for x in on_path[p]}
+        # lines of several fights come in AND several paths go out; a point where two lines only meet at one fight is no crossroads
+        if len(srcs) >= 2 and len(tgts) >= 2 and sum(1 for _ in nbrs(p)) >= 3:
             for c in cross:
                 if abs(c['y'] - p[0]) < 45 and abs(c['x'] - p[1]) < 45:
-                    c['sources'] |= on_path[p]; break
+                    c['sources'] |= srcs; break
             else:
-                cross.append(dict(x=int(p[1]), y=int(p[0]), sources=set(on_path[p])))
+                cross.append(dict(x=int(p[1]), y=int(p[0]), sources=set(srcs)))
     cross = [c for c in cross if len({s_[0] for s_ in c['sources']}) == 1]
-    # each fight's line meets its crossroads at the lowest shared junction: the ones further up belong to the same crossroads
-    low = {}
-    for c in cross:
-        for sid in c['sources']:
-            if sid not in low or c['y'] > low[sid]['y']:
-                low[sid] = c
-    cross = [dict(x=c['x'], y=c['y'], sources=sorted(sid for sid in c['sources'] if low[sid] is c)) for c in {id(v): v for v in low.values()}.values()]
-    cross = [c for c in cross if len(c['sources']) >= 2]
+    # one crossroads is a wide open spot: junctions of the thinned floor close together are the same one
+    merged = []
+    for c in sorted(cross, key=lambda c: -c['y']):
+        for m in merged:
+            if abs(m['y'] - c['y']) < 130 and abs(m['x'] - c['x']) < 130 and {x[0] for x in m['sources']} == {x[0] for x in c['sources']}:
+                m['sources'] |= c['sources']; break
+        else:
+            merged.append(dict(c, sources=set(c['sources'])))
+    cross = [dict(x=c['x'], y=c['y'], sources=sorted(c['sources'])) for c in merged if len(c['sources']) >= 2]
     return dict(ok=True, links=out_links, cross=cross, rows=rows, paths=paths, pix=pix, ms=ms, sk=sk)
 
 
