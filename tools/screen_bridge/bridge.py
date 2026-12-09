@@ -25,6 +25,13 @@ TYPES = ['NORMAL', 'FIRE', 'WATER', 'ELECTRIC', 'GRASS', 'ICE', 'FIGHTING', 'POI
          'BUG', 'ROCK', 'GHOST', 'DRAGON', 'DARK', 'STEEL', 'FAIRY']
 
 
+# held items a Backpacker can offer (the 23-item pool plus a few others the helper knows)
+ITEM_NAMES = ['Leftovers', 'Shell Bell', 'Sitrus Berry', 'Lum Berry', 'Leppa Berry', 'Life Orb', 'Expert Belt', 'Muscle Band', 'Wise Glasses',
+              'Wide Lens', 'Normal Gem', 'Weakness Policy', 'Blunder Policy', 'Quick Claw', 'Focus Sash', 'Focus Band', 'Bright Powder',
+              'Eviolite', 'White Herb', 'Electric Seed', 'Grassy Seed', 'Misty Seed', 'Psychic Seed', 'Choice Band', 'Choice Specs',
+              'Choice Scarf', 'Assault Vest', 'Scope Lens', 'Rocky Helmet', 'Air Balloon', 'Black Sludge']
+
+
 def norm(s):
     s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
     return re.sub(r'[^a-z0-9]', '', s)
@@ -107,9 +114,20 @@ class Reader:
         W = img.shape[1]
         s = W / 1920.0  # all layout numbers below are for 1920 wide
         w = [dict(b, **{k: int(b[k] / s) for k in ('x0', 'y0', 'x1', 'y1', 'cx', 'cy')}) for b in self.read(img)]
+        return self.parse_words(w, img)
+
+    # words that mark the encounter and post-fight screens (matched on the whole screen's text, lower case)
+    SCI_RX = re.compile(r'scientist|researcher|research')
+    CATCH_RX = re.compile(r'swap|took the|take the|takes the|joined|will join|exchang|chose to|decided to|caught|catch|ran away|fled|let it go')
+
+    def parse_words(self, w, img):
         text = ' | '.join(b['t'] for b in w).lower()
         if 'deciding' in text or 'take turns choosing' in text or 'selecting pok' in text:
             return self.pick(w, text)
+        if 'hold one item' in text or ('pok' in text and 'one item' in text):
+            return self.items(w, img)
+        if self.SCI_RX.search(text) and 'which path' not in text and not re.search(r'\bfight\b.*\brun\b', text):
+            return dict(screen='scientist', text=self.message(w) or text[:200])
         if 'which path would you like' in text or 'move time' in text or 'movetime' in text or 'reaction' in text:
             return self.route(w, img, text)
         top = [b for b in w if b['cy'] < 150 and 560 < b['cx'] < 1360 and b['y1'] - b['y0'] > 36]
@@ -126,7 +144,9 @@ class Reader:
         labels = [b for b in w if b['t'].upper() in TYPES and b['x0'] > 255]
         if labels and self.hearts(img) > 0:  # map panning between votes: no prompt, but hearts and type labels show
             return self.route(w, img, text)
-        return dict(screen='other')
+        if self.CATCH_RX.search(text):
+            return dict(screen='catch', text=self.message(w) or text[:240])
+        return dict(screen='other', text=text[:400])
 
     def foe_name(self, boxes):
         for b in boxes:
@@ -162,6 +182,28 @@ class Reader:
             if mon:
                 out['options'].append(dict(id=mon['id'], name=mon['name'], ability=left[1]['t'] if len(left) > 1 else None, types=types, moves=movs, pp=[p.replace(' ', '') for p in pps]))
         return out
+
+    def items(self, w, img):
+        """The Backpacker's offer: the item names listed in the blue panel, top to bottom, and the one the cursor is on (its row has a black bar)."""
+        import cv2
+        s = img.shape[1] / 1920.0
+        offered, cursor = [], None
+        rows = sorted([b for b in w if b['x0'] > 640 and b['cy'] < 760], key=lambda b: b['cy'])
+        for b in rows:
+            hit = difflib.get_close_matches(norm(b['t']), [norm(n) for n in ITEM_NAMES], 1, 0.8)
+            if not hit:
+                continue
+            name = next(n for n in ITEM_NAMES if norm(n) == hit[0])
+            if name in offered:
+                continue
+            offered.append(name)
+            # a black bar runs right of the highlighted row; the others sit on plain blue
+            x0, x1 = int((b['x1'] + 40) * s), int((b['x1'] + 160) * s)
+            y0, y1 = int((b['cy'] - 8) * s), int((b['cy'] + 8) * s)
+            roi = img[max(0, y0):y1, x0:x1]
+            if roi.size and float(cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY).mean()) < 60:
+                cursor = name
+        return dict(screen='items', offered=offered, cursor=cursor, hearts=self.hearts(img))
 
     def route(self, w, img, text):
         labels = [dict(type=b['t'].upper(), x=b['cx'], y=b['cy']) for b in w if b['t'].upper() in TYPES and b['x0'] > 255]
@@ -231,9 +273,10 @@ class Reader:
         top = [b for b in w if b['cy'] < 150 and 560 < b['cx'] < 1360]
         msg = self.message(w)
         out = dict(screen='battle', foe=self.foe_name(top), foe_status=None, foe_hp=self.foe_bar(img) if img is not None else None,
-                   me=None, level=None, hp=None, hpmax=None, moves=[], dynamax_button='dynamax' in text,
+                   me=None, level=None, hp=None, hpmax=None, moves=[], dynamax_button=False,
                    move_menu='move info' in text, cmd_menu=bool(re.search(r'\bfight\b', text) and re.search(r'\brun\b', text)),
                    max_moves=False, msg=msg, events=self.events(msg) if msg else [])
+        out['dynamax_button'] = any(b['t'].strip().lower() == 'dynamax' and b['x0'] > 900 for b in w)
         st = re.search(r'\b(BURNED|PARALYZED|POISONED|ASLEEP|FROZEN|BADLY POISONED)\b', ' '.join(b['t'] for b in top).upper())
         if st:
             out['foe_status'] = {'BURNED': 'brn', 'PARALYZED': 'par', 'POISONED': 'psn', 'BADLY POISONED': 'psn', 'ASLEEP': 'slp', 'FROZEN': 'frz'}[st.group(1)]
@@ -293,7 +336,9 @@ class State:
 
     def reset(self):
         self.d = dict(updated=0, screen='other', seq=0, pick=dict(players=[], picks={}, offer=[], decider=None),
-                      route=dict(labels=[], hearts=None, history=[]), battle=None, bosses=[], fight=self.new_fight())
+                      route=dict(labels=[], hearts=None, history=[]), battle=None, bosses=[], fight=self.new_fight(),
+                      fight_no=0, encounter=None, catch=None)
+        self._prev, self._enc, self._ev, self._btn = 'other', 0, getattr(self, '_ev', 0), [0, 0]
         self._menu = False
         self._lastmsg = None
         self._fresh = True
@@ -301,21 +346,37 @@ class State:
     @staticmethod
     def new_fight():
         return dict(turn=0, log=[], foe_status=None, foe_hp=None, shockwave=False, weak=False, pressure=False,
-                    dynamax=dict(can=None, energy=None, active=[]), faints=0, revives=0)
+                    dynamax=dict(can=None, energy=None, active=[], ready=None), faints=0, revives=0)
 
     def feed(self, r):
         with self.lock:
             d, now = self.d, time.time()
             sc = r['screen']
+            entered = sc != self._prev and sc != 'other'  # first frame of a new screen (a missed read in between does not count)
+            if sc != 'other':
+                self._prev = sc
             d['screen'], d['updated'] = sc, now
+            if sc in ('items', 'scientist', 'catch'):
+                if entered:
+                    self._enc += 1
+                if sc == 'catch':
+                    d['catch'] = dict(id=self._enc, text=r['text'], who=self.who(r['text']), t=now)
+                else:
+                    prev = d['encounter'] if d['encounter'] and d['encounter']['id'] == self._enc else {}
+                    d['encounter'] = dict(id=self._enc, kind='backpacker' if sc == 'items' else 'scientist', t=now,
+                                          offer=r.get('offered', prev.get('offer', [])), cursor=r.get('cursor') if sc == 'items' else None, text=r.get('text'))
+                d['seq'] += 1
+                return
             if sc in ('lobby', 'boss_pick') or (sc == 'route' and r['choosing']) or (sc == 'pick' and r['decider']):
                 self._fresh = True  # the next fight is a new one
             elif sc == 'battle' and self._fresh and r.get('foe'):
                 d['fight'] = self.new_fight()
+                d['fight_no'] += 1
                 self._menu, self._lastmsg, self._fresh = False, None, False
             if sc in ('lobby', 'boss_pick'):
                 if sc == 'boss_pick':
                     d['bosses'] = r['bosses']
+                d['fight_no'], d['encounter'], d['catch'] = 0, None, None
                 if d['pick']['picks']:
                     d['pick'] = dict(players=[], picks={}, offer=[], decider=None)
                     d['route'] = dict(labels=[], hearts=None, history=[])
@@ -354,6 +415,13 @@ class State:
             f['foe_status'] = r['foe_status']
         if r.get('foe_hp') is not None and not r['msg']:
             f['foe_hp'] = r['foe_hp']
+        if r['cmd_menu']:
+            # the Dynamax button only shows in the command menu when you may Dynamax: three agreeing frames before it counts
+            self._btn = [self._btn[0] + 1, 0] if r.get('dynamax_button') else [0, self._btn[1] + 1]
+            if self._btn[0] >= 3:
+                f['dynamax']['ready'] = True
+            elif self._btn[1] >= 3:
+                f['dynamax']['ready'] = False
         if r['max_moves']:
             f['dynamax']['me_active'] = True
         elif r['move_menu']:
@@ -362,7 +430,8 @@ class State:
         if msg and msg != self._lastmsg and len(msg) > 8:
             self._lastmsg = msg
             for e in r['events']:
-                e = dict(e, turn=f['turn'])
+                self._ev += 1
+                e = dict(e, turn=f['turn'], n=self._ev)
                 f['log'].append(e)
                 k = e['kind']
                 if k == 'shockwave':
@@ -384,6 +453,14 @@ class State:
                         f['dynamax']['active'].append(e['who'])
             f['log'] = f['log'][-200:]
 
+    def who(self, text):
+        """The player named in a post-fight line (from the names read on the draft screen), if any."""
+        t = text.lower()
+        for p in self.d['pick']['players']:
+            if p and p.lower() in t:
+                return p
+        return None
+
     extra = None
 
     def snapshot(self):
@@ -392,6 +469,27 @@ class State:
         if self.extra:
             d['map'] = self.extra()
         return d
+
+
+class Unknown:
+    """Saves a frame (and what was read on it) whenever a screen the bridge does not recognise shows up, so it can be taught later."""
+
+    def __init__(self, folder, limit=300):
+        self.folder, self.limit, self.last, self.n = folder, limit, None, 0
+        if folder:
+            os.makedirs(folder, exist_ok=True)
+            self.n = len(os.listdir(folder))
+
+    def save(self, img, r):
+        import cv2, hashlib
+        key = hashlib.md5(re.sub(r'\W+', '', r.get('text', '')).encode()).hexdigest()[:10]
+        if not self.folder or key == self.last or self.n >= self.limit:
+            return
+        self.last = key
+        self.n += 1
+        base = os.path.join(self.folder, time.strftime('%H%M%S') + '_' + key)
+        cv2.imwrite(base + '.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, 85])
+        open(base + '.txt', 'w', encoding='utf-8').write(r.get('text', ''))
 
 
 def serve(state, host, port):
@@ -432,6 +530,7 @@ def main():
     ap.add_argument('--interval', type=float, default=0.8)
     ap.add_argument('--frames', help='folder of screenshots to read instead of OBS (for testing)')
     ap.add_argument('--data', default=DATA)
+    ap.add_argument('--unknown', default=os.path.join(HERE, 'unknown_frames'), help='folder where frames of unrecognised screens are saved (empty = off)')
     a = ap.parse_args()
     import cv2
     reader, state = Reader(Dex(a.data)), State()
@@ -445,6 +544,7 @@ def main():
             pickle.dump(Reader._cache, open(os.environ['BRIDGE_OCR_CACHE'], 'wb'))
         print(json.dumps(state.snapshot(), indent=1, ensure_ascii=False))
         return
+    unknown = Unknown(a.unknown)
     from maptrack import MapTracker
     tracker = MapTracker()
     state.extra = tracker.snapshot
@@ -465,6 +565,8 @@ def main():
             try:
                 r = reader.parse(img)
                 state.feed(r)
+                if r['screen'] == 'other':
+                    unknown.save(img, r)
                 if r['screen'] == 'route' and r['labels']:
                     tracker.add_labels(r['labels'], oy, epoch)
                 if r['screen'] in ('lobby', 'boss_pick'):

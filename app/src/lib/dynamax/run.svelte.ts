@@ -2,7 +2,7 @@ import { loadJSON } from '#lib/data';
 import { Advisor, RECHARGE, ppCostVs, TWO_TURN, type Plan } from './advisor';
 import { basePP } from './calc';
 import {
-  FORKS, HP_FRAC, LIVES, emptyRoute, freshMeter, passEnergy,
+  FORKS, ROW_SIZES, HP_FRAC, LIVES, emptyRoute, freshMeter, passEnergy,
   type DexData, type DynamaxMeter, type HpState, type Member, type Mon, type NextInfo, type RouteEvent, type RouteOption, type RouteStage, type Stages, type Status
 } from './types';
 
@@ -65,6 +65,9 @@ export class Run {
   lost = $state(false);
   /** a two-turn move in progress: `finish` = it charged last turn and hits now (no PP), `recharge` = it hit last turn and you must rest now */
   pending = $state<{ k: number; kind: 'finish' | 'recharge' } | null>(null);
+  /** an encounter the screen is showing right now (scientist or backpacker), with the items on offer for a backpacker */
+  live = $state<{ kind: 'scientist' | 'backpacker'; offer: string[] } | null>(null);
+  liveDone = $state(false);
   private history: string[] = [];
   canUndo = $state(false);
 
@@ -159,7 +162,7 @@ export class Run {
       this.lost = !!s.lost;
       this.pending = s.pending && typeof s.pending.k === 'number' && (s.pending.kind === 'finish' || s.pending.kind === 'recharge') ? s.pending : null;
       if (Array.isArray(s.route) && s.route.length === FORKS) {
-        this.route = s.route.map((st: RouteStage) => ({ options: (st.options ?? []).slice(0, 4).map((o) => ({ mon: o.mon && a.mon(o.mon) ? o.mon : null, type: o.type ?? null, event: o.event ?? null, links: Array.isArray(o.links) ? o.links.filter((x) => Number.isInteger(x) && x >= 0 && x < 4) : [], linkEvents: Object.fromEntries(Object.entries(o.linkEvents ?? {}).filter(([, v]) => v === 'berries' || v === 'scientist' || v === 'backpacker')), cross: !!o.cross, post: o.post === 'berries' || o.post === 'scientist' || o.post === 'backpacker' ? o.post : null })), chosen: typeof st.chosen === 'number' && st.options?.[st.chosen] ? st.chosen : null, pre: st.pre === 'berries' || st.pre === 'scientist' || st.pre === 'backpacker' ? st.pre : null }));
+        this.route = s.route.map((st: RouteStage) => ({ options: (st.options ?? []).slice(0, 4).map((o) => ({ mon: o.mon && a.mon(o.mon) ? o.mon : null, type: o.type ?? null, event: o.event ?? null, links: Array.isArray(o.links) ? o.links.filter((x) => Number.isInteger(x) && x >= 0 && x < 4) : [], linksGuess: !!o.linksGuess, linkEvents: Object.fromEntries(Object.entries(o.linkEvents ?? {}).filter(([, v]) => v === 'berries' || v === 'scientist' || v === 'backpacker')), cross: !!o.cross, post: o.post === 'berries' || o.post === 'scientist' || o.post === 'backpacker' ? o.post : null })), chosen: typeof st.chosen === 'number' && st.options?.[st.chosen] ? st.chosen : null, pre: st.pre === 'berries' || st.pre === 'scientist' || st.pre === 'backpacker' ? st.pre : null }));
       }
       this.offeredItems = s.offeredItems ?? [];
     } catch { /* a damaged save is ignored */ }
@@ -323,7 +326,55 @@ export class Run {
     this.abilitiesOff = true;
     this.foeStatus = null;
   }
-  setFoe(id: string | null) { this.foe = id; this.twice = this.startsTwice(id); this.foeStatus = null; }
+  setFoe(id: string | null) { this.foe = id; this.twice = this.startsTwice(id); this.foeStatus = null; if (id) this.inferTaken(); }
+  /**
+   * Work out which path you took into the fight now starting, from the foe: the paths on offer whose type (or species) it matches
+   * and that the path before could lead to. If exactly one fits it counts as taken, so the next fork only offers what that path reaches.
+   */
+  inferTaken() {
+    if (this.fightDone || this.battle > 3) return;
+    const f = this.battle - 1, st = this.route[f], foe = this.advisor?.mon(this.foe);
+    if (!st || st.chosen != null || !foe) return;
+    const fit = st.options.map((o, k) => ({ o, k })).filter(({ o, k }) => this.reachable(f, k) && (o.mon ? o.mon === foe.id : o.type ? foe.types.includes(o.type) : false));
+    if (fit.length !== 1) return;
+    st.chosen = fit[0].k;
+    this.guessLinks(f, fit[0].k);
+  }
+  /**
+   * When it is not known which paths of the next row path `k` leads to, guess the (up to) three nearest by position, so the map never
+   * recommends a path that is clearly out of reach (from the right side you can only take the right-hand ones). Marked as a guess.
+   */
+  guessLinks(f: number, k: number) {
+    if (f >= FORKS - 2) return;
+    const o = this.route[f]?.options[k];
+    if (!o || (o.links && o.links.length)) return;
+    const n = ROW_SIZES[f], m = ROW_SIZES[f + 1], x = (k + 0.5) / n;
+    o.links = Array.from({ length: m }, (_, j) => j).sort((a, b) => Math.abs((a + 0.5) / m - x) - Math.abs((b + 0.5) / m - x) || a - b).slice(0, 3).sort();
+    o.linksGuess = true;
+  }
+  /** Mark a member's Pokémon fainted from the screen (costs a heart once) / back up. */
+  faint(i: number) { if (this.members[i]?.mon && this.members[i].hp !== 'fainted') this.setHp(i, 'fainted'); }
+  revive(i: number) { const m = this.members[i]; if (m && m.hp === 'fainted') m.hp = 'full'; }
+  /** The member whose Pokémon is `monId`; with an owner's name from the screen (a slot) it picks between teammates that hold the same species. */
+  memberOf(monId: string | null, slot = -1): number {
+    if (slot >= 0 && this.members[slot]) return slot;
+    return monId ? this.members.findIndex((m) => m.mon === monId) : -1;
+  }
+  /** An encounter is on screen: show it at the top of the After tab until it is dealt with. */
+  meet(kind: 'scientist' | 'backpacker', offer: string[] = []) {
+    if (this.live && this.live.kind === kind && !this.liveDone) { this.live = { kind, offer: offer.length ? offer : this.live.offer }; return; }
+    this.live = { kind, offer }; this.liveDone = false; this.eventDone = false;
+    if (this.fightDone || this.battle > 3) this.tab = 'after';
+  }
+  endLive() { this.live = null; this.liveDone = false; }
+  /** The boss fight has started on screen (the foe is the target): move on from fight 3 without waiting for the button. */
+  enterBoss() {
+    if (this.battle >= 4 || !this.target) return;
+    this.mark();
+    if (!this.fightDone && this.foe && this.foe !== this.target) this.battled = [...this.battled, this.foe];
+    this.battle = 4; this.foe = this.target; this.fightDone = false; this.next = {}; this.twice = this.startsTwice(this.target); this.foeStatus = null;
+    this.turn = 1; this.pending = null; this.stages = {}; this.foeStages = {}; this.abilitiesOff = false; this.endLive();
+  }
   /** Anyone on the team swapped to the Pokémon just beaten (people choose; CPUs grab it at random if nobody does). */
   // ---- the opening rental draft: whoever picks leaves the other two on offer, plus one new one
   /** the next teammate (after you) who has no rental yet, or null when everyone has one */
@@ -378,6 +429,7 @@ export class Run {
     const o = st.options[k];
     const l = o.links ?? [];
     o.links = l.includes(j) ? l.filter((x) => x !== j) : l.length < 3 ? [...l, j].sort() : l;
+    o.linksGuess = false;
   }
   /** Whether path `k` of fork `f` can be reached from the path already taken in the previous row (true when that is unknown). */
   reachable(f: number, k: number): boolean {
@@ -399,6 +451,7 @@ export class Run {
     const st = this.route[f];
     const ev = this.edgeEv(f, k);
     st.chosen = k;
+    this.guessLinks(f, k);
     const o = st.options[k] ?? { mon: null, type: null };
     this.next = f < FORKS - 1 ? { mon: o.mon ?? null, type: o.mon ? null : o.type ?? null } : {};
     this.eventDone = false;
@@ -498,6 +551,8 @@ export class Run {
   /** The foe is down: move to the after-fight step. A Dynamax still going ends with the fight. */
   defeated() {
     this.mark();
+    // beating the target boss ends the run even if the app was never told the boss fight began (the screen can show it before you tap on)
+    if (this.foe && this.foe === this.target && this.battle < 4) this.battle = 4;
     this.lastFoe = this.foe;
     if (this.foe) this.battled = [...this.battled, this.foe];
     this.foeStatus = null; this.twice = false;
@@ -532,6 +587,7 @@ export class Run {
     this.turn = 1; this.pending = null;
     if (!this.dmx.active && this.dmx.meter < 3) this.dmx = { ...this.dmx, meter: this.dmx.meter + 1 };
     this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
+    this.endLive();
     this.tab = 'fight';
   }
   /** After the start pick and the first path: go to fight 1. */
@@ -548,6 +604,7 @@ export class Run {
     this.turn = 1; this.dmx = freshMeter(); this.hearts = LIVES; this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
     this.lastFoe = null; this.scientist = null; this.route = emptyRoute(); this.fightDone = false; this.offeredItems = [];
     this.eventDone = false; this.preEvent = null; this.claimed = null; this.foeStatus = null; this.twice = false; this.battled = []; this.lost = false; this.pending = null;
+    this.live = null; this.liveDone = false;
     this.history = []; this.canUndo = false;
   }
 }

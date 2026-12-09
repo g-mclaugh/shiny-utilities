@@ -8,3 +8,5 @@ Lets the Dynamax Adventures helper read your Switch screen through the capture c
 
 The bridge only listens on this computer (`127.0.0.1:8765`), so use the helper in a browser on the same PC. Nothing is uploaded: frames come from OBS, OCR runs locally.
 `python bridge.py --frames DIR` reads saved screenshots instead of OBS, for testing.
+
+Screens it reads: the draft, the map (types, hearts, scientist/backpacker/berries), the fight (foe, HP, PP, messages such as faints, Dynamax energy), the Backpacker's item offer, and the scientist and post-fight swap messages. A screen it does not recognise is saved as a picture plus the text read from it in `unknown_frames/` (up to 300), so it can be added; send those to get a new screen supported.

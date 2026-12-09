@@ -12,11 +12,11 @@
 
 {#if sci}
   {#if sci.verdict === 'none'}
-    <div class="dm-banner no">Nobody on the team is a person with a Pokémon set.</div>
+    <div class="dm-banner no"><b class="big">Skip</b>Nobody on the team is a person with a Pokémon set.</div>
   {:else if sci.verdict === 'pass'}
-    <div class="dm-banner no"><b class="big">Decline</b>A random rental is unlikely to beat what you have ({Math.round(sci.top!.better * 100)}% chance for {run.name(idx(sci.top!.member.id))}).</div>
+    <div class="dm-banner no"><b class="big">Skip the scientist</b>A random rental is unlikely to beat what you have ({Math.round(sci.top!.better * 100)}% chance for {run.name(idx(sci.top!.member.id))}).</div>
   {:else}
-    <div class="dm-banner go"><b class="big">{run.name(idx(sci.top!.member.id))}: opt in</b>{Math.round(sci.top!.better * 100)}% chance the random rental is better{sci.top!.why.length ? `: ${sci.top!.why.join(', ')}` : ''}.{sci.verdict === 'maybe' ? ' A coin flip, so only if you feel lucky.' : ''}</div>
+    <div class="dm-banner go"><b class="big">Swap: {run.name(idx(sci.top!.member.id))} should trade</b>{Math.round(sci.top!.better * 100)}% chance the random rental is better{sci.top!.why.length ? `: ${sci.top!.why.join(', ')}` : ''}.{sci.verdict === 'maybe' ? ' A coin flip, so only if you feel lucky.' : ''}</div>
   {/if}
   {#each sci.rows as r (r.member.id)}
     {@const i = idx(r.member.id)}

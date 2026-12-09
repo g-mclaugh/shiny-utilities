@@ -60,7 +60,13 @@
     const r = (maxAdvice ?? advice)?.reserve;
     if (final || !r) return '';
     const out: string[] = [];
-    if (r.pp - r.drain < r.need) out.push(`Keep ${r.move} for ${r.boss}: ${r.pp} PP left, about ${r.need} PP needed there.`);
+    const using = move != null && rows[move]?.ppFrom === r.move;
+    if (r.pp - r.drain < r.need) {
+      // one call: the note follows the move that is selected, so it never says "keep" while the move is being used
+      if (using && best >= 0 && rows[best]?.ppFrom === r.move) out.push(`${r.move} is also your best attack on ${r.boss} (${r.pp} PP left; it holds ${r.max} at most). Nothing else is close, so use it here.`);
+      else if (using) out.push(`${r.move} is your best attack on ${r.boss} too: using it here leaves less for that fight (${r.pp} of ${r.max} PP now).`);
+      else out.push(`Keep ${r.move} for ${r.boss}: ${r.pp} of ${r.max} PP left, ${r.need} would be ideal there.`);
+    }
     // a Max Move spends the PP of the move it replaced
     if (r.drain > 0) out.push(`${r.maxName ?? 'Max Move'} runs on ${r.move}’s PP: this Dynamax spends about ${r.drain} of it, leaving ${r.pp - r.drain}.`);
     if (r.hearts <= 2) out.push(`${r.hearts} heart${r.hearts === 1 ? '' : 's'} left: avoid faints now, ${r.boss} needs them.`);

@@ -454,6 +454,8 @@ export class Advisor {
 
     // the attack that matters most against the boss, so its PP can be kept for that fight
     const bossBest = i.boss && !foe.boss ? this.damaging(i.me).map((mv) => ({ n: mv.name, v: this.attackValue(i.me, mv, i.boss!).v })).sort((a, b) => b.v - a.v)[0] : null;
+    // PP wanted for that move in the boss fight: never more than the move can hold (max PP, e.g. 10 for Dazzling Gleam)
+    const bossNeed = bossBest && i.boss ? Math.min(BOSS_TURNS * ppCostVs(i.boss, this.move(bossBest.n)), ppMax[idx.get(bossBest.n) ?? 0] ?? this.move(bossBest.n).pp) : 0;
 
     type Row = {
       move: string; type: string; cat: string; power: number; label: string; maxName?: string; maxText?: string;
@@ -494,7 +496,7 @@ export class Advisor {
         tags.push(twoTurnLabel(n));
       }
       if (mv.acc && mv.acc < 100 && !maxed) tags.push(`${Math.min(100, Math.round(mv.acc * (me.accMult ?? 1)))}% accurate`);
-      if (bossBest && bossBest.n === n && base.pp <= BOSS_TURNS * ppCostVs(i.boss, mv)) {
+      if (bossBest && bossBest.n === n && base.pp <= bossNeed) {
         const alt = usable.filter((x) => x.mv.name !== n).map((x) => (maxed ? x.mx.v : x.n.v));
         if (alt.length && Math.max(...alt) >= 0.7 * score) { score *= 0.75; tags.push(`save PP for ${i.boss!.name} (${base.pp} left)`); }
       }
@@ -557,7 +559,7 @@ export class Advisor {
       turnWarning: i.turn >= 10 ? 'This is the last turn. The run ends if the foe is still up after turn 10.' : i.turn >= 8 ? `Turn ${i.turn} of 10: the run ends at turn 10, so go for damage.` : '',
       worst, spread: this.foeSpread(i.foe).map((m) => m.name),
       // what to keep for the boss while winning this fight: PP of the move that matters most there, and hearts
-      reserve: bossBest && i.boss ? { move: bossBest.n, pp: left(bossBest.n), need: BOSS_TURNS * ppCostVs(i.boss, this.move(bossBest.n)), boss: i.boss.name, hearts, ...this.dmaxDrain(i, maxed, top, bossBest.n, left(bossBest.n)) } : null
+      reserve: bossBest && i.boss ? { move: bossBest.n, pp: left(bossBest.n), need: bossNeed, max: ppMax[idx.get(bossBest.n) ?? 0] ?? this.move(bossBest.n).pp, cost: ppCostVs(i.boss, this.move(bossBest.n)), boss: i.boss.name, hearts, ...this.dmaxDrain(i, maxed, top, bossBest.n, left(bossBest.n)) } : null
     };
   }
 

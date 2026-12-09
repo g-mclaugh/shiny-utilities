@@ -460,3 +460,19 @@ describe('crossroads', () => {
     expect(r.plannedPre()).toBe('berries');
   });
 });
+
+describe('paths you can reach', () => {
+  it('infers the path taken from the foe and offers only the paths it leads to', () => {
+    const r = solo();
+    r.battle = 1;
+    r.setOption(0, 0, { type: 'water' }); r.setOption(0, 1, { type: 'ground' });
+    ['flying', 'dark', 'normal', 'steel'].forEach((t, k) => r.setOption(1, k, { type: t }));
+    r.setFoe(d.rentals.find((m) => m.types.includes('ground') && !m.types.includes('water'))!.id);
+    expect(r.route[0].chosen).toBe(1); // the right-hand path
+    expect([0, 1, 2, 3].filter((k) => r.reachable(1, k))).toEqual([1, 2, 3]); // B, C, D: never A
+    expect(r.route[0].options[1].linksGuess).toBe(true);
+    r.toggleLink(0, 1, 0); // correcting by hand clears the guess
+    expect(r.route[0].options[1].linksGuess).toBe(false);
+  });
+});
+

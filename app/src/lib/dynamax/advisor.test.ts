@@ -403,3 +403,12 @@ describe('CPU teammates', () => {
     expect(A.matchup(me, foe, { allies: 3, humans: 0, cpu: true })).not.toBe(A.matchup(me, foe, { allies: 3, humans: 0 }));
   });
 });
+
+describe('PP reserved for the boss', () => {
+  it('never asks for more PP than the move can hold (Pressure doubles the cost, but 10 PP is 10 PP)', () => {
+    const alc = find('Alcremie'), giratina = d.bosses.find((m) => m.name === 'Giratina')!, foe = find('Tauros');
+    const a = A.adviseBattle({ me: alc, hp: 'full', foe, turn: 1, dyn: 'unavailable', allies: 3, humans: 0, boss: giratina });
+    expect(a.reserve!.need).toBeLessThanOrEqual(a.reserve!.max);
+    expect(a.reserve!.max).toBe(A.ppOf(alc)[alc.moves.indexOf(a.reserve!.move)]);
+  });
+});

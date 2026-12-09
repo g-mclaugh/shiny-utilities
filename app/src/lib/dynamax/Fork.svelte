@@ -13,6 +13,9 @@
   const bestK = $derived(map && filled > 1 ? map.best.pick[f] ?? -1 : -1);
   const title = $derived(['Before fight 1', 'After fight 1', 'After fight 2', 'After fight 3'][f]);
   const leads = $derived(['leads to fight 1', 'leads to fight 2', 'leads to fight 3', 'leads to the final boss'][f]);
+  // the paths you can really take from where you stand: the path taken in the row before leads to some of these. One tap per path corrects it.
+  const prev = $derived(f > 0 ? run.route[f - 1] : null);
+  const from = $derived(prev && prev.chosen != null ? prev.options[prev.chosen] : null);
   const preLabel = $derived(f === 0 ? 'Before the path' : `Right after fight ${f}`);
 </script>
 
@@ -24,6 +27,12 @@
       {#each EVENTS as [ev, icon, label]}
         <button type="button" class="chip" class:on={(st.pre ?? null) === ev} aria-pressed={(st.pre ?? null) === ev} aria-label={label} title={label} onclick={() => (ev ? run.setPre(f, ev) : st.pre && run.setPre(f, st.pre))}>{icon}</button>
       {/each}
+    </div>
+  {/if}
+  {#if canTake && from && st.chosen == null && f < FORKS - 1}
+    <div class="dm-row reach" role="group" aria-label="Paths you can take from here">
+      <span class="dm-note">{from.linksGuess ? 'Guessed from where you stand. Tap to fix:' : 'You can take:'}</span>
+      {#each SLOTS as j (j)}<button type="button" class="chip" class:on={(from.links ?? []).includes(j)} aria-pressed={(from.links ?? []).includes(j)} onclick={() => run.toggleLink(f - 1, prev!.chosen!, j)}>{letters[j]}</button>{/each}
     </div>
   {/if}
   <div class="tiles" style={`--n:${ROW_SIZES[f]}`} role="group" aria-label="Paths">

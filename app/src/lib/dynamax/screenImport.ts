@@ -9,14 +9,17 @@ export interface ScreenState {
   route: { labels: { type: string; x: number; y: number }[]; hearts: number | null; history: { types: string[]; t: number }[]; reaction?: string };
   battle: { foe: string | null; me: string | null; level: number | null; hp: number | null; hpmax: number | null; moves: { name: string | null; pp: number; max: number }[]; t: number } | null;
   bosses: string[];
+  fight_no?: number;
+  encounter?: { id: number; kind: 'scientist' | 'backpacker'; offer: string[]; cursor: string | null; text?: string | null } | null;
+  catch?: { id: number; text: string; who: string | null } | null;
   map?: {
     rows: { type: string; x: number; y: number; hits: number }[][];
     events: { kind: 'berries' | 'scientist' | 'backpacker'; x: number; y: number; hits: number; after_row: number }[];
   };
   fight?: {
     turn: number; foe_status: 'brn' | 'par' | 'psn' | 'slp' | 'frz' | null; foe_hp: number | null; shockwave: boolean; weak: boolean; pressure: boolean;
-    dynamax: { can: string | null; energy: string | null; active: string[]; me_active?: boolean };
-    log: { kind: string; who?: string; mon?: string; move?: string; turn: number }[];
+    dynamax: { can: string | null; energy: string | null; active: string[]; me_active?: boolean; ready?: boolean | null };
+    log: { kind: string; who?: string; mon?: string; move?: string; turn: number; n?: number }[];
   };
 }
 
@@ -75,7 +78,11 @@ export function importBattle(run: Run, s: ScreenState): string[] {
   const b = s.battle, a = run.advisor!;
   const did: string[] = [];
   if (!b) return did;
-  if (b.foe && a.mon(b.foe) && run.foe !== b.foe) { run.setFoe(b.foe); did.push(`foe ${a.mon(b.foe)!.name}`); }
+  if (b.foe && a.mon(b.foe) && run.foe !== b.foe) {
+    // the boss fight can start on screen before the page was told: move to it (and finish a fight 3 it never saw end)
+    if (b.foe === run.target && run.battle < 4) run.enterBoss();
+    run.setFoe(b.foe); did.push(`foe ${a.mon(b.foe)!.name}`);
+  }
   const me = run.me.mon && a.mon(run.me.mon);
   if (me && b.me === run.me.mon) {
     if (b.hp != null && b.hpmax) { const st = hpState(b.hp, b.hpmax); if (st !== run.me.hp) { run.setHp(0, st); did.push(`HP ${b.hp}/${b.hpmax}`); } }
@@ -131,4 +138,103 @@ export function importMap(run: Run, s: ScreenState): string[] {
     did.push(`${e.kind} on ${lo[k].type.toLowerCase()} → ${up[j].type.toLowerCase()}`);
   }
   return did;
+}
+
+/** What the app remembers between reads of the screen (which events it has already acted on). */
+export interface Memo { lastEvent: number | null; encounter: number; cursor: string | null; catchId: number; ready: boolean | null | undefined }
+export const newMemo = (): Memo => ({ lastEvent: null, encounter: 0, cursor: null, catchId: 0, ready: undefined });
+
+const nrm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, '');
+/** "Ridley's Alcremie" / "The opposing Giratina" / "Alcremie": who it belongs to (if said) and the species. */
+export function splitWho(text: string): { owner: string | null; species: string; foeish: boolean } {
+  let t = text.trim().replace(/[!.]+$/, '');
+  const foeish = /^(the )?(opposing|wild|foe)\b/i.test(t);
+  t = t.replace(/^(the )?(opposing|wild|foe)\s+/i, '');
+  const m = t.match(/^(.+?)['’]s\s+(.+)$/);
+  return m ? { owner: m[1], species: m[2], foeish } : { owner: null, species: t, foeish };
+}
+
+/** The slot (0 = you) of a player named on screen, using the names read on the draft screen; -1 if unknown. */
+export const slotOf = (s: ScreenState, name?: string | null) => (name ? s.pick.players.findIndex((p) => nrm(p) === nrm(name)) : -1);
+
+/**
+ * Make sure the fight just won is recorded when the screen has moved on to something that only follows a win (the path choice, the
+ * scientist, the Backpacker, the swap prompt). `fight_no` counts the fights the bridge has seen this run.
+ */
+export function ensureDefeated(run: Run, s: ScreenState): string[] {
+  if (run.fightDone || run.lost || !run.foe || run.battle > 4) return [];
+  if (!s.fight_no || s.fight_no < run.battle) return [];
+  run.defeated();
+  return [`${run.advisor!.mon(run.lastFoe)?.name ?? 'foe'} defeated`];
+}
+
+/** Faints, revives and the foe going down, from the battle messages. Events already acted on are skipped (each has a number). */
+export function importFaints(run: Run, s: ScreenState, memo: Memo): string[] {
+  const log = s.fight?.log ?? [], did: string[] = [], a = run.advisor!;
+  const top = log.reduce((m, e) => Math.max(m, e.n ?? 0), 0);
+  if (memo.lastEvent == null) { memo.lastEvent = top; return did; } // what happened before the page was opened is not replayed
+  for (const e of log) {
+    if (!e.n || e.n <= memo.lastEvent) continue;
+    if (e.kind === 'fainted' && e.mon) {
+      const w = splitWho(e.mon), sp = nrm(w.species);
+      const foe = a.mon(run.foe);
+      const slot = run.memberOf(null, slotOf(s, w.owner));
+      const mine = slot >= 0 ? slot : run.members.findIndex((m) => m.mon && nrm(a.mon(m.mon)!.name) === sp);
+      const isFoe = !!foe && nrm(foe.name) === sp && (w.foeish || mine < 0 || (s.fight?.foe_hp != null && s.fight.foe_hp < 0.05 && slot < 0 && !w.owner));
+      if (isFoe && !run.fightDone) { run.defeated(); did.push(`${foe!.name} defeated`); }
+      else if (mine >= 0) { run.faint(mine); did.push(`${run.name(mine)}'s ${a.mon(run.members[mine].mon)?.name ?? 'Pokémon'} fainted`); }
+    } else if (e.kind === 'revived' && e.who) {
+      const i = slotOf(s, e.who);
+      if (i >= 0) run.revive(i);
+    }
+  }
+  memo.lastEvent = Math.max(memo.lastEvent, top);
+  return did;
+}
+
+/**
+ * Scientist and Backpacker screens: show the matching card at once (swap or skip; the best of the five items), and when the item
+ * screen is left, record the item the cursor was on as yours (tap it again on the card to undo, e.g. if you backed out).
+ */
+export function importEncounter(run: Run, s: ScreenState, memo: Memo): string[] {
+  const did: string[] = [], e = s.encounter;
+  if (s.screen !== 'items' && memo.cursor) {
+    const item = memo.cursor; memo.cursor = null;
+    if (run.members[0].mon && run.members[0].item !== item) { run.giveItem(0, item); did.push(`you took ${item}`); }
+    if (run.live?.kind === 'backpacker') run.liveDone = true;
+  }
+  if (!e || (s.screen !== 'items' && s.screen !== 'scientist')) return did;
+  did.push(...ensureDefeated(run, s));
+  if (e.id !== memo.encounter) { memo.encounter = e.id; did.push(e.kind === 'scientist' ? 'scientist: swap or skip?' : `Backpacker offers ${e.offer.join(', ')}`); }
+  run.meet(e.kind, e.offer);
+  if (e.kind === 'backpacker') memo.cursor = e.cursor ?? memo.cursor;
+  return did;
+}
+
+/** The swap prompt after a win: if the text names a teammate who took the Pokémon, record it (a CPU that grabs it when you skip). */
+export function importCatch(run: Run, s: ScreenState, memo: Memo): string[] {
+  const c = s.catch, did: string[] = [];
+  if (!c || s.screen !== 'catch') return did;
+  did.push(...ensureDefeated(run, s));
+  if (c.id === memo.catchId) return did;
+  memo.catchId = c.id;
+  const i = slotOf(s, c.who);
+  if (run.fightDone && run.lastFoe && run.claimed == null && i >= 0 && /swap|took|take|join|exchang/i.test(c.text)) { run.claimBy(i); did.push(`${run.name(i)} took ${run.advisor!.mon(run.lastFoe)?.name}`); }
+  else if (/ran away|fled|let it go|no one|nobody/i.test(c.text) && run.claimed == null) { run.claimed = ''; did.push('nobody took it'); }
+  return did;
+}
+
+/**
+ * Keep the Dynamax meter in step with the command menu: the Dynamax button is shown only when you can Dynamax. If the app thinks your
+ * Dynamax is ready and the button is missing the meter is not full (the exact fill is not read, so it is set to 2/3 and corrected as
+ * turns pass); if the button is there and the app disagrees, it is ready.
+ */
+export function importMeter(run: Run, s: ScreenState, memo: Memo): string[] {
+  const r = s.fight?.dynamax.ready;
+  if (r === undefined || r === null || r === memo.ready) return [];
+  memo.ready = r;
+  const d = run.dmx;
+  if (r === false && !d.active && d.holder === 0 && d.meter >= 3) { run.dmx = { ...d, meter: 2 }; return ['Dynamax not ready yet (meter 2/3)']; }
+  if (r === true && !d.active && (d.holder !== 0 || d.meter < 3)) { run.dmx = { ...d, holder: 0, meter: 3 }; return ['Dynamax ready']; }
+  return [];
 }

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Advisor } from './advisor';
 import { Run } from './run.svelte';
-import { importBattle, importFight, importMap, importPick, importRoute, type ScreenState } from './screenImport';
+import { importBattle, importCatch, importEncounter, importFaints, importFight, importMap, importMeter, importPick, importRoute, newMemo, splitWho, type ScreenState } from './screenImport';
 import type { DexData } from './types';
 
 const d = JSON.parse(readFileSync(new URL('../../../../data/dynamax_adventures.json', import.meta.url), 'utf8')) as DexData;
@@ -70,5 +70,97 @@ describe('import from screen', () => {
     expect(r.route[3].options.map((o) => o.type)).toEqual(['ghost']);
     // the scientist at x 750 sits on the line from the nearest lower path (dark, x 750) to the nearest upper path (ground, x 750)
     expect(r.route[1].options[1].linkEvents).toEqual({ 1: 'scientist' });
+  });
+
+  const ev = (n: number, kind: string, extra: object = {}) => ({ n, kind, turn: 1, ...extra });
+  const inFight = () => {
+    const r = fresh();
+    r.members[0].mon = id('Vikavolt'); r.members[1].mon = id('Sneasel');
+    r.foe = id('Quagsire'); r.battle = 1; r.tab = 'fight';
+    const s = empty();
+    s.screen = 'battle'; s.fight_no = 1;
+    s.pick.players = ['Ridley', 'Kit', 'Sophie', 'Alfie'];
+    s.fight = { turn: 2, foe_status: null, foe_hp: 0.5, shockwave: false, weak: false, pressure: false, log: [], dynamax: { can: null, energy: null, active: [] } };
+    return { r, s };
+  };
+  it('splits owners and the foe prefix off a message', () => {
+    expect(splitWho('Kit’s Sneasel')).toMatchObject({ owner: 'Kit', species: 'Sneasel' });
+    expect(splitWho('The opposing Giratina')).toMatchObject({ owner: null, species: 'Giratina', foeish: true });
+  });
+  it('a teammate fainting shows up and costs a heart; the foe fainting ends the fight; old events are not replayed', () => {
+    const { r, s } = inFight();
+    const memo = newMemo();
+    s.fight!.log = [ev(1, 'fainted', { mon: 'Kit’s Sneasel' })];
+    importFaints(r, s, memo); // first read: what happened before is skipped
+    expect(r.hearts).toBe(4);
+    s.fight!.log.push(ev(2, 'fainted', { mon: 'Kit’s Sneasel' }));
+    importFaints(r, s, memo);
+    expect(r.members[1].hp).toBe('fainted');
+    expect(r.hearts).toBe(3);
+    importFaints(r, s, memo);
+    expect(r.hearts).toBe(3);
+    s.fight!.log.push(ev(3, 'fainted', { mon: 'Quagsire' }));
+    importFaints(r, s, memo);
+    expect(r.fightDone).toBe(true);
+    expect(r.tab).toBe('after');
+  });
+  it('a path choice on screen means the fight was won', () => {
+    const { r, s } = inFight();
+    s.screen = 'route';
+    expect(importEncounter(r, s, newMemo())).toEqual([]);
+    s.encounter = { id: 1, kind: 'scientist', offer: [], cursor: null };
+    s.screen = 'scientist';
+    importEncounter(r, s, newMemo());
+    expect(r.fightDone).toBe(true);
+    expect(r.live?.kind).toBe('scientist');
+    expect(r.tab).toBe('after');
+  });
+  it('reads the Backpacker offer and records the item the cursor was on when the screen is left', () => {
+    const { r, s } = inFight();
+    const memo = newMemo();
+    s.screen = 'items';
+    s.encounter = { id: 2, kind: 'backpacker', offer: ['Life Orb', 'Shell Bell', 'Weakness Policy', 'Misty Seed', 'Bright Powder'], cursor: 'Shell Bell' };
+    importEncounter(r, s, memo);
+    expect(r.live?.offer).toHaveLength(5);
+    s.screen = 'battle';
+    importEncounter(r, s, memo);
+    expect(r.me.item).toBe('Shell Bell');
+  });
+  it('a CPU that took the Pokémon when you skipped is recorded', () => {
+    const { r, s } = inFight();
+    r.defeated();
+    s.screen = 'catch';
+    s.catch = { id: 1, text: 'Sophie took the Quagsire!', who: 'Sophie' };
+    importCatch(r, s, newMemo());
+    expect(r.claimed).toBe(r.members[2].id);
+    expect(r.members[2].mon).toBe(id('Quagsire'));
+  });
+  it('meter: the Dynamax button missing means the meter is not full; present means ready', () => {
+    const { r, s } = inFight();
+    const memo = newMemo();
+    r.dmx = { holder: 0, meter: 3, active: false, left: 0, used: [] };
+    s.fight!.dynamax.ready = false;
+    importMeter(r, s, memo);
+    expect(r.dmx.meter).toBe(2);
+    expect(r.dyn).toBe('unavailable');
+    s.fight!.dynamax.ready = true;
+    importMeter(r, s, memo);
+    expect(r.dyn).toBe('available');
+  });
+  it('the boss fight starting on screen moves on from fight 3, and beating the boss goes to the end screen', () => {
+    const r = fresh();
+    r.members[0].mon = id('Vikavolt');
+    r.battle = 3; r.foe = id('Quagsire'); r.tab = 'fight';
+    const s = empty();
+    s.battle = { foe: r.target, me: null, level: 70, hp: null, hpmax: null, moves: [], t: 0 };
+    importBattle(r, s);
+    expect(r.battle).toBe(4);
+    r.defeated();
+    expect(r.tab).toBe('after');
+    expect(r.battled.at(-1)).toBe(r.target);
+    // even if the page never heard about the boss fight
+    const r2 = fresh();
+    r2.battle = 3; r2.foe = r2.target; r2.defeated();
+    expect(r2.battle).toBe(4);
   });
 });

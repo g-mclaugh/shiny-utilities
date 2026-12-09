@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { fetchScreen, importPick, importRoute, importBattle, importFight, importMap, type ScreenState } from './screenImport';
+  import { fetchScreen, importPick, importRoute, importBattle, importFight, importMap, importFaints, importEncounter, importCatch, importMeter, ensureDefeated, newMemo, type ScreenState } from './screenImport';
   import type { Run } from './run.svelte';
   /**
    * Follows the screen bridge on your PC: while it is on, the page asks every couple of seconds what the Switch screen shows
@@ -13,6 +13,7 @@
   let link = $state<'off' | 'waiting' | 'live'>('waiting');
   let msg = $state('');
   const seen: Record<string, string> = {};
+  const memo = newMemo();
   let timer: ReturnType<typeof setInterval> | undefined;
 
   function apply(s: ScreenState) {
@@ -22,9 +23,14 @@
       if (run.battle === 1 && !run.fightDone) { run.tab = 'start'; did.push(...importPick(run, s)); }
     }
     if (s.map?.rows.length && fresh('map', s.map)) did.push(...importMap(run, s));
+    // the map or an encounter on screen means the last fight was won: record that first, so the path advice looks at the right fork
+    if (s.screen === 'route' && s.route.history.length) did.push(...ensureDefeated(run, s));
     if ((s.route.history.length || s.route.hearts) && fresh('route', [s.route.history, s.route.hearts])) did.push(...importRoute(run, s));
-    if (s.battle && fresh('battle', s.battle)) { run.tab = 'fight'; did.push(...importBattle(run, s)); }
-    if (s.fight && fresh('fight', [s.fight.turn, s.fight.foe_status, s.fight.dynamax, s.fight.shockwave])) did.push(...importFight(run, s));
+    // frames of the fight just won keep arriving for a few seconds: they must not pull the page back to the Fight tab
+    const stale = !!s.battle && run.fightDone && s.battle.foe === run.lastFoe;
+    if (s.battle && !stale && fresh('battle', s.battle)) { run.tab = 'fight'; did.push(...importBattle(run, s)); }
+    if (s.fight && !stale && fresh('fight', [s.fight.turn, s.fight.foe_status, s.fight.dynamax, s.fight.shockwave])) did.push(...importFight(run, s));
+    did.push(...importFaints(run, s, memo), ...importMeter(run, s, memo), ...importEncounter(run, s, memo), ...importCatch(run, s, memo));
     if (did.length) msg = did.slice(0, 3).join(' · ');
   }
 
