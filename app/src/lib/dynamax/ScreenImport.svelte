@@ -1,24 +1,47 @@
 <script lang="ts">
-  import { fetchScreen, importPick, importRoute, importBattle } from './screenImport';
+  import { onMount } from 'svelte';
+  import { fetchScreen, importPick, importRoute, importBattle, type ScreenState } from './screenImport';
   import type { Run } from './run.svelte';
-  /** "Import from screen": one tap reads what the screen bridge on your PC last saw and fills in the current tab. */
-  let { run, what }: { run: Run; what: 'pick' | 'route' | 'battle' } = $props();
+  /**
+   * Follows the screen bridge on your PC: while it is on, the page asks every couple of seconds what the Switch screen shows
+   * and fills in the draft, the paths and the fight as they appear. A field is only rewritten when the screen shows something new,
+   * so a correction you make by hand stays until the game changes it.
+   */
+  let { run }: { run: Run } = $props();
+  const KEY = 'dmax.follow';
+  let on = $state(true);
+  let link = $state<'off' | 'waiting' | 'live'>('waiting');
   let msg = $state('');
-  let busy = $state(false);
-  async function go() {
-    busy = true; msg = '';
-    try {
-      const s = await fetchScreen();
-      const did = what === 'pick' ? importPick(run, s) : what === 'route' ? importRoute(run, s) : importBattle(run, s);
-      msg = did.length ? `Filled in: ${did.join(' · ')}` : `Nothing new to read (last screen: ${s.screen}).`;
-    } catch {
-      msg = 'Could not reach the screen bridge. Is it running on this computer (tools/screen_bridge)?';
+  const seen: Record<string, string> = {};
+  let timer: ReturnType<typeof setInterval> | undefined;
+
+  function apply(s: ScreenState) {
+    const did: string[] = [];
+    const fresh = (k: string, v: unknown) => { const j = JSON.stringify(v); if (seen[k] === j) return false; seen[k] = j; return true; };
+    if (s.pick.players.length && fresh('pick', s.pick)) {
+      if (run.battle === 1 && !run.fightDone) { run.tab = 'start'; did.push(...importPick(run, s)); }
     }
-    busy = false;
+    if ((s.route.history.length || s.route.hearts) && fresh('route', [s.route.history, s.route.hearts])) did.push(...importRoute(run, s));
+    if (s.battle && fresh('battle', s.battle)) { run.tab = 'fight'; did.push(...importBattle(run, s)); }
+    if (did.length) msg = did.slice(0, 3).join(' · ');
   }
+
+  async function tick() {
+    try { apply(await fetchScreen()); link = 'live'; } catch { link = 'waiting'; }
+  }
+  function sync() {
+    clearInterval(timer);
+    if (on) { tick(); timer = setInterval(tick, 1500); } else link = 'off';
+  }
+  onMount(() => {
+    try { on = localStorage.getItem(KEY) !== '0'; } catch { /* storage blocked */ }
+    sync();
+    return () => clearInterval(timer);
+  });
+  function toggle() { on = !on; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* storage blocked */ } sync(); }
 </script>
 
 <div class="dm-row" style="gap:8px">
-  <button type="button" class="dm-btn sm" disabled={busy} onclick={go}>📺 Import from screen</button>
-  {#if msg}<span class="dm-note" aria-live="polite">{msg}</span>{/if}
+  <button type="button" class="dm-btn sm" class:on aria-pressed={on} onclick={toggle}>📺 Follow screen: {on ? 'on' : 'off'}</button>
+  <span class="dm-note" aria-live="polite">{link === 'live' ? (msg ? `Filled in: ${msg}` : 'Connected, watching the screen.') : link === 'waiting' ? 'Waiting for the screen bridge on this PC…' : ''}</span>
 </div>

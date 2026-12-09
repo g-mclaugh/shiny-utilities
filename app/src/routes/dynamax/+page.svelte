@@ -71,7 +71,7 @@
         {#each tabs as [k, l]}<button type="button" role="tab" aria-selected={run.tab === k} class="dm-btn" class:on={run.tab === k} onclick={() => (run.tab = k)}>{l}</button>{/each}
       </div>
       {#if run.tab !== 'route'}<RouteStrip {run} />{/if}
-      <ScreenImport {run} what={run.tab === 'start' ? 'pick' : run.tab === 'route' ? 'route' : 'battle'} />
+      <ScreenImport {run} />
       {#if run.tab === 'start'}<StartPick {run} />{:else if run.tab === 'fight'}<Fight {run} />{:else if run.tab === 'after'}<After {run} />{:else}<RouteMap {run} />{/if}
 
       {#if run.tab === 'start' || run.tab === 'route'}
