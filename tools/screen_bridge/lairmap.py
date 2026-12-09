@@ -275,7 +275,8 @@ def analyse(pic, sizes=(2, 4, 4), tol=12, zone=22):
         else:
             merged.append(dict(c, sources=set(c['sources'])))
     cross = [dict(x=c['x'], y=c['y'], sources=sorted(c['sources'])) for c in merged if len(c['sources']) >= 2]
-    return dict(ok=True, links=out_links, cross=cross, rows=rows, paths=paths, pix=pix, ms=ms, sk=sk)
+    centers = {(f, k): (nd['cx'] * 1.5, nd['cy'] * 1.5) for f, r in enumerate(rows[:len(sizes)]) for k, nd in enumerate(r)}
+    return dict(ok=True, links=out_links, cross=cross, rows=rows, paths=paths, pix=pix, ms=ms, sk=sk, centers=centers)
 
 
 def place(res, evs):
@@ -318,7 +319,7 @@ def place(res, evs):
     return out
 
 
-def read(st):
+def read(st, lib=None):
     """Everything readable from a finished Stitcher: dict(ok, links, cross, events) or dict(ok=False, why)."""
     pic = st.picture()
     if pic is None:
@@ -327,7 +328,14 @@ def read(st):
     if not res['ok']:
         return res
     evs = events(st.seen, st.mn)
-    return dict(ok=True, links=res['links'], cross=res['cross'], events=place(res, evs), raw_events=[(k, int(x), int(y)) for k, x, y, _ in evs])
+    out = dict(ok=True, links=res['links'], cross=res['cross'], events=place(res, evs), raw_events=[(k, int(x), int(y)) for k, x, y, _ in evs])
+    from spots import crops
+    st.spot_crops = crops(st.kept, st.mn, res['centers'])
+    out['spots'] = [[None] * n for n in (2, 4, 4)]
+    if lib is not None:
+        for (f, k), c in st.spot_crops.items():
+            out['spots'][f][k] = [dict(name=n, score=round(s_, 3)) for n, s_ in lib.match(c)]
+    return out
 
 
 _TPL = {}

@@ -23,6 +23,7 @@ export interface ScreenState {
     links: number[][][];
     cross: { x: number; y: number; sources: [number, number][] }[];
     events: { kind: 'berries' | 'scientist' | 'backpacker'; f: number; k: number; j: number | null }[];
+    spots?: ({ name: string; score: number }[] | null)[][];
   };
   fight?: {
     turn: number; foe_status: 'brn' | 'par' | 'psn' | 'slp' | 'frz' | null; foe_hp: number | null; shockwave: boolean; weak: boolean; pressure: boolean;
@@ -157,6 +158,9 @@ export function importLair(run: Run, s: ScreenState): string[] {
   const L = s.lair;
   if (!L || L.links.length !== ROW_SIZES.length - 1 || L.links.some((r, f) => r.length !== ROW_SIZES[f])) return [];
   const did: string[] = [];
+  const g: Record<string, { name: string; score: number }[]> = {};
+  L.spots?.forEach((r, f) => r.forEach((c, k) => { if (c?.length) g[`${f},${k}`] = c; }));
+  run.spotGuess = g;
   L.links.forEach((r, f) => r.forEach((l, k) => {
     if (f < ROW_SIZES.length - 2) run.setOption(f, k, { links: l.slice(), linksGuess: false });
   }));
@@ -174,6 +178,20 @@ export function importLair(run: Run, s: ScreenState): string[] {
     run.setOption(f, k, { linkEvents: { ...(run.route[f]?.options[k]?.linkEvents ?? {}), ...ev } });
   }
   return did;
+}
+
+/** A guess is shown only when it clearly beats the next one. */
+export function spotPick(guesses: { name: string; score: number }[] | undefined): string | null {
+  const [a, b] = guesses ?? [];
+  return a && a.score >= 0.78 && (!b || a.score - b.score >= 0.06) ? a.name : null;
+}
+
+/** Tell the bridge which Pokemon stands at a spot, so it keeps that silhouette for next time. */
+export async function labelSpot(f: number, k: number, name: string): Promise<boolean> {
+  try {
+    const r = await fetch(`${BRIDGE_URL.replace('/state', '/label')}?f=${f}&k=${k}&name=${encodeURIComponent(name)}`);
+    return !!(await r.json()).ok;
+  } catch { return false; }
 }
 
 /** What the app remembers between reads of the screen (which events it has already acted on). */

@@ -68,6 +68,8 @@ export class Run {
   /** an encounter the screen is showing right now (scientist or backpacker), with the items on offer for a backpacker */
   live = $state<{ kind: 'scientist' | 'backpacker'; offer: string[] } | null>(null);
   liveDone = $state(false);
+  /** who the screen's silhouette at a fight spot looks like (from the bridge's library), by "row,path"; not saved */
+  spotGuess = $state<Record<string, { name: string; score: number }[]>>({});
   private history: string[] = [];
   canUndo = $state(false);
 
@@ -604,7 +606,7 @@ export class Run {
     this.turn = 1; this.dmx = freshMeter(); this.hearts = LIVES; this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
     this.lastFoe = null; this.scientist = null; this.route = emptyRoute(); this.fightDone = false; this.offeredItems = [];
     this.eventDone = false; this.preEvent = null; this.claimed = null; this.foeStatus = null; this.twice = false; this.battled = []; this.lost = false; this.pending = null;
-    this.live = null; this.liveDone = false;
+    this.live = null; this.liveDone = false; this.spotGuess = {};
     this.history = []; this.canUndo = false;
   }
 }

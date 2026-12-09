@@ -570,6 +570,14 @@ def serve(state, host, port):
         def do_GET(self):
             if self.path.startswith('/state'):
                 self._send(200, state.snapshot())
+            elif self.path.startswith('/label'):
+                from urllib.parse import urlparse, parse_qs
+                q = parse_qs(urlparse(self.path).query)
+                try:
+                    ok = bool(getattr(state, 'label', None) and state.label(int(q['f'][0]), int(q['k'][0]), q['name'][0]))
+                except Exception:
+                    ok = False
+                self._send(200, {'ok': ok})
             elif self.path.startswith('/reset'):
                 state.reset()
                 self._send(200, {'ok': True})
@@ -608,14 +616,15 @@ def main():
     unknown = Unknown(a.unknown)
     mapsave = {'dir': a.map_frames, 'n': 0, 't': 0.0, 't0': 0.0, 'run': None}
     from maptrack import MapTracker
-    import lairmap
+    import lairmap, spots
+    lib = spots.Library(os.path.join(HERE, 'silhouettes'))
     tracker = MapTracker()
     stitch = lairmap.Stitcher()
     lair = {'res': None, 'busy': False}
 
     def read_lair(run_dir):
         try:
-            res = lairmap.read(stitch)
+            res = lairmap.read(stitch, lib)
             lair['res'] = res
             print('lair map:', 'links %s, crossroads %d, encounters %d' % (res['links'], len(res['cross']), len(res['events'])) if res.get('ok') else 'not read (%s)' % res.get('why'))
             if run_dir:
@@ -660,9 +669,22 @@ def main():
     def snap():
         d = tracker.snapshot()
         if lair['res'] and lair['res'].get('ok'):
-            d['lair'] = {k: lair['res'][k] for k in ('links', 'cross', 'events')}
+            d['lair'] = {k: lair['res'].get(k) for k in ('links', 'cross', 'events', 'spots')}
         return d
     state.extra = snap
+
+    def label(f, k, name):
+        """The page says which Pokemon stands at spot (f, k): keep that spot's silhouette under the name and match again."""
+        c = getattr(stitch, 'spot_crops', {}).get((f, k))
+        if c is None or not lib.add(name, c):
+            return False
+        res = lair['res']
+        if res and res.get('spots'):
+            for (ff, kk), cc in stitch.spot_crops.items():
+                res['spots'][ff][kk] = [dict(name=n, score=round(s_, 3)) for n, s_ in lib.match(cc)]
+        print('silhouette saved: %s (spot %d%s)' % (name, f + 1, 'ABCD'[k]))
+        return True
+    state.label = label
     threading.Thread(target=serve, args=(state, a.host, a.port), daemon=True).start()
     print(f'Reading {a.source} from OBS; state at http://{a.host}:{a.port}/state  (Ctrl+C to stop)')
     slot = {'job': None}

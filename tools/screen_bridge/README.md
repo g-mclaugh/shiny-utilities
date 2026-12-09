@@ -17,3 +17,8 @@ While the map is on screen it also saves frames to `map_frames/run_HHMMSS/` (eve
 `lairmap.py` stitches the opening scroll (start to boss) into one picture, walks the corridors between the fights to see which
 fight leads to which, and finds the berry / scientist / Backpacker sprites on the lines. Each run's folder under `map_frames/`
 also gets `lair_map.jpg` (the stitched picture) and `lair.json` (what was read) so it can be checked by eye.
+
+## Silhouettes (who is at a fight spot)
+`spots.py` keeps a library in `silhouettes/<Species>/NN.png`: the dark silhouette around a fight spot, averaged over the frames of the
+scroll. In the app's Map tab, "Name it" on a path (or "Looks like X? ✓") tells the bridge who is there and it saves that spot's
+silhouette; later runs are compared against the library. The library starts with a few species and grows as you name more.

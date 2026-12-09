@@ -6,6 +6,7 @@
   import { asset } from '#lib/config';
   import { displayName } from './calc';
   import { FORKS, ROW_SIZES, isFilled, spriteFile } from './types';
+  import { labelSpot, spotPick } from './screenImport';
   import type { Run } from './run.svelte';
   import type { Advisor } from './advisor';
   /**
@@ -25,6 +26,16 @@
   const score = $derived(isFilled(o) && map && filled > 1 && st.chosen == null ? map.combos.find((x) => x.pick[f] === k)?.score : undefined);
   const next = $derived(f < FORKS - 2 ? ROW_SIZES[f + 1] : 0);
   let typing = $state(false);
+  let naming = $state(false);
+  let nameText = $state('');
+  /** the species the silhouette on the map looks like, if the bridge is sure enough */
+  const guess = $derived(spotPick(run.spotGuess[`${f},${k}`]));
+  const guessMon = $derived(guess ? adv.pool.find((x) => x.name.toLowerCase() === guess.toLowerCase() && !x.form) ?? null : null);
+  async function confirm(name: string, id: string | null) {
+    labelSpot(f, k, name);
+    if (id) run.setOption(f, k, { mon: id, type: o.type ?? adv.mon(id)?.types[0] ?? null });
+    naming = false; nameText = '';
+  }
   const typed = $derived(!!o.type || !!o.mon);
   /** every card is the same size: a row of 2 or 1 cards keeps the width of a card in a row of 4 */
   const span = $derived(4 / ROW_SIZES[f]);
@@ -64,6 +75,19 @@
     </div>
   {/if}
 
+  {#if !toBoss && !typing && run.spotGuess[`${f},${k}`]}
+    <div class="gs">
+      {#if guess && !(o.mon && adv.mon(o.mon)?.name === guess)}
+        <button type="button" class="mini" title="The silhouette on the map looks like this: tap to confirm and teach the bridge" onclick={() => confirm(guess, guessMon?.id ?? null)}>Looks like {guess}? ✓</button>
+      {/if}
+      {#if naming}
+        <input class="nmi" placeholder="Species…" bind:value={nameText} onkeydown={(e) => { if (e.key === 'Enter' && nameText.trim()) confirm(nameText.trim(), adv.pool.find((x) => x.name.toLowerCase() === nameText.trim().toLowerCase() && !x.form)?.id ?? null); }} />
+      {:else}
+        <button type="button" class="mini" onclick={() => (naming = true)}>Name it</button>
+      {/if}
+    </div>
+  {/if}
+
   {#if next && !typing}
     <div class="lk" role="group" aria-label={`Path ${letters[k]} leads up to`}>
       <span class="up">↑</span>
@@ -87,6 +111,8 @@
   .nm.big { font-size: 18px; }
   .tps { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; font-size: 11px; }
   .tile.ghost { opacity: 0.45; }
+  .gs { display: flex; flex-direction: column; gap: 3px; }
+  .nmi { box-sizing: border-box; width: 100%; font: inherit; font-size: 12px; padding: 3px 5px; border-radius: 6px; border: 1px solid var(--line); background: #0b1020; color: var(--txt); }
   .tile.best { border-color: #2f7d4f; }
   .tile.taken { border-color: var(--acc); }
   .top { display: flex; justify-content: space-between; align-items: center; min-height: 18px; }

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Advisor } from './advisor';
 import { Run } from './run.svelte';
-import { importBattle, importCatch, importEncounter, importFaints, importFight, importLost, importLair, importMap, importMeter, importPick, importRoute, newMemo, splitWho, type ScreenState } from './screenImport';
+import { importBattle, importCatch, importEncounter, importFaints, importFight, importLost, importLair, importMap, spotPick, importMeter, importPick, importRoute, newMemo, splitWho, type ScreenState } from './screenImport';
 import type { DexData } from './types';
 
 const d = JSON.parse(readFileSync(new URL('../../../../data/dynamax_adventures.json', import.meta.url), 'utf8')) as DexData;
@@ -90,6 +90,17 @@ describe('import from screen', () => {
     expect(r.route[2].options[2].linkEvents).toEqual({ 0: 'berries' });
     // a map of another shape is ignored
     const r2 = fresh(); s.lair.links = [[[0]]]; expect(importLair(r2, s)).toEqual([]);
+  });
+
+  it('shows a silhouette guess only when it clearly beats the next one', () => {
+    expect(spotPick([{ name: 'Vespiquen', score: 0.9 }, { name: 'Sceptile', score: 0.6 }])).toBe('Vespiquen');
+    expect(spotPick([{ name: 'Pelipper', score: 0.75 }, { name: 'Sceptile', score: 0.74 }])).toBeNull();
+    expect(spotPick([{ name: 'Pelipper', score: 0.6 }])).toBeNull();
+    expect(spotPick(undefined)).toBeNull();
+    const r = fresh(); const s = empty();
+    s.lair = { links: [[[0], [1]], [[0], [0], [0], [0]], [[0], [0], [0], [0]]], cross: [], events: [], spots: [[null, null], [[{ name: 'Vespiquen', score: 0.9 }], null, null, null], [null, null, null, null]] };
+    importLair(r, s);
+    expect(r.spotGuess['1,0'][0].name).toBe('Vespiquen');
   });
 
   const ev = (n: number, kind: string, extra: object = {}) => ({ n, kind, turn: 1, ...extra });
