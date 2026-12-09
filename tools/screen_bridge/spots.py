@@ -4,6 +4,7 @@ The game draws the same dark silhouette in the pink fog for a given Pokemon, so 
 its crop is kept and later spots are compared against it. A crop is the "dark and saturated" signal (saturation - brightness) around
 the spot, averaged over every frame of the scroll that shows the spot, then z-scored.
 """
+import json
 import os
 
 import cv2
@@ -59,12 +60,17 @@ class Library:
     def __init__(self, folder):
         self.dir = folder
         self.items = {}      # species -> [crop]
+        self.meta = {}       # species -> [type labels the spot had when it was named]
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'species_types.json')
+        self.types = json.load(open(f)) if os.path.exists(f) else {}
         self.load()
 
     def load(self):
         self.items = {}
         if not os.path.isdir(self.dir):
             return
+        mf = os.path.join(self.dir, 'types.json')
+        self.meta = json.load(open(mf)) if os.path.exists(mf) else {}
         for sp in sorted(os.listdir(self.dir)):
             d = os.path.join(self.dir, sp)
             if os.path.isdir(d):
@@ -74,7 +80,7 @@ class Library:
                         if p is not None and p.shape == (SIZE, SIZE):
                             self.items.setdefault(sp, []).append(_from_png(p))
 
-    def add(self, species, crop):
+    def add(self, species, crop, label=None):
         species = ''.join(ch for ch in species.strip() if ch.isalnum() or ch in " -'.").strip()
         if not species:
             return False
@@ -83,10 +89,26 @@ class Library:
         n = len([f for f in os.listdir(d) if f.endswith('.png')]) + 1
         cv2.imwrite(os.path.join(d, '%02d.png' % n), _to_png(crop))
         self.items.setdefault(species, []).append(crop)
+        if label:
+            labs = self.meta.setdefault(species, [])
+            if label.lower() not in labs:
+                labs.append(label.lower())
+            json.dump(self.meta, open(os.path.join(self.dir, 'types.json'), 'w'))
         return True
 
-    def match(self, crop, top=3):
-        """[(species, score)] best first; the score is the best normalised correlation of a library crop's core inside the new crop."""
+    def has_type(self, species, label):
+        """Can this species stand at a spot labelled `label`? Known from the type table, else from the labels it was named at; unknown = yes."""
+        if not label:
+            return True
+        t = self.types.get(species.lower())
+        if t:
+            return label.lower() in t
+        m = self.meta.get(species)
+        return label.lower() in m if m else True
+
+    def scores(self, crop):
+        """[(species, score)] for every species in the library, best first: the best normalised correlation of a library crop's core
+        inside the new crop."""
         o = (SIZE - CORE) // 2
         res = []
         for sp, lst in self.items.items():
@@ -95,5 +117,9 @@ class Library:
                 core = t[o:o + CORE, o:o + CORE]
                 r = cv2.matchTemplate(crop, np.ascontiguousarray(core), cv2.TM_CCOEFF_NORMED)
                 best = max(best, float(r.max()))
-            res.append((sp, best))
-        return sorted(res, key=lambda x: -x[1])[:top]
+            res.append((sp, round(best, 3)))
+        return sorted(res, key=lambda x: -x[1])
+
+    def match(self, scores, label=None, top=3):
+        """The best few of `scores` that can have the spot's type."""
+        return [(sp, s) for sp, s in scores if self.has_type(sp, label)][:top]

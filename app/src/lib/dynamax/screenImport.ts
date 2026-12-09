@@ -183,7 +183,7 @@ export function importLair(run: Run, s: ScreenState): string[] {
 /** A guess is shown only when it clearly beats the next one. */
 export function spotPick(guesses: { name: string; score: number }[] | undefined): string | null {
   const [a, b] = guesses ?? [];
-  return a && a.score >= 0.78 && (!b || a.score - b.score >= 0.06) ? a.name : null;
+  return a && a.score >= 0.7 && (!b || a.score - b.score >= 0.06) ? a.name : null;
 }
 
 /** Tell the bridge which Pokemon stands at a spot, so it keeps that silhouette for next time. */

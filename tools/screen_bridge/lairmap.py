@@ -331,10 +331,10 @@ def read(st, lib=None):
     out = dict(ok=True, links=res['links'], cross=res['cross'], events=place(res, evs), raw_events=[(k, int(x), int(y)) for k, x, y, _ in evs])
     from spots import crops
     st.spot_crops = crops(st.kept, st.mn, res['centers'])
-    out['spots'] = [[None] * n for n in (2, 4, 4)]
+    out['scores'] = {}
     if lib is not None:
         for (f, k), c in st.spot_crops.items():
-            out['spots'][f][k] = [dict(name=n, score=round(s_, 3)) for n, s_ in lib.match(c)]
+            out['scores'][(f, k)] = lib.scores(c)
     return out
 
 

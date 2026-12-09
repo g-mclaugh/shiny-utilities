@@ -631,7 +631,7 @@ def main():
                 pic = stitch.picture()
                 if pic is not None:
                     cv2.imwrite(os.path.join(run_dir, 'lair_map.jpg'), pic, [cv2.IMWRITE_JPEG_QUALITY, 80])
-                json.dump(res, open(os.path.join(run_dir, 'lair.json'), 'w'), default=int)
+                json.dump({k: v for k, v in res.items() if k != 'scores'}, open(os.path.join(run_dir, 'lair.json'), 'w'), default=int)
         except Exception as e:
             print('lair read error:', e)
         lair['busy'] = False
@@ -666,22 +666,34 @@ def main():
 
     threading.Thread(target=lair_worker, daemon=True).start()
 
+    def spot_types():
+        rows = tracker.snapshot().get('rows', [])
+        return {(f, k): c['type'] for f, r in enumerate(rows[:3]) for k, c in enumerate(r)}
+
+    def guesses(res):
+        """For every fight spot: the best few library species that have the spot's type (the label read off the map)."""
+        types = spot_types()
+        out = [[None] * n for n in (2, 4, 4)]
+        for (f, k), sc in (res.get('scores') or {}).items():
+            out[f][k] = [dict(name=n, score=s_) for n, s_ in lib.match(sc, types.get((f, k)))]
+        return out
+
     def snap():
         d = tracker.snapshot()
         if lair['res'] and lair['res'].get('ok'):
-            d['lair'] = {k: lair['res'].get(k) for k in ('links', 'cross', 'events', 'spots')}
+            d['lair'] = {k: lair['res'].get(k) for k in ('links', 'cross', 'events')}
+            d['lair']['spots'] = guesses(lair['res'])
         return d
     state.extra = snap
 
     def label(f, k, name):
         """The page says which Pokemon stands at spot (f, k): keep that spot's silhouette under the name and match again."""
         c = getattr(stitch, 'spot_crops', {}).get((f, k))
-        if c is None or not lib.add(name, c):
+        if c is None or not lib.add(name, c, spot_types().get((f, k))):
             return False
         res = lair['res']
-        if res and res.get('spots'):
-            for (ff, kk), cc in stitch.spot_crops.items():
-                res['spots'][ff][kk] = [dict(name=n, score=round(s_, 3)) for n, s_ in lib.match(cc)]
+        if res is not None:
+            res['scores'] = {key: lib.scores(cc) for key, cc in stitch.spot_crops.items()}
         print('silhouette saved: %s (spot %d%s)' % (name, f + 1, 'ABCD'[k]))
         return True
     state.label = label
