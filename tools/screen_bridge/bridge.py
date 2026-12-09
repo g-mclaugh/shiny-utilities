@@ -627,6 +627,36 @@ def main():
             print('lair read error:', e)
         lair['busy'] = False
 
+    import queue
+    lair_q = queue.Queue()
+
+    def lair_worker():
+        """Stitches the opening scroll frame by frame (about 0.1 s each) away from the capture loop, so no frame is skipped."""
+        run_dir, n = None, 0
+        while True:
+            kind, v = lair_q.get()
+            try:
+                if kind == 'reset':
+                    lair_q.put(('reset', mapsave['run'])); run_dir, n = v, 0
+                elif kind == 'frame' and not stitch.done:
+                    stitch.add(v); n += 1
+                    if stitch.done:
+                        print('lair map: scroll captured (%d frames), reading...' % len(stitch.kept))
+                        read_lair(run_dir)
+                elif kind == 'leave' and not stitch.done:
+                    run_dir = run_dir or v
+                    stitch.leave()
+                    if stitch.done:
+                        print('lair map: map left, reading %d frames...' % len(stitch.kept))
+                        read_lair(run_dir)
+                    elif n:
+                        print('lair map: too few frames (%d), will try again' % n); n = 0
+            except Exception as e:
+                import traceback; traceback.print_exc()
+                print('lair error:', e)
+
+    threading.Thread(target=lair_worker, daemon=True).start()
+
     def snap():
         d = tracker.snapshot()
         if lair['res'] and lair['res'].get('ok'):
@@ -665,7 +695,7 @@ def main():
             except Exception as e:
                 print('read error:', e)
     threading.Thread(target=worker, daemon=True).start()
-    obs, n = None, 0
+    obs, n, on_map_prev = None, 0, False
     while True:
         try:
             obs = obs or Obs(a.obs, a.source)
@@ -678,25 +708,24 @@ def main():
                     mapsave['run'] = os.path.join(mapsave['dir'], time.strftime('run_%H%M%S'))
                     os.makedirs(mapsave['run'], exist_ok=True)
                     mapsave['n'], mapsave['t0'] = 0, now
-                    stitch.reset(); lair['res'] = None
+                    lair_q.put(('reset', mapsave['run']))
                 # the opening scroll goes by in a couple of seconds, so grab it as fast as the capture allows, then slow down
                 gap = 0.0 if now - mapsave['t0'] < 25 else 1.0
                 if mapsave['n'] < 400 and now - mapsave['t'] >= gap:
                     mapsave['t'] = now; mapsave['n'] += 1
                     cv2.imwrite(os.path.join(mapsave['run'], '%03d.jpg' % mapsave['n']), cv2.resize(img, (1280, 720)), [cv2.IMWRITE_JPEG_QUALITY, 75])
+            was_map, on_map_prev = on_map_prev, on_map
             if on_map:
-                if not stitch.done:
-                    stitch.add(img)
+                if not stitch.done and lair_q.qsize() < 500:
+                    lair_q.put(('frame', cv2.resize(img, (960, 540), interpolation=cv2.INTER_AREA)))
                 oy, epoch = tracker.track(img)
                 if n % 2 == 0:
                     tracker.add_events(img, oy, epoch)
             else:
                 tracker.lost()
-                stitch.leave()
+                if was_map and not stitch.done:
+                    lair_q.put(('leave', mapsave['run']))
                 oy, epoch = 0.0, -1
-            if stitch.done and lair['res'] is None and not lair['busy']:
-                lair['busy'] = True
-                threading.Thread(target=read_lair, args=(mapsave['run'],), daemon=True).start()
             with cv:
                 if slot['job'] is None and (n % (4 if on_map else 1) == 0):
                     slot['job'] = (img, oy, epoch)

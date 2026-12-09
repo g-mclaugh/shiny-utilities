@@ -296,9 +296,20 @@ def place(res, evs):
         d = np.hypot(pts[:, 0] - y, pts[:, 1] - x); i = int(d.argmin())
         if d[i] > 40:
             continue
-        near = tuple(int(v) for v in pts[i])
+        near = np.array(pts[i], float)
+        # the line(s) whose floor passes closest to the sprite; lines that only share the spot (a stretch both use) all count
+        dist = {}
         for (sid, tid), px in paths.items():
-            if not any((near[0] + a, near[1] + b) in px for a in range(-14, 15, 2) for b in range(-14, 15, 2)):
+            if px:
+                arr = np.array(list(px), float)
+                dist[(sid, tid)] = float(np.hypot(arr[:, 0] - near[0], arr[:, 1] - near[1]).min())
+        if not dist:
+            continue
+        lo = min(dist.values())
+        if lo > 12:
+            continue
+        for (sid, tid), dd in dist.items():
+            if dd > lo + 2:
                 continue
             pre = any(tuple(sid) in c['sources'] and y > c['y'] + 5 for c in cross)
             e = dict(kind=kind, f=sid[0], k=sid[1], j=None if pre else tid[1])
@@ -332,7 +343,7 @@ def _templates():
     return _TPL
 
 
-TH = {'berries': 0.64, 'scientist': 0.72, 'backpacker': 0.66}
+TH = {'berries': 0.64, 'scientist': 0.68, 'backpacker': 0.66}
 
 
 def sprites(img):
