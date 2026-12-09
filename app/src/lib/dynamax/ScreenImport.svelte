@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { fetchScreen, importPick, importRoute, importBattle, type ScreenState } from './screenImport';
+  import { fetchScreen, importPick, importRoute, importBattle, importFight, type ScreenState } from './screenImport';
   import type { Run } from './run.svelte';
   /**
    * Follows the screen bridge on your PC: while it is on, the page asks every couple of seconds what the Switch screen shows
@@ -23,6 +23,7 @@
     }
     if ((s.route.history.length || s.route.hearts) && fresh('route', [s.route.history, s.route.hearts])) did.push(...importRoute(run, s));
     if (s.battle && fresh('battle', s.battle)) { run.tab = 'fight'; did.push(...importBattle(run, s)); }
+    if (s.fight && fresh('fight', [s.fight.turn, s.fight.foe_status, s.fight.dynamax, s.fight.shockwave])) did.push(...importFight(run, s));
     if (did.length) msg = did.slice(0, 3).join(' · ');
   }
 

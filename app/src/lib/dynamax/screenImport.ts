@@ -9,6 +9,11 @@ export interface ScreenState {
   route: { labels: { type: string; x: number; y: number }[]; hearts: number | null; history: { types: string[]; t: number }[]; reaction?: string };
   battle: { foe: string | null; me: string | null; level: number | null; hp: number | null; hpmax: number | null; moves: { name: string | null; pp: number; max: number }[]; t: number } | null;
   bosses: string[];
+  fight?: {
+    turn: number; foe_status: 'brn' | 'par' | 'psn' | 'slp' | 'frz' | null; foe_hp: number | null; shockwave: boolean; weak: boolean; pressure: boolean;
+    dynamax: { can: string | null; energy: string | null; active: string[]; me_active?: boolean };
+    log: { kind: string; who?: string; mon?: string; move?: string; turn: number }[];
+  };
 }
 
 export const BRIDGE_URL = 'http://localhost:8765/state';
@@ -76,5 +81,24 @@ export function importBattle(run: Run, s: ScreenState): string[] {
       if (b.moves.some((m) => m.name)) { run.me.pp = pp; did.push('PP'); }
     }
   }
+  return did;
+}
+
+/** Fill in what the battle messages told us: the turn, the foe's status, who holds the Dynamax energy, and a shockwave. */
+export function importFight(run: Run, s: ScreenState): string[] {
+  const f = s.fight, did: string[] = [];
+  if (!f) return did;
+  const slot = (name?: string | null) => (name ? s.pick.players.findIndex((p) => p.toLowerCase() === name.toLowerCase()) : -1);
+  if (f.turn > 0 && f.turn !== run.turn) { run.turn = f.turn; did.push(`turn ${f.turn}`); }
+  if (f.foe_status !== run.foeStatus) { run.foeStatus = f.foe_status; did.push(f.foe_status ? `foe ${f.foe_status}` : 'foe cured'); }
+  const d = f.dynamax;
+  const used = d.active.map(slot).filter((i) => i >= 0);
+  const holder = slot(d.energy) >= 0 ? slot(d.energy) : slot(d.can);
+  const mine = !!d.me_active || d.active.some((n) => slot(n) === 0);
+  if (holder >= 0 && (run.dmx.holder !== holder || run.dmx.active !== mine)) {
+    run.dmx = { holder: mine ? 0 : holder, meter: 3, active: mine, left: mine ? Math.max(run.dmx.left, 1) : 0, used };
+    did.push(mine ? 'you are Dynamaxed' : `${s.pick.players[holder] ?? 'a teammate'} can Dynamax`);
+  }
+  if (f.shockwave && !run.abilitiesOff) { run.abilitiesOff = true; run.stages = {}; run.foeStages = {}; did.push('shockwave'); }
   return did;
 }

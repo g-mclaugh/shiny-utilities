@@ -76,7 +76,7 @@ class Reader:
         self.ocr, self.dex = RapidOCR(), dex
 
     def read(self, img):
-        res, _ = self.ocr(img)
+        res, _ = self._ocr(img)
         out = []
         for b, t, c in res or []:
             if float(c) < 0.5:
@@ -84,6 +84,22 @@ class Reader:
             x0, y0, x1, y1 = b[0][0], b[0][1], b[2][0], b[2][1]
             out.append(dict(t=t.strip(), x0=int(x0), y0=int(y0), x1=int(x1), y1=int(y1), cx=int((x0 + x1) / 2), cy=int((y0 + y1) / 2)))
         return out
+
+    _cache = None
+    def _ocr(self, img):
+        """OCR with an optional on-disk cache (BRIDGE_OCR_CACHE=file), so test runs over saved frames are quick."""
+        path = os.environ.get('BRIDGE_OCR_CACHE')
+        if not path:
+            return self.ocr(img)
+        import hashlib, pickle
+        if Reader._cache is None:
+            Reader._cache = pickle.load(open(path, 'rb')) if os.path.exists(path) else {}
+        k = hashlib.md5(img[::7, ::7].tobytes()).hexdigest()
+        if k not in Reader._cache:
+            Reader._cache[k] = self.ocr(img)
+            if len(Reader._cache) % 25 == 0:
+                pickle.dump(Reader._cache, open(path, 'wb'))
+        return Reader._cache[k]
 
     # ---- screen classification and parsing -------------------------------------------------
     def parse(self, img):
@@ -95,8 +111,13 @@ class Reader:
             return self.pick(w, text)
         if 'which path would you like' in text or 'move time' in text or 'movetime' in text or 'reaction' in text:
             return self.route(w, img, text)
-        if 'move info' in text or ('fight' in text and 'run' in text and 'info' in text) or 'dynamax' in text and re.search(r'lv\.?\s*\d+', text):
-            return self.battle(w, text)
+        top = [b for b in w if b['cy'] < 150 and 560 < b['cx'] < 1360 and b['y1'] - b['y0'] > 36]
+        if top and self.foe_name(top[:2]) and ('deciding' not in text):
+            return self.battle(w, text, img)
+        if self.events(self.message(w)) and not ('deciding' in text or 'which path' in text):
+            return self.battle(w, text, img)
+        if 'move info' in text or ('fight' in text and 'run' in text and 'info' in text):
+            return self.battle(w, text, img)
         if 'anything is fine' in text:
             return dict(screen='boss_pick', bosses=[m['id'] for t in (b['t'] for b in w if 640 < b['x0'] < 1600 and b['y0'] > 560) for m in [self.dex.species(t, self.dex.bosses)] if m])
         if 'invite others' in text:
@@ -104,9 +125,6 @@ class Reader:
         labels = [b for b in w if b['t'].upper() in TYPES and b['x0'] > 255]
         if labels and self.hearts(img) > 0:  # map panning between votes: no prompt, but hearts and type labels show
             return self.route(w, img, text)
-        if re.search(r'quagsire|^\w+$', text) and any(b['cy'] < 140 and 600 < b['cx'] < 1300 and b['y1'] - b['y0'] > 40 for b in w):
-            top = [b for b in w if b['cy'] < 140 and 600 < b['cx'] < 1300 and b['y1'] - b['y0'] > 40]
-            return dict(screen='battle_anim', foe=self.foe_name(top))
         return dict(screen='other')
 
     def foe_name(self, boxes):
@@ -165,17 +183,65 @@ class Reader:
         n, _, st, _ = cv2.connectedComponentsWithStats(m)
         return sum(1 for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 400 * s * s)
 
-    def battle(self, w, text):
+    MSG = [
+        ('used', re.compile(r"^(?:(?P<who>[\w' -]+?)'s )?(?P<mon>[\w.' -]+?) used (?P<move>.+?)!?$")),
+        ('status', re.compile(r"^(?P<mon>[\w.' -]+?) (?:was|is) (?P<s>burned|poisoned|badly poisoned|paralyzed|put to sleep|frozen|asleep)")),
+        ('canmax', re.compile(r"^(?P<who>[\w' -]+) can Dynamax now")),
+        ('energy', re.compile(r"Dynamax Energy gathered around (?P<who>[\w' -]+?)!?$")),
+        ('stat', re.compile(r"^(?:(?P<who>[\w' -]+?)'s )?(?P<mon>[\w.' -]+?)'s (?P<stat>Attack|Defense|Sp\. Atk|Sp\. Def|Speed|accuracy|evasiveness) (?P<how>.*?)(?P<dir>rose|fell)"),),
+        ('fainted', re.compile(r"^(?P<mon>[\w.' -]+?) (?:fainted|was knocked out)")),
+        ('revived', re.compile(r"^(?P<who>[\w' -]+?)'s Pok.mon recovered from fainting")),
+        ('weak', re.compile(r"is weak! Throw a")),
+        ('shockwave', re.compile(r"nullif|shockwave|stat changes|abilities (?:were|are)|energy.*(?:burst|surg)", re.I)),
+        ('pressure', re.compile(r"exerting its pressure|is exerting")),
+        ('storm', re.compile(r"storm is growing")),
+    ]
+
+    def message(self, w):
+        """The battle text box at the bottom of the screen, as one line."""
+        box = sorted([b for b in w if 860 < b['cy'] < 1040 and 150 < b['x0'] < 1500 and b['t'] and b['x1'] > 340
+                      and not re.fullmatch(r'(?i)lv\.?\s*\d+|\d+/\d+|fight|run|info|pok.mon|dynamax', b['t'])],
+                     key=lambda b: (b['cy'] // 30, b['x0']))
+        return ' '.join(b['t'] for b in box).strip()
+
+    def events(self, msg):
+        out = []
+        for kind, rx in self.MSG:
+            m = rx.search(msg.rstrip('.').strip()) if kind not in ('used',) else rx.match(msg.strip())
+            if m:
+                out.append(dict(kind=kind, text=msg, **{k: v for k, v in m.groupdict().items() if v}))
+        return out
+
+    def foe_bar(self, img):
+        """The boss's HP bar under its name: the coloured (green/yellow/red) share of the track, 0..1; None when no bar is on screen."""
+        import cv2
+        s = img.shape[1] / 1920.0
+        x0, x1 = int(686 * s), int(1234 * s)
+        rows = img[int(128 * s):int(131 * s) + 1, x0:x1].mean(axis=0).astype(np.uint8)
+        hsv = cv2.cvtColor(rows.reshape(1, -1, 3), cv2.COLOR_BGR2HSV)[0]
+        colour = (hsv[:, 1] > 150) & (hsv[:, 2] > 140) & ((hsv[:, 0] < 75) | (hsv[:, 0] > 170))
+        grey = (hsv[:, 1] < 130) & (hsv[:, 2] > 45) & (hsv[:, 2] < 200)
+        if colour.sum() + grey.sum() < 0.6 * len(hsv):
+            return None  # no bar here (animation or another screen)
+        return round(float(colour.sum()) / len(hsv), 3)
+
+    def battle(self, w, text, img=None):
         dx = self.dex
-        top = [b for b in w if b['cy'] < 140 and 600 < b['cx'] < 1300]
-        out = dict(screen='battle', foe=self.foe_name(top), me=None, level=None, hp=None, hpmax=None, moves=[], dynamax_button='dynamax' in text,
-                   move_menu='move info' in text)
+        top = [b for b in w if b['cy'] < 150 and 560 < b['cx'] < 1360]
+        msg = self.message(w)
+        out = dict(screen='battle', foe=self.foe_name(top), foe_status=None, foe_hp=self.foe_bar(img) if img is not None else None,
+                   me=None, level=None, hp=None, hpmax=None, moves=[], dynamax_button='dynamax' in text,
+                   move_menu='move info' in text, cmd_menu=bool(re.search(r'\bfight\b', text) and re.search(r'\brun\b', text)),
+                   max_moves=False, msg=msg, events=self.events(msg) if msg else [])
+        st = re.search(r'\b(BURNED|PARALYZED|POISONED|ASLEEP|FROZEN|BADLY POISONED)\b', ' '.join(b['t'] for b in top).upper())
+        if st:
+            out['foe_status'] = {'BURNED': 'brn', 'PARALYZED': 'par', 'POISONED': 'psn', 'BADLY POISONED': 'psn', 'ASLEEP': 'slp', 'FROZEN': 'frz'}[st.group(1)]
         lv = next((b for b in w if re.fullmatch(r'lv\.?\s*\d+', b['t'].lower()) and b['x0'] < 700), None)
         if lv:
             out['level'] = int(re.sub(r'\D', '', lv['t']))
             nm = next((b for b in w if b['x1'] < lv['x0'] + 5 and abs(b['cy'] - lv['cy']) < 30 and b['x0'] < 400), None)
             if nm:
-                mon = dx.species(re.sub(r'[^A-Za-z\'.: -]', '', nm['t']), dx.rentals)
+                mon = dx.species(re.sub(r"[^A-Za-z'.: -]", '', nm['t']), dx.rentals)
                 out['me'] = mon['id'] if mon else None
         hp = next((b for b in w if re.fullmatch(r'\d+/\d+', b['t']) and b['x0'] < 700), None)
         if hp:
@@ -184,9 +250,12 @@ class Reader:
             pps = sorted([b for b in w if b['x0'] > 1650 and re.fullmatch(r'\d+/\d+', b['t'])], key=lambda b: b['cy'])
             for p in pps:
                 mv = [b for b in w if 1340 < b['x0'] < 1650 and abs(b['cy'] - p['cy']) < 32 and b['t'].lower() != 'move info']
-                name = dx.move(mv[0]['t']) if mv else None
+                raw = mv[0]['t'] if mv else ''
+                name = dx.move(raw) if mv else None
                 cur, mx = (int(v) for v in p['t'].split('/'))
-                out['moves'].append(dict(name=name, pp=cur, max=mx))
+                if raw.lower().startswith('max ') or name is None and raw.lower().startswith('max'):
+                    out['max_moves'] = True
+                out['moves'].append(dict(name=name, shown=raw, pp=cur, max=mx))
         return out
 
 
@@ -223,13 +292,26 @@ class State:
 
     def reset(self):
         self.d = dict(updated=0, screen='other', seq=0, pick=dict(players=[], picks={}, offer=[], decider=None),
-                      route=dict(labels=[], hearts=None, history=[]), battle=None, bosses=[])
+                      route=dict(labels=[], hearts=None, history=[]), battle=None, bosses=[], fight=self.new_fight())
+        self._menu = False
+        self._lastmsg = None
+        self._fresh = True
+
+    @staticmethod
+    def new_fight():
+        return dict(turn=0, log=[], foe_status=None, foe_hp=None, shockwave=False, weak=False, pressure=False,
+                    dynamax=dict(can=None, energy=None, active=[]), faints=0, revives=0)
 
     def feed(self, r):
         with self.lock:
             d, now = self.d, time.time()
             sc = r['screen']
             d['screen'], d['updated'] = sc, now
+            if sc in ('lobby', 'boss_pick') or (sc == 'route' and r['choosing']) or (sc == 'pick' and r['decider']):
+                self._fresh = True  # the next fight is a new one
+            elif sc == 'battle' and self._fresh and r.get('foe'):
+                d['fight'] = self.new_fight()
+                self._menu, self._lastmsg, self._fresh = False, None, False
             if sc in ('lobby', 'boss_pick'):
                 if sc == 'boss_pick':
                     d['bosses'] = r['bosses']
@@ -260,6 +342,46 @@ class State:
             elif sc == 'battle':
                 d['battle'] = dict(r, t=now)
                 d['seq'] += 1
+                self.fight(d['fight'], r, now)
+
+    def fight(self, f, r, now):
+        # a new turn starts each time the command menu comes back
+        if r['cmd_menu'] and not self._menu:
+            f['turn'] += 1
+        self._menu = r['cmd_menu'] or (self._menu and not r['msg'] and not r['move_menu'])
+        if r['foe_status'] != f['foe_status']:
+            f['foe_status'] = r['foe_status']
+        if r.get('foe_hp') is not None and not r['msg']:
+            f['foe_hp'] = r['foe_hp']
+        if r['max_moves']:
+            f['dynamax']['me_active'] = True
+        elif r['move_menu']:
+            f['dynamax']['me_active'] = False
+        msg = r['msg']
+        if msg and msg != self._lastmsg and len(msg) > 8:
+            self._lastmsg = msg
+            for e in r['events']:
+                e = dict(e, turn=f['turn'])
+                f['log'].append(e)
+                k = e['kind']
+                if k == 'shockwave':
+                    f['shockwave'] = True
+                elif k == 'weak':
+                    f['weak'] = True
+                elif k == 'pressure':
+                    f['pressure'] = True
+                elif k == 'canmax':
+                    f['dynamax']['can'] = e.get('who')
+                elif k == 'energy':
+                    f['dynamax']['energy'] = e.get('who')
+                elif k == 'fainted':
+                    f['faints'] += 1
+                elif k == 'revived':
+                    f['revives'] += 1
+                elif k == 'used' and e.get('move', '').lower().startswith('max ') and e.get('who'):
+                    if e['who'] not in f['dynamax']['active']:
+                        f['dynamax']['active'].append(e['who'])
+            f['log'] = f['log'][-200:]
 
     def snapshot(self):
         with self.lock:
@@ -312,6 +434,9 @@ def main():
             r = reader.parse(cv2.imread(f))
             state.feed(r)
             print(os.path.basename(f), json.dumps(r, ensure_ascii=False)[:260])
+        if os.environ.get('BRIDGE_OCR_CACHE') and Reader._cache is not None:
+            import pickle
+            pickle.dump(Reader._cache, open(os.environ['BRIDGE_OCR_CACHE'], 'wb'))
         print(json.dumps(state.snapshot(), indent=1, ensure_ascii=False))
         return
     threading.Thread(target=serve, args=(state, a.host, a.port), daemon=True).start()

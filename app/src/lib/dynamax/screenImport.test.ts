@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Advisor } from './advisor';
 import { Run } from './run.svelte';
-import { importBattle, importPick, importRoute, type ScreenState } from './screenImport';
+import { importBattle, importFight, importPick, importRoute, type ScreenState } from './screenImport';
 import type { DexData } from './types';
 
 const d = JSON.parse(readFileSync(new URL('../../../../data/dynamax_adventures.json', import.meta.url), 'utf8')) as DexData;
@@ -39,5 +39,22 @@ describe('import from screen', () => {
     expect(r.foe).toBe(id('Quagsire'));
     expect(r.me.pp).toEqual([19, 10, 20, 8]);
     expect(r.me.hp).toBe('green');
+  });
+  it('follows the fight log: turn, foe status, Dynamax energy and a shockwave', () => {
+    const r = fresh();
+    r.members[0].mon = id('Vikavolt');
+    const s = empty();
+    s.pick.players = ['Ridley', 'Poppy', 'Martin', 'Freya'];
+    s.fight = { turn: 3, foe_status: 'brn', foe_hp: 0.8, shockwave: true, weak: false, pressure: true, log: [],
+      dynamax: { can: 'Martin', energy: null, active: [] } };
+    importFight(r, s);
+    expect(r.turn).toBe(3);
+    expect(r.foeStatus).toBe('brn');
+    expect(r.dmx.holder).toBe(2);
+    expect(r.dmx.active).toBe(false);
+    expect(r.abilitiesOff).toBe(true);
+    s.fight.dynamax = { can: null, energy: 'Ridley', active: ['Ridley'], me_active: true };
+    importFight(r, s);
+    expect(r.dmx).toMatchObject({ holder: 0, active: true });
   });
 });
