@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Advisor } from './advisor';
 import { Run } from './run.svelte';
-import { importBattle, importFight, importPick, importRoute, type ScreenState } from './screenImport';
+import { importBattle, importFight, importMap, importPick, importRoute, type ScreenState } from './screenImport';
 import type { DexData } from './types';
 
 const d = JSON.parse(readFileSync(new URL('../../../../data/dynamax_adventures.json', import.meta.url), 'utf8')) as DexData;
@@ -56,5 +56,19 @@ describe('import from screen', () => {
     s.fight.dynamax = { can: null, energy: 'Ridley', active: ['Ridley'], me_active: true };
     importFight(r, s);
     expect(r.dmx).toMatchObject({ holder: 0, active: true });
+  });
+  it('builds the lair from the map scroll: rows of types and the encounters between them', () => {
+    const r = fresh();
+    const s = empty();
+    const row = (types: string[], y: number) => types.map((type, i) => ({ type, x: 300 + i * 450, y, hits: 9 }));
+    s.map = { rows: [row(['WATER', 'GHOST'], 380), row(['GROUND', 'DARK', 'FIRE', 'GHOST'], -200), row(['STEEL', 'GROUND', 'GHOST', 'WATER'], -1000), row(['GHOST'], -2300)],
+      events: [{ kind: 'scientist', x: 750, y: -600, hits: 50, after_row: 1 }] };
+    importMap(r, s);
+    expect(r.route[0].options.map((o) => o.type)).toEqual(['water', 'ghost']);
+    expect(r.route[1].options.map((o) => o.type)).toEqual(['ground', 'dark', 'fire', 'ghost']);
+    expect(r.route[2].options.map((o) => o.type)).toEqual(['steel', 'ground', 'ghost', 'water']);
+    expect(r.route[3].options.map((o) => o.type)).toEqual(['ghost']);
+    // the scientist at x 750 sits on the line from the nearest lower path (dark, x 750) to the nearest upper path (ground, x 750)
+    expect(r.route[1].options[1].linkEvents).toEqual({ 1: 'scientist' });
   });
 });

@@ -17,6 +17,7 @@ import argparse, base64, difflib, glob, json, os, re, sys, threading, time, unic
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, '..', '..', 'data', 'dynamax_adventures.json')
@@ -383,9 +384,14 @@ class State:
                         f['dynamax']['active'].append(e['who'])
             f['log'] = f['log'][-200:]
 
+    extra = None
+
     def snapshot(self):
         with self.lock:
-            return json.loads(json.dumps(self.d))
+            d = json.loads(json.dumps(self.d))
+        if self.extra:
+            d['map'] = self.extra()
+        return d
 
 
 def serve(state, host, port):
@@ -439,24 +445,61 @@ def main():
             pickle.dump(Reader._cache, open(os.environ['BRIDGE_OCR_CACHE'], 'wb'))
         print(json.dumps(state.snapshot(), indent=1, ensure_ascii=False))
         return
+    from maptrack import MapTracker
+    tracker = MapTracker()
+    state.extra = tracker.snapshot
     threading.Thread(target=serve, args=(state, a.host, a.port), daemon=True).start()
     print(f'Reading {a.source} from OBS; state at http://{a.host}:{a.port}/state  (Ctrl+C to stop)')
-    obs, last = None, None
+    slot = {'job': None}
+    cv = threading.Condition()
+
+    def worker():
+        """Reads the text on screen (about 0.3 s a frame) while the capture loop keeps up with the map scrolling."""
+        last = None
+        while True:
+            with cv:
+                while slot['job'] is None:
+                    cv.wait()
+                img, oy, epoch = slot['job']
+                slot['job'] = None
+            try:
+                r = reader.parse(img)
+                state.feed(r)
+                if r['screen'] == 'route' and r['labels']:
+                    tracker.add_labels(r['labels'], oy, epoch)
+                if r['screen'] in ('lobby', 'boss_pick'):
+                    tracker.reset()
+                if r['screen'] != last:
+                    print(time.strftime('%H:%M:%S'), r['screen'])
+                    last = r['screen']
+            except Exception as e:
+                print('read error:', e)
+    threading.Thread(target=worker, daemon=True).start()
+    obs, n = None, 0
     while True:
         try:
             obs = obs or Obs(a.obs, a.source)
-            r = reader.parse(obs.frame())
-            state.feed(r)
-            if r['screen'] != last:
-                print(time.strftime('%H:%M:%S'), r['screen'])
-                last = r['screen']
+            img = obs.frame()
+            n += 1
+            on_map = Reader.hearts(img) >= 3
+            if on_map:
+                oy, epoch = tracker.track(img)
+                if n % 2 == 0:
+                    tracker.add_events(img, oy, epoch)
+            else:
+                tracker.lost()
+                oy, epoch = 0.0, -1
+            with cv:
+                if slot['job'] is None and (n % (4 if on_map else 1) == 0):
+                    slot['job'] = (img, oy, epoch)
+                    cv.notify()
+            time.sleep(0.02 if on_map else a.interval)
         except KeyboardInterrupt:
             return
         except Exception as e:  # OBS closed or restarted: keep trying
             print('waiting for OBS:', e)
             obs = None
             time.sleep(3)
-        time.sleep(a.interval)
 
 
 if __name__ == '__main__':

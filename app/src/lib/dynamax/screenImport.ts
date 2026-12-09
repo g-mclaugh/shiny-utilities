@@ -9,6 +9,10 @@ export interface ScreenState {
   route: { labels: { type: string; x: number; y: number }[]; hearts: number | null; history: { types: string[]; t: number }[]; reaction?: string };
   battle: { foe: string | null; me: string | null; level: number | null; hp: number | null; hpmax: number | null; moves: { name: string | null; pp: number; max: number }[]; t: number } | null;
   bosses: string[];
+  map?: {
+    rows: { type: string; x: number; y: number; hits: number }[][];
+    events: { kind: 'berries' | 'scientist' | 'backpacker'; x: number; y: number; hits: number; after_row: number }[];
+  };
   fight?: {
     turn: number; foe_status: 'brn' | 'par' | 'psn' | 'slp' | 'frz' | null; foe_hp: number | null; shockwave: boolean; weak: boolean; pressure: boolean;
     dynamax: { can: string | null; energy: string | null; active: string[]; me_active?: boolean };
@@ -100,5 +104,31 @@ export function importFight(run: Run, s: ScreenState): string[] {
     did.push(mine ? 'you are Dynamaxed' : `${s.pick.players[holder] ?? 'a teammate'} can Dynamax`);
   }
   if (f.shockwave && !run.abilitiesOff) { run.abilitiesOff = true; run.stages = {}; run.foeStages = {}; did.push('shockwave'); }
+  return did;
+}
+
+/**
+ * Fill in the whole lair from the opening map scroll: the types of every row (2 - 4 - 4 - 1) and the encounters on the lines between rows.
+ * Which path leads to which is not read, so a line's encounter is put on the closest paths by position and any link stays "any".
+ */
+export function importMap(run: Run, s: ScreenState): string[] {
+  const m = s.map, did: string[] = [];
+  if (!m) return did;
+  const rows = m.rows;
+  rows.slice(0, ROW_SIZES.length).forEach((r, f) => {
+    if (r.length !== ROW_SIZES[f]) return;
+    r.forEach((c, k) => run.setOption(f, k, { type: c.type.toLowerCase() }));
+    did.push(`row ${f + 1}: ${r.map((c) => c.type.toLowerCase()).join(', ')}`);
+  });
+  const nearest = (row: { x: number }[], x: number) => row.reduce((b, c, i) => (Math.abs(c.x - x) < Math.abs(row[b].x - x) ? i : b), 0);
+  for (const e of m.events) {
+    const f = e.after_row, lo = rows[f], up = rows[f + 1];
+    if (f < 0 || !lo || !up || lo.length !== ROW_SIZES[f] || up.length !== ROW_SIZES[f + 1]) continue;
+    const k = nearest(lo, e.x), j = nearest(up, e.x);
+    const old = run.route[f]?.options[k]?.linkEvents ?? {};
+    if (old[j] === e.kind) continue;
+    run.setOption(f, k, { linkEvents: { ...old, [j]: e.kind } });
+    did.push(`${e.kind} on ${lo[k].type.toLowerCase()} → ${up[j].type.toLowerCase()}`);
+  }
   return did;
 }
