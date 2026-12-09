@@ -211,6 +211,11 @@ class Reader:
             movs = [m for m in movs if m]
             pps = [b['t'] for b in card if b['x0'] > 1700 and re.fullmatch(r'\d+\s*/\s*\d+', b['t'])]
             mon = dx.species(left[0]['t'], types=types, moves=movs) if left else None
+            if not mon and types and len(movs) >= 2:
+                # the name and the lower moves can be hidden (the text box covers the third card): go by type and the moves that show
+                best = sorted(((len(set(movs) & set(m['moves'])), m) for m in dx.rentals if set(t.upper() for t in m['types']) == set(types)), key=lambda x: -x[0])
+                if best and best[0][0] >= 2 and (len(best) == 1 or best[1][0] < best[0][0]):
+                    mon = best[0][1]
             if mon:
                 out['options'].append(dict(id=mon['id'], name=mon['name'], ability=left[1]['t'] if len(left) > 1 else None, types=types, moves=movs, pp=[p.replace(' ', '') for p in pps]))
         return out
@@ -379,6 +384,7 @@ class State:
                       route=dict(labels=[], hearts=None, history=[]), battle=None, bosses=[], fight=self.new_fight(),
                       fight_no=0, encounter=None, catch=None, lost=False)
         self._prev, self._enc, self._ev, self._btn = 'other', 0, getattr(self, '_ev', 0), [0, 0]
+        self._npicks, self._decider = 0, None
         self._menu = False
         self._lastmsg = None
         self._fresh = True
@@ -429,7 +435,10 @@ class State:
                 p['picks'].update(r['picks'])
                 p['decider'] = r['decider']
                 if r['options']:
-                    p['offer'] = r['options']
+                    # a frame that shows fewer cards (a message box covering one) must not shrink the offer, unless somebody just picked
+                    if len(r['options']) >= len(p['offer']) or len(p['picks']) != self._npicks or r['decider'] != self._decider:
+                        p['offer'] = r['options']
+                    self._npicks, self._decider = len(p['picks']), r['decider']
                 d['seq'] += 1
             elif sc == 'route':
                 rt = d['route']
