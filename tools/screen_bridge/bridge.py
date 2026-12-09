@@ -608,8 +608,31 @@ def main():
     unknown = Unknown(a.unknown)
     mapsave = {'dir': a.map_frames, 'n': 0, 't': 0.0, 't0': 0.0, 'run': None}
     from maptrack import MapTracker
+    import lairmap
     tracker = MapTracker()
-    state.extra = tracker.snapshot
+    stitch = lairmap.Stitcher()
+    lair = {'res': None, 'busy': False}
+
+    def read_lair(run_dir):
+        try:
+            res = lairmap.read(stitch)
+            lair['res'] = res
+            print('lair map:', 'links %s, crossroads %d, encounters %d' % (res['links'], len(res['cross']), len(res['events'])) if res.get('ok') else 'not read (%s)' % res.get('why'))
+            if run_dir:
+                pic = stitch.picture()
+                if pic is not None:
+                    cv2.imwrite(os.path.join(run_dir, 'lair_map.jpg'), pic, [cv2.IMWRITE_JPEG_QUALITY, 80])
+                json.dump(res, open(os.path.join(run_dir, 'lair.json'), 'w'), default=int)
+        except Exception as e:
+            print('lair read error:', e)
+        lair['busy'] = False
+
+    def snap():
+        d = tracker.snapshot()
+        if lair['res'] and lair['res'].get('ok'):
+            d['lair'] = {k: lair['res'][k] for k in ('links', 'cross', 'events')}
+        return d
+    state.extra = snap
     threading.Thread(target=serve, args=(state, a.host, a.port), daemon=True).start()
     print(f'Reading {a.source} from OBS; state at http://{a.host}:{a.port}/state  (Ctrl+C to stop)')
     slot = {'job': None}
@@ -655,18 +678,25 @@ def main():
                     mapsave['run'] = os.path.join(mapsave['dir'], time.strftime('run_%H%M%S'))
                     os.makedirs(mapsave['run'], exist_ok=True)
                     mapsave['n'], mapsave['t0'] = 0, now
+                    stitch.reset(); lair['res'] = None
                 # the opening scroll goes by in a couple of seconds, so grab it as fast as the capture allows, then slow down
                 gap = 0.0 if now - mapsave['t0'] < 25 else 1.0
                 if mapsave['n'] < 400 and now - mapsave['t'] >= gap:
                     mapsave['t'] = now; mapsave['n'] += 1
                     cv2.imwrite(os.path.join(mapsave['run'], '%03d.jpg' % mapsave['n']), cv2.resize(img, (1280, 720)), [cv2.IMWRITE_JPEG_QUALITY, 75])
             if on_map:
+                if not stitch.done:
+                    stitch.add(img)
                 oy, epoch = tracker.track(img)
                 if n % 2 == 0:
                     tracker.add_events(img, oy, epoch)
             else:
                 tracker.lost()
+                stitch.leave()
                 oy, epoch = 0.0, -1
+            if stitch.done and lair['res'] is None and not lair['busy']:
+                lair['busy'] = True
+                threading.Thread(target=read_lair, args=(mapsave['run'],), daemon=True).start()
             with cv:
                 if slot['job'] is None and (n % (4 if on_map else 1) == 0):
                     slot['job'] = (img, oy, epoch)

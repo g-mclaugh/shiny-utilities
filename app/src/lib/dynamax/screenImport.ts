@@ -1,4 +1,4 @@
-import { ROW_SIZES, type HpState } from './types';
+import { ROW_SIZES, type HpState, type RouteEvent } from './types';
 import type { Run } from './run.svelte';
 
 /** What tools/screen_bridge/bridge.py serves at /state: the latest things it read off the Switch screen. */
@@ -17,6 +17,12 @@ export interface ScreenState {
   map?: {
     rows: { type: string; x: number; y: number; hits: number }[][];
     events: { kind: 'berries' | 'scientist' | 'backpacker'; x: number; y: number; hits: number; after_row: number }[];
+  };
+  /** read off the stitched opening scroll: which path leads to which, the crossroads and the encounters on the lines (f = row of the fight, k = path, j = path of the next row; j null = the line into its crossroads) */
+  lair?: {
+    links: number[][][];
+    cross: { x: number; y: number; sources: [number, number][] }[];
+    events: { kind: 'berries' | 'scientist' | 'backpacker'; f: number; k: number; j: number | null }[];
   };
   fight?: {
     turn: number; foe_status: 'brn' | 'par' | 'psn' | 'slp' | 'frz' | null; foe_hp: number | null; shockwave: boolean; weak: boolean; pressure: boolean;
@@ -131,7 +137,7 @@ export function importMap(run: Run, s: ScreenState): string[] {
     did.push(`row ${f + 1}: ${r.map((c) => c.type.toLowerCase()).join(', ')}`);
   });
   const nearest = (row: { x: number }[], x: number) => row.reduce((b, c, i) => (Math.abs(c.x - x) < Math.abs(row[b].x - x) ? i : b), 0);
-  for (const e of m.events) {
+  for (const e of s.lair ? [] : m.events) {
     const f = e.after_row, lo = rows[f], up = rows[f + 1];
     if (f < 0 || !lo || !up || lo.length !== ROW_SIZES[f] || up.length !== ROW_SIZES[f + 1]) continue;
     const k = nearest(lo, e.x), j = nearest(up, e.x);
@@ -139,6 +145,33 @@ export function importMap(run: Run, s: ScreenState): string[] {
     if (old[j] === e.kind) continue;
     run.setOption(f, k, { linkEvents: { ...old, [j]: e.kind } });
     did.push(`${e.kind} on ${lo[k].type.toLowerCase()} → ${up[j].type.toLowerCase()}`);
+  }
+  return did;
+}
+
+/**
+ * Fill in which path leads to which, the crossroads and the encounters on every line, as read from the whole map picture.
+ * Only done when the shape fits the lair (2 - 4 - 4 fights, then the boss).
+ */
+export function importLair(run: Run, s: ScreenState): string[] {
+  const L = s.lair;
+  if (!L || L.links.length !== ROW_SIZES.length - 1 || L.links.some((r, f) => r.length !== ROW_SIZES[f])) return [];
+  const did: string[] = [];
+  L.links.forEach((r, f) => r.forEach((l, k) => {
+    if (f < ROW_SIZES.length - 2) run.setOption(f, k, { links: l.slice(), linksGuess: false });
+  }));
+  did.push(`paths: ${L.links.slice(0, -1).map((r) => r.map((l) => l.map((j) => 'ABCD'[j]).join('')).join(' / ')).join(' | ')}`);
+  for (const c of L.cross) for (const [f, k] of c.sources) run.setOption(f, k, { cross: true });
+  if (L.cross.length) did.push(`${L.cross.length} crossroads`);
+  const lin: Record<string, Record<number, RouteEvent>> = {};
+  for (const e of L.events) {
+    if (e.j === null) { run.setOption(e.f, e.k, { post: e.kind }); did.push(`${e.kind} before the crossroads`); continue; }
+    (lin[`${e.f},${e.k}`] ??= {})[e.j] = e.kind;
+    did.push(`${e.kind} on ${e.f + 1}${'ABCD'[e.k]} → ${e.f === ROW_SIZES.length - 2 ? 'boss' : `${e.f + 2}${'ABCD'[e.j]}`}`);
+  }
+  for (const [key, ev] of Object.entries(lin)) {
+    const [f, k] = key.split(',').map(Number);
+    run.setOption(f, k, { linkEvents: { ...(run.route[f]?.options[k]?.linkEvents ?? {}), ...ev } });
   }
   return did;
 }

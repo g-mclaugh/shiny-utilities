@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Advisor } from './advisor';
 import { Run } from './run.svelte';
-import { importBattle, importCatch, importEncounter, importFaints, importFight, importLost, importMap, importMeter, importPick, importRoute, newMemo, splitWho, type ScreenState } from './screenImport';
+import { importBattle, importCatch, importEncounter, importFaints, importFight, importLost, importLair, importMap, importMeter, importPick, importRoute, newMemo, splitWho, type ScreenState } from './screenImport';
 import type { DexData } from './types';
 
 const d = JSON.parse(readFileSync(new URL('../../../../data/dynamax_adventures.json', import.meta.url), 'utf8')) as DexData;
@@ -70,6 +70,26 @@ describe('import from screen', () => {
     expect(r.route[3].options.map((o) => o.type)).toEqual(['ghost']);
     // the scientist at x 750 sits on the line from the nearest lower path (dark, x 750) to the nearest upper path (ground, x 750)
     expect(r.route[1].options[1].linkEvents).toEqual({ 1: 'scientist' });
+  });
+
+  it("fills the links, crossroads and encounters read from the whole map (Garrett's drawn lair)", () => {
+    const r = fresh();
+    const s = empty();
+    s.lair = {
+      links: [[[0, 1, 2], [2, 3]], [[0, 1], [0, 1], [0, 1], [1, 2, 3]], [[0], [0], [0], [0]]],
+      cross: [{ x: 230, y: 644, sources: [[1, 0], [1, 1], [1, 2]] }],
+      events: [{ kind: 'berries', f: 0, k: 0, j: 1 }, { kind: 'backpacker', f: 0, k: 0, j: 2 }, { kind: 'scientist', f: 1, k: 0, j: null }, { kind: 'berries', f: 2, k: 2, j: 0 }],
+    };
+    importLair(r, s);
+    expect(r.route[0].options[1].links).toEqual([2, 3]);
+    expect(r.route[1].options[3].links).toEqual([1, 2, 3]);
+    expect(r.route[0].options[0].linksGuess).toBe(false);
+    expect(r.route[0].options[0].linkEvents).toEqual({ 1: 'berries', 2: 'backpacker' });
+    expect(r.route[1].options.map((o) => !!o.cross)).toEqual([true, true, true, false]);
+    expect(r.route[1].options[0].post).toBe('scientist');
+    expect(r.route[2].options[2].linkEvents).toEqual({ 0: 'berries' });
+    // a map of another shape is ignored
+    const r2 = fresh(); s.lair.links = [[[0]]]; expect(importLair(r2, s)).toEqual([]);
   });
 
   const ev = (n: number, kind: string, extra: object = {}) => ({ n, kind, turn: 1, ...extra });

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { fetchScreen, importPick, importRoute, importBattle, importFight, importMap, importFaints, importEncounter, importCatch, importMeter, importLost, ensureDefeated, newMemo, type ScreenState } from './screenImport';
+  import { fetchScreen, importPick, importRoute, importBattle, importFight, importMap, importLair, importFaints, importEncounter, importCatch, importMeter, importLost, ensureDefeated, newMemo, type ScreenState } from './screenImport';
   import type { Run } from './run.svelte';
   /**
    * Follows the screen bridge on your PC: while it is on, the page asks every couple of seconds what the Switch screen shows
@@ -23,6 +23,7 @@
       if (run.battle === 1 && !run.fightDone) { run.tab = 'start'; did.push(...importPick(run, s)); }
     }
     if (s.map?.rows.length && fresh('map', s.map)) did.push(...importMap(run, s));
+    if (s.lair && fresh('lair', s.lair)) did.push(...importLair(run, s));
     // the map or an encounter on screen means the last fight was won: record that first, so the path advice looks at the right fork
     if (s.screen === 'route' && s.route.history.length) did.push(...ensureDefeated(run, s));
     if ((s.route.history.length || s.route.hearts) && fresh('route', [s.route.history, s.route.hearts])) did.push(...importRoute(run, s));
