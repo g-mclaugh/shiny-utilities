@@ -26,6 +26,7 @@ class MapTracker:
         self.labels = []   # (epoch, type, x, world_y)
         self.events = []   # (epoch, kind, x, world_y)
         self.frames = 0
+        self.groups = []   # (frame number, [(x, type), ...] left to right): the labels of one row as seen in one frame
 
     @staticmethod
     def _gray(img):
@@ -56,6 +57,43 @@ class MapTracker:
             self.epoch += 1
             self.oy = 0.0
 
+    def add_group_labels(self, labels):
+        """Remember which labels showed together on one row in this frame. Needs no scroll tracking, so a fast scroll that breaks
+        the tracker still gives the rows: a row is the labels sharing a height (within 90 px), and rows are ordered by when they first appear."""
+        self.frames += 1
+        ls = sorted(labels, key=lambda l: l['y'])
+        cur = []
+        for l in ls:
+            if cur and l['y'] - cur[-1]['y'] > 90:
+                self.groups.append((self.frames, sorted((c['x'], c['type']) for c in cur))); cur = []
+            cur.append(l)
+        if cur:
+            self.groups.append((self.frames, sorted((c['x'], c['type']) for c in cur)))
+
+    def rows_by_groups(self, sizes=ROW_SIZES, tol=70):
+        """The rows of the lair, bottom to top, from the row-groups seen so far: a row counts once seen complete (2 - 4 - 4 - 1) and the
+        rows come in the order they first showed up in the opening scroll (the start is at the bottom, the boss at the top)."""
+        def same(a, b):
+            return abs(a[0] - b[0]) <= tol and a[1] == b[1]
+        def inside(small, big):
+            return all(any(same(x, y) for y in big) for x in small)
+        full = [(f, g) for f, g in self.groups if len(g) in sizes]
+        rows = []
+        for f, g in full:
+            for r in rows:
+                if inside(g, r['g']) and inside(r['g'], g):
+                    r['n'] += 1; break
+            else:
+                rows.append(dict(f=f, g=g, n=1))
+        # a one-off misread (a wrong type) shows once; a real row shows in several frames
+        rows = [r for r in rows if r['n'] >= 2 or len(r['g']) == 1]
+        out = []
+        for size in sizes:
+            cand = sorted([r for r in rows if len(r['g']) == size and r not in [o for o in out]], key=lambda r: r['f'])
+            out.append(cand[0] if cand else None)
+        # rows of the same size keep first-seen order; row 2 is seen before row 3 on the way up
+        return [[dict(type=t, x=int(x), y=0, hits=r['n']) for x, t in r['g']] if r else [] for r in out]
+
     def add_labels(self, labels, oy=None, epoch=None):
         oy = self.oy if oy is None else oy
         epoch = self.epoch if epoch is None else epoch
@@ -84,6 +122,16 @@ class MapTracker:
         return out
 
     def snapshot(self, min_hits=3):
+        snap = self._snapshot(min_hits)
+        rows = self.rows_by_groups()
+        if all(len(r) == n for r, n in zip(rows, ROW_SIZES)):
+            have = [[c['type'] for c in r] for r in snap['rows']]
+            if have != [[c['type'] for c in r] for r in rows]:
+                snap['rows'] = rows  # the scroll tracker lost its place; the row groups did not
+                snap['events'] = [e for e in snap['events'] if False]  # event heights belong to the tracker's rows: not usable then
+        return snap
+
+    def _snapshot(self, min_hits=3):
         """The map read so far: rows of types left to right (bottom row = the first fork, the boss last) and the encounters between them."""
         by_ep = {}
         for e, t, x, y in self.labels:

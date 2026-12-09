@@ -32,6 +32,15 @@ ITEM_NAMES = ['Leftovers', 'Shell Bell', 'Sitrus Berry', 'Lum Berry', 'Leppa Ber
               'Choice Scarf', 'Assault Vest', 'Scope Lens', 'Rocky Helmet', 'Air Balloon', 'Black Sludge']
 
 
+def type_of(text):
+    """A type label's name: the icon beside it is sometimes read as a stray letter ('O NORMAL'), so one short junk token in front is ignored."""
+    t = text.upper().strip()
+    if t in TYPES:
+        return t
+    m = re.fullmatch(r'\S{1,2}\s+([A-Z]+)', t)
+    return m.group(1) if m and m.group(1) in TYPES else None
+
+
 def norm(s):
     s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
     return re.sub(r'[^a-z0-9]', '', s)
@@ -165,7 +174,7 @@ class Reader:
             return dict(screen='boss_pick', bosses=[m['id'] for t in (b['t'] for b in w if 640 < b['x0'] < 1600 and b['y0'] > 560) for m in [self.dex.species(t, self.dex.bosses)] if m])
         if 'invite others' in text:
             return dict(screen='lobby')
-        labels = [b for b in w if b['t'].upper() in TYPES and b['x0'] > 255]
+        labels = [b for b in w if type_of(b['t']) and b['x0'] > 255]
         if labels and self.hearts(img) > 0:  # map panning between votes: no prompt, but hearts and type labels show
             return self.route(w, img, text)
         # your own Pokémon's panel (name, Lv., HP) shows through the attack animations when no menu or foe name does
@@ -243,7 +252,7 @@ class Reader:
         return dict(screen='items', offered=offered, cursor=cursor, hearts=self.hearts(img))
 
     def route(self, w, img, text):
-        labels = [dict(type=b['t'].upper(), x=b['cx'], y=b['cy']) for b in w if b['t'].upper() in TYPES and b['x0'] > 255]
+        labels = [dict(type=type_of(b['t']), x=b['cx'], y=b['cy']) for b in w if type_of(b['t']) and b['x0'] > 255]
         labels.sort(key=lambda l: l['x'])
         out = dict(screen='route', labels=labels, hearts=self.hearts(img), choosing='which path' in text,
                    reaction=next((m.group(1) for m in [re.search(r'strong (\w+)-type reaction', text)] if m), None))
@@ -622,6 +631,7 @@ def main():
                     unknown.save(img, r)
                 if r['screen'] == 'route' and r['labels']:
                     tracker.add_labels(r['labels'], oy, epoch)
+                    tracker.add_group_labels(r['labels'])
                 if r['screen'] in ('lobby', 'boss_pick', 'pick'):
                     if r['screen'] != 'pick':
                         tracker.reset()
