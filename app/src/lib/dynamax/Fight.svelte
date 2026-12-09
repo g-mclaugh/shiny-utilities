@@ -3,6 +3,7 @@
   import MonPicker from './MonPicker.svelte';
   import HpDots from './HpDots.svelte';
   import QuickFoe from './QuickFoe.svelte';
+  import FoeFix from './FoeFix.svelte';
   import StatusPick from './StatusPick.svelte';
   import Sprite from './Sprite.svelte';
   import TypeChip from '#lib/components/TypeChip.svelte';
@@ -22,7 +23,7 @@
   $effect(() => { if (final && run.target && run.foe !== run.target) run.setFoe(run.target); });
   const common = $derived({
     hp: run.me.hp, turn: run.turn, allies: run.allies, humans: run.humans, lowestAllyHp: run.lowestAlly,
-    pp: run.me.pp, hearts: run.hearts, stages: run.stages, foeStages: run.foeStages, boss: final ? null : run.boss,
+    pp: run.me.pp, hearts: run.hearts, fightsLeft: Math.max(0, 3 - run.battle), stages: run.stages, foeStages: run.foeStages, boss: final ? null : run.boss,
     status: run.me.status, foeStatus: run.foeStatus, twice: run.twice, pending: run.pending
   });
   const advice = $derived(me && foe ? adv.adviseBattle({ me, foe, dyn: run.dyn, dynTurn: run.dynTurn, dmaxIn: run.dmaxIn, dmaxUsed: (run.dmx.used ?? []).includes(0) && run.dyn !== 'active', holder: run.name(run.dmx.holder), ...common }) : null);
@@ -87,7 +88,7 @@
       const a = adv.adviseBattle({
         me: withItem(mon, m.item), hp: m.hp, foe, turn: run.turn, dyn: maxNow ? 'active' : 'unavailable', dynTurn: active ? Math.max(1, 3 - run.dmx.left) : 1,
         allies: run.allies, humans: run.humans, lowestAllyHp: run.lowestAlly, pp: adv.memberPP(m), hearts: run.hearts,
-        foeStages: run.foeStages, boss: final ? null : run.boss, status: m.status, foeStatus: run.foeStatus, twice: run.twice
+        foeStages: run.foeStages, boss: final ? null : run.boss, fightsLeft: Math.max(0, 3 - run.battle), status: m.status, foeStatus: run.foeStatus, twice: run.twice
       });
       const pick = a.rows.find((r) => r.pick);
       const nm = pick ? (maxNow ? (pick.cat === 'status' ? 'Max Guard' : pick.maxName ?? pick.move) : pick.move) : null;
@@ -103,6 +104,7 @@
     return tags.find((x) => x.startsWith('don’t start')) ?? tags.find((x) => x.startsWith('save PP')) ?? tags.find((x) => x.startsWith('super') || x.startsWith('resisted') || x.startsWith('immune') || x === 'no effect' || x === 'no PP left') ?? tags.find((x) => x.startsWith('you get Dynamax')) ?? '';
   }
   function take() { run.takeTurn(move, who); }
+  let fixing = $state(false);
   let confirmLose = $state(false);
   function lose() {
     if (!confirmLose) { confirmLose = true; setTimeout(() => (confirmLose = false), 4000); return; }
@@ -115,12 +117,13 @@
 <section class="dm-card fight">
   {#if !final && !foe}
     <h3>Fight {run.battle}: who is it?</h3>
-    <QuickFoe advisor={adv} type={run.next.type ?? null} onpick={(id) => run.setFoe(id)} />
+    <QuickFoe advisor={adv} type={run.next.type ?? null} onpick={(id) => run.correctFoe(id)} />
   {:else if foe}
     <div class="dm-row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start">
       <MonBadge mon={foe} size={40} sub={final ? 'Final boss' : foeStageText ? `Foe: ${foeStageText}` : ''} />
-      {#if !final}<button type="button" class="dm-btn sm" onclick={() => run.setFoe(null)}>Change</button>{/if}
+      <button type="button" class="dm-btn sm fixb" class:on={fixing} aria-expanded={fixing} onclick={() => (fixing = !fixing)}>✎ Wrong foe?</button>
     </div>
+    {#if fixing}<FoeFix {run} onclose={() => (fixing = false)} />{/if}
     <div class="dm-row" style="gap:6px;margin-top:6px">
       <StatusPick value={run.foeStatus} onchange={(s) => run.setFoeStatus(s)} label={`${foe.name} status`} />
       <button type="button" class="dm-btn sm" class:on={run.twice} aria-pressed={run.twice} onclick={() => run.setTwice(!run.twice)}>{run.twice ? '✓ Acting twice' : 'Acting twice?'}</button>
@@ -236,6 +239,7 @@
 </section>
 
 <style>
+  .fixb { border-color: #f59e0b; min-height: 40px; }
   .head { margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid #2f7d4f; background: #12301f; }
   .head.max { border-color: #b4549b; background: #3a1533; }
   .head b { font-size: 20px; display: block; }

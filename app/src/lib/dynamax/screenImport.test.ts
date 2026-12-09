@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Advisor } from './advisor';
 import { Run } from './run.svelte';
-import { importBattle, importCatch, importEncounter, importFaints, importFight, importLost, importLair, importMap, spotPick, importMeter, importPick, importRoute, newMemo, splitWho, type ScreenState } from './screenImport';
+import { ensureDefeated, importBattle, importCatch, importEncounter, importFaints, importFight, importLost, importLair, importMap, spotPick, importMeter, importPick, importRoute, newMemo, splitWho, type ScreenState } from './screenImport';
 import type { DexData } from './types';
 
 const d = JSON.parse(readFileSync(new URL('../../../../data/dynamax_adventures.json', import.meta.url), 'utf8')) as DexData;
@@ -201,4 +201,85 @@ describe('import from screen', () => {
     expect(r.lost).toBe(true);
     expect(r.tab).toBe('after');
   });
+
+describe('Garrett playtest notes (2026-12-09)', () => {
+  const names = ['Ridley', 'Poppy', 'Martin', 'Freya'];
+  const fightState = (turn: number, log: NonNullable<ScreenState['fight']>['log']): ScreenState => {
+    const s = empty();
+    s.pick.players = names;
+    s.fight = { turn, foe_status: null, foe_hp: 0.8, shockwave: false, weak: false, pressure: false, log, dynamax: { can: null, energy: null, active: log.filter((e) => e.kind === 'used').map((e) => e.who!) } };
+    return s;
+  };
+  it('a real teammate Dynamaxes for three turns; the energy stays with them until it ends', () => {
+    const r = fresh();
+    r.members[0].mon = id('Vikavolt');
+    r.setPeople(3);
+    const used = { kind: 'used', who: 'Poppy', mon: 'Sneasel', move: 'Max Knuckle', turn: 2, n: 5 };
+    importFight(r, fightState(2, [used]));
+    expect(r.dmx).toMatchObject({ holder: 1, active: true, meter: 3, left: 3 });
+    importFight(r, fightState(3, [used]));
+    expect(r.dmx).toMatchObject({ holder: 1, active: true, left: 2 });
+    importFight(r, fightState(4, [used]));
+    expect(r.dmx).toMatchObject({ holder: 1, active: true, left: 1 });
+    importFight(r, fightState(5, [used]));
+    expect(r.dmx).toMatchObject({ active: false, meter: 0 });
+    expect(r.dmx.holder).not.toBe(1);
+  });
+  it('winning ends a teammate\'s Dynamax and passes the energy', () => {
+    const r = fresh();
+    r.members[0].mon = id('Vikavolt'); r.foe = id('Quagsire'); r.setPeople(3);
+    r.dmx = { holder: 1, meter: 3, active: true, left: 2, used: [1] };
+    r.defeated();
+    expect(r.dmx).toMatchObject({ active: false, meter: 0, used: [] });
+    expect(r.dmx.holder).toBe(2);
+  });
+  it('a battle frame a moment ago, or a map with no path prompt, does not end the fight', () => {
+    const r = fresh();
+    r.members[0].mon = id('Vikavolt'); r.foe = id('Quagsire'); r.battle = 2;
+    const s = empty();
+    s.screen = 'route'; s.fight_no = 2; s.route = { labels: [], hearts: 4, history: [{ types: ['WATER'], t: 1 }] };
+    s.battle = { foe: id('Quagsire'), me: null, level: 50, hp: 50, hpmax: 100, moves: [], t: 100 };
+    s.updated = 101;
+    expect(ensureDefeated(r, s)).toEqual([]);
+    s.updated = 110; s.route.choosing = false;
+    expect(ensureDefeated(r, s)).toEqual([]);
+    s.route.choosing = true;
+    expect(ensureDefeated(r, s).length).toBe(1);
+    expect(r.fightDone).toBe(true);
+  });
+  it('Premier Balls follow every fight; only a fourth fight means the boss is down, and the shiny check lists it', () => {
+    const r = fresh();
+    r.members[0].mon = id('Vikavolt'); r.foe = id('Quagsire'); r.battle = 3; r.battled = [id('Sneasel')];
+    const s = empty();
+    s.screen = 'catch'; s.updated = 200; s.fight_no = 3;
+    s.catch = { id: 1, text: 'premier balls', who: null, balls: 10 };
+    importCatch(r, s, newMemo());
+    expect(r.battle).toBe(3); // a regular fight 3 ending is not the boss
+    s.fight_no = 4; s.catch = { ...s.catch, id: 2 };
+    importCatch(r, s, newMemo());
+    expect(r.battle).toBe(4);
+    expect(r.fightDone).toBe(true);
+    expect(r.fought()).toContain(r.target);
+    expect(r.fought()).toContain(id('Quagsire'));
+  });
+  it('a foe fixed by hand is not overwritten by the screen', () => {
+    const r = fresh();
+    r.members[0].mon = id('Vikavolt');
+    r.battle = 3;
+    r.correctFoe(id('Dugtrio'));
+    const s = empty();
+    s.battle = { foe: id('Quagsire'), me: id('Vikavolt'), level: 60, hp: 100, hpmax: 100, moves: [], t: 1 };
+    importBattle(r, s);
+    expect(r.foe).toBe(id('Dugtrio'));
+    r.nextBattle();
+    expect(r.foeLocked).toBe(0);
+  });
+  it('each player has their own Backpacker offer', () => {
+    const r = fresh();
+    r.offers = { 0: ['Life Orb'], 2: ['Leftovers', 'Lum Berry'] };
+    expect(r.offers[1]).toBeUndefined();
+    r.defeated();
+    expect(r.offers).toEqual({});
+  });
+});
 });

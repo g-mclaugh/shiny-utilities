@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { fetchScreen, importPick, importRoute, importBattle, importFight, importMap, importLair, importFaints, importEncounter, importCatch, importMeter, importLost, ensureDefeated, newMemo, type ScreenState } from './screenImport';
+  import { fetchScreen, importPick, importRoute, importBattle, importFight, importMap, importLair, importFaints, importEncounter, importCatch, importMeter, importLost, importEnd, ensureDefeated, newMemo, type ScreenState } from './screenImport';
   import type { Run } from './run.svelte';
   /**
    * Follows the screen bridge on your PC: while it is on, the page asks every couple of seconds what the Switch screen shows
@@ -31,7 +31,7 @@
     const stale = !!s.battle && run.fightDone && s.battle.foe === run.lastFoe;
     if (s.battle && !stale && fresh('battle', s.battle)) { run.tab = 'fight'; did.push(...importBattle(run, s)); }
     if (s.fight && !stale && fresh('fight', [s.fight.turn, s.fight.foe_status, s.fight.dynamax, s.fight.shockwave])) did.push(...importFight(run, s));
-    did.push(...importFaints(run, s, memo), ...importMeter(run, s, memo), ...importEncounter(run, s, memo), ...importCatch(run, s, memo), ...importLost(run, s));
+    did.push(...importFaints(run, s, memo), ...importMeter(run, s, memo), ...importEncounter(run, s, memo), ...importCatch(run, s, memo), ...importLost(run, s), ...importEnd(run, s));
     if (did.length) msg = did.slice(0, 3).join(' · ');
   }
 

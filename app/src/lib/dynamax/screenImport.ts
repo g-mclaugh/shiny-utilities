@@ -1,4 +1,4 @@
-import { ROW_SIZES, type HpState, type RouteEvent } from './types';
+import { ROW_SIZES, passEnergy, type HpState, type RouteEvent } from './types';
 import type { Run } from './run.svelte';
 
 /** What tools/screen_bridge/bridge.py serves at /state: the latest things it read off the Switch screen. */
@@ -6,7 +6,7 @@ export interface ScreenState {
   updated: number;
   screen: string;
   pick: { players: string[]; picks: Record<string, string>; offer: { id: string; name: string }[]; decider: string | null };
-  route: { labels: { type: string; x: number; y: number }[]; hearts: number | null; history: { types: string[]; t: number }[]; reaction?: string };
+  route: { labels: { type: string; x: number; y: number }[]; hearts: number | null; history: { types: string[]; t: number }[]; reaction?: string; /** the last map frame showed the "which path" prompt (the vote is on), not just a panning map */ choosing?: boolean; /** when that was (s) */ t?: number };
   battle: { foe: string | null; me: string | null; level: number | null; hp: number | null; hpmax: number | null; moves: { name: string | null; pp: number; max: number }[]; t: number } | null;
   bosses: string[];
   fight_no?: number;
@@ -87,7 +87,8 @@ export function importBattle(run: Run, s: ScreenState): string[] {
   const b = s.battle, a = run.advisor!;
   const did: string[] = [];
   if (!b) return did;
-  if (b.foe && a.mon(b.foe) && run.foe !== b.foe) {
+  // a foe fixed by hand stays fixed for the fight: the screen read it wrong once and would only do so again
+  if (b.foe && a.mon(b.foe) && run.foe !== b.foe && run.foeLocked !== run.battle) {
     // the boss fight can start on screen before the page was told: move to it (and finish a fight 3 it never saw end)
     if (b.foe === run.target && run.battle < 4) run.enterBoss();
     run.setFoe(b.foe); did.push(`foe ${a.mon(b.foe)!.name}`);
@@ -113,12 +114,40 @@ export function importFight(run: Run, s: ScreenState): string[] {
   if (f.turn > 0 && f.turn !== run.turn) { run.turn = f.turn; did.push(`turn ${f.turn}`); }
   if (f.foe_status !== run.foeStatus) { run.foeStatus = f.foe_status; did.push(f.foe_status ? `foe ${f.foe_status}` : 'foe cured'); }
   const d = f.dynamax;
+  const n = run.members.length;
   const used = d.active.map(slot).filter((i) => i >= 0);
-  const holder = slot(d.energy) >= 0 ? slot(d.energy) : slot(d.can);
   const mine = !!d.me_active || d.active.some((n) => slot(n) === 0);
-  if (holder >= 0 && (run.dmx.holder !== holder || run.dmx.active !== mine)) {
-    run.dmx = { holder: mine ? 0 : holder, meter: 3, active: mine, left: mine ? Math.max(run.dmx.left, 1) : 0, used };
-    did.push(mine ? 'you are Dynamaxed' : `${s.pick.players[holder] ?? 'a teammate'} can Dynamax`);
+  // A real player's Dynamax lasts 3 turns from their first Max Move, and the energy stays with them until it ends (or the fight is won)
+  const firstMax = new Map<number, { turn: number; n: number }>();
+  for (const e of f.log) if (e.kind === 'used' && /^max /i.test(e.move ?? '') && e.who) { const k = slot(e.who); if (k > 0 && !firstMax.has(k)) firstMax.set(k, { turn: e.turn, n: e.n ?? 0 }); }
+  const going = [...firstMax].filter(([, v]) => f.turn <= v.turn + 2).sort((x, y) => y[1].turn - x[1].turn)[0];
+  // who the energy is with, from the latest message about it ("X can Dynamax now" = full meter, "energy gathered around X" = still charging)
+  const gate = f.log.filter((e) => e.kind === 'canmax' || e.kind === 'energy').sort((x, y) => (y.n ?? 0) - (x.n ?? 0))[0];
+  const gateSlot = gate ? slot((gate as { who?: string }).who) : -1;
+  if (mine) {
+    if (run.dmx.holder !== 0 || !run.dmx.active) {
+      run.dmx = { holder: 0, meter: 3, active: true, left: Math.max(run.dmx.left, 1), used };
+      did.push('you are Dynamaxed');
+    }
+  } else if (going) {
+    const [k, v] = going, left = Math.max(1, Math.min(3, v.turn + 3 - f.turn));
+    if (!run.dmx.active || run.dmx.holder !== k || run.dmx.left !== left) {
+      run.dmx = { holder: k, meter: 3, active: true, left, used: [...new Set([...used, k])] };
+      did.push(`${s.pick.players[k] ?? 'a teammate'} is Dynamaxed (${left} turn${left === 1 ? '' : 's'} left)`);
+    }
+  } else {
+    const holder = gate ? gateSlot : slot(d.energy) >= 0 ? slot(d.energy) : slot(d.can);
+    const full = gate ? gate.kind === 'canmax' : holder >= 0 && holder === slot(d.can);
+    const over = [...firstMax].filter(([k, v]) => k === run.dmx.holder && f.turn > v.turn + 2 && (gate?.n ?? 0) < v.n)[0];
+    if (over) {
+      // their three turns are over but the screen has not said where the energy went: it passes on, and the meter starts again
+      const to = passEnergy(over[0], n, used);
+      run.dmx = { holder: to, meter: 0, active: false, left: 0, used: [...new Set([...used, over[0]])] };
+      did.push(`${s.pick.players[over[0]] ?? 'a teammate'}'s Dynamax is over`);
+    } else if (holder >= 0 && (run.dmx.holder !== holder || run.dmx.active || (full && run.dmx.meter < 3))) {
+      run.dmx = { holder, meter: full ? 3 : run.dmx.holder === holder && !run.dmx.active ? run.dmx.meter : 1, active: false, left: 0, used };
+      did.push(full ? `${s.pick.players[holder] ?? 'a teammate'} can Dynamax` : `the energy is with ${s.pick.players[holder] ?? 'a teammate'}`);
+    }
   }
   if (f.shockwave && !run.abilitiesOff) { run.abilitiesOff = true; run.stages = {}; run.foeStages = {}; did.push('shockwave'); }
   return did;
@@ -218,6 +247,11 @@ export const slotOf = (s: ScreenState, name?: string | null) => (name ? s.pick.p
 export function ensureDefeated(run: Run, s: ScreenState): string[] {
   if (run.fightDone || run.lost || !run.foe || run.battle > 4) return [];
   if (!s.fight_no || s.fight_no < run.battle) return [];
+  // A battle frame seen a moment ago means the fight is still going: a misread frame (a menu that looks like the map, a word that looks like
+  // the swap prompt) must not jump to the After tab. The fight is only over once the battle has been off screen for a few seconds.
+  if (s.battle && s.battle.t > 0 && s.updated - s.battle.t < 4) return [];
+  // the map counts only while its "which path" prompt is up
+  if (s.screen === 'route' && s.route.choosing === false) return [];
   run.defeated();
   return [`${run.advisor!.mon(run.lastFoe)?.name ?? 'foe'} defeated`];
 }
@@ -269,6 +303,13 @@ export function importEncounter(run: Run, s: ScreenState, memo: Memo): string[] 
 export function importCatch(run: Run, s: ScreenState, memo: Memo): string[] {
   const c = s.catch, did: string[] = [];
   if (!c || s.screen !== 'catch') return did;
+  // Premier Balls come up after EVERY fight (you catch what you beat), so they say nothing about the boss by themselves. But when the bridge has
+  // counted four fights, this one is the boss: record it even if the app was never told the boss fight began.
+  if ((s.fight_no ?? 0) >= 4 && run.target && !(run.battle >= 4 && run.fightDone) && !run.lost && (!s.battle || s.updated - s.battle.t >= 3)) {
+    run.bossBeaten();
+    did.push(`${run.advisor!.mon(run.target)?.name ?? 'boss'} defeated`);
+    return did;
+  }
   did.push(...ensureDefeated(run, s));
   if (c.id === memo.catchId) return did;
   memo.catchId = c.id;
@@ -298,4 +339,11 @@ export function importLost(run: Run, s: ScreenState): string[] {
   if (!s.lost || run.lost || !run.me.mon || run.battle === 1 && !run.foe) return [];
   run.loseRun();
   return ['blown out of the den: run over'];
+}
+
+/** The reward and "sent to a Box" screens only come at the very end: if the run was not lost, the boss was beaten (and is part of the shiny check). */
+export function importEnd(run: Run, s: ScreenState): string[] {
+  if (s.screen !== 'end' || s.lost || run.lost || !run.target || (s.fight_no ?? 0) < 4 || (run.battle >= 4 && run.fightDone)) return [];
+  run.bossBeaten();
+  return [`${run.advisor!.mon(run.target)?.name ?? 'boss'} defeated`];
 }

@@ -136,7 +136,7 @@ class Reader:
         now = time.time()
         if r['screen'] == 'battle':
             self._in_battle = now
-        elif r['screen'] == 'other' and now - self._in_battle < 20 and self.message(w):
+        elif r['screen'] == 'other' and self.message(w) and (now - self._in_battle < 60 or self.battle_box(img)):
             # a fight is on and a battle message fills the screen (attack animations, "It's super effective!"): still the fight
             text = ' | '.join(b['t'] for b in w).lower()
             r = self.battle(w, text, img)
@@ -144,6 +144,18 @@ class Reader:
         elif r['screen'] != 'other':
             self._in_battle = 0.0
         return r
+
+    @staticmethod
+    def battle_box(img):
+        """The battle text bar: a wide dark-grey strip along the bottom. Dialogue bubbles (scientist, save prompt) are white or narrow, so they don't match."""
+        import cv2
+        s = img.shape[1] / 1920.0
+        strip = img[int(885 * s):int(1035 * s), int(140 * s):int(1780 * s)]
+        if strip.size == 0:
+            return False
+        hsv = cv2.cvtColor(strip, cv2.COLOR_BGR2HSV)
+        dark = (hsv[..., 2] < 95) & (hsv[..., 1] < 70)
+        return float(dark.mean()) > 0.8
 
     def _parse_words(self, w, img):
         text = ' | '.join(b['t'] for b in w).lower()
@@ -397,6 +409,8 @@ class State:
         self._menu = False
         self._lastmsg = None
         self._fresh = True
+        self._cand = (None, 0, 0.0)   # (screen, consecutive reads, time) for the screens that only follow a win
+        self._fight_seen = 0.0        # last time a battle frame with a menu or battle text was read
 
     @staticmethod
     def new_fight():
@@ -410,6 +424,22 @@ class State:
             entered = sc != self._prev and sc != 'other'  # first frame of a new screen (a missed read in between does not count)
             if sc != 'other':
                 self._prev = sc
+            # A screen that only follows a win (swap prompt, scientist, Backpacker) must be read twice in a row, and the map without its
+            # "which path" prompt is ignored while a fight is on: one misread frame in a fight must never end it in the app.
+            if sc in ('items', 'scientist', 'catch'):
+                c, n, t = self._cand
+                n = n + 1 if c == sc and now - t < 4 else 1
+                self._cand = (sc, n, now)
+                if n < 2:
+                    d['updated'] = now
+                    return
+            else:
+                self._cand = (None, 0, 0.0)
+            if sc == 'route' and not r.get('choosing') and not r.get('timer') and now - self._fight_seen < 6:
+                d['updated'] = now
+                return
+            if sc == 'battle' and (r.get('cmd_menu') or r.get('move_menu') or r.get('msg')):
+                self._fight_seen = now
             d['screen'], d['updated'] = sc, now
             if sc == 'lost':
                 d['lost'] = True
@@ -460,6 +490,7 @@ class State:
                         rt['history'].append(dict(types=sig, t=now))
                 if r['reaction']:
                     rt['reaction'] = r['reaction']
+                rt['choosing'], rt['t'] = bool(r['choosing'] or r.get('timer')), now
                 d['seq'] += 1
             elif sc == 'battle':
                 d['battle'] = dict(r, t=now)
@@ -532,24 +563,35 @@ class State:
 
 
 class Unknown:
-    """Saves a frame (and what was read on it) whenever a screen the bridge does not recognise shows up, so it can be taught later."""
+    """Saves a frame (and what was read on it) whenever a screen the bridge does not recognise shows up, so it can be taught later.
+    Keeps the newest `limit` frames (older ones are deleted, so a long session never stops saving), skips frames with no text and the
+    Switch home / title screens, which are noise."""
+    NOISE = re.compile(r'nintendo|online|options|continue|who.s using|press|capture|\d+:\d+\s*[ap]m')
 
-    def __init__(self, folder, limit=300):
-        self.folder, self.limit, self.last, self.n = folder, limit, None, 0
+    def __init__(self, folder, limit=150):
+        self.folder, self.limit, self.last = folder, limit, None
         if folder:
             os.makedirs(folder, exist_ok=True)
-            self.n = len(os.listdir(folder))
 
     def save(self, img, r):
         import cv2, hashlib
-        key = hashlib.md5(re.sub(r'\W+', '', r.get('text', '')).encode()).hexdigest()[:10]
-        if not self.folder or key == self.last or self.n >= self.limit:
+        text = r.get('text', '')
+        if not self.folder or len(text.strip()) < 3 or self.NOISE.search(text.lower()):
+            return
+        key = hashlib.md5(re.sub(r'\W+', '', text).encode()).hexdigest()[:10]
+        if key == self.last:
             return
         self.last = key
-        self.n += 1
         base = os.path.join(self.folder, time.strftime('%H%M%S') + '_' + key)
         cv2.imwrite(base + '.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, 85])
-        open(base + '.txt', 'w', encoding='utf-8').write(r.get('text', ''))
+        open(base + '.txt', 'w', encoding='utf-8').write(text)
+        shots = sorted(f for f in os.listdir(self.folder) if f.endswith('.jpg'))
+        for old in shots[:-self.limit]:
+            for ext in ('.jpg', '.txt'):
+                try:
+                    os.remove(os.path.join(self.folder, old[:-4] + ext))
+                except OSError:
+                    pass
 
 
 def serve(state, host, port):
@@ -666,6 +708,19 @@ def main():
 
     threading.Thread(target=lair_worker, daemon=True).start()
 
+    ev_q = queue.Queue(maxsize=8)
+
+    def event_worker():
+        """Looks for scientist / backpacker / berries icons (about 0.25 s a frame) away from the capture loop: done inline it cut the capture
+        rate to ~2 frames a second, and the opening scroll then skipped whole rows (the 2026-12-09 17:41 run, rows [2, 2, 1])."""
+        while True:
+            img, oy, epoch = ev_q.get()
+            try:
+                tracker.add_events(img, oy, epoch)
+            except Exception as e:
+                print('event read error:', e)
+    threading.Thread(target=event_worker, daemon=True).start()
+
     def spot_types():
         rows = tracker.snapshot().get('rows', [])
         return {(f, k): c['type'] for f, r in enumerate(rows[:3]) for k, c in enumerate(r)}
@@ -753,8 +808,8 @@ def main():
                 if not stitch.done and lair_q.qsize() < 500:
                     lair_q.put(('frame', cv2.resize(img, (960, 540), interpolation=cv2.INTER_AREA)))
                 oy, epoch = tracker.track(img)
-                if n % 2 == 0:
-                    tracker.add_events(img, oy, epoch)
+                if n % 2 == 0 and not ev_q.full():
+                    ev_q.put_nowait((img, oy, epoch))
             else:
                 tracker.lost()
                 if was_map and not stitch.done:

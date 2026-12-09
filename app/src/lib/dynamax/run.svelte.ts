@@ -49,6 +49,10 @@ export class Run {
   /** true once the current fight is won, until the next one starts */
   fightDone = $state(false);
   offeredItems = $state<string[]>([]);
+  /** the items each person was offered at the Backpacker, by team slot: every player gets their own five, so one person's offer says nothing about another's */
+  offers = $state<Record<number, string[]>>({});
+  /** the fight number whose foe was fixed by hand: the screen may no longer overwrite it */
+  foeLocked = $state(0);
   /** what happened at the last path's encounter: 'done' hides the card once you've dealt with it */
   eventDone = $state(false);
   /** an encounter that came right after the fight, before the next path was picked */
@@ -116,7 +120,7 @@ export class Run {
       const o = this.battle < FORKS - 1 && st?.chosen != null ? st.options[st.chosen] : null;
       next = o ? { mon: o.mon ?? null, type: o.mon ? null : o.type ?? null } : {};
     }
-    return { boss: this.boss, next, legendNext, allies: this.allies, humans: this.humans, hearts: this.hearts };
+    return { boss: this.boss, next, legendNext, allies: this.allies, humans: this.humans, hearts: this.hearts, fightsLeft: Math.max(0, 3 - this.battle) };
   }
 
   async init() {
@@ -174,13 +178,15 @@ export class Run {
         this.route = s.route.map((st: RouteStage) => ({ options: (st.options ?? []).slice(0, 4).map((o) => ({ mon: o.mon && a.mon(o.mon) ? o.mon : null, type: o.type ?? null, event: o.event ?? null, links: Array.isArray(o.links) ? o.links.filter((x) => Number.isInteger(x) && x >= 0 && x < 4) : [], linksGuess: !!o.linksGuess, linkEvents: Object.fromEntries(Object.entries(o.linkEvents ?? {}).filter(([, v]) => v === 'berries' || v === 'scientist' || v === 'backpacker')), cross: !!o.cross, post: o.post === 'berries' || o.post === 'scientist' || o.post === 'backpacker' ? o.post : null })), chosen: typeof st.chosen === 'number' && st.options?.[st.chosen] ? st.chosen : null, pre: st.pre === 'berries' || st.pre === 'scientist' || st.pre === 'backpacker' ? st.pre : null }));
       }
       this.offeredItems = s.offeredItems ?? [];
+      this.offers = s.offers && typeof s.offers === 'object' ? s.offers : {};
+      this.foeLocked = typeof s.foeLocked === 'number' ? s.foeLocked : 0;
     } catch { /* a damaged save is ignored */ }
   }
   private snapshot() {
     return JSON.stringify({
       v: 2, target: this.target, members: this.members, tab: this.tab, battle: this.battle, startOptions: this.startOptions,
       next: this.next, foe: this.foe, turn: this.turn, dmx: this.dmx, hearts: this.hearts, stages: this.stages, foeStages: this.foeStages, abilitiesOff: this.abilitiesOff,
-      lastFoe: this.lastFoe, scientist: this.scientist, route: this.route, fightDone: this.fightDone, offeredItems: this.offeredItems, eventDone: this.eventDone, preEvent: this.preEvent, claimed: this.claimed,
+      lastFoe: this.lastFoe, scientist: this.scientist, route: this.route, fightDone: this.fightDone, offeredItems: this.offeredItems, offers: this.offers, foeLocked: this.foeLocked, eventDone: this.eventDone, preEvent: this.preEvent, claimed: this.claimed,
       foeStatus: this.foeStatus, twice: this.twice, battled: this.battled, lost: this.lost, pending: this.pending
     });
   }
@@ -231,7 +237,7 @@ export class Run {
     if (this.preEvent === ev) ev = null;
     this.preEvent = ev;
     this.route[this.nextFork].pre = ev;
-    this.scientist = null; this.offeredItems = []; this.eventDone = false;
+    this.scientist = null; this.offeredItems = []; this.offers = {}; this.eventDone = false;
     if (ev === 'berries') { this.berry(); this.eventDone = true; }
   }
   /** Plan an encounter for right after a fight, before the path is chosen (fork `f` follows fight `f`). Tapping it again clears it. */
@@ -335,6 +341,8 @@ export class Run {
     this.abilitiesOff = true;
     this.foeStatus = null;
   }
+  /** The foe was fixed by hand (the screen read it wrong): keep it for this fight even if the screen keeps saying otherwise. */
+  correctFoe(id: string) { this.mark(); this.setFoe(id); this.foeLocked = this.battle; }
   setFoe(id: string | null) { this.foe = id; this.twice = this.startsTwice(id); this.foeStatus = null; if (id) this.inferTaken(); }
   /**
    * Work out which path you took into the fight now starting, from the foe: the paths on offer whose type (or species) it matches
@@ -381,6 +389,7 @@ export class Run {
     if (this.battle >= 4 || !this.target) return;
     this.mark();
     if (!this.fightDone && this.foe && this.foe !== this.target) this.battled = [...this.battled, this.foe];
+    this.foeLocked = 0;
     this.battle = 4; this.foe = this.target; this.fightDone = false; this.next = {}; this.twice = this.startsTwice(this.target); this.foeStatus = null;
     this.turn = 1; this.pending = null; this.stages = {}; this.foeStages = {}; this.abilitiesOff = false; this.endLive();
   }
@@ -464,7 +473,7 @@ export class Run {
     const o = st.options[k] ?? { mon: null, type: null };
     this.next = f < FORKS - 1 ? { mon: o.mon ?? null, type: o.mon ? null : o.type ?? null } : {};
     this.eventDone = false;
-    this.scientist = null; this.offeredItems = [];
+    this.scientist = null; this.offeredItems = []; this.offers = {};
     if (ev === 'berries') { this.berry(); this.eventDone = true; }
   }
   /**
@@ -555,13 +564,30 @@ export class Run {
   }
 
   /** The Pokémon actually fought this run, in order (the boss last), each once. Your team's rentals are not included. */
-  fought(): string[] { return [...new Set(this.battled)]; }
+  fought(): string[] {
+    const l = [...new Set(this.battled)];
+    // a finished run always ends with the boss, even if the screen never named it (the shiny check must list it)
+    if (this.target && this.battle >= 4 && this.fightDone && !this.lost && !l.includes(this.target)) l.push(this.target);
+    return l;
+  }
+  /** The boss is down (the catch screen with Premier Balls shows only after that): record it even if the fight never reached the app. */
+  bossBeaten() {
+    if (!this.target || this.lost || (this.battle >= 4 && this.fightDone)) return;
+    this.mark();
+    if (this.battle < 4) {
+      if (!this.fightDone && this.foe && this.foe !== this.target) this.battled = [...this.battled, this.foe];
+      this.battle = 4;
+    }
+    this.foe = this.target; this.foeLocked = 0;
+    this.defeated();
+  }
 
   /** The foe is down: move to the after-fight step. A Dynamax still going ends with the fight. */
   defeated() {
     this.mark();
     // beating the target boss ends the run even if the app was never told the boss fight began (the screen can show it before you tap on)
     if (this.foe && this.foe === this.target && this.battle < 4) this.battle = 4;
+    if (this.battle >= 4 && this.target) this.foe = this.target; // the last fight is always the boss
     this.lastFoe = this.foe;
     if (this.foe) this.battled = [...this.battled, this.foe];
     this.foeStatus = null; this.twice = false;
@@ -572,7 +598,7 @@ export class Run {
     this.dmx = { ...this.dmx, used: [] };
     this.turn = 1; this.pending = null;
     this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
-    this.scientist = null; this.offeredItems = []; this.claimed = null; this.eventDone = false; this.preEvent = null;
+    this.scientist = null; this.offeredItems = []; this.offers = {}; this.claimed = null; this.eventDone = false; this.preEvent = null;
     for (const m of this.members) if (m.hp === 'fainted') m.hp = 'full';
   }
   /**
@@ -587,6 +613,7 @@ export class Run {
   nextBattle() {
     this.mark();
     this.battle = Math.min(4, this.battle + 1);
+    this.foeLocked = 0;
     const st = this.route[this.battle - 1];
     const o = st?.chosen != null ? st.options[st.chosen] : null;
     this.foe = this.battle >= 4 ? this.target : o?.mon ?? null;
@@ -611,7 +638,7 @@ export class Run {
     this.members = this.members.map((m, i) => ({ ...blank(i), kind: m.kind, id: m.id, item: null }));
     this.battle = 1; this.tab = 'start'; this.startOptions = [null, null, null]; this.next = {}; this.foe = null;
     this.turn = 1; this.dmx = freshMeter(); this.hearts = LIVES; this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
-    this.lastFoe = null; this.scientist = null; this.route = emptyRoute(); this.fightDone = false; this.offeredItems = [];
+    this.lastFoe = null; this.scientist = null; this.route = emptyRoute(); this.fightDone = false; this.offeredItems = []; this.offers = {}; this.foeLocked = 0;
     this.eventDone = false; this.preEvent = null; this.claimed = null; this.foeStatus = null; this.twice = false; this.battled = []; this.lost = false; this.pending = null;
     this.live = null; this.liveDone = false; this.spotGuess = {};
     this.history = []; this.canUndo = false;

@@ -14,6 +14,8 @@ export interface Plan {
   humans: number;
   /** hearts left for the whole run (4 at the start; every faint costs one, and they never come back) */
   hearts?: number;
+  /** regular fights still to come after the one in view (the next one included when looking from the After tab); the run is planned as if every fight is won */
+  fightsLeft?: number;
 }
 
 /** Turns of a typical fight, used to judge whether PP will last. */
@@ -199,8 +201,18 @@ export class Advisor {
     const b = basePP(m, this.d.moves);
     const atk = m.moves.map((n, i) => (this.move(n)?.cat !== 'status' ? i : -1)).filter((i) => i >= 0);
     if (!turns || !atk.length) return b;
-    const each = turns / atk.length;
-    return b.map((x, i) => (atk.includes(i) ? Math.max(0, Math.round(x - each)) : x));
+    // people lean on whichever attack is usually best: spend the turns in proportion to that, spilling over once a move runs dry
+    const sh = this.bestShare(m);
+    const w = atk.map((i) => 0.1 + (sh.get(m.moves[i]) ?? 0));
+    const tot = w.reduce((a, x) => a + x, 0);
+    const out = b.slice();
+    let rest = turns;
+    for (let round = 0; round < 3 && rest > 0.5; round++) {
+      let spent = 0;
+      atk.forEach((i, j) => { const u = Math.min(out[i], (rest * w[j]) / tot); out[i] -= u; spent += u; });
+      rest -= spent;
+    }
+    return out.map((x) => Math.max(0, Math.round(x)));
   }
   /** PP used up by one fight: FIGHT_TURNS turns on the hardest-hitting attacks, best first. */
   spendFight(m: Mon, pp: number[]) {
@@ -211,6 +223,25 @@ export class Advisor {
     let t = FIGHT_TURNS;
     for (const o of order) { const u = Math.min(t, out[o.i]); out[o.i] -= u; t -= u; if (!t) break; }
     return out;
+  }
+  private bs = new Map<string, Map<string, number>>();
+  /** Which of its attacks is the best one against what a regular fight may bring: the share of possible opponents each move is best against. */
+  bestShare(me: Mon): Map<string, number> {
+    const key = `${me.id}|${me.item ?? ''}`;
+    let got = this.bs.get(key);
+    if (got) return got;
+    const cnt = new Map<string, number>();
+    const mvs = this.damaging(me);
+    let tot = 0;
+    for (const f of this.pool) {
+      if (f.id === me.id) continue;
+      let best: string | null = null, bv = 0;
+      for (const mv of mvs) { const v = this.attackValue(me, mv, f).v; if (v > bv) { bv = v; best = mv.name; } }
+      if (best) { cnt.set(best, (cnt.get(best) ?? 0) + 1); tot++; }
+    }
+    got = new Map([...cnt].map(([n, c]) => [n, c / Math.max(1, tot)]));
+    this.bs.set(key, got);
+    return got;
   }
   typePool(t: TypeName) { return this.pool.filter((m) => m.types.includes(t)); }
   matchVsType(me: Mon, t: TypeName, c: Ctx, pp?: number[] | null) {
@@ -250,7 +281,7 @@ export class Advisor {
     }
     // PP for the boss: what is left after the regular fights still to come
     let bossPP = pp ?? null;
-    if (pp && !plan.legendNext) bossPP = this.spendFight(me, pp);
+    if (pp && !plan.legendNext) for (let k = 0; k < Math.max(1, plan.fightsLeft ?? 1); k++) bossPP = this.spendFight(me, bossPP!);
     const raw = w.boss * this.matchup(me, plan.boss, c, bossPP) + w.next * next + w.gen * this.generic(me, c);
     return raw * hpFactor(hp, plan.hearts);
   }
@@ -316,7 +347,13 @@ export class Advisor {
     const eligible = rows.filter((r) => r.member.kind !== 'cpu').sort((a, b) => b.gain - a.gain);
     const need = source === 'claim' ? 8 : 6;
     const top = eligible[0];
-    const verdict = !top ? 'none' : top.gain >= need ? 'take' : top.gain >= 3 ? 'maybe' : 'pass';
+    let verdict = !top ? 'none' : top.gain >= need ? 'take' : top.gain >= 3 ? 'maybe' : 'pass';
+    // The run is planned as if every fight is won, so a bar that is only low because of this fight's damage is not a reason to swap
+    // (berries and the next fights' healing cover it): a swap must also be better at full health.
+    if (verdict === 'take' && top && source === 'claim') {
+      const even = vc - this.value(top.cur, 1, plan, this.memberPP(top.member)) * statusFactor(top.member.status);
+      if (even < 3) verdict = 'maybe';
+    }
     return { cand, rows: rows.sort((a, b) => b.gain - a.gain), eligible, verdict: verdict as 'take' | 'maybe' | 'pass' | 'none', top };
   }
   private pv = new Map<string, { id: string; v: number }[]>();
@@ -410,6 +447,8 @@ export class Advisor {
     holder?: string;
     /** the final boss still to come, so PP can be saved for it */
     boss?: Mon | null;
+    /** regular fights still to come after this one (the run is planned as if all are won): PP is kept for them too */
+    fightsLeft?: number;
     /** status conditions on you and on the foe */
     status?: Status | null; foeStatus?: Status | null;
     /** the foe acts twice this turn */
@@ -455,7 +494,15 @@ export class Advisor {
     // the attack that matters most against the boss, so its PP can be kept for that fight
     const bossBest = i.boss && !foe.boss ? this.damaging(i.me).map((mv) => ({ n: mv.name, v: this.attackValue(i.me, mv, i.boss!).v })).sort((a, b) => b.v - a.v)[0] : null;
     // PP wanted for that move in the boss fight: never more than the move can hold (max PP, e.g. 10 for Dazzling Gleam)
-    const bossNeed = bossBest && i.boss ? Math.min(BOSS_TURNS * ppCostVs(i.boss, this.move(bossBest.n)), ppMax[idx.get(bossBest.n) ?? 0] ?? this.move(bossBest.n).pp) : 0;
+    // PP wanted for every move over the rest of the run: the boss fight, plus the regular fights still to come (each spends about FIGHT_TURNS on whichever move is usually best)
+    const later = i.boss && !foe.boss ? Math.max(0, i.fightsLeft ?? 0) : 0;
+    const share = later > 0 ? this.bestShare(i.me) : new Map<string, number>();
+    const needOf = (n: string) => {
+      const cap = ppMax[idx.get(n) ?? 0] ?? this.move(n).pp;
+      const boss = bossBest && i.boss && bossBest.n === n ? BOSS_TURNS * ppCostVs(i.boss, this.move(n)) : 0;
+      return Math.min(cap, boss + later * FIGHT_TURNS * (share.get(n) ?? 0));
+    };
+    const bossNeed = bossBest ? needOf(bossBest.n) : 0;
 
     type Row = {
       move: string; type: string; cat: string; power: number; label: string; maxName?: string; maxText?: string;
@@ -496,6 +543,12 @@ export class Advisor {
         tags.push(twoTurnLabel(n));
       }
       if (mv.acc && mv.acc < 100 && !maxed) tags.push(`${Math.min(100, Math.round(mv.acc * (me.accMult ?? 1)))}% accurate`);
+      const need = i.boss && !foe.boss ? needOf(n) : 0;
+      if (need > 0 && base.pp <= need && !(bossBest && bossBest.n === n)) {
+        // a move that is the usual best in the fights still to come: keep some for them if a nearly as good move is free
+        const alt = usable.filter((x) => x.mv.name !== n).map((x) => (maxed ? x.mx.v : x.n.v));
+        if (alt.length && Math.max(...alt) >= 0.8 * score) { score *= 0.85; tags.push(`save PP for the next fights (${base.pp} left)`); }
+      }
       if (bossBest && bossBest.n === n && base.pp <= bossNeed) {
         const alt = usable.filter((x) => x.mv.name !== n).map((x) => (maxed ? x.mx.v : x.n.v));
         if (alt.length && Math.max(...alt) >= 0.7 * score) { score *= 0.75; tags.push(`save PP for ${i.boss!.name} (${base.pp} left)`); }
