@@ -287,6 +287,7 @@ class Reader:
             if nm:
                 mon = dx.species(re.sub(r"[^A-Za-z'.: -]", '', nm['t']), dx.rentals)
                 out['me'] = mon['id'] if mon else None
+                out['_name'] = nm['t']
         hp = next((b for b in w if re.fullmatch(r'\d+/\d+', b['t']) and b['x0'] < 700), None)
         if hp:
             out['hp'], out['hpmax'] = [int(v) for v in hp['t'].split('/')]
@@ -300,6 +301,13 @@ class Reader:
                 if raw.lower().startswith('max ') or name is None and raw.lower().startswith('max'):
                     out['max_moves'] = True
                 out['moves'].append(dict(name=name, shown=raw, pp=cur, max=mx))
+            # the moves tell regional forms apart (Marowak / Alolan Marowak share a name)
+            known = [m['name'] for m in out['moves'] if m['name']]
+            if out.get('_name') and known:
+                mon = dx.species(re.sub(r"[^A-Za-z'.: -]", '', out['_name']), dx.rentals, moves=known)
+                out['me'] = mon['id'] if mon else out['me']
+        out.pop('_name', None)
+        out.pop('_name', None)
         return out
 
 

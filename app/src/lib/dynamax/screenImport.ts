@@ -84,7 +84,8 @@ export function importBattle(run: Run, s: ScreenState): string[] {
     run.setFoe(b.foe); did.push(`foe ${a.mon(b.foe)!.name}`);
   }
   const me = run.me.mon && a.mon(run.me.mon);
-  if (me && b.me === run.me.mon) {
+  // the name alone cannot tell a regional form (Marowak / Alolan Marowak), so the same species counts as the same Pokémon
+  if (me && b.me && (b.me === run.me.mon || a.mon(b.me)?.dex === me.dex)) {
     if (b.hp != null && b.hpmax) { const st = hpState(b.hp, b.hpmax); if (st !== run.me.hp) { run.setHp(0, st); did.push(`HP ${b.hp}/${b.hpmax}`); } }
     const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, '');
     if (b.moves.length) {
