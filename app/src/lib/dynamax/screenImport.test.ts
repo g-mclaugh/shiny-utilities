@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Advisor } from './advisor';
 import { Run } from './run.svelte';
-import { importBattle, importCatch, importEncounter, importFaints, importFight, importMap, importMeter, importPick, importRoute, newMemo, splitWho, type ScreenState } from './screenImport';
+import { importBattle, importCatch, importEncounter, importFaints, importFight, importLost, importMap, importMeter, importPick, importRoute, newMemo, splitWho, type ScreenState } from './screenImport';
 import type { DexData } from './types';
 
 const d = JSON.parse(readFileSync(new URL('../../../../data/dynamax_adventures.json', import.meta.url), 'utf8')) as DexData;
@@ -162,5 +162,12 @@ describe('import from screen', () => {
     const r2 = fresh();
     r2.battle = 3; r2.foe = r2.target; r2.defeated();
     expect(r2.battle).toBe(4);
+  });
+  it('blown out of the den ends the run', () => {
+    const { r, s } = inFight();
+    s.lost = true;
+    importLost(r, s);
+    expect(r.lost).toBe(true);
+    expect(r.tab).toBe('after');
   });
 });

@@ -10,8 +10,10 @@ export interface ScreenState {
   battle: { foe: string | null; me: string | null; level: number | null; hp: number | null; hpmax: number | null; moves: { name: string | null; pp: number; max: number }[]; t: number } | null;
   bosses: string[];
   fight_no?: number;
+  /** "was blown out of the den" / out of hearts was shown this run */
+  lost?: boolean;
   encounter?: { id: number; kind: 'scientist' | 'backpacker'; offer: string[]; cursor: string | null; text?: string | null } | null;
-  catch?: { id: number; text: string; who: string | null } | null;
+  catch?: { id: number; text: string; who: string | null; balls?: number | null } | null;
   map?: {
     rows: { type: string; x: number; y: number; hits: number }[][];
     events: { kind: 'berries' | 'scientist' | 'backpacker'; x: number; y: number; hits: number; after_row: number }[];
@@ -238,4 +240,11 @@ export function importMeter(run: Run, s: ScreenState, memo: Memo): string[] {
   if (r === false && !d.active && d.holder === 0 && d.meter >= 3) { run.dmx = { ...d, meter: 2 }; return ['Dynamax not ready yet (meter 2/3)']; }
   if (r === true && !d.active && (d.holder !== 0 || d.meter < 3)) { run.dmx = { ...d, holder: 0, meter: 3 }; return ['Dynamax ready']; }
   return [];
+}
+
+/** The run ended early (the storm blew you out of the den): go to the end screen with what was beaten so far. */
+export function importLost(run: Run, s: ScreenState): string[] {
+  if (!s.lost || run.lost || !run.me.mon || run.battle === 1 && !run.foe) return [];
+  run.loseRun();
+  return ['blown out of the den: run over'];
 }

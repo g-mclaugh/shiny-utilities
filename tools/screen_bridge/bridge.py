@@ -120,10 +120,34 @@ class Reader:
     SCI_RX = re.compile(r'scientist|researcher|research')
     CATCH_RX = re.compile(r'swap|took the|take the|takes the|joined|will join|exchang|chose to|decided to|caught|catch|ran away|fled|let it go')
 
+    _in_battle = 0.0
+
     def parse_words(self, w, img):
+        r = self._parse_words(w, img)
+        now = time.time()
+        if r['screen'] == 'battle':
+            self._in_battle = now
+        elif r['screen'] == 'other' and now - self._in_battle < 20 and self.message(w):
+            # a fight is on and a battle message fills the screen (attack animations, "It's super effective!"): still the fight
+            text = ' | '.join(b['t'] for b in w).lower()
+            r = self.battle(w, text, img)
+            self._in_battle = now
+        elif r['screen'] != 'other':
+            self._in_battle = 0.0
+        return r
+
+    def _parse_words(self, w, img):
         text = ' | '.join(b['t'] for b in w).lower()
         if 'deciding' in text or 'take turns choosing' in text or 'selecting pok' in text:
             return self.pick(w, text)
+        if 'embark upon' in text or 'set out to find' in text:
+            return dict(screen='lobby')  # the Lair guide's questions: a new run is starting
+        if 'borrow one pok' in text:
+            return self.pick(w, text)
+        if 'blown out of the den' in text:
+            return dict(screen='lost')
+        if 'sent to a box' in text or ('reward' in text and 'investigated the den' in text) or 'well done facing such' in text:
+            return dict(screen='end', text=text[:200])
         if 'hold one item' in text or ('pok' in text and 'one item' in text):
             return self.items(w, img)
         if self.SCI_RX.search(text) and 'which path' not in text and not re.search(r'\bfight\b.*\brun\b', text):
@@ -144,6 +168,14 @@ class Reader:
         labels = [b for b in w if b['t'].upper() in TYPES and b['x0'] > 255]
         if labels and self.hearts(img) > 0:  # map panning between votes: no prompt, but hearts and type labels show
             return self.route(w, img, text)
+        # your own Pokémon's panel (name, Lv., HP) shows through the attack animations when no menu or foe name does
+        lvs = [b for b in w if re.fullmatch(r'lv\.?\s*\d+', b['t'].lower()) and b['x0'] < 700 and b['y0'] > 800]
+        hps = [b for b in w if re.fullmatch(r'\d+\s*/\s*\d+', b['t']) and b['x0'] < 700 and b['y0'] > 800]
+        if lvs and hps:
+            return self.battle(w, text, img)
+        if re.search(r'premier\s*balls?', text) and 'use' in text:
+            m = re.search(r'[x×]\s*(\d+)', text)
+            return dict(screen='catch', text='premier balls', balls=int(m.group(1)) if m else None)
         if self.CATCH_RX.search(text):
             return dict(screen='catch', text=self.message(w) or text[:240])
         return dict(screen='other', text=text[:400])
@@ -232,7 +264,7 @@ class Reader:
         ('canmax', re.compile(r"^(?P<who>[\w' -]+) can Dynamax now")),
         ('energy', re.compile(r"Dynamax Energy gathered around (?P<who>[\w' -]+?)!?$")),
         ('stat', re.compile(r"^(?:(?P<who>[\w' -]+?)'s )?(?P<mon>[\w.' -]+?)'s (?P<stat>Attack|Defense|Sp\. Atk|Sp\. Def|Speed|accuracy|evasiveness) (?P<how>.*?)(?P<dir>rose|fell)"),),
-        ('fainted', re.compile(r"^(?P<mon>[\w.' -]+?) (?:fainted|was knocked out)")),
+        ('fainted', re.compile(r"^(?P<mon>[\w.'’ -]+?) (?:fain(?:ted)?|was knocked out)\b")),
         ('revived', re.compile(r"^(?P<who>[\w' -]+?)'s Pok.mon recovered from fainting")),
         ('weak', re.compile(r"is weak! Throw a")),
         ('shockwave', re.compile(r"nullif|shockwave|stat changes|abilities (?:were|are)|energy.*(?:burst|surg)", re.I)),
@@ -345,7 +377,7 @@ class State:
     def reset(self):
         self.d = dict(updated=0, screen='other', seq=0, pick=dict(players=[], picks={}, offer=[], decider=None),
                       route=dict(labels=[], hearts=None, history=[]), battle=None, bosses=[], fight=self.new_fight(),
-                      fight_no=0, encounter=None, catch=None)
+                      fight_no=0, encounter=None, catch=None, lost=False)
         self._prev, self._enc, self._ev, self._btn = 'other', 0, getattr(self, '_ev', 0), [0, 0]
         self._menu = False
         self._lastmsg = None
@@ -364,11 +396,13 @@ class State:
             if sc != 'other':
                 self._prev = sc
             d['screen'], d['updated'] = sc, now
+            if sc == 'lost':
+                d['lost'] = True
             if sc in ('items', 'scientist', 'catch'):
                 if entered:
                     self._enc += 1
                 if sc == 'catch':
-                    d['catch'] = dict(id=self._enc, text=r['text'], who=self.who(r['text']), t=now)
+                    d['catch'] = dict(id=self._enc, text=r['text'], who=self.who(r['text']), balls=r.get('balls'), t=now)
                 else:
                     prev = d['encounter'] if d['encounter'] and d['encounter']['id'] == self._enc else {}
                     d['encounter'] = dict(id=self._enc, kind='backpacker' if sc == 'items' else 'scientist', t=now,
@@ -384,7 +418,7 @@ class State:
             if sc in ('lobby', 'boss_pick'):
                 if sc == 'boss_pick':
                     d['bosses'] = r['bosses']
-                d['fight_no'], d['encounter'], d['catch'] = 0, None, None
+                d['fight_no'], d['encounter'], d['catch'], d['lost'] = 0, None, None, False
                 if d['pick']['picks']:
                     d['pick'] = dict(players=[], picks={}, offer=[], decider=None)
                     d['route'] = dict(labels=[], hearts=None, history=[])
