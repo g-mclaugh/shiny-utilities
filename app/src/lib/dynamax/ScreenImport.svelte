@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { fetchScreen, importPick, importRoute, importBattle, importFight, importMap, importLair, importFaints, importEncounter, importCatch, importMeter, importLost, importEnd, ensureDefeated, newMemo, type ScreenState } from './screenImport';
+  import { fetchScreen, importPick, importRoute, importBattle, importFight, importMap, importLair, importFaints, importMoves, importParty, importSwaps, importEncounter, importCatch, importMeter, importLost, importEnd, ensureDefeated, newMemo, type ScreenState } from './screenImport';
   import type { Run } from './run.svelte';
   /**
    * Follows the screen bridge on your PC: while it is on, the page asks every couple of seconds what the Switch screen shows
@@ -28,26 +28,27 @@
     if (s.screen === 'route' && s.route.history.length) did.push(...ensureDefeated(run, s));
     if ((s.route.history.length || s.route.hearts) && fresh('route', [s.route.history, s.route.hearts])) did.push(...importRoute(run, s));
     // frames of the fight just won keep arriving for a few seconds: they must not pull the page back to the Fight tab
-    const stale = !!s.battle && run.fightDone && s.battle.foe === run.lastFoe;
+    const stale = !!s.battle && run.fightDone && s.battle.foe === run.lastFoe && (s.fight_no ?? 0) <= run.battle;
     if (s.battle && !stale && fresh('battle', s.battle)) { run.tab = 'fight'; did.push(...importBattle(run, s)); }
     if (s.fight && !stale && fresh('fight', [s.fight.turn, s.fight.foe_status, s.fight.dynamax, s.fight.shockwave])) did.push(...importFight(run, s));
-    did.push(...importFaints(run, s, memo), ...importMeter(run, s, memo), ...importEncounter(run, s, memo), ...importCatch(run, s, memo), ...importLost(run, s), ...importEnd(run, s));
+    did.push(...importParty(run, s), ...importSwaps(run, s, memo), ...importMoves(run, s, memo), ...importFaints(run, s, memo), ...importMeter(run, s, memo), ...importEncounter(run, s, memo), ...importCatch(run, s, memo), ...importLost(run, s), ...importEnd(run, s));
     if (did.length) msg = did.slice(0, 3).join(' · ');
   }
 
   async function tick() {
     try { apply(await fetchScreen()); link = 'live'; } catch { link = 'waiting'; }
+    run.follow = on && link === 'live';
   }
   function sync() {
     clearInterval(timer);
-    if (on) { tick(); timer = setInterval(tick, 1500); } else link = 'off';
+    if (on) { tick(); timer = setInterval(tick, 700); } else link = 'off';
   }
   onMount(() => {
     try { on = localStorage.getItem(KEY) !== '0'; } catch { /* storage blocked */ }
     sync();
-    return () => clearInterval(timer);
+    return () => { clearInterval(timer); run.follow = false; };
   });
-  function toggle() { on = !on; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* storage blocked */ } sync(); }
+  function toggle() { on = !on; if (!on) run.follow = false; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* storage blocked */ } sync(); }
 </script>
 
 <div class="dm-row" style="gap:8px">

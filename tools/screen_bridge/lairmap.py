@@ -136,7 +136,7 @@ def thin(img):
     return im
 
 
-def _nodes(blob, scale_min=1200):
+def _nodes(blob, scale_min=2000):
     """Fight spots = the big pink blobs; pieces of one blob (a label or a Pokemon cuts it up) are merged."""
     dil = cv2.dilate(blob, np.ones((15, 15), np.uint8))
     n, lab, st, cen = cv2.connectedComponentsWithStats((dil > 0).astype(np.uint8))
@@ -170,6 +170,25 @@ def analyse(pic, sizes=(2, 4, 4), tol=12, zone=22):
         cur.append(nd)
     if cur:
         rows.append(cur)
+    # two neighbouring fight spots can be one pink cloud (run_172527: the two Water spots): split such a blob along x into as many as the row lacks
+    want = [1] + list(sizes[::-1])
+    if len(rows) == len(want):
+        for ri, r in enumerate(rows):
+            while len(r) < want[ri]:
+                big = max(r, key=lambda c: c['area'])
+                m = np.isin(lab, big['labs'])
+                yy, xx = np.nonzero(m)
+                if len(xx) < 400:
+                    break
+                k = min(want[ri] - len(r) + 1, 4)
+                crit = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_MAX_ITER, 30, 0.5)
+                _, lbl, cen = cv2.kmeans(xx.astype(np.float32).reshape(-1, 1), k, None, crit, 5, cv2.KMEANS_PP_CENTERS)
+                nxt = int(lab.max()) + 1
+                r.remove(big)
+                for q in range(k):
+                    sel = lbl.ravel() == q
+                    lab[yy[sel], xx[sel]] = nxt + q
+                    r.append(dict(lab=nxt + q, cx=float(xx[sel].mean()), cy=float(yy[sel].mean()), area=int(sel.sum()), labs=[nxt + q]))
     rows = [sorted(r, key=lambda c: c['cx']) for r in rows]
     rows = rows[::-1]                           # bottom row first, the boss last
     if rows and len(rows[-1]) == 1 and len(rows) == len(sizes) + 1:
@@ -270,7 +289,7 @@ def analyse(pic, sizes=(2, 4, 4), tol=12, zone=22):
     merged = []
     for c in sorted(cross, key=lambda c: -c['y']):
         for m in merged:
-            if abs(m['y'] - c['y']) < 130 and abs(m['x'] - c['x']) < 130 and {x[0] for x in m['sources']} == {x[0] for x in c['sources']}:
+            if abs(m['y'] - c['y']) < 200 and abs(m['x'] - c['x']) < 130 and {x[0] for x in m['sources']} == {x[0] for x in c['sources']} and (m['sources'] == c['sources'] or abs(m['y'] - c['y']) < 130):
                 m['sources'] |= c['sources']; break
         else:
             merged.append(dict(c, sources=set(c['sources'])))

@@ -72,6 +72,8 @@ export class Run {
   /** an encounter the screen is showing right now (scientist or backpacker), with the items on offer for a backpacker */
   live = $state<{ kind: 'scientist' | 'backpacker'; offer: string[] } | null>(null);
   liveDone = $state(false);
+  /** the screen bridge is feeding this page (not saved): PP and stat changes then come from the battle text, so a move that never ran costs nothing */
+  follow = $state(false);
   /** who the screen's silhouette at a fight spot looks like (from the bridge's library), by "row,path"; not saved */
   spotGuess = $state<Record<string, { name: string; score: number }[]>>({});
   private history: string[] = [];
@@ -218,6 +220,8 @@ export class Run {
     else if (m.hp === 'fainted' && hp !== 'fainted') this.hearts = Math.min(LIVES, this.hearts + 1);
     m.hp = hp;
   }
+  /** An HP bar read off the screen (the party panel): no heart is charged, hearts come from their own count. */
+  setHpQuiet(i: number, hp: HpState) { const m = this.members[i]; if (m && m.hp !== hp) m.hp = hp; }
   setHearts(n: number) { this.mark(); this.hearts = Math.max(0, Math.min(LIVES, n)); }
   /** A teammate takes `monId`: it arrives with full HP and full PP, without the old held item. */
   swapIn(i: number, monId: string) {
@@ -247,6 +251,8 @@ export class Run {
     st.pre = st.pre === ev ? null : ev;
   }
   setStatus(i: number, st: Status | null) { this.mark(); this.members[i].status = st; }
+  /** A status condition read off the battle text: no undo step. */
+  setStatusQuiet(i: number, st: Status | null) { const m = this.members[i]; if (m && (m.status ?? null) !== st) m.status = st; }
   setFoeStatus(st: Status | null) { this.mark(); this.foeStatus = st; }
   setTwice(v: boolean) { this.mark(); this.twice = v; }
   /** Klang and Klinklang attack twice from the start. */
@@ -283,10 +289,21 @@ export class Run {
     if (!a) return;
     this.mark();
     if (who != null && !(this.dmx.active && this.dmx.holder === who)) this.dmx = { holder: who, meter: 3, active: true, left: 3, used: [...new Set([...(this.dmx.used ?? []), who])] };
+    // with the screen following, what your move cost is read from the battle text ("X used Y!"), so a move that never ran (somebody fainted first) costs nothing
+    if (!this.follow) { if (!mon || k == null) this.pending = null; else this.spendMove(k); }
+    this.tick(last);
+  }
+  /**
+   * Your move `k` really ran: spend its PP (a Max Move spends the PP of the move it replaces), apply its stat changes, and note a
+   * two-turn move in progress. `asMax` says it ran as a Max Move (default: you are Dynamaxed).
+   */
+  spendMove(k: number, asMax?: boolean) {
+    const a = this.advisor, me = this.members[0];
+    const mon = a?.mon(me.mon);
+    if (!a || !mon) return;
     const pend = this.pending;
     this.pending = null;
-    if (!mon || k == null) { this.tick(last); return; }
-    const asMax = this.dmx.active && this.dmx.holder === 0;
+    asMax ??= this.dmx.active && this.dmx.holder === 0;
     const pp = me.pp ?? basePP(mon, a.d.moves);
     const left = pp.slice();
     const n = mon.moves[k];
@@ -304,7 +321,6 @@ export class Run {
       this.stages = addStages(this.stages, fx.mine);
       this.foeStages = addStages(this.foeStages, fx.foe);
     }
-    this.tick(last);
   }
   /** Just move to the next turn (you fainted, cheered, or did something the app doesn't track). */
   skipTurn() { this.mark(); this.tick(); }

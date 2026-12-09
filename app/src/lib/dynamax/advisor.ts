@@ -160,14 +160,26 @@ export class Advisor {
     const got = this.mc.get(key);
     if (got !== undefined) return got;
     const off = this.offense(me, foe, pp, !!c.cpu) * (me.lock ? 0.88 : 1);
-    const dm = this.damaging(foe).map((mv) => hit(this.d, foe, mv, me, { asMax: true }).frac);
+    const dh = this.damaging(foe).map((mv) => hit(this.d, foe, mv, me, { asMax: true }));
+    const dm = dh.map((h) => h.frac);
     let danger = dm.length ? 0.5 * mean(dm) + 0.5 * Math.max(...dm) : 0.3;
     if (me.sash && dm.length && Math.max(...dm) >= 1) danger *= 0.75;
+    // Survivability, on top of the damage race: a Pokémon that the foe's best Max Move takes down in two or three hits (or that is
+    // hit super effectively by the foe's own type) costs a heart long before it has done its share, whatever its attacks do.
+    let surv = 0;
+    if (dm.length && !(this.mon(me.id)?.name === 'Ditto')) { // a Ditto copies the foe, so it trades evenly with it
+      const worst = Math.max(...dm), tko = 1 / Math.max(worst, 0.05);
+      surv = 0.35 * Math.max(0, FIGHT_TURNS - tko);
+      if (dh.some((h) => h.mult >= 2 && h.stab)) surv += 0.3;
+      if (worst >= 0.4 && statsAt(foe)[5] >= statsAt(me)[5]) surv += 0.15;
+      // hitting back as hard as it hits (a mirror match, an even trade) leaves the damage race to decide; the penalty is for being outgunned
+      if (off >= 0.8 * worst) surv *= 0.3;
+    }
     // a CPU teammate picks its own moves and never Dynamaxes, so it earns no credit for planned support moves
     const sup = c.cpu ? [] : this.supportOptions(me, foe, c);
     const bonus = 0.4 * (sup[0]?.k ?? 0) + 0.15 * (sup[1]?.k ?? 0);
     const faster = statsAt(me)[5] > statsAt(foe)[5] ? 0.1 : 0;
-    const score = sigmoid(Math.log2((off + 0.05) / (danger + 0.05)) * 1.1 + faster + bonus);
+    const score = sigmoid(Math.log2((off + 0.05) / (danger + 0.05)) * 1.1 + faster + bonus - surv);
     this.mc.set(key, score);
     return score;
   }

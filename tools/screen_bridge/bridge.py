@@ -165,7 +165,7 @@ class Reader:
             return dict(screen='lobby')  # the Lair guide's questions: a new run is starting
         if 'borrow one pok' in text:
             return self.pick(w, text)
-        if 'blown out of the den' in text:
+        if re.search(r'blown out|blown away|thrown out|out of the den|swept out|forced out', text) and 'which path' not in text and 'move time' not in text:
             return dict(screen='lost')
         if 'sent to a box' in text or ('reward' in text and 'investigated the den' in text) or 'well done facing such' in text:
             return dict(screen='end', text=text[:200])
@@ -266,11 +266,39 @@ class Reader:
     def route(self, w, img, text):
         labels = [dict(type=type_of(b['t']), x=b['cx'], y=b['cy']) for b in w if type_of(b['t']) and b['x0'] > 255]
         labels.sort(key=lambda l: l['x'])
-        out = dict(screen='route', labels=labels, hearts=self.hearts(img), choosing='which path' in text,
+        out = dict(screen='route', labels=labels, hearts=self.hearts(img), party=self.party(img), choosing='which path' in text,
                    reaction=next((m.group(1) for m in [re.search(r'strong (\w+)-type reaction', text)] if m), None))
         t = re.search(r'move\s*time\s*\|?\s*(\d+):(\d+)', text)
         if t:
             out['timer'] = int(t.group(1)) * 60 + int(t.group(2))
+        return out
+
+    @staticmethod
+    def party(img):
+        """The four party panels on the left of the map (verified on 1280x720 map frames): per member the HP bar share (coloured part of the
+        bar; the empty part is grey) and a tiny picture of the Pokemon's icon, to notice a swap. None for a panel that is not there."""
+        import cv2
+        s = img.shape[1] / 1280.0
+        hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+        out = []
+        for i in range(4):
+            top = 218 + 117 * i
+            row = img[int((top + 4) * s), :int(200 * s)]
+            white = row.min(axis=1) > 232
+            if not white[int(2 * s):int(60 * s)].all():
+                out.append(None)
+                continue
+            right = int(np.nonzero(white)[0].max())
+            y0, y1 = int((top + 94) * s), int((top + 101) * s)
+            band = hsv[y0:y1, int(93 * s):right - int(3 * s)]
+            if band.size == 0:
+                out.append(None)
+                continue
+            col = (band[..., 1] > 110) & (band[..., 2] > 110) & ((band[..., 0] < 75) | (band[..., 0] > 165))
+            hp = float((col.mean(axis=0) > 0.5).mean())
+            icon = img[int((top + 70) * s):int((top + 100) * s), int(24 * s):int(62 * s)]
+            sig = cv2.resize(icon, (12, 12), interpolation=cv2.INTER_AREA) if icon.size else None
+            out.append(dict(hp=round(hp, 2), sig=sig))
         return out
 
     @staticmethod
@@ -287,6 +315,7 @@ class Reader:
     MSG = [
         ('used', re.compile(r"^(?:(?P<who>[\w' -]+?)'s )?(?P<mon>[\w.' -]+?) used (?P<move>.+?)!?$")),
         ('status', re.compile(r"^(?P<mon>[\w.' -]+?) (?:was|is) (?P<s>burned|poisoned|badly poisoned|paralyzed|put to sleep|frozen|asleep)")),
+        ('cured', re.compile(r"^(?:(?P<who>[\w' -]+?)'s )?(?P<mon>[\w.' -]+?)(?:'s (?:burn|paralysis|poison|freeze) (?:was healed|wore off)| woke up| thawed out| was cured of| snapped out of)")),
         ('canmax', re.compile(r"^(?P<who>[\w' -]+) can Dynamax now")),
         ('energy', re.compile(r"Dynamax Energy gathered around (?P<who>[\w' -]+?)!?$")),
         ('stat', re.compile(r"^(?:(?P<who>[\w' -]+?)'s )?(?P<mon>[\w.' -]+?)'s (?P<stat>Attack|Defense|Sp\. Atk|Sp\. Def|Speed|accuracy|evasiveness) (?P<how>.*?)(?P<dir>rose|fell)"),),
@@ -403,7 +432,8 @@ class State:
     def reset(self):
         self.d = dict(updated=0, screen='other', seq=0, pick=dict(players=[], picks={}, offer=[], decider=None),
                       route=dict(labels=[], hearts=None, history=[]), battle=None, bosses=[], fight=self.new_fight(),
-                      fight_no=0, encounter=None, catch=None, lost=False)
+                      fight_no=0, encounter=None, catch=None, lost=False, party=[], swaps=[])
+        self._ref, self._chg = [None] * 4, [0] * 4
         self._prev, self._enc, self._ev, self._btn = 'other', 0, getattr(self, '_ev', 0), [0, 0]
         self._npicks, self._decider = 0, None
         self._menu = False
@@ -464,6 +494,7 @@ class State:
                 if sc == 'boss_pick':
                     d['bosses'] = r['bosses']
                 d['fight_no'], d['encounter'], d['catch'], d['lost'] = 0, None, None, False
+                d['party'], d['swaps'], self._ref, self._chg = [], [], [None] * 4, [0] * 4
                 if d['pick']['picks']:
                     d['pick'] = dict(players=[], picks={}, offer=[], decider=None)
                     d['route'] = dict(labels=[], hearts=None, history=[])
@@ -488,6 +519,22 @@ class State:
                     sig = [l['type'] for l in r['labels']]
                     if not rt['history'] or rt['history'][-1]['types'] != sig:
                         rt['history'].append(dict(types=sig, t=now))
+                if r.get('party'):
+                    d['party'] = [dict(hp=p['hp']) if p else None for p in r['party']]
+                    for i, p in enumerate(r['party']):
+                        if not p or p['sig'] is None:
+                            continue
+                        cur = p['sig'].astype(np.int16)
+                        if self._ref[i] is None:
+                            self._ref[i] = cur
+                        elif float(np.abs(cur - self._ref[i]).mean()) > 18:
+                            self._chg[i] += 1
+                            if self._chg[i] >= 3:   # a different icon three reads in a row: that member swapped to a new Pokemon
+                                self._ev += 1
+                                d['swaps'].append(dict(n=self._ev, slot=i, t=now))
+                                self._ref[i], self._chg[i] = cur, 0
+                        else:
+                            self._chg[i] = 0
                 if r['reaction']:
                     rt['reaction'] = r['reaction']
                 rt['choosing'], rt['t'] = bool(r['choosing'] or r.get('timer')), now
@@ -637,7 +684,7 @@ def main():
     ap.add_argument('--source', default='Switch Capture Card')
     ap.add_argument('--host', default='127.0.0.1')
     ap.add_argument('--port', type=int, default=8765)
-    ap.add_argument('--interval', type=float, default=0.8)
+    ap.add_argument('--interval', type=float, default=0.25, help='seconds between screen grabs outside the map (the reader skips frames that look unchanged, so a short gap costs little)')
     ap.add_argument('--frames', help='folder of screenshots to read instead of OBS (for testing)')
     ap.add_argument('--data', default=DATA)
     ap.add_argument('--map-frames', default=os.path.join(HERE, 'map_frames'), help='folder where frames of the map screen are saved, one subfolder per run (as fast as capture allows for the opening scroll, up to 400 a run; empty = off)')
@@ -649,7 +696,7 @@ def main():
         for f in sorted(glob.glob(os.path.join(a.frames, '*.jpg')) + glob.glob(os.path.join(a.frames, '*.png'))):
             r = reader.parse(cv2.imread(f))
             state.feed(r)
-            print(os.path.basename(f), json.dumps(r, ensure_ascii=False)[:260])
+            print(os.path.basename(f), json.dumps(r, ensure_ascii=False, default=lambda o: '<img>')[:260])
         if os.environ.get('BRIDGE_OCR_CACHE') and Reader._cache is not None:
             import pickle
             pickle.dump(Reader._cache, open(os.environ['BRIDGE_OCR_CACHE'], 'wb'))
@@ -785,6 +832,7 @@ def main():
                 print('read error:', e)
     threading.Thread(target=worker, daemon=True).start()
     obs, n, on_map_prev = None, 0, False
+    sig = {'v': None, 't': 0.0}
     while True:
         try:
             obs = obs or Obs(a.obs, a.source)
@@ -815,9 +863,15 @@ def main():
                 if was_map and not stitch.done:
                     lair_q.put(('leave', mapsave['run']))
                 oy, epoch = 0.0, -1
+            # Frames are grabbed fast but kept only in memory (one waiting slot: the newest). A frame that looks the same as the last one
+            # read is skipped unless 1.5 s have passed, so a static menu costs no OCR and a changing battle text box is read as often as the reader can.
+            now2 = time.time()
+            sm = cv2.resize(img, (128, 72), interpolation=cv2.INTER_AREA).astype(np.int16)
+            moved = sig['v'] is None or float(np.abs(sm - sig['v']).mean()) > 1.0 or now2 - sig['t'] > 1.5
             with cv:
-                if slot['job'] is None and (n % (4 if on_map else 1) == 0):
+                if slot['job'] is None and (n % 4 == 0 if on_map else moved):
                     slot['job'] = (img, oy, epoch)
+                    sig['v'], sig['t'] = sm, now2
                     cv.notify()
             time.sleep(0.02 if on_map else a.interval)
         except KeyboardInterrupt:

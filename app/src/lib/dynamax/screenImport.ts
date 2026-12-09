@@ -1,4 +1,5 @@
-import { ROW_SIZES, passEnergy, type HpState, type RouteEvent } from './types';
+import { ROW_SIZES, passEnergy, type HpState, type RouteEvent, type Status } from './types';
+import { MAX_MOVES, GMAX_MOVES, basePP } from './calc';
 import type { Run } from './run.svelte';
 
 /** What tools/screen_bridge/bridge.py serves at /state: the latest things it read off the Switch screen. */
@@ -10,6 +11,10 @@ export interface ScreenState {
   battle: { foe: string | null; me: string | null; level: number | null; hp: number | null; hpmax: number | null; moves: { name: string | null; pp: number; max: number }[]; t: number } | null;
   bosses: string[];
   fight_no?: number;
+  /** the party panel on the map: the HP bar share of each member (null = no panel) */
+  party?: ({ hp: number } | null)[];
+  /** a member's icon on the party panel changed (they swapped to a new Pokémon): numbered like the battle events */
+  swaps?: { n: number; slot: number; t: number }[];
   /** "was blown out of the den" / out of hearts was shown this run */
   lost?: boolean;
   encounter?: { id: number; kind: 'scientist' | 'backpacker'; offer: string[]; cursor: string | null; text?: string | null } | null;
@@ -28,7 +33,7 @@ export interface ScreenState {
   fight?: {
     turn: number; foe_status: 'brn' | 'par' | 'psn' | 'slp' | 'frz' | null; foe_hp: number | null; shockwave: boolean; weak: boolean; pressure: boolean;
     dynamax: { can: string | null; energy: string | null; active: string[]; me_active?: boolean; ready?: boolean | null };
-    log: { kind: string; who?: string; mon?: string; move?: string; turn: number; n?: number }[];
+    log: { kind: string; who?: string; mon?: string; move?: string; text?: string; turn: number; n?: number }[];
   };
 }
 
@@ -67,6 +72,16 @@ export function importPick(run: Run, s: ScreenState): string[] {
 }
 
 /** Fill in the paths on offer at the fork you are at, from the type labels read off the map. */
+/** The run is under way (a fight has started or been won): the lair is already known and later map frames must not rewrite it. */
+const underway = (run: Run) => run.battle > 1 || run.fightDone || !!run.foe;
+/** Set a path's type from the screen. Once the run is under way only an empty path is filled: a later frame shows other rows (the next fork) and misreads must never overwrite an earlier fight. */
+function putType(run: Run, f: number, k: number, type: string): boolean {
+  const cur = run.route[f]?.options[k]?.type;
+  if (cur === type || (cur && underway(run))) return false;
+  run.setOption(f, k, { type });
+  return true;
+}
+
 export function importRoute(run: Run, s: ScreenState): string[] {
   const f = run.nextFork;
   const want = ROW_SIZES[f];
@@ -74,11 +89,27 @@ export function importRoute(run: Run, s: ScreenState): string[] {
   const types = [...sets].reverse().find((t) => t.length === want) ?? sets.at(-1);
   const did: string[] = [];
   if (types?.length) {
-    types.slice(0, want).forEach((t, k) => run.setOption(f, k, { type: t }));
-    did.push(`${types.length} paths: ${types.join(', ')}`);
+    const set = types.slice(0, want).map((t, k) => putType(run, f, k, t)).filter(Boolean).length;
+    if (set) did.push(`${types.length} paths: ${types.join(', ')}`);
   }
   const h = s.route.hearts;
   if (h && h >= 1 && h <= 4 && h !== run.hearts) { run.hearts = h; did.push(`${h} hearts`); }
+  return did;
+}
+
+/**
+ * The bridge counts the fights it has seen (`fight_no`). When a battle is on screen that is further on than the page thinks, the page missed
+ * the end of the fight before (a late or lost win), so record that win and move on to the new fight at once, instead of staying on "continue
+ * to fight 2" with the next foe mixed in.
+ */
+export function syncFight(run: Run, s: ScreenState): string[] {
+  const b = s.battle, no = Math.min(4, s.fight_no ?? 0);
+  if (!b?.foe || !no || run.lost || run.battle >= no || s.updated - b.t > 4) return [];
+  if (!run.fightDone && b.foe === run.foe) return []; // the same foe: a miscounted fight, not a new one
+  const did: string[] = [];
+  if (!run.fightDone && run.foe) { run.defeated(); did.push(`${run.advisor!.mon(run.lastFoe)?.name ?? 'foe'} defeated`); }
+  while (run.battle < no) run.nextBattle();
+  did.push(`fight ${run.battle}`);
   return did;
 }
 
@@ -87,6 +118,7 @@ export function importBattle(run: Run, s: ScreenState): string[] {
   const b = s.battle, a = run.advisor!;
   const did: string[] = [];
   if (!b) return did;
+  did.push(...syncFight(run, s));
   // a foe fixed by hand stays fixed for the fight: the screen read it wrong once and would only do so again
   if (b.foe && a.mon(b.foe) && run.foe !== b.foe && run.foeLocked !== run.battle) {
     // the boss fight can start on screen before the page was told: move to it (and finish a fight 3 it never saw end)
@@ -98,9 +130,11 @@ export function importBattle(run: Run, s: ScreenState): string[] {
   if (me && b.me && (b.me === run.me.mon || a.mon(b.me)?.dex === me.dex)) {
     if (b.hp != null && b.hpmax) { const st = hpState(b.hp, b.hpmax); if (st !== run.me.hp) { run.setHp(0, st); did.push(`HP ${b.hp}/${b.hpmax}`); } }
     const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, '');
-    if (b.moves.length) {
-      const pp = me.moves.map((n, k) => b.moves.find((m) => m.name && norm(m.name) === norm(n))?.pp ?? run.me.pp?.[k] ?? 0);
-      if (b.moves.some((m) => m.name)) { run.me.pp = pp; did.push('PP'); }
+    // Dynamaxed, the menu lists Max Moves (they spend the PP of the move they replace) so the names no longer match: the battle text keeps PP then
+    if (b.moves.length && !s.fight?.dynamax.me_active) {
+      const base = run.me.pp ?? basePP(me, a.d.moves);
+      const pp = me.moves.map((n, k) => b.moves.find((m) => m.name && norm(m.name) === norm(n))?.pp ?? base[k] ?? 0);
+      if (b.moves.some((m) => m.name && me.moves.some((n) => norm(n) === norm(m.name!))) && pp.some((v, k) => v !== base[k])) { run.me.pp = pp; did.push('PP'); }
     }
   }
   return did;
@@ -116,7 +150,9 @@ export function importFight(run: Run, s: ScreenState): string[] {
   const d = f.dynamax;
   const n = run.members.length;
   const used = d.active.map(slot).filter((i) => i >= 0);
-  const mine = !!d.me_active || d.active.some((n) => slot(n) === 0);
+  // your own Max Moves from the battle text ("Houndoom used Max Flare!", no owner in front): three of them and your Dynamax is over
+  const myMax = f.log.filter((e) => e.kind === 'used' && /^(g-)?max /i.test(e.move ?? '') && !splitWho(e.mon ?? '').foeish && (!(e.who ?? splitWho(e.mon ?? '').owner) || slot(e.who ?? splitWho(e.mon ?? '').owner) === 0)).length;
+  const mine = !!d.me_active || d.active.some((n) => slot(n) === 0) || (myMax > 0 && myMax < 3);
   // A real player's Dynamax lasts 3 turns from their first Max Move, and the energy stays with them until it ends (or the fight is won)
   const firstMax = new Map<number, { turn: number; n: number }>();
   for (const e of f.log) if (e.kind === 'used' && /^max /i.test(e.move ?? '') && e.who) { const k = slot(e.who); if (k > 0 && !firstMax.has(k)) firstMax.set(k, { turn: e.turn, n: e.n ?? 0 }); }
@@ -125,10 +161,18 @@ export function importFight(run: Run, s: ScreenState): string[] {
   const gate = f.log.filter((e) => e.kind === 'canmax' || e.kind === 'energy').sort((x, y) => (y.n ?? 0) - (x.n ?? 0))[0];
   const gateSlot = gate ? slot((gate as { who?: string }).who) : -1;
   if (mine) {
-    if (run.dmx.holder !== 0 || !run.dmx.active) {
-      run.dmx = { holder: 0, meter: 3, active: true, left: Math.max(run.dmx.left, 1), used };
-      did.push('you are Dynamaxed');
+    const left = myMax > 0 ? 3 - myMax : run.dmx.active && run.dmx.holder === 0 ? Math.max(1, run.dmx.left) : 3;
+    if (run.dmx.holder !== 0 || !run.dmx.active || run.dmx.left !== left) {
+      const was = run.dmx.holder === 0 && run.dmx.active;
+      run.dmx = { holder: 0, meter: 3, active: true, left, used: [...new Set([...used, 0])] };
+      if (!was) did.push('you are Dynamaxed');
     }
+  } else if (run.dmx.active && run.dmx.holder === 0 && myMax >= 3) {
+    // your three turns are over: the energy passes on and the meter starts again
+    run.dmx = { holder: passEnergy(0, n, [...used, 0]), meter: 0, active: false, left: 0, used: [...new Set([...used, 0])] };
+    did.push('your Dynamax is over');
+  } else if (run.dmx.active && run.dmx.holder === 0 && !going) {
+    // the screen has not shown the end of your Dynamax: keep it going rather than flip back and forth
   } else if (going) {
     const [k, v] = going, left = Math.max(1, Math.min(3, v.turn + 3 - f.turn));
     if (!run.dmx.active || run.dmx.holder !== k || run.dmx.left !== left) {
@@ -163,11 +207,11 @@ export function importMap(run: Run, s: ScreenState): string[] {
   const rows = m.rows;
   rows.slice(0, ROW_SIZES.length).forEach((r, f) => {
     if (r.length !== ROW_SIZES[f]) return;
-    r.forEach((c, k) => run.setOption(f, k, { type: c.type.toLowerCase() }));
-    did.push(`row ${f + 1}: ${r.map((c) => c.type.toLowerCase()).join(', ')}`);
+    const set = r.map((c, k) => putType(run, f, k, c.type.toLowerCase())).filter(Boolean).length;
+    if (set) did.push(`row ${f + 1}: ${r.map((c) => c.type.toLowerCase()).join(', ')}`);
   });
   const nearest = (row: { x: number }[], x: number) => row.reduce((b, c, i) => (Math.abs(c.x - x) < Math.abs(row[b].x - x) ? i : b), 0);
-  for (const e of s.lair ? [] : m.events) {
+  for (const e of s.lair || underway(run) ? [] : m.events) {
     const f = e.after_row, lo = rows[f], up = rows[f + 1];
     if (f < 0 || !lo || !up || lo.length !== ROW_SIZES[f] || up.length !== ROW_SIZES[f + 1]) continue;
     const k = nearest(lo, e.x), j = nearest(up, e.x);
@@ -224,8 +268,8 @@ export async function labelSpot(f: number, k: number, name: string): Promise<boo
 }
 
 /** What the app remembers between reads of the screen (which events it has already acted on). */
-export interface Memo { lastEvent: number | null; encounter: number; cursor: string | null; catchId: number; ready: boolean | null | undefined }
-export const newMemo = (): Memo => ({ lastEvent: null, encounter: 0, cursor: null, catchId: 0, ready: undefined });
+export interface Memo { lastEvent: number | null; encounter: number; cursor: string | null; catchId: number; ready: boolean | null | undefined; lastMove: number | null; lastSwap: number | null }
+export const newMemo = (): Memo => ({ lastEvent: null, encounter: 0, cursor: null, catchId: 0, ready: undefined, lastMove: null, lastSwap: null });
 
 const nrm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, '');
 /** "Ridley's Alcremie" / "The opposing Giratina" / "Alcremie": who it belongs to (if said) and the species. */
@@ -274,11 +318,24 @@ export function importFaints(run: Run, s: ScreenState, memo: Memo): string[] {
     } else if (e.kind === 'revived' && e.who) {
       const i = slotOf(s, e.who);
       if (i >= 0) run.revive(i);
+    } else if ((e.kind === 'status' || e.kind === 'cured') && e.mon) {
+      // a status on one of your team (the foe's comes with the fight state): "Houndoom was burned!" / "Ivysaur woke up!"
+      const w = splitWho(e.mon), sp = nrm(w.species), bySlot = run.memberOf(null, slotOf(s, w.owner));
+      const i = bySlot >= 0 ? bySlot : run.members.findIndex((m) => m.mon && nrm(a.mon(m.mon)!.name) === sp);
+      if (i >= 0 && !w.foeish) {
+        const st = e.kind === 'cured' ? null : STATUS_WORDS(e.text ?? '');
+        if (e.kind === 'cured' || st) { run.setStatusQuiet(i, st); did.push(`${run.name(i)}: ${st ?? 'status cured'}`); }
+      }
     }
   }
   memo.lastEvent = Math.max(memo.lastEvent, top);
+  // the last heart went: the run is over (the den throws you out), even if the screen never says so
+  if (did.some((d) => d.endsWith('fainted')) && run.hearts <= 0 && !run.lost) { run.loseRun(); did.push('no hearts left: run over'); }
   return did;
 }
+
+const STATUS_WORDS = (t: string): Status | null =>
+  /burn/i.test(t) ? 'brn' : /paralyz/i.test(t) ? 'par' : /poison/i.test(t) ? 'psn' : /sleep|asleep/i.test(t) ? 'slp' : /frozen|freez/i.test(t) ? 'frz' : null;
 
 /**
  * Scientist and Backpacker screens: show the matching card at once (swap or skip; the best of the five items), and when the item
@@ -336,14 +393,97 @@ export function importMeter(run: Run, s: ScreenState, memo: Memo): string[] {
 
 /** The run ended early (the storm blew you out of the den): go to the end screen with what was beaten so far. */
 export function importLost(run: Run, s: ScreenState): string[] {
-  if (!s.lost || run.lost || !run.me.mon || run.battle === 1 && !run.foe) return [];
-  run.loseRun();
-  return ['blown out of the den: run over'];
+  if (run.lost || !run.me.mon || (run.battle === 1 && !run.foe)) return [];
+  if (s.lost) { run.loseRun(); return ['blown out of the den: run over']; }
+  // a new run's first screens (the guide's questions, the boss list) while this one never reached its end: it was cut short
+  if ((s.screen === 'lobby' || s.screen === 'boss_pick') && run.foe && !(run.battle >= 4 && run.fightDone)) { run.loseRun(); return ['the run ended early: on to the After tab']; }
+  return [];
 }
 
 /** The reward and "sent to a Box" screens only come at the very end: if the run was not lost, the boss was beaten (and is part of the shiny check). */
 export function importEnd(run: Run, s: ScreenState): string[] {
-  if (s.screen !== 'end' || s.lost || run.lost || !run.target || (s.fight_no ?? 0) < 4 || (run.battle >= 4 && run.fightDone)) return [];
+  if (s.screen !== 'end' || s.lost || run.lost || !run.target || (run.battle >= 4 && run.fightDone)) return [];
+  // the reward screens before the fourth fight was seen: thrown out of the den early, not a win
+  if ((s.fight_no ?? 0) < 4) { if (!run.me.mon || !run.foe) return []; run.loseRun(); return ['thrown out of the den early: run over']; }
   run.bossBeaten();
   return [`${run.advisor!.mon(run.target)?.name ?? 'boss'} defeated`];
+}
+
+
+const nmv = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, '');
+/** Which of your Pokémon's moves a "used" line names. A Max Move is matched by type (Max Flutterby = your Bug move); Max Guard = a status move. */
+export function moveIndex(run: Run, name: string): { k: number; max: boolean } | null {
+  const a = run.advisor!, mon = a.mon(run.me.mon);
+  if (!mon) return null;
+  const direct = mon.moves.findIndex((n) => nmv(n) === nmv(name));
+  if (direct >= 0) return { k: direct, max: false };
+  const max = /^(g-)?max /i.test(name.trim());
+  if (!max) return null;
+  const left = run.me.pp ?? basePP(mon, a.d.moves);
+  const cands = mon.moves.map((n, k) => ({ k, mv: a.move(n) })).filter((x) => x.mv);
+  const g = Object.entries(GMAX_MOVES).find(([, v]) => nmv(v.name) === nmv(name));
+  const guard = /max guard/i.test(name);
+  const pick = cands.filter(({ mv }) => (guard ? mv!.cat === 'status' : g ? mv!.type === g[1].type && mv!.cat !== 'status' : mv!.cat !== 'status' && nmv(MAX_MOVES[mv!.type]?.name ?? '') === nmv(name)));
+  const best = pick.find(({ k }) => left[k] > 0) ?? pick[0];
+  return best ? { k: best.k, max: true } : null;
+}
+
+/**
+ * Your moves, read from the battle text: "<your Pokémon> used <move>!" means it really ran, so its PP is spent now (and not when the turn is
+ * tapped, which is wrong when you or the foe fainted before your turn). A Max Move also tells that you are Dynamaxed.
+ */
+export function importMoves(run: Run, s: ScreenState, memo: Memo): string[] {
+  const log = s.fight?.log ?? [], did: string[] = [], a = run.advisor!;
+  const top = log.reduce((m, e) => Math.max(m, e.n ?? 0), 0);
+  if (memo.lastMove == null) { memo.lastMove = top; return did; }
+  const mine = a.mon(run.me.mon);
+  if (!mine) { memo.lastMove = Math.max(memo.lastMove, top); return did; }
+  for (const e of log) {
+    if (!e.n || e.n <= memo.lastMove || e.kind !== 'used' || !e.mon || !e.move) continue;
+    const w = splitWho(e.mon);
+    const owner = e.who ?? w.owner;
+    if (w.foeish || (owner && slotOf(s, owner) !== 0)) continue;
+    const sp = nmv(w.species);
+    if (!(sp === nmv(mine.name) || sp.includes(nmv(mine.name)) || nmv(mine.name).includes(sp))) continue;
+    const hit = moveIndex(run, e.move.replace(/[!.]+$/, ''));
+    if (!hit) continue;
+    if (hit.max && !(run.dmx.active && run.dmx.holder === 0)) {
+      const used = log.filter((x) => x.kind === 'used' && x.n && x.n <= e.n! && /^(g-)?max /i.test(x.move ?? '') && !x.who && !splitWho(x.mon ?? '').foeish && nmv(splitWho(x.mon ?? '').species) === sp).length;
+      run.dmx = { holder: 0, meter: 3, active: true, left: Math.max(1, 4 - used), used: [...new Set([...(run.dmx.used ?? []), 0])] };
+      did.push('you are Dynamaxed');
+    }
+    run.spendMove(hit.k, hit.max);
+    did.push(`${e.move.replace(/[!.]+$/, '')}: ${run.me.pp?.[hit.k] ?? '?'} PP left`);
+  }
+  memo.lastMove = Math.max(memo.lastMove, top);
+  return did;
+}
+
+/** The party panel on the map shows every member's HP bar: keep the team's HP in step between fights (no heart is charged for it). */
+export function importParty(run: Run, s: ScreenState): string[] {
+  const p = s.party;
+  if (!p?.length || s.screen !== 'route') return [];
+  const did: string[] = [];
+  p.forEach((c, i) => {
+    const m = run.members[i];
+    if (!c || !m?.mon || c.hp < 0.02) return;
+    const st = hpState(c.hp, 1);
+    if (m.hp !== st && m.hp !== 'fainted') { run.setHpQuiet(i, st); did.push(`${run.name(i)} HP ${Math.round(c.hp * 100)}%`); }
+  });
+  return did;
+}
+
+/** A member's icon on the party panel changed after a win: they swapped to the Pokémon just beaten (a CPU grabs it, or a person took it). */
+export function importSwaps(run: Run, s: ScreenState, memo: Memo): string[] {
+  const sw = s.swaps ?? [], top = sw.reduce((m, e) => Math.max(m, e.n), 0), did: string[] = [];
+  if (memo.lastSwap == null) { memo.lastSwap = top; return did; }
+  for (const e of sw) {
+    if (e.n <= memo.lastSwap) continue;
+    if (run.fightDone && run.lastFoe && run.claimed == null && e.slot >= 0 && e.slot < run.members.length) {
+      run.claimBy(e.slot);
+      did.push(`${run.name(e.slot)} took ${run.advisor!.mon(run.lastFoe)?.name}`);
+    }
+  }
+  memo.lastSwap = Math.max(memo.lastSwap, top);
+  return did;
 }

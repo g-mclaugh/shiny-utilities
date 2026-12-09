@@ -70,10 +70,10 @@
     <p class="dm-note" style="margin:10px 2px 0">{run.name(run.members.findIndex((m) => m.id === run.claimed))} took {displayName(foe)}.</p>
   {/if}
 
-  {#if !taken}
+  {#if !taken || !ev || run.preEvent != null}
     <section class="dm-card" aria-live="polite">
-      <div class="dm-row" style="justify-content:space-between;flex-wrap:nowrap"><b>Met someone right after the fight?</b><span class="dm-note">before the next path / crossroads</span></div>
-      {#if run.plannedPre() && run.preEvent == null}<p class="dm-note" style="margin:4px 0 0">You planned {PRE.find((p) => p[0] === run.plannedPre())?.[1]} {PRE.find((p) => p[0] === run.plannedPre())?.[2]} here: tap it if it happened.</p>{/if}
+      <div class="dm-row" style="justify-content:space-between;flex-wrap:nowrap"><b>{taken ? 'Met someone on the way to the fight?' : 'Met someone right after the fight?'}</b><span class="dm-note">{taken ? 'after the crossroads / path, before the fight' : 'before the next path / crossroads'}</span></div>
+      {#if !taken && run.plannedPre() && run.preEvent == null}<p class="dm-note" style="margin:4px 0 0">You planned {PRE.find((p) => p[0] === run.plannedPre())?.[1]} {PRE.find((p) => p[0] === run.plannedPre())?.[2]} here: tap it if it happened.</p>{/if}
       <div class="dm-row" style="gap:4px;margin-top:6px" role="group" aria-label="Encounter right after the fight">
         {#each PRE as [ev, icon, label]}
           <button type="button" class="dm-btn sm" class:on={run.preEvent === ev} class:plan={run.preEvent == null && run.plannedPre() === ev} aria-pressed={run.preEvent === ev} onclick={() => run.setPreEvent(ev)}>{icon} {label}</button>

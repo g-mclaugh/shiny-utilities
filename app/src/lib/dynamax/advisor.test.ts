@@ -424,3 +424,13 @@ describe('sprite sheet', () => {
     }
   });
 });
+
+describe('survivability', () => {
+  it('a Ghost boss that is strong against Psychic types: pure Psychic rentals rank well below Dark and Fairy ones', () => {
+    const boss = find('Giratina');
+    const p = { boss, allies: 3, humans: 0, hearts: 4, fightsLeft: 1, legendNext: true };
+    const v = (n: string) => A.value(d.rentals.find((m) => m.name === n)!, 1, p);
+    expect(v('Grimmsnarl')).toBeGreaterThan(v('Musharna'));
+    expect(v('Alcremie')).toBeGreaterThan(v('Beheeyem'));
+  });
+});

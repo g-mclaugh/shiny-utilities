@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Advisor } from './advisor';
 import { Run } from './run.svelte';
-import { ensureDefeated, importBattle, importCatch, importEncounter, importFaints, importFight, importLost, importLair, importMap, spotPick, importMeter, importPick, importRoute, newMemo, splitWho, type ScreenState } from './screenImport';
+import { importMoves, importParty, importSwaps, importEnd, syncFight, ensureDefeated, importBattle, importCatch, importEncounter, importFaints, importFight, importLost, importLair, importMap, spotPick, importMeter, importPick, importRoute, newMemo, splitWho, type ScreenState } from './screenImport';
 import type { DexData } from './types';
 
 const d = JSON.parse(readFileSync(new URL('../../../../data/dynamax_adventures.json', import.meta.url), 'utf8')) as DexData;
@@ -282,4 +282,125 @@ describe('Garrett playtest notes (2026-12-09)', () => {
     expect(r.offers).toEqual({});
   });
 });
+});
+
+describe('Garrett playtest notes (2026-12-09, run 2)', () => {
+  const ready = () => {
+    const r = fresh();
+    r.members[0].mon = id('Vikavolt'); r.members[1].mon = id('Sneasel');
+    r.setFoe(id('Quagsire'));
+    const s = empty();
+    s.pick.players = ['Ridley', 'Poppy', 'Martin', 'Freya'];
+    s.screen = 'battle';
+    return { r, s };
+  };
+  it('a new fight on screen moves on from the fight before even when its win was never seen', () => {
+    const { r, s } = ready();
+    r.battle = 2; r.setFoe(id('Quagsire'));
+    s.fight_no = 3; s.updated = 10;
+    s.battle = { foe: id('Sneasel'), me: id('Vikavolt'), level: 65, hp: 100, hpmax: 100, t: 9, moves: [] };
+    importBattle(r, s);
+    expect(r.battle).toBe(3);
+    expect(r.fightDone).toBe(false);
+    expect(r.foe).toBe(id('Sneasel'));
+    expect(r.battled).toContain(id('Quagsire'));
+  });
+  it('the same foe is not a new fight even if the bridge counted one more', () => {
+    const { r, s } = ready();
+    s.fight_no = 2; s.updated = 10;
+    s.battle = { foe: id('Quagsire'), me: id('Vikavolt'), level: 65, hp: 100, hpmax: 100, t: 9, moves: [] };
+    expect(syncFight(r, s)).toEqual([]);
+    expect(r.battle).toBe(1);
+  });
+  it('a later map frame never rewrites a path that is already known', () => {
+    const r = fresh();
+    r.setOption(1, 0, { type: 'water' });
+    r.battle = 2;
+    r.fightDone = true;
+    const s = empty();
+    s.route = { labels: [], hearts: 4, history: [{ types: ['FIRE', 'GRASS', 'ICE', 'DARK'], t: 0 }] };
+    importRoute(r, s);
+    expect(r.route[2].options.map((o) => o.type)).toEqual(['fire', 'grass', 'ice', 'dark']);
+    expect(r.route[1].options[0].type).toBe('water');
+    s.route.history = [{ types: ['ROCK', 'ROCK', 'ROCK', 'ROCK'], t: 1 }];
+    importRoute(r, s);
+    expect(r.route[2].options.map((o) => o.type)).toEqual(['fire', 'grass', 'ice', 'dark']);
+  });
+  it('PP is spent when the battle text says the move ran, not when the turn is tapped (screen following)', () => {
+    const { r, s } = ready();
+    r.follow = true;
+    const mv = r.advisor!.mon(id('Vikavolt'))!.moves;
+    const before = r.me.pp ? r.me.pp.slice() : null;
+    r.takeTurn(0, null);
+    expect(r.me.pp).toEqual(before); // the tap alone costs nothing
+    const m = newMemo();
+    s.fight = { turn: 1, foe_status: null, foe_hp: 1, shockwave: false, weak: false, pressure: false, dynamax: { can: null, energy: null, active: [] }, log: [] };
+    importMoves(r, s, m);
+    s.fight.log = [{ kind: 'used', mon: 'Vikavolt', move: mv[0], turn: 1, n: 1 }, { kind: 'used', mon: 'The opposing Quagsire', move: 'Surf', turn: 1, n: 2 }];
+    importMoves(r, s, m);
+    expect(r.me.pp![0]).toBe(((before ?? [r.advisor!.move(mv[0]).pp])[0]) - 1);
+    importMoves(r, s, m); // no double count
+    expect(r.me.pp![0]).toBe(((before ?? [r.advisor!.move(mv[0]).pp])[0]) - 1);
+  });
+  it('a Max Move spends the PP of its base move and marks you Dynamaxed', () => {
+    const { r, s } = ready();
+    r.follow = true;
+    const mon = r.advisor!.mon(id('Vikavolt'))!;
+    const bug = mon.moves.findIndex((n) => r.advisor!.move(n)?.type === 'bug' && r.advisor!.move(n)?.cat !== 'status');
+    const m = newMemo();
+    s.fight = { turn: 2, foe_status: null, foe_hp: 1, shockwave: false, weak: false, pressure: false, dynamax: { can: null, energy: null, active: [] }, log: [] };
+    importMoves(r, s, m);
+    const full = r.advisor!.move(mon.moves[bug]).pp;
+    s.fight.log = [{ kind: 'used', mon: 'Vikavolt', move: 'Max Flutterby', turn: 2, n: 5 }];
+    importMoves(r, s, m);
+    expect(r.me.pp![bug]).toBeLessThan(full);
+    expect(r.dmx).toMatchObject({ holder: 0, active: true });
+    importFight(r, s);
+    expect(r.dmx).toMatchObject({ holder: 0, active: true, left: 2 });
+  });
+  it('the party panel keeps the team\'s HP; an icon change after a win means that member took the beaten Pokémon', () => {
+    const { r, s } = ready();
+    s.screen = 'route';
+    s.party = [{ hp: 1 }, { hp: 0.46 }, null, null];
+    importParty(r, s);
+    expect(r.members[1].hp).toBe('yellow');
+    expect(r.hearts).toBe(4);
+    r.defeated();
+    const m = newMemo();
+    s.swaps = [];
+    importSwaps(r, s, m);
+    s.swaps = [{ n: 7, slot: 1, t: 1 }];
+    importSwaps(r, s, m);
+    expect(r.members[1].mon).toBe(id('Quagsire'));
+    expect(r.claimed).toBe(r.members[1].id);
+  });
+  it('a status on your Pokémon from the battle text is tracked and cured', () => {
+    const { r, s } = ready();
+    const m = newMemo();
+    s.fight = { turn: 1, foe_status: null, foe_hp: 1, shockwave: false, weak: false, pressure: false, dynamax: { can: null, energy: null, active: [] }, log: [] };
+    importFaints(r, s, m);
+    s.fight.log = [{ kind: 'status', mon: 'Vikavolt', text: 'Vikavolt was burned!', turn: 1, n: 3 }];
+    importFaints(r, s, m);
+    expect(r.me.status).toBe('brn');
+    s.fight.log.push({ kind: 'cured', mon: 'Vikavolt', text: 'Vikavolt was cured of its burn!', turn: 2, n: 4 });
+    importFaints(r, s, m);
+    expect(r.me.status ?? null).toBe(null);
+  });
+  it('the reward screens before the fourth fight mean you were thrown out early: on to the After tab', () => {
+    const { r, s } = ready();
+    s.screen = 'end'; s.fight_no = 2;
+    importEnd(r, s);
+    expect(r.lost).toBe(true);
+    expect(r.tab).toBe('after');
+  });
+  it('the last heart going ends the run', () => {
+    const { r, s } = ready();
+    r.hearts = 1;
+    const m = newMemo();
+    s.fight = { turn: 1, foe_status: null, foe_hp: 1, shockwave: false, weak: false, pressure: false, dynamax: { can: null, energy: null, active: [] }, log: [] };
+    importFaints(r, s, m);
+    s.fight.log = [{ kind: 'fainted', mon: 'Vikavolt', turn: 2, n: 9 }];
+    importFaints(r, s, m);
+    expect(r.lost).toBe(true);
+  });
 });
