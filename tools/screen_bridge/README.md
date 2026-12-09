@@ -1,0 +1,10 @@
+# Screen bridge
+
+Lets the Dynamax Adventures helper read your Switch screen through the capture card + OBS.
+
+1. OBS open with the capture card source (default name `Switch Capture Card`) and **Tools → WebSocket Server Settings → Enable** (port 4455, no password, or edit `--obs`).
+2. `pip install -r requirements.txt` then `python bridge.py`.
+3. On the helper page, tap **📺 Import from screen** on the Pick, Map or Fight tab. It fills in the draft picks and offer, the paths and hearts, or the foe, HP and PP.
+
+The bridge only listens on this computer (`127.0.0.1:8765`), so use the helper in a browser on the same PC. Nothing is uploaded: frames come from OBS, OCR runs locally.
+`python bridge.py --frames DIR` reads saved screenshots instead of OBS, for testing.

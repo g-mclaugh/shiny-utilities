@@ -1,0 +1,43 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { Advisor } from './advisor';
+import { Run } from './run.svelte';
+import { importBattle, importPick, importRoute, type ScreenState } from './screenImport';
+import type { DexData } from './types';
+
+const d = JSON.parse(readFileSync(new URL('../../../../data/dynamax_adventures.json', import.meta.url), 'utf8')) as DexData;
+const id = (n: string) => d.rentals.find((m) => m.name === n && !m.form)!.id;
+const fresh = () => { const r = new Run(); r.advisor = new Advisor(d); r.target = d.bosses.find((m) => m.name === 'Kyogre')!.id; return r; };
+const empty = (): ScreenState => ({ updated: 0, screen: 'pick', pick: { players: [], picks: {}, offer: [], decider: null }, route: { labels: [], hearts: null, history: [] }, battle: null, bosses: [] });
+
+describe('import from screen', () => {
+  it('fills the draft from the pick screen: who took what, and what is still on offer', () => {
+    const r = fresh();
+    const s = empty();
+    s.pick = { players: ['Ridley', 'Poppy', 'Martin', 'Freya'], decider: 'Poppy', picks: { Ridley: id('Vikavolt') },
+      offer: [id('Charjabug'), id('Sneasel'), id('Dugtrio')].map((i) => ({ id: i, name: '' })) };
+    importPick(r, s);
+    expect(r.me.mon).toBe(id('Vikavolt'));
+    expect(r.startOptions).toEqual([id('Charjabug'), id('Sneasel'), id('Dugtrio')]);
+    importPick(r, s); // importing twice changes nothing
+    expect(r.members.filter((m) => m.mon).length).toBe(1);
+  });
+  it('fills the first fork from the type labels', () => {
+    const r = fresh();
+    const s = empty();
+    s.route = { labels: [], hearts: 4, history: [{ types: ['WATER', 'GHOST'], t: 0 }] };
+    importRoute(r, s);
+    expect(r.route[0].options.map((o) => o.type)).toEqual(['water', 'ghost']);
+  });
+  it('reads the foe, HP and PP in a fight', () => {
+    const r = fresh();
+    r.members[0].mon = id('Vikavolt');
+    const s = empty();
+    s.battle = { foe: id('Quagsire'), me: id('Vikavolt'), level: 65, hp: 100, hpmax: 195, t: 0,
+      moves: [{ name: 'Spark', pp: 19, max: 20 }, { name: 'Mud-slap', pp: 10, max: 10 }, { name: 'Poison Jab', pp: 20, max: 20 }, { name: 'Bug Buzz', pp: 8, max: 10 }] };
+    importBattle(r, s);
+    expect(r.foe).toBe(id('Quagsire'));
+    expect(r.me.pp).toEqual([19, 10, 20, 8]);
+    expect(r.me.hp).toBe('green');
+  });
+});

@@ -1,0 +1,4 @@
+websocket-client
+opencv-python-headless
+numpy
+rapidocr-onnxruntime
