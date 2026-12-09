@@ -74,6 +74,27 @@
   });
   const plan = $derived(run.plan());
   const claim = $derived(plan && foe && !final ? adv.adviseSwap(foe.id, run.members, { ...plan, legendNext: run.battle >= 3, next: {} }, 'claim') : null);
+  // what each real teammate should do this turn (a glance; their stat changes aren't tracked, PP is the guess from turns fought)
+  const mates = $derived.by(() => {
+    if (!foe) return [];
+    const out: { i: number; text: string; why: string }[] = [];
+    run.members.forEach((m, i) => {
+      if (m.kind !== 'human' || !m.mon || m.hp === 'fainted') return;
+      const mon = adv.mon(m.mon);
+      if (!mon) return;
+      const active = run.dmx.active && run.dmx.holder === i;
+      const maxNow = active || who === i;
+      const a = adv.adviseBattle({
+        me: withItem(mon, m.item), hp: m.hp, foe, turn: run.turn, dyn: maxNow ? 'active' : 'unavailable', dynTurn: active ? Math.max(1, 3 - run.dmx.left) : 1,
+        allies: run.allies, humans: run.humans, lowestAllyHp: run.lowestAlly, pp: adv.memberPP(m), hearts: run.hearts,
+        foeStages: run.foeStages, boss: final ? null : run.boss, status: m.status, foeStatus: run.foeStatus, twice: run.twice
+      });
+      const pick = a.rows.find((r) => r.pick);
+      const nm = pick ? (maxNow ? (pick.cat === 'status' ? 'Max Guard' : pick.maxName ?? pick.move) : pick.move) : null;
+      out.push({ i, text: nm ? `${maxNow ? 'Dynamax → ' : ''}${nm}` : a.headline.replace(/^Use /, ''), why: pick ? short(pick.tags) : '' });
+    });
+    return out;
+  });
   const pct = (n: number) => (n >= 1 ? 'KO' : `${Math.round(n * 100)}%`);
   const stageText = $derived(Object.entries(run.stages).filter(([, v]) => v).map(([k, v]) => `${k} ${v! > 0 ? '+' : ''}${v}`).join(' · '));
   const foeStageText = $derived(Object.entries(run.foeStages).filter(([, v]) => v).map(([k, v]) => `${k} ${v! > 0 ? '+' : ''}${v}`).join(' · '));
@@ -147,6 +168,13 @@
         <button type="button" class="dm-btn sm" class:on={who == null} aria-pressed={who == null} onclick={() => (whoPick = null)}>Nobody</button>
       </div>
       <p class="dm-note" style="margin:2px 0 0">{run.members[run.dmx.holder]?.kind === 'cpu' ? `${run.name(run.dmx.holder)} holds the energy; CPUs never Dynamax.` : '⚡ holds the energy.'} Pick someone else if the app lost track.</p>
+    {/if}
+
+    {#if mates.length}
+      <div class="mates" aria-label="What your teammates should use">
+        <b>Teammates should use</b>
+        {#each mates as t (t.i)}<div><b>{run.name(t.i)}</b>: {t.text}{#if t.why}<span class="dm-note"> · {t.why}</span>{/if}</div>{/each}
+      </div>
     {/if}
 
     <div class="step"><span class="n">3</span> Your move <span class="dm-note">(best is already picked)</span></div>
@@ -244,6 +272,7 @@
   .lose { width: 100%; margin-top: 8px; color: #fca5a5; border-color: #7f1d1d; }
   .lose.arm { background: #7f1d1d; color: #fff; }
   .claim { margin-top: 10px; }
+  .mates { margin-top: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: #121a2c; font-size: 13px; line-height: 1.5; }
   .more { margin-top: 12px; }
   .more summary { cursor: pointer; color: var(--mut); font-size: 13px; }
   .th { margin: 5px 0; }

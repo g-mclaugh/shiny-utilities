@@ -109,7 +109,14 @@ export class Run {
   plan(): Plan | null {
     if (!this.boss) return null;
     const legendNext = this.tab === 'after' ? this.battle >= 3 : this.battle >= 4;
-    return { boss: this.boss, next: this.next, legendNext, allies: this.allies, humans: this.humans, hearts: this.hearts };
+    // After a fight `this.next` still holds the foe just beaten (it is only replaced once the next path is taken), so look at the path to the next fight instead
+    let next = this.next;
+    if (this.tab === 'after') {
+      const st = this.route[Math.min(FORKS - 1, this.battle)];
+      const o = this.battle < FORKS - 1 && st?.chosen != null ? st.options[st.chosen] : null;
+      next = o ? { mon: o.mon ?? null, type: o.mon ? null : o.type ?? null } : {};
+    }
+    return { boss: this.boss, next, legendNext, allies: this.allies, humans: this.humans, hearts: this.hearts };
   }
 
   async init() {

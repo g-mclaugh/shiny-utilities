@@ -476,3 +476,19 @@ describe('paths you can reach', () => {
   });
 });
 
+
+describe('after a fight', () => {
+  it('the next foe is the next path, never the foe just beaten', () => {
+    const other = find('Flareon').id;
+    const b = solo();
+    b.next = { mon: find('Vespiquen')?.id ?? find('Flareon').id, type: null }; // the foe being fought
+    b.defeated();
+    b.tab = 'after';
+    expect(b.plan()!.next).toEqual({}); // path to the next fight not picked yet
+    b.route[1].options[0] = { mon: other, type: null };
+    b.route[1].chosen = 0;
+    expect(b.plan()!.next).toEqual({ mon: other, type: null });
+    b.battle = 3;
+    expect(b.plan()!.next).toEqual({}); // boss path
+  });
+});

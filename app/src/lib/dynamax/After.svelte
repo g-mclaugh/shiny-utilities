@@ -49,6 +49,13 @@
       {:else if claim.verdict === 'pass'}
         <div class="dm-banner no"><b class="big">Keep what you have</b>Nobody’s Pokémon is clearly worse for what is coming.</div>
       {/if}
+      {#if claim.eligible.length > 1}
+        <div class="dm-note" style="margin:6px 0 0">
+          {#each claim.eligible as r (r.member.id)}
+            <div><b>{run.name(idx(r.member.id))}</b>: {r.gain >= 8 ? `take it (+${Math.round(r.gain)})` : r.gain >= 3 ? `small upgrade (+${Math.round(r.gain)})` : 'keep yours'}{#if r.gain >= 3 && r !== claim.top} · only one can take it{/if}</div>
+          {/each}
+        </div>
+      {/if}
       <div class="dm-note" style="margin:6px 0 4px"><b>Who swapped to it?</b> One tap, CPUs included (they grab it at random if no person does).</div>
       <div class="dm-row" style="gap:6px">
         {#each run.members as m, i (m.id)}
