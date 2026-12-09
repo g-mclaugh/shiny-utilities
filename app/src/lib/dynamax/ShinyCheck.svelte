@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ownsMon } from '#lib/dex/stores';
-  import Sprite from '#lib/components/Sprite.svelte';
+  import Sprite from './Sprite.svelte';
   import { displayName } from './calc';
   import { femaleFile, spriteFile } from './types';
   import type { Run } from './run.svelte';

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Sprite from '#lib/components/Sprite.svelte';
+  import Sprite from './Sprite.svelte';
   import { ownsMon } from '#lib/dex/stores';
   import TypeChip from '#lib/components/TypeChip.svelte';
   import { displayName } from './calc';

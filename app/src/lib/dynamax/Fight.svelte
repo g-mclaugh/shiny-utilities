@@ -4,7 +4,7 @@
   import HpDots from './HpDots.svelte';
   import QuickFoe from './QuickFoe.svelte';
   import StatusPick from './StatusPick.svelte';
-  import Sprite from '#lib/components/Sprite.svelte';
+  import Sprite from './Sprite.svelte';
   import TypeChip from '#lib/components/TypeChip.svelte';
   import { withItem } from './items';
   import { displayName } from './calc';

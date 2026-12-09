@@ -4,7 +4,7 @@
   import MonBadge from './MonBadge.svelte';
   import Fork from './Fork.svelte';
   import TypeRank from './TypeRank.svelte';
-  import Sprite from '#lib/components/Sprite.svelte';
+  import Sprite from './Sprite.svelte';
   import { displayName } from './calc';
   import { spriteFile } from './types';
   import type { Run } from './run.svelte';

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ownsMon } from '#lib/dex/stores';
-  import Sprite from '#lib/components/Sprite.svelte';
+  import Sprite from './Sprite.svelte';
   import MonPicker from './MonPicker.svelte';
   import TypeChip from '#lib/components/TypeChip.svelte';
   import { displayName } from './calc';

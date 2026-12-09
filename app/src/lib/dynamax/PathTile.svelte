@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Sprite from '#lib/components/Sprite.svelte';
+  import Sprite from './Sprite.svelte';
   import MonPicker from './MonPicker.svelte';
   import TypeChip from '#lib/components/TypeChip.svelte';
   import { TCOL, TYPE_LIST as ALL_TYPES } from '#lib/types';

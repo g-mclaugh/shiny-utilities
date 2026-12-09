@@ -412,3 +412,15 @@ describe('PP reserved for the boss', () => {
     expect(a.reserve!.max).toBe(A.ppOf(alc)[alc.moves.indexOf(a.reserve!.move)]);
   });
 });
+
+describe('sprite sheet', () => {
+  it('has a picture for every rental and boss, and for the female forms used in the shiny check', async () => {
+    const { atlasPos } = await import('./atlas');
+    const { spriteFile, femaleFile } = await import('./types');
+    for (const m of [...d.rentals, ...d.bosses]) {
+      expect(atlasPos(spriteFile(m)), m.id).not.toBeNull();
+      const f = femaleFile(m);
+      if (f) expect(atlasPos(f), `${m.id} female`).not.toBeNull();
+    }
+  });
+});
