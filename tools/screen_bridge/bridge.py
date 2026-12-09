@@ -572,7 +572,7 @@ def main():
     ap.add_argument('--interval', type=float, default=0.8)
     ap.add_argument('--frames', help='folder of screenshots to read instead of OBS (for testing)')
     ap.add_argument('--data', default=DATA)
-    ap.add_argument('--map-frames', default=os.path.join(HERE, 'map_frames'), help='folder where frames of the map screen are saved (about 2 a second, up to 400; empty = off)')
+    ap.add_argument('--map-frames', default=os.path.join(HERE, 'map_frames'), help='folder where frames of the map screen are saved, one subfolder per run (as fast as capture allows for the opening scroll, up to 400 a run; empty = off)')
     ap.add_argument('--unknown', default=os.path.join(HERE, 'unknown_frames'), help='folder where frames of unrecognised screens are saved (empty = off)')
     a = ap.parse_args()
     import cv2
@@ -588,10 +588,7 @@ def main():
         print(json.dumps(state.snapshot(), indent=1, ensure_ascii=False))
         return
     unknown = Unknown(a.unknown)
-    mapsave = {'dir': a.map_frames, 'n': 0, 't': 0.0}
-    if a.map_frames:
-        os.makedirs(a.map_frames, exist_ok=True)
-        mapsave['n'] = len(os.listdir(a.map_frames))
+    mapsave = {'dir': a.map_frames, 'n': 0, 't': 0.0, 't0': 0.0, 'run': None}
     from maptrack import MapTracker
     tracker = MapTracker()
     state.extra = tracker.snapshot
@@ -616,8 +613,10 @@ def main():
                     unknown.save(img, r)
                 if r['screen'] == 'route' and r['labels']:
                     tracker.add_labels(r['labels'], oy, epoch)
-                if r['screen'] in ('lobby', 'boss_pick'):
-                    tracker.reset()
+                if r['screen'] in ('lobby', 'boss_pick', 'pick'):
+                    if r['screen'] != 'pick':
+                        tracker.reset()
+                    mapsave['run'] = None  # the next map belongs to a new run
                 if r['screen'] != last:
                     print(time.strftime('%H:%M:%S'), r['screen'])
                     last = r['screen']
@@ -631,9 +630,17 @@ def main():
             img = obs.frame()
             n += 1
             on_map = Reader.hearts(img) >= 3
-            if on_map and mapsave['dir'] and mapsave['n'] < 400 and time.time() - mapsave['t'] > 0.5:
-                mapsave['t'] = time.time(); mapsave['n'] += 1  # kept so the lines between paths and the crossroads can be taught later
-                cv2.imwrite(os.path.join(mapsave['dir'], time.strftime('%H%M%S') + '_%03d.jpg' % mapsave['n']), cv2.resize(img, (1280, 720)), [cv2.IMWRITE_JPEG_QUALITY, 80])
+            if on_map and mapsave['dir']:
+                now = time.time()
+                if mapsave['run'] is None:  # first map frame of a new run: its own folder, so runs never mix
+                    mapsave['run'] = os.path.join(mapsave['dir'], time.strftime('run_%H%M%S'))
+                    os.makedirs(mapsave['run'], exist_ok=True)
+                    mapsave['n'], mapsave['t0'] = 0, now
+                # the opening scroll goes by in a couple of seconds, so grab it as fast as the capture allows, then slow down
+                gap = 0.0 if now - mapsave['t0'] < 25 else 1.0
+                if mapsave['n'] < 400 and now - mapsave['t'] >= gap:
+                    mapsave['t'] = now; mapsave['n'] += 1
+                    cv2.imwrite(os.path.join(mapsave['run'], '%03d.jpg' % mapsave['n']), cv2.resize(img, (1280, 720)), [cv2.IMWRITE_JPEG_QUALITY, 75])
             if on_map:
                 oy, epoch = tracker.track(img)
                 if n % 2 == 0:
