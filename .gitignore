@@ -2,3 +2,4 @@ scratch_preview/
 index_test.html
 *.bak
 scripts/.pokeapi-cache/
+__pycache__/
