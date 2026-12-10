@@ -431,3 +431,26 @@ describe('map stays put and the next fight is noticed (2026-12-09, run 3)', () =
     expect(r.foe).toBe(id('Sneasel'));
   });
 });
+
+describe('encounters on any stretch', () => {
+  it('a Backpacker on screen is noted on the line into the path taken, and the lost win is recorded first', () => {
+    const r = fresh();
+    r.members[0].mon = id('Vikavolt');
+    [['water', 'fire'], ['ice', 'rock', 'dark', 'steel']].forEach((row, f) => row.forEach((t, k) => r.setOption(f, k, { type: t as never })));
+    r.route[0].chosen = 0; r.battle = 1; r.setFoe(id('Quagsire'));
+    const s = empty();
+    s.screen = 'items'; s.fight_no = 1; s.updated = 50;
+    s.encounter = { id: 1, kind: 'backpacker', offer: ['Leftovers'], cursor: null };
+    importEncounter(r, s, newMemo());
+    expect(r.fightDone).toBe(true);
+    // before the next path is chosen: it is the one right after the fight
+    expect(r.preEvent).toBe('backpacker');
+    // after the path is taken: it goes on the line
+    const r2 = fresh();
+    r2.members[0].mon = id('Vikavolt');
+    r2.setOption(0, 0, { type: 'water' }); r2.setOption(1, 2, { type: 'dark' });
+    r2.route[0].chosen = 0; r2.battle = 1; r2.setFoe(id('Quagsire')); r2.defeated(); r2.route[1].chosen = 2;
+    r2.recordEncounter('backpacker');
+    expect(r2.edgeEv(1, 2)).toBe('backpacker');
+  });
+});

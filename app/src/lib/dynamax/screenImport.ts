@@ -359,8 +359,12 @@ export function importEncounter(run: Run, s: ScreenState, memo: Memo): string[] 
   }
   if (!e || (s.screen !== 'items' && s.screen !== 'scientist')) return did;
   did.push(...ensureDefeated(run, s));
-  if (e.id !== memo.encounter) { memo.encounter = e.id; did.push(e.kind === 'scientist' ? 'scientist: swap or skip?' : `Backpacker offers ${e.offer.join(', ')}`); }
+  // these screens are read twice before they count and only ever follow a win: if the win was never recorded, record it now
+  if (!run.fightDone && run.foe && !run.lost && run.battle <= 3 && (s.fight_no ?? 0) >= run.battle && !(s.battle && s.updated - s.battle.t < 1.5)) { run.defeated(); did.push(`${run.advisor!.mon(run.lastFoe)?.name ?? 'foe'} defeated`); }
+  const isNew = e.id !== memo.encounter;
+  if (isNew) { memo.encounter = e.id; did.push(e.kind === 'scientist' ? 'scientist: swap or skip?' : `Backpacker offers ${e.offer.join(', ')}`); }
   run.meet(e.kind, e.offer);
+  if (isNew) run.recordEncounter(e.kind);
   if (e.kind === 'backpacker') memo.cursor = e.cursor ?? memo.cursor;
   return did;
 }

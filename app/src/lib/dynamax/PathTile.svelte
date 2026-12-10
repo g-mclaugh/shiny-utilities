@@ -36,6 +36,12 @@
     if (id) run.setOption(f, k, { mon: id, type: o.type ?? adv.mon(id)?.types[0] ?? null });
     naming = false; nameText = '';
   }
+  // the stretch walked to reach this path (from the path taken in the row before, or from the start): an encounter can be on it, and the lair read may already know
+  const srcK = $derived(f > 0 ? run.route[f - 1].chosen : null);
+  const edgeOk = $derived(!go && (f === 0 || srcK != null));
+  const edge = $derived(edgeOk ? run.edgeEv(f, k) : null);
+  const EV_ICON = { berries: '🍓', scientist: '🧪', backpacker: '🎒' } as const;
+  function cycleEdge() { if (f === 0) run.cycleEdge(-1, 0, k); else if (srcK != null) run.cycleEdge(f - 1, srcK, toBoss ? 0 : k); }
   const typed = $derived(!!o.type || !!o.mon);
   /** every card is the same size: a row of 2 or 1 cards keeps the width of a card in a row of 4 */
   const span = $derived(4 / ROW_SIZES[f]);
@@ -49,6 +55,7 @@
 <div class="tile" class:wide={typing} class:bossy={toBoss} style:grid-column={typing || toBoss ? '1 / -1' : `${k * span + 1} / span ${span}`} style:width={typing || toBoss ? '100%' : span === 1 ? '100%' : `calc((100% - ${(span - 1) * 6}px) / ${span})`} class:taken={st.chosen === k} class:best={st.chosen == null && bestK === k} class:ghost={!run.reachable(f, k)}
   style:--tc={o.type ? TCOL[o.type] : undefined} role="group" aria-label={`Path ${letters[k]}${o.type ? ', ' + o.type : ''}${m ? ', ' + displayName(m) : ''}`}>
   <div class="top">{#if !toBoss}<b class="ltr">{letters[k]}</b>{/if}
+    {#if edgeOk}<button type="button" class="evb" class:on={!!edge} aria-label={`Encounter on the way to path ${letters[k]}: ${edge ?? 'none'}. Tap to change`} title="Encounter on the way to this path (tap: none, berries, scientist, backpacker)" onclick={cycleEdge}>{edge ? EV_ICON[edge] : '＋'}</button>{/if}
     {#if st.chosen === k}<i class="tag taken">TAKEN</i>{:else if st.chosen == null && bestK === k}<i class="tag best">BEST</i>{:else if score !== undefined}<i class="tag">{Math.round(score)}</i>{/if}
   </div>
 
@@ -117,6 +124,8 @@
   .tile.taken { border-color: var(--acc); }
   .top { display: flex; justify-content: space-between; align-items: center; min-height: 18px; }
   .ltr { font-size: 12px; width: 18px; height: 18px; border-radius: 50%; background: #0b1020aa; display: inline-flex; align-items: center; justify-content: center; }
+  .evb { all: unset; cursor: pointer; font-size: 14px; min-width: 26px; height: 22px; text-align: center; border-radius: 7px; border: 1px dashed var(--line); color: var(--mut); }
+  .evb.on { border-style: solid; background: var(--panel2); color: var(--txt); }
   .tag { font-style: normal; font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 6px; background: #26324f; color: var(--txt); }
   .tag.best { background: #14532d; color: #bbf7d0; }
   .tag.taken { background: var(--acc); color: #0b1020; }

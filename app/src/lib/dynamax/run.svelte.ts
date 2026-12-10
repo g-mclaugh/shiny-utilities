@@ -399,6 +399,20 @@ export class Run {
     this.live = { kind, offer }; this.liveDone = false; this.eventDone = false;
     if (this.fightDone || this.battle > 3) this.tab = 'after';
   }
+  /**
+   * An encounter showed up on screen: note it on the stretch it belongs to, so the map and the After tab agree with what happened. Before the
+   * next path is chosen it is the one "right after the fight"; after that it is on the line into the path taken.
+   */
+  recordEncounter(kind: RouteEvent) {
+    if (!this.fightDone || this.battle > 3) return;
+    this.eventDone = true; // the live card on the After tab handles it; the planned-event cards must not show it twice
+    const f = this.nextFork, st = this.route[f];
+    if (st.chosen == null) { if (this.preEvent == null) { st.pre = kind; this.preEvent = kind; } return; }
+    const j = f === FORKS - 1 ? 0 : st.chosen;
+    if (f === 0) { if (this.route[0].options[st.chosen]?.event !== kind) this.setOption(0, st.chosen, { event: kind }); return; }
+    const prev = this.route[f - 1];
+    if (prev.chosen != null && this.edgeEv(f, st.chosen) !== kind) this.setEdge(f - 1, prev.chosen, j, kind);
+  }
   endLive() { this.live = null; this.liveDone = false; }
   /** The boss fight has started on screen (the foe is the target): move on from fight 3 without waiting for the button. */
   enterBoss() {
