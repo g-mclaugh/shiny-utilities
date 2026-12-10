@@ -176,7 +176,7 @@ class Reader:
         if 'which path would you like' in text or 'move time' in text or 'movetime' in text or 'reaction' in text:
             return self.route(w, img, text)
         top = [b for b in w if b['cy'] < 150 and 560 < b['cx'] < 1360 and b['y1'] - b['y0'] > 36]
-        if top and self.foe_name(top[:2]) and ('deciding' not in text):
+        if top and self.foe_name(top[:2]) and ('deciding' not in text) and self.hearts(img) < 3:   # hearts show on the map only
             return self.battle(w, text, img)
         if self.events(self.message(w)) and not ('deciding' in text or 'which path' in text):
             return self.battle(w, text, img)
@@ -203,6 +203,8 @@ class Reader:
 
     def foe_name(self, boxes):
         for b in boxes:
+            if type_of(b['t']):
+                continue   # a map's type label ("DRAGON" at the boss spot) is not a Pokemon name (it read as Dragonair)
             m = self.dex.species(b['t'], self.dex.rentals + self.dex.bosses)
             if m:
                 return m['id']
