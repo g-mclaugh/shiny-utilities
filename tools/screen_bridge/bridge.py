@@ -476,6 +476,7 @@ class State:
             if sc == 'lost':
                 d['lost'] = True
             if sc in ('items', 'scientist', 'catch'):
+                self._fresh = True   # these only follow a win: the next battle frame is a new fight
                 if entered:
                     self._enc += 1
                 if sc == 'catch':
@@ -486,7 +487,7 @@ class State:
                                           offer=r.get('offered', prev.get('offer', [])), cursor=r.get('cursor') if sc == 'items' else None, text=r.get('text'))
                 d['seq'] += 1
                 return
-            if sc in ('lobby', 'boss_pick') or (sc == 'route' and r['choosing']) or (sc == 'pick' and r['decider']):
+            if sc in ('lobby', 'boss_pick', 'route', 'items', 'scientist', 'catch') or (sc == 'pick' and r['decider']):
                 self._fresh = True  # the next fight is a new one
             elif sc == 'battle' and self._fresh and r.get('foe'):
                 d['fight'] = self.new_fight()

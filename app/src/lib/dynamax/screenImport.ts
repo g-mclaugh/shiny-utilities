@@ -77,7 +77,10 @@ const underway = (run: Run) => run.battle > 1 || run.fightDone || !!run.foe;
 /** Set a path's type from the screen. Once the run is under way only an empty path is filled: a later frame shows other rows (the next fork) and misreads must never overwrite an earlier fight. */
 function putType(run: Run, f: number, k: number, type: string): boolean {
   const cur = run.route[f]?.options[k]?.type;
-  if (cur === type || (cur && underway(run))) return false;
+  // once every path of the lair has a type the map is complete: the camera scrolling back down (or any later frame) must not rewrite it.
+  // A wrong one is cleared by hand ("Clear" on the path) and then filled again from the screen.
+  const complete = [0, 1, 2].every((r) => run.route[r].options.length >= ROW_SIZES[r] && run.route[r].options.slice(0, ROW_SIZES[r]).every((o) => o.type));
+  if (cur === type || (cur && (underway(run) || complete))) return false;
   run.setOption(f, k, { type });
   return true;
 }
@@ -104,6 +107,11 @@ export function importRoute(run: Run, s: ScreenState): string[] {
  */
 export function syncFight(run: Run, s: ScreenState): string[] {
   const b = s.battle, no = Math.min(4, s.fight_no ?? 0);
+  // a different foe on screen after a win: the next fight has begun, whatever the bridge counted (a crossroads or an encounter in between)
+  if (b?.foe && !run.lost && run.fightDone && run.battle < 4 && run.lastFoe && b.foe !== run.lastFoe && s.updated - b.t <= 4 && run.advisor!.mon(b.foe)) {
+    run.nextBattle();
+    return [`fight ${run.battle}`];
+  }
   if (!b?.foe || !no || run.lost || run.battle >= no || s.updated - b.t > 4) return [];
   if (!run.fightDone && b.foe === run.foe) return []; // the same foe: a miscounted fight, not a new one
   const did: string[] = [];
@@ -232,7 +240,8 @@ export function importLair(run: Run, s: ScreenState): string[] {
   if (!L || L.links.length !== ROW_SIZES.length - 1 || L.links.some((r, f) => r.length !== ROW_SIZES[f])) return [];
   const did: string[] = [];
   const g: Record<string, { name: string; score: number }[]> = {};
-  L.spots?.forEach((r, f) => r.forEach((c, k) => { if (c?.length) g[`${f},${k}`] = c; }));
+  // an empty guess list still counts: the spot has a silhouette, so "Name it" is offered even when nothing in the library matches yet
+  L.spots?.forEach((r, f) => r.forEach((c, k) => { if (c) g[`${f},${k}`] = c; }));
   run.spotGuess = g;
   L.links.forEach((r, f) => r.forEach((l, k) => {
     if (f < ROW_SIZES.length - 2) run.setOption(f, k, { links: l.slice(), linksGuess: false });

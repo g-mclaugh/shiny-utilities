@@ -404,3 +404,30 @@ describe('Garrett playtest notes (2026-12-09, run 2)', () => {
     expect(r.lost).toBe(true);
   });
 });
+
+describe('map stays put and the next fight is noticed (2026-12-09, run 3)', () => {
+  it('a complete map is not rewritten by later frames; Name it is offered even with no library match', () => {
+    const r = fresh();
+    const types = [['water', 'fire'], ['ice', 'rock', 'dark', 'steel'], ['grass', 'ground', 'ghost', 'bug']];
+    types.forEach((row, f) => row.forEach((t, k) => r.setOption(f, k, { type: t as never })));
+    const s = empty();
+    s.map = { rows: [[{ type: 'POISON', x: 1, y: 1, hits: 5 }, { type: 'POISON', x: 2, y: 1, hits: 5 }]], events: [] };
+    importMap(r, s);
+    expect(r.route[0].options.map((o) => o.type)).toEqual(['water', 'fire']);
+    s.lair = { links: [[[0], [1]], [[0], [0], [1], [1]], [[0], [0], [0], [0]]], cross: [], events: [], spots: [[[], null], [[], [], [], []], [[], [], [], []]] } as never;
+    importLair(r, s);
+    expect(Object.keys(r.spotGuess)).toContain('0,0');
+  });
+  it('a different foe after a win starts the next fight even if the bridge did not count it', () => {
+    const r = fresh();
+    r.members[0].mon = id('Vikavolt');
+    r.setFoe(id('Quagsire')); r.defeated();
+    const s = empty();
+    s.screen = 'battle'; s.fight_no = 1; s.updated = 10;
+    s.battle = { foe: id('Sneasel'), me: id('Vikavolt'), level: 65, hp: 100, hpmax: 100, t: 9, moves: [] };
+    importBattle(r, s);
+    expect(r.battle).toBe(2);
+    expect(r.fightDone).toBe(false);
+    expect(r.foe).toBe(id('Sneasel'));
+  });
+});
