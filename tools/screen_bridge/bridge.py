@@ -667,11 +667,42 @@ def serve(state, host, port):
                 except Exception:
                     ok = False
                 self._send(200, {'ok': ok})
+            elif self.path.startswith('/pending'):
+                self._pending()
+            elif self.path.startswith('/pname'):
+                from urllib.parse import urlparse, parse_qs
+                q = parse_qs(urlparse(self.path).query)
+                try:
+                    ok = bool(getattr(state, 'name_pending', None) and state.name_pending(q['f'][0], q['name'][0]))
+                except Exception:
+                    ok = False
+                self._send(200, {'ok': ok})
             elif self.path.startswith('/reset'):
                 state.reset()
                 self._send(200, {'ok': True})
             else:
                 self._send(200, {'ok': True, 'bridge': 'dynamax'})
+
+        def _pending(self):
+            """A page to name the silhouettes saved from your runs, outside a run: type the species, press Save, and the bridge keeps it."""
+            import html
+            items = getattr(state, 'pending', lambda: [])()
+            names = getattr(state, 'names', [])
+            rows = ''.join(
+                '<div class=c><img src="data:image/png;base64,%s"><div>%s</div><input list=sp placeholder="species" onkeydown="if(event.key==\'Enter\')go(this)" data-f="%s"><button onclick="go(this.previousSibling)">Save</button></div>'
+                % (b64, html.escape(label), html.escape(f)) for f, label, b64 in items)
+            page = ('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Name silhouettes</title>'
+                    '<style>body{font:15px system-ui;background:#111;color:#eee;margin:12px}.c{display:inline-block;margin:6px;padding:8px;background:#222;border-radius:8px;text-align:center}'
+                    'img{width:150px;height:150px;image-rendering:pixelated;display:block}input{width:130px}</style>'
+                    '<h3>Name the silhouettes (%d waiting)</h3><p>Type the Pokemon you recognise and press Save; leave the ones you cannot tell. The label is the spot\'s type.</p>%s'
+                    '<datalist id=sp>%s</datalist><script>async function go(i){const n=i.value.trim();if(!n)return;const r=await (await fetch("/pname?f="+encodeURIComponent(i.dataset.f)+"&name="+encodeURIComponent(n))).json();if(r.ok)i.parentNode.remove();else i.style.outline="2px solid red"}</script>'
+                    % (len(items), rows or '<p>Nothing waiting. Play a run (the map scroll saves its spots here).</p>', ''.join('<option value="%s">' % html.escape(n) for n in names)))
+            b = page.encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(b)))
+            self.end_headers()
+            self.wfile.write(b)
 
         def log_message(self, *a):
             pass
@@ -715,6 +746,8 @@ def main():
         try:
             res = lairmap.read(stitch, lib)
             lair['res'] = res
+            if res.get('ok'):
+                save_pending(run_dir)
             print('lair map:', 'links %s, crossroads %d, encounters %d' % (res['links'], len(res['cross']), len(res['events'])) if res.get('ok') else 'not read (%s)' % res.get('why'))
             if run_dir:
                 pic = stitch.picture()
@@ -724,6 +757,44 @@ def main():
         except Exception as e:
             print('lair read error:', e)
         lair['busy'] = False
+
+    pend_dir = os.path.join(HERE, 'silhouettes', '_pending')
+
+    def save_pending(run_dir):
+        """Keep every spot's silhouette from this scroll so it can be named later (the page at /pending), run or no run."""
+        try:
+            os.makedirs(pend_dir, exist_ok=True)
+            tag = os.path.basename(run_dir or time.strftime('run_%H%M%S'))
+            types = spot_types()
+            for (f, k), c in getattr(stitch, 'spot_crops', {}).items():
+                path = os.path.join(pend_dir, '%s_%d%s_%s.png' % (tag, f + 1, 'ABCD'[k], (types.get((f, k)) or 'x').lower()))
+                if not os.path.exists(path):
+                    cv2.imwrite(path, spots._to_png(c))
+        except Exception as e:
+            print('could not save silhouettes:', e)
+
+    def pending():
+        out = []
+        if os.path.isdir(pend_dir):
+            for fn in sorted(os.listdir(pend_dir)):
+                if fn.endswith('.png'):
+                    out.append((fn, fn[:-4], base64.b64encode(open(os.path.join(pend_dir, fn), 'rb').read()).decode()))
+        return out
+
+    def name_pending(fn, name):
+        fn = os.path.basename(fn)
+        path = os.path.join(pend_dir, fn)
+        p = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
+        if p is None or p.shape != (spots.SIZE, spots.SIZE):
+            return False
+        label = fn[:-4].rsplit('_', 1)[-1]
+        ok = lib.add(name, spots._from_png(p), None if label == 'x' else label)
+        if ok:
+            os.remove(path)
+            print('silhouette saved: %s (from %s)' % (name, fn))
+        return ok
+    state.pending, state.name_pending = pending, name_pending
+    state.names = sorted({m['name'] for m in reader.dex.rentals + reader.dex.bosses}) if hasattr(reader, 'dex') else []
 
     import queue
     lair_q = queue.Queue()

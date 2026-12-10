@@ -73,7 +73,7 @@ class Library:
         self.meta = json.load(open(mf)) if os.path.exists(mf) else {}
         for sp in sorted(os.listdir(self.dir)):
             d = os.path.join(self.dir, sp)
-            if os.path.isdir(d):
+            if os.path.isdir(d) and not sp.startswith('_'):
                 for f in sorted(os.listdir(d)):
                     if f.endswith('.png'):
                         p = cv2.imread(os.path.join(d, f), cv2.IMREAD_GRAYSCALE)
