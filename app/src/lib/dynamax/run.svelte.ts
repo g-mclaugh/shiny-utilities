@@ -69,13 +69,6 @@ export class Run {
   lost = $state(false);
   /** a two-turn move in progress: `finish` = it charged last turn and hits now (no PP), `recharge` = it hit last turn and you must rest now */
   pending = $state<{ k: number; kind: 'finish' | 'recharge' } | null>(null);
-  /** an encounter the screen is showing right now (scientist or backpacker), with the items on offer for a backpacker */
-  live = $state<{ kind: 'scientist' | 'backpacker'; offer: string[] } | null>(null);
-  liveDone = $state(false);
-  /** the screen bridge is feeding this page (not saved): PP and stat changes then come from the battle text, so a move that never ran costs nothing */
-  follow = $state(false);
-  /** who the screen's silhouette at a fight spot looks like (from the bridge's library), by "row,path"; not saved */
-  spotGuess = $state<Record<string, { name: string; score: number }[]>>({});
   private history: string[] = [];
   canUndo = $state(false);
 
@@ -221,7 +214,6 @@ export class Run {
     m.hp = hp;
   }
   /** An HP bar read off the screen (the party panel): no heart is charged, hearts come from their own count. */
-  setHpQuiet(i: number, hp: HpState) { const m = this.members[i]; if (m && m.hp !== hp) m.hp = hp; }
   setHearts(n: number) { this.mark(); this.hearts = Math.max(0, Math.min(LIVES, n)); }
   /** A teammate takes `monId`: it arrives with full HP and full PP, without the old held item. */
   swapIn(i: number, monId: string) {
@@ -289,8 +281,7 @@ export class Run {
     if (!a) return;
     this.mark();
     if (who != null && !(this.dmx.active && this.dmx.holder === who)) this.dmx = { holder: who, meter: 3, active: true, left: 3, used: [...new Set([...(this.dmx.used ?? []), who])] };
-    // with the screen following, what your move cost is read from the battle text ("X used Y!"), so a move that never ran (somebody fainted first) costs nothing
-    if (!this.follow) { if (!mon || k == null) this.pending = null; else this.spendMove(k); }
+    if (!mon || k == null) this.pending = null; else this.spendMove(k);
     this.tick(last);
   }
   /**
@@ -385,45 +376,6 @@ export class Run {
     o.links = Array.from({ length: m }, (_, j) => j).sort((a, b) => Math.abs((a + 0.5) / m - x) - Math.abs((b + 0.5) / m - x) || a - b).slice(0, 3).sort();
     o.linksGuess = true;
   }
-  /** Mark a member's Pokémon fainted from the screen (costs a heart once) / back up. */
-  faint(i: number) { if (this.members[i]?.mon && this.members[i].hp !== 'fainted') this.setHp(i, 'fainted'); }
-  revive(i: number) { const m = this.members[i]; if (m && m.hp === 'fainted') m.hp = 'full'; }
-  /** The member whose Pokémon is `monId`; with an owner's name from the screen (a slot) it picks between teammates that hold the same species. */
-  memberOf(monId: string | null, slot = -1): number {
-    if (slot >= 0 && this.members[slot]) return slot;
-    return monId ? this.members.findIndex((m) => m.mon === monId) : -1;
-  }
-  /** An encounter is on screen: show it at the top of the After tab until it is dealt with. */
-  meet(kind: 'scientist' | 'backpacker', offer: string[] = []) {
-    if (this.live && this.live.kind === kind && !this.liveDone) { this.live = { kind, offer: offer.length ? offer : this.live.offer }; return; }
-    this.live = { kind, offer }; this.liveDone = false; this.eventDone = false;
-    if (this.fightDone || this.battle > 3) this.tab = 'after';
-  }
-  /**
-   * An encounter showed up on screen: note it on the stretch it belongs to, so the map and the After tab agree with what happened. Before the
-   * next path is chosen it is the one "right after the fight"; after that it is on the line into the path taken.
-   */
-  recordEncounter(kind: RouteEvent) {
-    if (!this.fightDone || this.battle > 3) return;
-    this.eventDone = true; // the live card on the After tab handles it; the planned-event cards must not show it twice
-    const f = this.nextFork, st = this.route[f];
-    if (st.chosen == null) { if (this.preEvent == null) { st.pre = kind; this.preEvent = kind; } return; }
-    const j = f === FORKS - 1 ? 0 : st.chosen;
-    if (f === 0) { if (this.route[0].options[st.chosen]?.event !== kind) this.setOption(0, st.chosen, { event: kind }); return; }
-    const prev = this.route[f - 1];
-    if (prev.chosen != null && this.edgeEv(f, st.chosen) !== kind) this.setEdge(f - 1, prev.chosen, j, kind);
-  }
-  endLive() { this.live = null; this.liveDone = false; }
-  /** The boss fight has started on screen (the foe is the target): move on from fight 3 without waiting for the button. */
-  enterBoss() {
-    if (this.battle >= 4 || !this.target) return;
-    this.mark();
-    if (!this.fightDone && this.foe && this.foe !== this.target) this.battled = [...this.battled, this.foe];
-    this.foeLocked = 0;
-    this.battle = 4; this.foe = this.target; this.fightDone = false; this.next = {}; this.twice = this.startsTwice(this.target); this.foeStatus = null;
-    this.turn = 1; this.pending = null; this.stages = {}; this.foeStages = {}; this.abilitiesOff = false; this.endLive();
-  }
-  /** Anyone on the team swapped to the Pokémon just beaten (people choose; CPUs grab it at random if nobody does). */
   // ---- the opening rental draft: whoever picks leaves the other two on offer, plus one new one
   /** the next teammate (after you) who has no rental yet, or null when everyone has one */
   draftNext(): number | null { const i = this.members.findIndex((m, k) => k > 0 && !m.mon); return i < 0 ? null : i; }
@@ -653,7 +605,7 @@ export class Run {
     this.turn = 1; this.pending = null;
     if (!this.dmx.active && this.dmx.meter < 3) this.dmx = { ...this.dmx, meter: this.dmx.meter + 1 };
     this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
-    this.endLive();
+   
     this.tab = 'fight';
   }
   /** After the start pick and the first path: go to fight 1. */
@@ -670,7 +622,6 @@ export class Run {
     this.turn = 1; this.dmx = freshMeter(); this.hearts = LIVES; this.stages = {}; this.foeStages = {}; this.abilitiesOff = false;
     this.lastFoe = null; this.scientist = null; this.route = emptyRoute(); this.fightDone = false; this.offeredItems = []; this.offers = {}; this.foeLocked = 0;
     this.eventDone = false; this.preEvent = null; this.claimed = null; this.foeStatus = null; this.twice = false; this.battled = []; this.lost = false; this.pending = null;
-    this.live = null; this.liveDone = false; this.spotGuess = {};
     this.history = []; this.canUndo = false;
   }
 }

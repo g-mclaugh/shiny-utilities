@@ -24,18 +24,6 @@
   function claimIt(i: number) { run.claimBy(i); }
 </script>
 
-{#if run.live && !run.liveDone && !final}
-  <section class="dm-card" aria-live="assertive">
-    {#if run.live.kind === 'scientist'}
-      <h3>🧪 Scientist: swap or skip?</h3>
-      <Scientist {run} />
-    {:else}
-      <h3>🎒 Backpacker</h3>
-      <ItemRank {run} />
-    {/if}
-    <button type="button" class="dm-btn sm" style="margin-top:8px" onclick={() => (run.liveDone = true)}>Done</button>
-  </section>
-{/if}
 {#if final}
   <ShinyCheck {run} />
 {:else}

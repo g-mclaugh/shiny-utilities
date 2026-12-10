@@ -7,11 +7,11 @@
   const adv = $derived(run.advisor!);
   const plan = $derived(run.plan());
   /**
-   * Every player is offered their OWN five items: yours comes off the screen (or what you type), and a teammate's offer is only known
+   * Every player is offered their OWN five items: yours is what you type, and a teammate's offer is only known
    * if you enter it. Until then a teammate gets the whole pool ranked, so nothing assumes they were shown what you were.
    */
   const offerOf = (i: number): string[] => {
-    const l = i === 0 && run.live?.kind === 'backpacker' && run.live.offer.length ? run.live.offer : run.offers[i] ?? [];
+    const l = run.offers[i] ?? [];
     return l.filter((n) => ITEM_BY_NAME.has(n));
   };
   const people = $derived(plan ? run.members.map((m, i) => ({ m, i })).filter((x) => x.m.mon && x.m.kind !== 'cpu').map((x) => {
